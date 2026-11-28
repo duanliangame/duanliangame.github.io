@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="3.8">
+<meta name="dl-ver" content="3.9">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -73,14 +73,7 @@ b{color:var(--bone)}
 .btn:hover,.btn:focus-visible{border-color:var(--bone);background:rgba(239,233,223,.06)}
 .btn.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 .btn.primary:hover{background:#f05a40}
-/* 标题页 */
-#PG_TITLE{align-items:stretch}
-#PG_TITLE .band{width:38%;background:var(--red);color:var(--ink);padding:4% 3.6% 3.6%;display:flex;flex-direction:column;justify-content:flex-end}
-#PG_TITLE .chainart{width:62%;margin-bottom:auto}
-#PG_TITLE h1{font:400 12.5cqw/.92 "Ma Shan Zheng",serif;margin:0;color:var(--ink)}
-#PG_TITLE .sub{font-weight:900;font-size:1.3em;margin:.7em 0 .3em}
-#PG_TITLE .rule{font-size:.95em;color:#3b130d;max-width:24em;margin:0}
-#PG_TITLE nav{flex:1;display:flex;flex-direction:column;justify-content:center;padding-left:5%;background:linear-gradient(90deg,rgba(10,8,7,.85),rgba(10,8,7,.1) 70%)}
+/* 标题页（v3.9 重做）见文末「标题页 · 世界观 · 裂链之夜」 */
 .menu button{background:none;border:0;border-left:.22em solid transparent;text-align:left;padding:.4em 1em;font-size:1.65em;font-weight:500;width:fit-content;min-height:2em}
 .menu button small{display:block;font-size:.5em;color:var(--mute);font-weight:400;line-height:1.3}
 .menu button:hover,.menu button:focus-visible{border-left-color:var(--red);background:linear-gradient(90deg,rgba(232,67,43,.25),transparent);outline:none}
@@ -262,6 +255,205 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .hint{font-size:.76em;color:var(--mute);min-height:1.3em;margin:.15em 0 0 3.1em}
 @media(max-width:700px){.sides{grid-template-columns:1fr}}
 @media (max-width:700px){.cols{grid-template-columns:1fr}}
+/* ---------- 标题页 · 世界观 · 裂链之夜（v3.9）----------
+   标题页像一面被打碎的镜子：背景还是电脑自动对打，模式按钮是一块块碎片；顶上的天枢七链可以一节节打断。
+   --acc 是标题页 / 世界观 / 活动页的强调色，玩家用活动里攒的「链印」解锁别的配色；对战画面不受影响。 */
+#app{--acc:var(--red)}
+#PG_TITLE.on{display:block}
+#PG_TITLE::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(110% 95% at 56% 40%,transparent 30%,rgba(10,8,7,.5) 72%,rgba(10,8,7,.88)),linear-gradient(90deg,rgba(10,8,7,.82),rgba(10,8,7,.25) 44%,transparent 58%,rgba(10,8,7,.6))}
+#PG_TITLE>*{transition:opacity .35s}
+.t-crack{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.t-crack path{fill:none;stroke:rgba(239,233,223,.16);stroke-width:1.3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:tDraw 1.4s ease-out forwards}
+.t-crack .ck path{stroke:var(--acc);stroke-width:2;animation:tDraw .35s ease-out forwards,tFade 1.6s .5s forwards}
+.t-crack .ck circle{fill:none;stroke:var(--bone);stroke-width:2;animation:tRing .6s ease-out forwards}
+@keyframes tDraw{to{stroke-dashoffset:0}}@keyframes tFade{to{opacity:0}}@keyframes tRing{from{r:2;opacity:.9}to{r:46;opacity:0}}
+.t-left{position:absolute;left:3%;top:4.2%;bottom:4%;width:35.5%;display:flex;flex-direction:column;gap:.45em}
+.t-logo{order:1;flex:none}
+.t-chain{display:block;width:88%;height:auto;margin:0 0 -.15em -.2em;overflow:visible}
+.t-chain .lk{cursor:pointer;outline:none}
+.t-chain .lk rect{fill:transparent}
+.t-chain .lk path{fill:none;stroke:var(--bone);stroke-width:9;stroke-linecap:round;transform-box:fill-box;transform-origin:center;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s,stroke .2s}
+.t-chain .lk.thin path{stroke:#9c9288;stroke-width:8}
+.t-chain .lk:hover path,.t-chain .lk:focus-visible path{stroke:var(--c)}
+.t-chain .lk.cut .hl{transform:translate(-9px,7px) rotate(-16deg);opacity:.3;stroke:var(--c)}
+.t-chain .lk.cut .hr{transform:translate(9px,-5px) rotate(13deg);opacity:.3;stroke:var(--c)}
+.t-chain.all .lk path{animation:tAll .7s ease-in-out 2 alternate}
+@keyframes tAll{to{stroke:var(--acc);opacity:1}}
+#tLogo{font:400 8.2cqw/.92 "Ma Shan Zheng",serif;margin:0;color:var(--bone);display:flex;gap:.02em;cursor:pointer;width:fit-content;text-shadow:0 .03em .1em #000}
+.gl{position:relative;display:block}
+.gl i{font-style:normal;display:block;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.gl i:first-child{clip-path:polygon(0 0,100% 0,100% 40%,0 61%)}
+.gl i+i{position:absolute;inset:0;clip-path:polygon(0 61%,100% 40%,100% 100%,0 100%)}
+.gl:first-child i+i{color:var(--acc)}
+#tLogo:hover .gl:first-child i:first-child{transform:translate(-.02em,-.03em) rotate(-2deg)}
+#tLogo.split .gl i:first-child{transform:translate(-.07em,-.09em) rotate(-7deg)}
+#tLogo.split .gl i+i{transform:translate(.05em,.07em) rotate(5deg)}
+.t-logo .sub{font-weight:900;font-size:1.22em;letter-spacing:.06em;margin:.35em 0 .15em}
+.t-logo .sub span{color:var(--acc)}
+.t-lore{font-size:.9em;line-height:1.5;color:#d9d1c6;max-width:31em;min-height:3em;margin:.2em 0 0;padding-left:.7em;border-left:.2em solid var(--acc);cursor:pointer;transition:opacity .35s}
+.t-lore.fade{opacity:0}
+#PG_TITLE .sponsor{order:3;flex:none;margin-top:0;max-width:none;font-size:.84em;background:rgba(13,10,9,.78);border:1px solid var(--line);padding:.45em .7em .45em .85em}
+#PG_TITLE .sponsor b{font-size:1.25em}
+.t-shards{order:2;flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.4fr 1.25fr repeat(4,1fr);gap:.3em}
+#PG_TITLE .t-shards button{position:relative;width:auto;min-height:0;margin:0;font-size:1.2em;font-weight:700;line-height:1.15;text-align:left;padding:.2em .8em .2em 1.05em;border:0;color:var(--bone);background:rgba(16,13,12,.8);clip-path:polygon(0 var(--tl,0),100% var(--tr,0),calc(100% - var(--br,0px)) 100%,var(--bl,0px) 100%);display:flex;flex-direction:column;justify-content:center;transition:transform .16s,background .16s,filter .16s;overflow:hidden}
+#PG_TITLE .t-shards button small{font-size:.56em;font-weight:500;color:var(--mute);margin-top:.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#PG_TITLE .t-shards button::before{content:'';position:absolute;left:0;top:0;bottom:0;width:.22em;background:var(--acc);transform:scaleY(0);transition:transform .16s}
+#PG_TITLE .t-shards button:hover,#PG_TITLE .t-shards button:focus-visible{background:rgba(40,30,26,.92);transform:translate(.12em,-.1em);outline:none}
+#PG_TITLE .t-shards button:hover::before,#PG_TITLE .t-shards button:focus-visible::before{transform:none}
+#PG_TITLE .t-shards button:active{transform:translate(.05em,.05em) scale(.98)}
+#PG_TITLE .t-shards .sh-main{grid-column:span 2;font:400 2.15em/1 "Ma Shan Zheng",serif;background:var(--acc);color:#fff;--br:1.1em}
+#PG_TITLE .t-shards .sh-main small{font:500 .3em "Noto Sans SC",sans-serif;color:rgba(255,255,255,.82)}
+#PG_TITLE .t-shards .sh-main::before{background:var(--bone)}
+#PG_TITLE .t-shards .sh-main:hover,#PG_TITLE .t-shards .sh-main:focus-visible{background:var(--acc);filter:brightness(1.12)}
+#PG_TITLE .t-shards .sh-ev{grid-column:span 2;font:400 2em/1 "Ma Shan Zheng",serif;--bl:1.1em;--tr:.35em;padding-left:1.7em;background:linear-gradient(115deg,rgba(16,13,12,.86) 40%,color-mix(in srgb,var(--acc) 45%,transparent))}
+#PG_TITLE .t-shards .sh-ev small{font:500 .3em "Noto Sans SC",sans-serif;color:#e7ddd2}
+#PG_TITLE .t-shards .tag{position:absolute;right:1.4em;top:.85em;font:700 .34em/1.6 "Noto Sans SC",sans-serif;font-style:normal;background:var(--acc);color:#fff;padding:0 .7em;border-radius:99em;animation:tTag 1.8s ease-in-out infinite}
+@keyframes tTag{50%{box-shadow:0 0 0 .4em color-mix(in srgb,var(--acc) 25%,transparent)}}
+#PG_TITLE .t-shards button:nth-child(3){--tr:.25em;--bl:.5em}
+#PG_TITLE .t-shards button:nth-child(4){--tl:.3em;--br:.4em}
+#PG_TITLE .t-shards button:nth-child(5){--br:.6em}
+#PG_TITLE .t-shards button:nth-child(6){--tl:.2em;--tr:.45em}
+#PG_TITLE .t-shards button:nth-child(7){--bl:.45em;--tr:.2em}
+#PG_TITLE .t-shards button:nth-child(8){--tl:.35em}
+#PG_TITLE .t-shards button:nth-child(9){--br:.5em;--tl:.15em}
+#PG_TITLE .t-shards button:nth-child(10){--tr:.4em;--bl:.3em;color:var(--mute);font-size:1em}
+#PG_TITLE .t-shards .badge{position:absolute;right:.8em;top:.45em;margin:0;vertical-align:0}
+.t-side{position:absolute;right:2.2%;top:14%;bottom:8.5%;width:27.5%;display:flex;flex-direction:column;justify-content:flex-end;gap:.42em}
+.t-card{position:relative;background:rgba(16,13,12,.82);border:1px solid var(--line);border-top:.2em solid var(--acc);padding:.5em .7em .55em;font-size:.84em;line-height:1.4}
+@supports (backdrop-filter:blur(4px)){@media (pointer:fine){.t-card,#PG_TITLE .t-shards button:not(.sh-main){backdrop-filter:blur(5px)}}}
+.t-card h4{margin:0 0 .2em;font-size:1em;display:flex;justify-content:space-between;gap:.5em;color:var(--bone)}
+.t-card h4 span{color:var(--mute);font-weight:500;font-size:.86em}
+.t-card p{margin:.1em 0;font-size:.95em}
+.t-card button{background:none;border:1px solid var(--line);border-radius:.2em;padding:.2em .7em;min-height:2.2em;font-size:.92em}
+.t-card button:hover,.t-card button:focus-visible{border-color:var(--bone);outline:none}
+.t-card button.hot{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.t-spot{display:grid;grid-template-columns:6.4em minmax(0,1fr);grid-template-rows:auto auto;gap:.2em .7em;align-items:start}
+.t-spot canvas{width:6.4em;height:8.2em;display:block;grid-row:span 2;cursor:pointer}
+.sp-i{display:grid;gap:.05em;min-width:0}
+.sp-i b{font:400 2.1em/1 "Ma Shan Zheng",serif}
+.sp-i span{color:var(--mute);font-size:.9em}
+.sp-i q{font-size:.92em;color:#e7ddd2;quotes:'「' '」'}
+.sp-i small{color:var(--mute);font-size:.85em;display:flex;align-items:center;gap:.3em;min-height:1.6em}.sp-i small .ic{width:1.5em;height:1.5em}
+.sp-b{display:flex;gap:.3em;flex-wrap:wrap;align-self:end}
+.t-daily .g{color:var(--acc);font-weight:700}
+.t-daily .t-go{margin-top:.3em;width:100%;background:color-mix(in srgb,var(--acc) 22%,transparent);border-color:var(--acc)}
+.t-rec .rs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3em;text-align:center}
+.t-rec .rs span{display:grid;color:var(--mute);font-size:.8em;line-height:1.2}
+.t-rec .rs b{font:600 1.45em/1.15 "Oswald","Noto Sans SC",sans-serif;color:var(--bone)}
+.themes{display:flex;gap:.45em;align-items:center;margin-top:.4em}
+.themes::before{content:'配色';color:var(--mute);font-size:.8em;margin-right:.1em}
+.t-card .themes button,.themes button{width:1.5em;height:1.5em;min-height:0;padding:0;border-radius:50%;background:var(--c);border:2px solid transparent;position:relative}
+.themes button[aria-pressed=true]{border-color:var(--bone);box-shadow:0 0 0 2px #000}
+.themes button[aria-disabled=true]{filter:grayscale(.85) brightness(.45)}
+.themes button[aria-disabled=true]::after{content:'锁';position:absolute;inset:0;display:grid;place-items:center;font-size:.6em;color:var(--bone)}
+.t-watchhint{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);margin:0;padding:.45em 1.2em;background:rgba(13,10,9,.8);border:1px solid var(--line);border-radius:99em;font-size:.9em;opacity:0;pointer-events:none;white-space:nowrap}
+#PG_TITLE.watch>:not(.t-watchhint):not(.t-crack){opacity:0;pointer-events:none}
+#PG_TITLE.watch::before{opacity:.15}
+#PG_TITLE.watch .t-watchhint{opacity:1}
+#PG_TITLE.flash::after{content:'天枢 · 断';position:absolute;inset:0;display:grid;place-items:center;font:400 13cqw/1 "Ma Shan Zheng",serif;color:var(--acc);text-shadow:0 0 .2em #000;background:radial-gradient(circle,rgba(232,67,43,.18),transparent 60%);pointer-events:none;animation:tFlash 1.6s ease-out forwards}
+@keyframes tFlash{0%{opacity:0;transform:scale(1.25)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
+@container (max-height:460px){
+  #tLogo{font-size:7cqw}
+  .t-left{top:3%;bottom:3%;gap:.3em}
+  .t-lore{min-height:0;font-size:.82em;-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;margin:.15em 0 .35em}
+  #PG_TITLE .sponsor small{display:none}
+  #PG_TITLE .sponsor{padding:.25em .6em;row-gap:0}
+  #PG_TITLE .t-shards button small{display:none}
+  .t-side{top:13%;bottom:7%;gap:.3em}
+  .t-card{padding:.35em .55em .4em;font-size:.8em}
+  .sp-i q{display:none}
+  .t-spot canvas{height:6.6em;width:5.4em}.t-spot{grid-template-columns:5.4em minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.t-crack path,.t-crack .ck path,.t-crack .ck circle,#PG_TITLE .t-shards .tag{animation:none;stroke-dashoffset:0}}
+/* 世界观 */
+.wpanel{width:min(96%,84em)}
+.wintro p{max-width:58em}
+.wfac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em;margin:.8em 0}
+.wfac div{border:1px solid var(--line);border-top:.2em solid var(--fc);padding:.55em .8em;background:rgba(239,233,223,.03)}
+.wfac b{font:400 1.5em/1.1 "Ma Shan Zheng",serif;color:var(--fc)}
+.wfac small{display:block;color:var(--mute);font-size:.8em;margin:.1em 0 .3em}
+.welems{display:flex;flex-wrap:wrap;gap:.4em;margin:.5em 0}
+.welems button{display:flex;align-items:center;gap:.35em;background:rgba(239,233,223,.04);border:1px solid var(--line);border-radius:99em;padding:.2em .8em .2em .3em;min-height:2.2em}
+.welems button:hover{border-color:var(--bone)}
+.welems i{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--c);color:#fff;font:400 1em/1 "Ma Shan Zheng",serif;font-style:normal}
+.wchars{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:1.2em}
+.wroster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35em;align-content:start}
+.wdos{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:.3em 1em;align-items:start}
+.wdos canvas{width:8.5em;height:11em;display:block;grid-row:span 2}
+.wdos h3{margin:0;font:400 2.4em/1 "Ma Shan Zheng",serif;color:var(--cc)}
+.wdos h3 small{font:500 .36em "Noto Sans SC",sans-serif;color:var(--mute);margin-left:.6em}
+.wdos dl{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:.25em .7em;margin:.4em 0;font-size:.92em}
+.wdos dt{color:var(--mute)}.wdos dd{margin:0;color:#e2d9ce}
+.wdos q{display:block;font:400 1.35em/1.3 "Ma Shan Zheng",serif;color:var(--bone);quotes:'「' '」';margin:.2em 0 .4em}
+.wmap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1.1em;align-items:start}
+.wmap svg{width:100%;height:auto;display:block;background:radial-gradient(ellipse at 50% 45%,#2a221d,#14100e 75%);border:1px solid var(--line)}
+.wmap .pl{cursor:pointer}
+.wmap .pl circle{fill:#14100e;stroke:var(--bone);stroke-width:3;transition:r .15s}
+.wmap .pl text{fill:var(--bone);font:400 30px "Ma Shan Zheng",serif;paint-order:stroke;stroke:#14100e;stroke-width:6px}
+.wmap .pl:hover circle,.wmap .pl.on circle{fill:var(--acc);r:16}
+.wmap .pl.done circle{stroke:var(--acc)}
+.wmap .route{fill:none;stroke:rgba(239,233,223,.32);stroke-width:5;stroke-dasharray:14 9;stroke-linecap:round}
+.wmap .route.on{stroke:var(--acc)}
+.wmap .river{fill:none;stroke:rgba(127,208,238,.35);stroke-width:9;stroke-linecap:round}
+.wmap .mt{fill:none;stroke:rgba(239,233,223,.22);stroke-width:3;stroke-linejoin:round}
+.wmap .lbl{fill:var(--mute);font:500 17px "Noto Sans SC",sans-serif}
+.wplace canvas{width:100%;aspect-ratio:16/9;height:auto;display:block;margin-bottom:.4em;border:1px solid var(--line)}
+.wplace h3{margin:.1em 0 .2em;color:var(--bone);font:400 1.8em/1.1 "Ma Shan Zheng",serif}
+.wplace .lk{color:var(--acc);font-weight:700;font-size:.88em}
+.wtime{display:grid;gap:.35em;position:relative;padding-left:1.4em}
+.wtime::before{content:'';position:absolute;left:.45em;top:.5em;bottom:.5em;width:2px;background:var(--line)}
+.wtime button{position:relative;display:block;width:100%;text-align:left;background:rgba(239,233,223,.03);border:1px solid var(--line);padding:.45em .8em;border-radius:.2em}
+.wtime button::before{content:'';position:absolute;left:-1.25em;top:.85em;width:.7em;height:.7em;border-radius:50%;background:var(--ink);border:2px solid var(--acc)}
+.wtime button[aria-expanded=true]{border-color:var(--acc)}
+.wtime b{color:var(--acc);margin-right:.7em;font-weight:700}
+.wtime p{margin:.35em 0 0;font-size:.92em}
+.wfrag{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:.6em}
+.wfrag div{border:1px solid var(--line);padding:.6em .8em;background:rgba(239,233,223,.03);min-height:6em}
+.wfrag div.lock{opacity:.5;border-style:dashed}
+.wfrag b{font:400 1.35em/1.2 "Ma Shan Zheng",serif;color:var(--acc)}
+.wfrag small{display:block;color:var(--mute);font-size:.78em}
+/* 裂链之夜 */
+.epanel{width:min(96%,84em)}
+.evintro{max-width:60em;color:#d9d1c6}
+.evbar{position:relative;height:1.5em;margin:.6em 0 .9em;background:rgba(239,233,223,.06);border:1px solid var(--line)}
+.evfill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 55%,transparent),var(--acc))}
+.evbar i{position:absolute;top:-.25em;bottom:-.25em;width:2px;background:var(--mute)}
+.evbar i.on{background:var(--bone)}
+.evbar span{position:absolute;right:.6em;top:0;font:600 .85em/1.75 "Oswald","Noto Sans SC",sans-serif}
+.evgrid{display:grid;grid-template-columns:minmax(0,13.5em) minmax(0,1fr);gap:1.1em}
+.evpath{display:grid;gap:.25em;position:relative}
+.evn{display:grid;grid-template-columns:2.1em minmax(0,1fr) auto;align-items:center;gap:.5em;text-align:left;background:rgba(239,233,223,.03);border:1px solid var(--line);padding:.3em .6em .3em .35em;min-height:2.7em;border-radius:.2em}
+.evn b{display:grid;place-items:center;width:2.1em;height:2.1em;border-radius:50%;border:2px solid var(--mute);font:400 1.15em/1 "Ma Shan Zheng",serif}
+.evn em{font-style:normal;color:var(--acc);letter-spacing:.05em;font-size:.9em}
+.evn.clear b{border-color:var(--acc);background:var(--acc);color:#fff}
+.evn.next b{border-color:var(--acc);animation:tTag 1.6s infinite}
+.evn[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.evn[aria-disabled=true]{opacity:.45}
+.evdet{border:1px solid var(--line);padding:.7em .9em;background:rgba(239,233,223,.025)}
+.evdet header{display:flex;justify-content:space-between;align-items:baseline;gap:.8em;flex-wrap:wrap}
+.evdet h3{margin:0;font:400 1.9em/1.1 "Ma Shan Zheng",serif;color:var(--bone)}
+.evdet header span{color:var(--mute);font-size:.88em}
+.evvs{display:grid;grid-template-columns:7em minmax(0,1fr);gap:.9em;margin:.5em 0}
+.evvs canvas{width:7em;height:9em;display:block}
+.story{font-size:1em;color:#e7ddd2;border-left:.2em solid var(--acc);padding-left:.7em;margin:.1em 0 .5em}
+.goals{list-style:none;margin:.2em 0;padding:0;display:grid;gap:.2em}
+.goals li{display:flex;align-items:center;gap:.5em;font-size:.95em;color:var(--mute)}
+.goals li::before{content:'☆';color:var(--mute);font-size:1.1em}
+.goals li.ok{color:var(--bone)}.goals li.ok::before{content:'★';color:var(--acc)}
+.goals em{font-style:normal;font-size:.75em;background:var(--acc);color:#fff;padding:0 .5em;border-radius:99em}
+.evpick{display:flex;flex-wrap:wrap;gap:.3em;align-items:center;margin:.5em 0 0}
+.evpick span{color:var(--mute);font-size:.85em;margin-right:.3em}
+.evlow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.1em;margin-top:1em}
+.evlow>div{border:1px solid var(--line);padding:.6em .85em;background:rgba(239,233,223,.025)}
+.evlow h3{margin:0 0 .3em}
+.evrew{display:grid;gap:.3em}
+.evrew .row{display:flex;align-items:center;gap:.6em}
+.evrew .row i{width:1.3em;height:1.3em;border-radius:50%;background:var(--c);flex:none}
+.evrew .row span{flex:1}.evrew .row small{color:var(--mute)}
+.evres{border:1px solid var(--acc);padding:.5em .8em;margin:.7em 0 .2em;background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.evres h3{margin:0 0 .2em}
+.evres p{margin:.25em 0 0;font-size:.92em}
+@media (max-width:700px){.wchars,.wmap,.evgrid,.evlow,.wfac{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -269,23 +461,35 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 <canvas id="cv"></canvas>
 
 <section class="page on" id="PG_TITLE">
-  <div class="band">
-    <svg class="chainart" viewBox="0 0 260 110" aria-hidden="true"><g fill="none" stroke="#141110" stroke-width="11" stroke-linecap="round"><rect x="10" y="30" width="96" height="50" rx="25"/><path d="M84 55h46"/><path d="M150 32h38a25 25 0 0 1 0 50h-38"/><path d="M136 38l-10-14M132 74l-12 12M222 30l16-16M228 86l18 10"/></g></svg>
-    <h1>断链</h1>
-    <div class="sub">1V1 无限连段格斗</div>
-    <p class="rule">攻方可以一直连下去，伤害按阶段阈值“掉落”结算；守方攒满破链能量，就能把连段斩断。</p>
+  <svg class="t-crack" id="tCrack" viewBox="0 0 1280 720" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="t-left">
+    <nav class="menu t-shards" aria-label="模式" id="tShards">
+      <button data-mode="cpu" class="sh-main">对战电脑<small>1P 对 CPU · 选角色、道具、外援</small></button>
+      <button data-go="PG_EVENT" class="sh-ev">裂链之夜<small id="tEvSub">活动 · 天枢七链</small><i class="tag">活动</i></button>
+      <button data-go="PG_ONLINE">联机对战<b class="badge" id="frBadge" hidden></b><small>在线对战 · 好友切磋</small></button>
+      <button data-mode="pvp">双人对战<small>同一键盘 1P 对 2P</small></button>
+      <button data-mode="train">训练模式<small>木桩练连段与拆招</small></button>
+      <button data-go="PG_WORLD">世界观<small>缚州 · 七相 · 编年</small></button>
+      <button data-go="PG_MOVES">招式与系统<small>规则 · 招式表 · 按键</small></button>
+      <button data-go="PG_SHOP">商城<small>立绘 · 称号</small></button>
+      <button data-go="PG_SETTINGS">设置<small>画面 · 声音 · 操作</small></button>
+      <button id="tWatch" type="button">观战<small>隐藏界面看电脑对打</small></button>
+    </nav>
+    <div class="t-logo">
+      <svg class="t-chain" id="tChain" viewBox="0 0 700 80" role="group" aria-label="天枢七链：点一节把它打断"></svg>
+      <h1 id="tLogo" aria-label="断链"><span class="gl"><i>断</i><i aria-hidden="true">断</i></span><span class="gl"><i>链</i><i aria-hidden="true">链</i></span></h1>
+      <div class="sub">1V1 无限连段格斗 <span>· 天枢裂变</span></div>
+      <p class="t-lore" id="tLore" title="点一下换一句"></p>
+    </div>
     <div class="sponsor" id="sponsor"><b>赞助作者</b><button id="btnVx" type="button">复制</button><span class="vx"><i>微信</i>VX18530993088</span><small>喜欢这个游戏，欢迎请作者喝杯茶，支持后续更新</small></div>
   </div>
-  <nav class="menu">
-    <button data-mode="cpu">对战电脑<small>1P 对 CPU</small></button>
-    <button data-go="PG_ONLINE">联机对战<b class="badge" id="frBadge" hidden></b><small>在线对战 · 好友切磋</small></button>
-    <button data-mode="pvp">双人对战<small>同一键盘 1P 对 2P</small></button>
-    <button data-mode="train">训练模式<small>对木桩练连段与破链时机</small></button>
-    <button data-go="PG_MOVES">招式与系统</button>
-    <button data-go="PG_SHOP">商城<small>立绘 · 称号</small></button>
-    <button data-go="PG_SETTINGS">设置</button>
-  </nav>
-  <div class="ver">v3.8 · 背景为电脑自动对战演示</div>
+  <aside class="t-side" aria-label="角色 · 今日试炼 · 战绩">
+    <div class="t-card t-spot" id="tSpot"></div>
+    <div class="t-card t-daily" id="tDaily"></div>
+    <div class="t-card t-rec" id="tRec"></div>
+  </aside>
+  <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
+  <div class="ver">v3.9 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://lianyingxue37-coder.github.io/yingxuelian/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -314,6 +518,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
   <div class="tablewrap"><table id="resTable"></table></div>
   <div class="best" id="resBest"></div>
   <p class="hint" id="resVerify" role="status" hidden></p>
+  <div id="resEvent"></div>
   <div id="resAch"></div>
   <div class="actions"><button class="btn" id="btnToTitle">返回标题</button><button class="btn" id="btnReselect">重选角色</button><button class="btn primary" id="btnRematch">再战</button></div>
 </div></section>
@@ -358,6 +563,19 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
   <p id="cxNote"></p>
   <div class="tablewrap"><table id="cxTable"></table></div>
   <div class="actions"><button class="btn" data-back>返回</button></div>
+</div></section>
+
+<section class="page" id="PG_WORLD"><div class="panel wpanel">
+  <h2>世界观 <small>缚州 · 天枢链 · 七相</small></h2>
+  <div class="tabs" id="wTabs" role="tablist"></div>
+  <div id="wBody"></div>
+  <div class="actions"><button class="btn" data-go="PG_EVENT">裂链之夜</button><button class="btn" data-go="PG_TITLE">返回</button></div>
+</div></section>
+
+<section class="page" id="PG_EVENT"><div class="panel epanel">
+  <h2>裂链之夜 <small>活动 · 天枢七链</small></h2>
+  <div id="evBody"></div>
+  <div class="actions"><button class="btn" data-go="PG_WORLD">世界观</button><button class="btn" data-go="PG_TITLE">返回</button></div>
 </div></section>
 
 <section class="page" id="PG_SETTINGS"><div class="panel settings-panel">
@@ -989,7 +1207,9 @@ function drawIc(c, id, x, y, size, badge = true, grey = false) {
 for (const id of Object.keys(ICONS)) { icCanvas(id); icCanvas(id, true, true); }
 
 const PAGES = [
-  { id: 'PG_TITLE', name: '标题 / 模式选择', desc: '对战电脑、双人对战、训练模式与各子页面入口；左栏底部是赞助作者；背景是电脑自动对战演示' },
+  { id: 'PG_TITLE', name: '标题 / 模式选择', desc: '碎片式模式按钮、可打断的天枢七链、角色展台、今日试炼、战绩与配色；左上是赞助作者；背景是电脑自动对战演示，可隐藏界面观战' },
+  { id: 'PG_WORLD', name: '世界观', desc: '缚州与天枢链：概述与势力、七相人物档案、地图（可直接在该场景开战）、编年、残卷' },
+  { id: 'PG_EVENT', name: '裂链之夜（活动）', desc: '天枢七链：七场剧情人机战，每场三个目标（★），通关解锁残卷；每日试炼；链印解锁标题页配色。进度存在本机' },
   { id: 'PG_SELECT', name: '备战（角色 / 道具 / 外援 / 场景）', desc: '双方各选角色、携带道具与外援，再选场景；训练模式下选择木桩行为' },
   { id: 'PG_BATTLE', name: '对战', desc: '画布绘制战斗与 HUD；触屏设备显示虚拟按键' },
   { id: 'PG_PAUSE', name: '暂停', desc: 'Esc / P 打开' },
@@ -1851,7 +2071,8 @@ function updateFX() {
 function startMatch(o) {
   G.spar = false; G.lastOpts = o; G.mode = o.mode; G.demo = false; G.rng = mulberry32(o.seed ?? ((Math.random() * 2 ** 31) | 0)); G.running = true; G.paused = false; G.stage = o.stage; G.dummy = o.dummy || 'stand';
   G.f = [new Fighter(0, CHAR[o.p1], false, o.g1 || 'GR_NONE', o.a1 || 'AS_ARCHER'), new Fighter(1, CHAR[o.p2], o.p1 === o.p2, o.g2 || 'GR_NONE', o.a2 || 'AS_HOUND')];
-  G.ai = [new AI(CFG.AI_LEVEL), new AI(o.mode === 'train' ? 1 : CFG.AI_LEVEL)];
+  G.aiLv = o.ai ?? CFG.AI_LEVEL;   // 活动关卡自带难度；其它模式照旧
+  G.ai = [new AI(G.aiLv), new AI(o.mode === 'train' ? 1 : G.aiLv)];
   G.round = 1; G.roundsToWin = o.roundsToWin ?? CFG.ROUNDS_TO_WIN;
   G.log = []; G.lastMove = null; startRound(); go('PG_BATTLE'); SFX.init();
 }
@@ -1866,8 +2087,8 @@ function startRound() {
   for (const f of G.f) f.reset();
   Object.assign(G, { tug: 0, timer: CFG.ROUND_TIME * 60, rs: 'RS_INTRO', rsT: 0, parts: [], pops: [], ents: [], hitstop: 0, slow: 0, winner: null, banner: null, koFx: null, dim: null, cutin: null, cine: null });
   G.cam.x = CFG.STAGE_W / 2;
-  if (G.demo) { G.f[0].x = CFG.STAGE_W / 2 + 120; G.f[1].x = CFG.STAGE_W / 2 + 420; G.rsT = 80; return; }
-  banner(`第 ${G.round} 回合`, G.mode === 'train' ? '训练模式 · 不会被击倒' : '', BONE, 60); SFX.play('round'); emit('EV_ROUND_START', { text: `R${G.round}` });
+  if (G.demo) { G.f[0].x = CFG.STAGE_W / 2 - 20; G.f[1].x = CFG.STAGE_W / 2 + 200; G.rsT = 80; return; }   // v3.9：演示打在标题页中间的空当里
+  banner(`第 ${G.round} 回合`, G.mode === 'train' ? '训练模式 · 不会被击倒' : (G.lastOpts && G.lastOpts.evName) || '', BONE, 60); SFX.play('round'); emit('EV_ROUND_START', { text: `R${G.round}` });
 }
 function roundOver() {
   const [A, B] = G.f;
@@ -1890,7 +2111,8 @@ function endMatch() {
   else $('#resVerify').hidden = true;
   if (onl) { lsStop(); $('#resTitle').textContent = w ? (w.idx === LS.me ? '胜利' : '败北') : '平局'; }
   showResultAchievements(rec?.fresh || []);
-  $('#btnReselect').hidden = onl; $('#btnToTitle').textContent = onl ? '离开房间' : '返回标题'; $('#btnRematch').textContent = onl ? '再来一局' : '再战';
+  const ev = evAfterMatch(w);   // 不是活动对战时只清空活动结算区，返回 false
+  $('#btnReselect').hidden = onl || ev; $('#btnToTitle').textContent = onl ? '离开房间' : ev ? '返回活动' : '返回标题'; $('#btnRematch').textContent = onl ? '再来一局' : '再战';
   go('PG_RESULT');
 }
 function showResultAchievements(fresh, append = false) {
@@ -1954,7 +2176,7 @@ function clampAll() {
     const s = Math.sign(B.x - A.x) || 1, oa = Math.max(0, -(A.x - (A.px ?? A.x)) * s), ob = Math.max(0, (B.x - (B.px ?? B.x)) * s), t = oa + ob;
     A.x += s * sep * (t > 0 ? oa / t : .5); B.x -= s * sep * (t > 0 ? ob / t : .5);
   }
-  const wl = G.demo ? CFG.STAGE_W / 2 : CFG.WALL_L, wr = G.demo ? CFG.STAGE_W / 2 + W / 2 - 70 : CFG.WALL_R;
+  const wl = G.demo ? CFG.STAGE_W / 2 - 110 : CFG.WALL_L, wr = G.demo ? CFG.STAGE_W / 2 + 230 : CFG.WALL_R;
   for (const f of G.f) f.x = clamp(f.x, wl, wr);
 }
 
@@ -4458,7 +4680,7 @@ function go(id) {
   G.page = id;
   nextPaint = 0;
   $$('.page').forEach(p => p.classList.toggle('on', p.id === id));
-  ({ PG_SELECT: buildSelect, PG_MOVES: buildMoves, PG_CODEX: buildCodex, PG_SETTINGS: buildSettings, PG_ACCOUNT: buildAccount, PG_ONLINE: buildOnline, PG_RANK: buildRank, PG_SHOP: buildShop })[id]?.();
+  ({ PG_TITLE: buildTitle, PG_WORLD: buildWorld, PG_EVENT: buildEvent, PG_SELECT: buildSelect, PG_MOVES: buildMoves, PG_CODEX: buildCodex, PG_SETTINGS: buildSettings, PG_ACCOUNT: buildAccount, PG_ONLINE: buildOnline, PG_RANK: buildRank, PG_SHOP: buildShop })[id]?.();
   Input.clear();
   $('#wrap').classList.toggle('battle', id === 'PG_BATTLE' && TOUCH);
   if (id === 'PG_BATTLE') requestAnimationFrame(() => { try { stickReset(); calcLift(); } catch (e) {} });
@@ -4650,8 +4872,8 @@ $('#btnVx').onclick = () => {
 };
 $('#btnResume').onclick = () => resume();
 $('#btnRestart').onclick = () => startMatch(G.lastOpts);
-$('#btnQuit').onclick = () => { G.running = false; startDemo(); go('PG_TITLE'); };
-$('#btnToTitle').onclick = () => { if (G.mode === 'online') { roomLeave(); startDemo(); go('PG_ONLINE'); return; } startDemo(); go('PG_TITLE'); };
+$('#btnQuit').onclick = () => { G.running = false; startDemo(); go(G.lastOpts?.ev ? 'PG_EVENT' : 'PG_TITLE'); };
+$('#btnToTitle').onclick = () => { if (G.mode === 'online') { roomLeave(); startDemo(); go('PG_ONLINE'); return; } startDemo(); go(G.lastOpts?.ev ? 'PG_EVENT' : 'PG_TITLE'); };
 $('#btnReselect').onclick = () => { startDemo(); go('PG_SELECT'); };
 $('#btnRematch').onclick = () => { if (G.mode === 'online') { if (ROOM.ch) roomPresence(); if (!ROOM.peer) { toast('对手已经离开房间'); return; } ROOM.launch = null; roomSend('again'); startDemo(); G.mode = 'online'; go('PG_SELECT'); return; } startMatch(G.lastOpts); };
 $('#tPause').onclick = () => pause(true);
@@ -4694,6 +4916,7 @@ addEventListener('keydown', e => {
     if (!e.repeat) Input.taps.add(e.code); Input.held.add(e.code); return;
   }
   if (G.page === 'PG_PAUSE' && (e.code === 'Escape' || e.code === 'KeyP')) { e.preventDefault(); resume(); return; }
+  if (G.page === 'PG_TITLE' && $('#PG_TITLE').classList.contains('watch')) { e.preventDefault(); titleWatch(false); return; }
   if (e.target.tagName === 'SELECT' && /Arrow(Up|Down)/.test(e.code)) return;
   const page = $('#' + G.page); if (!page) return;
   const items = [...page.querySelectorAll('button,select')].filter(el => el.offsetParent !== null);
@@ -5002,13 +5225,13 @@ function recMatch() {
     s.maxHits = Math.max(s.maxHits, st.maxHits || 0); s.maxLv = Math.max(s.maxLv, st.maxLv || 0);
   }
   for (const k of ['fins', 'breaks', 'parries', 'burns', 'sides', 'throws', 'perfects']) s[k] += st[k] || 0;
-  if (G.mode === 'cpu' && res === 'win' && CFG.AI_LEVEL >= 2) s.cpu2++;
+  if (G.mode === 'cpu' && res === 'win' && (G.aiLv ?? CFG.AI_LEVEL) >= 2) s.cpu2++;
   const fresh = achCheck(online); recSave();
   if (G.mode === 'cpu' && ACC.state === 'in') {
     const uid = ACC.user.id;
     backendCall('record_cpu_match', {
       p_my_char: me.ch.id, p_opp_char: op.ch.id, p_result: res, p_rounds: `${me.wins}:${op.wins}`,
-      p_hits: st.maxHits || 0, p_level: st.maxLv || 0, p_stage: G.stage, p_ai: AI_LEVELS[CFG.AI_LEVEL].name
+      p_hits: st.maxHits || 0, p_level: st.maxLv || 0, p_stage: G.stage, p_ai: AI_LEVELS[G.aiLv ?? CFG.AI_LEVEL].name
     }).then(() => { if (ACC.user?.id === uid) { ACC.recent = null; accUI(); } }).catch(() => {});
   }
   return { res, fresh };
@@ -5186,6 +5409,7 @@ function accUI() {
   if (G.page === 'PG_ACCOUNT') buildAccount();
   if (G.page === 'PG_SETTINGS' && settingsTab === 'account') refreshSettingsAccount();
   if (G.page === 'PG_ONLINE') buildOnline();
+  if (G.page === 'PG_TITLE') titleRec();   // 换账户后标题页战绩跟着换
 }
 function buildAccount() {
   const B = $('#accBody'), sub = $('#accSub'); if (!B) return;
@@ -6352,8 +6576,397 @@ document.addEventListener('keydown', e => {
 });
 function netLeaveAll() { roomLeave(true); lobbyLeave(); hideInvite(); NET.fr = { rows: [], prof: {}, loaded: false, busy: false }; frBadge(); }
 
+/* ============================================================
+   世界观 · 裂链之夜（活动）· 标题页（v3.9）
+   全部是界面：不进 simStep、不改对战规则，联机协议不变。
+   活动对战就是普通的人机对战（G.mode = 'cpu'），开局参数多带 ev / evName / ai（难度）/ day；战绩、成就照常记。
+   活动进度、每日试炼和标题页配色存在本机（EVT_KEY），不上传。
+   ============================================================ */
+const WORLD = {
+  intro: [
+    '三百年前，缚州还没有名字。七相之力在大地上横冲直撞：火焚城、水漫野、山移位、影吞人、音乱心、霜封江、雷劈天。',
+    '镇链司以九座熔炉铸出一条贯穿南北的铁链——「天枢」，把七相分别锁进七道链锁。有了链，才有了缚州，也有了规矩。',
+    '规矩很简单：武人交手，每一击都在两人之间结下一环。连段就是链，挣开它、拆掉它就是断链；两边推来推去的那股劲叫「势」，推到尽头就是「终焉」。缚州人管这叫「链斗」，用它定胜负、了恩怨。',
+    '三个月前的一个黄昏，断桥上的铁链无声地断开。七相之力从断口漏出来，落到了七个人身上——天枢开始松动了。',
+  ],
+  factions: [
+    { name: '镇链司', mark: '朱印铁环', c: '#e8432b', desc: '铸链、守链的官署。相信链断则天下乱，七道链锁各有世代看守。' },
+    { name: '断链盟', mark: '断开的环', c: '#8399de', desc: '藏在竹海里的结社。认为天枢锁住的不只是七相，也锁住了人，要把链彻底斩断。' },
+    { name: '散人', mark: '无印', c: '#c9b48e', desc: '不站队的江湖人。各有各的理由出手，也各有各的理由收手。' },
+  ],
+  chars: {
+    CH_JIN: { side: '镇链司（出走）', from: '在镇链司的熔炉边长大的铸链学徒。断桥断链那晚，炉火顺着断口钻进了烬的拳头。', why: '查清天枢为何松动：把断口重新焊上，或者亲手把它打断。', quote: '铸链的人，最知道链会从哪里断。', ties: '与岳同出镇链司；把影当成断桥一案的头号嫌疑人。' },
+    CH_LAN: { side: '散人', from: '断桥下游渡船人家的孩子。水相落下时，澜正撑船在江心。', why: '跟着水走：哪里的链松了、哪里决堤，就往哪里去。', quote: '水不跟链讲道理。', ties: '常在寒江上和霜交手，谁也不服谁。' },
+    CH_YUE: { side: '镇链司', from: '世代看守荒原第六道链锁的守链人。土相落下后，脚下的山都肯听岳的话。', why: '只要第六道链锁还在，就没人能从荒原过去。', quote: '链在，人在。', ties: '烬的师兄；和雷在荒原的断墙上立过一纸旧约。' },
+    CH_YING: { side: '断链盟', from: '断链盟的刺客，专在夜里对付链锁的看守。影相落下时，影正藏在竹海的影子里——从此影子就是影。', why: '斩断天枢。在影看来，镇链司守的不是天下，是一座笼子。', quote: '你们守的不是天下，是笼子。', ties: '烬追查断桥一案的头号嫌疑人；第二道链锁上留着影的指印。' },
+    CH_LING: { side: '散人（镇铃观）', from: '雨庭镇铃观的行者，摇铃安抚断链后失控的人。音相让铃声能直接震进对手的筋骨。', why: '让每一道松开的链锁安静下来——不管它该不该断。', quote: '听，链在哭。', ties: '唯一能让七相暂时平息的人，镇链司和断链盟都想把铃拉过去。' },
+    CH_SHUANG: { side: '断链盟（存疑）', from: '雪寺下寒江边的刀客。冰相落下那夜，整条寒江一夜封冻。', why: '替断链盟出刀，却从不说为了什么。每晚都会去雪寺后的冰瀑一趟。', quote: '刀比链快。', ties: '和澜在江上相争多年；在雪寺守着一个谁也不知道的秘密。' },
+    CH_LEI: { side: '散人', from: '灯市里卖艺的武者。雷相落下时，雷正站在全城最高的灯楼顶上。', why: '喜欢热闹，也喜欢把热闹打散。七道链锁同时发烫，这么大的热闹没理由不凑。', quote: '打雷之前，总要先静一静。', ties: '和岳有荒原旧约：谁先输，谁就替对方守一年链。' },
+  },
+  places: [
+    { id: 'STG_06', x: 800, y: 92, lock: '第六道链锁', text: '天枢北端的古道。断墙下埋着第六道链锁，由镇链司世代看守，墙上还刻着岳和雷的旧约。' },
+    { id: 'STG_04', x: 250, y: 112, lock: '第四道链锁', text: '寒江尽头的山寺。第四道链锁冻在寺后的冰瀑里，寺里的灯整夜不灭。' },
+    { id: 'STG_05', x: 730, y: 262, lock: '第五道链锁', text: '缚州最热闹的长街。第五道链锁藏在最高的灯楼顶上，上元夜的烟花一响，它也跟着震。' },
+    { id: 'STG_02', x: 470, y: 300, lock: '第三道链锁', text: '镇铃观所在的庭院，雨从来没停过。第三道链锁挂在观前的铜铃里。' },
+    { id: 'STG_03', x: 210, y: 330, lock: '第二道链锁', text: '断链盟藏身的竹林，晨雾不散，竹叶落地无声。第二道链锁埋在最老的那棵竹子的根下。' },
+    { id: 'STG_01', x: 500, y: 455, lock: '第一道链锁 · 天枢南锚', text: '天枢南端的锚点，缚州的第一道链锁。三个月前的黄昏，桥上的铁链断成两截，没人看见是谁动的手。' },
+  ],
+  time: [
+    { t: '缚州之前', h: '七相乱世', d: '火焚城、水漫野、山移位、影吞人、音乱心、霜封江、雷劈天。没有规矩，只有灾。' },
+    { t: '天枢元年', h: '九炉铸链', d: '镇链司在断桥与荒原之间立起九座熔炉，铸出天枢链，把七相分别锁进七道链锁。缚州由此得名。' },
+    { t: '天枢八十年', h: '链斗成规', d: '镇链司定下链斗的规矩：连段为链、拆招为断、势尽为终焉。从此私斗也有了章法，胜负当场分明。' },
+    { t: '天枢二百一十年', h: '断链盟起', d: '一伙人在竹海立誓「链本无主」，第一次刺杀链锁看守。镇链司剿了三十年，竹海里的人反倒越来越多。' },
+    { t: '天枢二百九十九年 · 秋', h: '断桥断链', d: '黄昏时分，断桥上的铁链无声断开。七相之力外泄，落到烬、澜、岳、影、铃、霜、雷七人身上。' },
+    { t: '天枢三百年 · 现在', h: '裂链之夜', d: '七道链锁一夜之间同时发烫。有人说天枢要断了，也有人说它在等一个能把链斗打到底的人。' },
+  ],
+  frags: [
+    { name: '断桥断口', text: '断口平整得像被刀切过——不是锈断的。可整个缚州，能一刀斩开天枢的，只有七相之力。' },
+    { name: '竹根下的锁', text: '第二道链锁被人挖出来过，又原样埋了回去。锁上留着影的指印，还有另一个人的。' },
+    { name: '铃中之声', text: '铃说，每道链锁里都锁着一个声音。断桥那道链断开时，所有人都听见了一句话，却没有人记得是什么。' },
+    { name: '冰瀑里的灯', text: '雪寺的灯整夜不灭，是因为冰瀑后面住着人。霜每晚去送一次饭，从不让任何人跟着。' },
+    { name: '灯楼的雷', text: '灯市的烟花不是为了上元——是镇链司用来盖住第五道链锁的震动。雷早就知道，只是觉得热闹挺好。' },
+    { name: '荒原旧约', text: '断墙上刻着岳和雷的旧约：「谁先输，谁守链一年」。下面还有一行更旧的字：「链本无主」。' },
+    { name: '天枢', text: '第七道链锁不锁七相，它锁着铸链的人——镇链司的第一代司主，至今还在链里。断链，就是放司主出来。' },
+  ],
+};
+const ZY = DROP_LEVELS[DROP_LEVELS.length - 1];
+const LORE_LINES = [
+  '连段就是链，拆掉它就是断链。——缚州俗语',
+  '天枢锁住七相三百年。三个月前，断桥上的铁链无声断开。',
+  `把势推到对方尽头就是「${ZY.name}」：伤害 ×${ZY.dmgMul}，奥义 ×${ZY.fin}。`,
+  '新活动「裂链之夜」：沿着天枢走完七道链锁，看看链的尽头锁着什么。',
+  '点一节上面的铁链试试——每一节都锁着一相。七节全断，天枢会显形。',
+  '每天一场「今日试炼」，完成得 2 枚链印；链印能解锁标题页配色。',
+  '「链在，人在。」——岳',
+  '「水不跟链讲道理。」——澜',
+  '点一下画面空处，镜面会裂开；点「观战」可以只看电脑对打。',
+];
+/* 活动：七场剧情战，每场三个目标（goals：[种类, 参数]），目标可以分几场达成；赢下一场即通关（解锁下一链和一页残卷） */
+const GOALS = {
+  win: { t: () => '获胜', ok: r => r.win },
+  hits: { t: n => `单次连段 ≥ ${n} 连`, ok: (r, n) => (r.st.maxHits || 0) >= n },
+  lv: { t: n => `连段推到「${DROP_LEVELS[n].name}」`, ok: (r, n) => (r.st.maxLv || 0) >= n },
+  chai: { t: n => `拆招成功 ${n} 次`, ok: (r, n) => (r.st.breaks || 0) >= n },
+  evade: { t: n => `闪避 ${n} 次`, ok: (r, n) => (r.st.parries || 0) >= n },
+  fin: { t: n => `奥义命中 ${n} 次`, ok: (r, n) => (r.st.fins || 0) >= n },
+  burn: { t: n => `燃链 ${n} 次`, ok: (r, n) => (r.st.burns || 0) >= n },
+  throw: { t: n => `投技命中 ${n} 次`, ok: (r, n) => (r.st.throws || 0) >= n },
+  noAssist: { t: () => '不呼叫外援取胜', ok: r => r.win && !r.st.assists },
+  flawless: { t: () => '一回合不丢取胜', ok: r => r.win && r.opWins === 0 },
+  perfect: { t: () => '满血拿下一回合', ok: r => (r.st.perfects || 0) >= 1 },
+};
+const goalText = g => GOALS[g[0]].t(g[1]);
+const EVT_NODES = [
+  { id: 'EV1', name: '第一链 · 断桥', stage: 'STG_01', opp: 'CH_LAN', ai: 0, og: 'GR_NONE', oa: 'AS_ARCHER', goals: [['win'], ['hits', 6], ['evade', 1]], story: '澜把船停在断桥下：“桥下的水往上流了三天。想过桥，先赢我。”' },
+  { id: 'EV2', name: '第二链 · 竹海', stage: 'STG_03', opp: 'CH_YING', ai: 1, og: 'GR_FAN', oa: 'AS_HOUND', goals: [['win'], ['chai', 1], ['noAssist']], story: '竹叶落地无声，影已经在你身后：“镇链司的狗，还是断链盟的刀？”' },
+  { id: 'EV3', name: '第三链 · 雨庭', stage: 'STG_02', opp: 'CH_LING', ai: 1, og: 'GR_JADE', oa: 'AS_HEALER', goals: [['win'], ['lv', 2], ['fin', 1]], story: '观前的铜铃无风自鸣。铃睁开眼：“你身上的链太吵了，我替你静一静。”' },
+  { id: 'EV4', name: '第四链 · 雪寺', stage: 'STG_04', opp: 'CH_SHUANG', ai: 1, og: 'GR_GLASS', oa: 'AS_GUARD', goals: [['win'], ['evade', 3], ['flawless']], story: '冰瀑前，霜的刀没有出鞘：“再往前一步，这条江就封你一辈子。”' },
+  { id: 'EV5', name: '第五链 · 灯市', stage: 'STG_05', opp: 'CH_LEI', ai: 2, og: 'GR_TALISMAN', oa: 'AS_FALCON', goals: [['win'], ['hits', 10], ['burn', 1]], story: '灯楼顶上，雷蹲在第五道链锁旁边：“来得正好，今晚的烟花还差一声响。”' },
+  { id: 'EV6', name: '第六链 · 荒原', stage: 'STG_06', opp: 'CH_YUE', ai: 2, og: 'GR_BUCKLE', oa: 'AS_MONK', goals: [['win'], ['throw', 1], ['perfect']], story: '断墙下，岳把锤插进土里：“链在，人在。要过去，就从我身上过去。”' },
+  { id: 'EV7', name: '第七链 · 天枢', stage: 'STG_01', opp: 'CH_JIN', ai: 2, og: 'GR_MIRROR', oa: 'AS_ARCHER', goals: [['win'], ['lv', 4], ['fin', 2]], story: '六道链锁尽数松开，天枢在断桥上空显形。烬站在链下，拳头烧得通红：“这条链我铸过，也该由我来断。”' },
+];
+const DAILY_GOALS = [['hits', 8], ['chai', 1], ['evade', 2], ['fin', 1], ['lv', 3], ['burn', 1], ['noAssist'], ['throw', 1], ['flawless']];
+/* 链印：活动目标每个 1 枚、每日试炼每天 2 枚；只用来解锁标题页 / 世界观 / 活动页的强调色，不卖、不影响对战 */
+const THEMES = [
+  { id: 'zhu', name: '朱砂', need: 0, c: '#e8432b' },
+  { id: 'shuang', name: '寒霜', need: 4, c: '#2f86ad' },
+  { id: 'zhu2', name: '青竹', need: 8, c: '#2e8a5c' },
+  { id: 'lei', name: '惊雷', need: 12, c: '#7a45a8' },
+  { id: 'jin', name: '鎏金', need: 17, c: '#a8781c' },
+  { id: 'ying', name: '夜影', need: 24, c: '#3f5a8f' },
+];
+const EVT_KEY = 'duanlian.event.v1';
+const EVT = { nodes: {}, daily: { last: '', streak: 0, total: 0 }, theme: 'zhu', breaks: 0, sel: 0, pick: null };
+const evNode = i => Object.assign({ clear: false, goals: [false, false, false] }, EVT.nodes[EVT_NODES[i].id]);
+const evCleared = i => !!evNode(i).clear;
+const evOpen = i => i === 0 || evCleared(i - 1);
+const evStars = () => EVT_NODES.reduce((s, n, i) => s + evNode(i).goals.filter(Boolean).length, 0);
+const evSeals = () => evStars() + EVT.daily.total * 2;
+const evNext = () => EVT_NODES.findIndex((n, i) => !evCleared(i));
+function evtLoad() {
+  const o = storeRead(localStorage, EVT_KEY, {}) || {};
+  EVT.nodes = o.nodes && typeof o.nodes === 'object' ? o.nodes : {};
+  EVT.daily = Object.assign({ last: '', streak: 0, total: 0 }, o.daily);
+  EVT.theme = THEMES.some(t => t.id === o.theme) ? o.theme : 'zhu';
+  EVT.breaks = +o.breaks || 0;
+  const n = evNext(); EVT.sel = n < 0 ? EVT_NODES.length - 1 : n;
+}
+const evtSave = () => storeWrite(localStorage, EVT_KEY, { nodes: EVT.nodes, daily: EVT.daily, theme: EVT.theme, breaks: EVT.breaks });
+const dayStr = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const evToday = () => dayStr(new Date()), evYesterday = () => dayStr(new Date(Date.now() - 864e5));
+function dailyOf(day = evToday()) {   // 按日期算出当天的试炼：同一天所有人一样
+  let h = 2166136261; for (let i = 0; i < day.length; i++) { h ^= day.charCodeAt(i); h = Math.imul(h, 16777619); }
+  const r = mulberry32(h), at = a => a[Math.floor(r() * a.length)];
+  const p1 = at(CHARS).id; let opp = at(CHARS).id;
+  if (opp === p1) opp = CHARS[(CHARS.findIndex(c => c.id === p1) + 3) % CHARS.length].id;
+  return { id: 'DAILY', name: '今日试炼', day, p1, opp, stage: at(STAGES).id, ai: r() < .4 ? 2 : 1, og: at(GEAR).id, oa: at(ASSISTS).id, goals: [['win'], at(DAILY_GOALS)] };
+}
+const dailyDone = () => EVT.daily.last === evToday();
+const streakNow = () => [evToday(), evYesterday()].includes(EVT.daily.last) ? EVT.daily.streak : 0;
+function evStart(n, p1) {
+  const daily = n.id === 'DAILY';
+  if (!daily) { EVT.pick = p1; G.sel.p1 = p1; }
+  tryFullscreen();
+  startMatch({ mode: 'cpu', p1, p2: n.opp, g1: G.sel.g1, g2: n.og, a1: G.sel.a1, a2: n.oa, stage: n.stage, ai: n.ai,
+    ev: n.id, evName: daily ? `今日试炼 · ${goalText(n.goals[1])}` : n.name, day: n.day });
+}
+/* 一场活动对战打完：记目标、通关、每日试炼；结果写在结算页。返回 true 表示这是活动对战 */
+function evAfterMatch(w) {
+  const el = $('#resEvent'); el.replaceChildren();
+  const o = G.lastOpts; if (!o || !o.ev || G.mode !== 'cpu') return false;
+  const daily = o.ev === 'DAILY', idx = EVT_NODES.findIndex(n => n.id === o.ev), node = daily ? dailyOf(o.day) : EVT_NODES[idx];
+  if (!node) return false;
+  const me = G.f[0], op = G.f[1], r = { win: !!w && w === me, st: me.stats, opWins: op.wins };
+  const ok = node.goals.map(g => !!GOALS[g[0]].ok(r, g[1]));
+  const before = evSeals(), fresh = []; let frag = null, note = '';
+  if (daily) {
+    const D = EVT.daily;
+    if (!ok.every(Boolean)) note = '没有完成：要赢下这一场，同时达成目标。';
+    else if (o.day !== evToday()) note = '这是昨天的试炼，链印没有计入。';
+    else if (D.last === o.day) note = '今天的试炼已经完成过了，链印每天只计一次。';
+    else { D.streak = D.last === evYesterday() ? D.streak + 1 : 1; D.total++; D.last = o.day; note = `今日试炼完成，已连续 ${D.streak} 天。`; }
+  } else {
+    const s = EVT.nodes[node.id] = evNode(idx); s.goals = s.goals.slice();
+    ok.forEach((v, i) => { if (v && !s.goals[i]) { s.goals[i] = true; fresh.push(i); } });
+    if (r.win && !s.clear) { s.clear = true; frag = WORLD.frags[idx]; if (idx + 1 < EVT_NODES.length) EVT.sel = idx + 1; }
+    note = !r.win ? '没赢下来：达成的目标照样记下，赢一场才能前往下一道链锁。' : idx + 1 < EVT_NODES.length ? `下一站：${EVT_NODES[idx + 1].name}。` : '天枢七链，全部走完。';
+  }
+  evtSave();
+  const after = evSeals(), themes = THEMES.filter(t => before < t.need && after >= t.need);
+  el.innerHTML = `<div class="evres"><h3>裂链之夜 · ${daily ? '今日试炼' : node.name}</h3><ul class="goals">${node.goals.map((g, i) => `<li class="${ok[i] ? 'ok' : ''}">${goalText(g)}${fresh.includes(i) ? '<em>新</em>' : ''}</li>`).join('')}</ul>
+    <p>链印 ${before} → <b>${after}</b>　${note}</p>${frag ? `<p>解锁残卷「<b>${frag.name}</b>」：在「世界观 → 残卷」里查看。</p>` : ''}${themes.map(t => `<p>解锁标题页配色「<b style="color:${t.c}">${t.name}</b>」：在标题页右下角或活动页换上。</p>`).join('')}</div>`;
+  const news = [frag && `残卷「${frag.name}」`, ...themes.map(t => `配色「${t.name}」`)].filter(Boolean);
+  if (news.length) setTimeout(() => toast('解锁 ' + news.join('、')), 1200);
+  return true;
+}
+function applyTheme() {
+  const seals = evSeals(), t = THEMES.find(x => x.id === EVT.theme && seals >= x.need) || THEMES[0];
+  $('#app').style.setProperty('--acc', t.c);
+}
+function setTheme(id) {
+  const t = THEMES.find(x => x.id === id); if (!t) return;
+  if (evSeals() < t.need) { toast(`配色「${t.name}」需要 ${t.need} 枚链印，去「裂链之夜」攒`); return; }
+  EVT.theme = id; evtSave(); applyTheme();
+  if (G.page === 'PG_TITLE') titleRec(); else if (G.page === 'PG_EVENT') buildEvent();
+}
+/* 角色展台：用对战里的画法画一个架势（不是立绘） */
+function spotDraw(cv, ch, pose, dark) {
+  if (!cv) return;
+  const w = cv.clientWidth || 90, h = cv.clientHeight || 115;
+  cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR);
+  const c = cv.getContext('2d'); c.scale(DPR, DPR);
+  const f = new Fighter(0, ch, false); f.x = 0; f.y = 0; f.pose = { ...(POSES[pose] || POSES.guard) };
+  for (let i = 0; i < 14; i++) f.updScarf();
+  c.save(); const s = h / 240; c.translate(w / 2, h * .95); c.scale(s, s); drawFighter(c, f); c.restore();
+  if (dark) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(8,6,5,.92)'; c.fillRect(0, 0, w, h); }
+  c.globalCompositeOperation = 'destination-over';
+  const g = c.createRadialGradient(w / 2, h * .72, 2, w / 2, h * .72, w * .75);
+  g.addColorStop(0, rgbp(ch.color) + (dark ? '.18)' : '.42)')); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = g; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over';
+}
+
+/* ---------- 标题页 ---------- */
+const TT = { spot: 0, pose: 0, lore: 0, broken: new Set(), timers: {}, idle: 0, tick: 0, split: 0 };
+const SPOT_POSES = [['guard', ''], ['punch', 'L'], ['kick', 'H'], ['palm', 'S'], ['lunge', 'FS'], ['upper', 'FIN'], ['win', '']];
+function buildTitle() { titleWatch(false); titleSpot(); titleDaily(); titleRec(); titleEv(); applyTheme(); }
+function titleEv() {
+  const n = evNext();
+  $('#tEvSub').textContent = `活动 · ★ ${evStars()}/${EVT_NODES.length * 3} · ${n < 0 ? '七链已断' : EVT_NODES[n].name.split(' · ')[0]}`;
+}
+function titleLore(text) {
+  const el = $('#tLore'); if (!el) return;
+  el.classList.add('fade');
+  setTimeout(() => { el.textContent = text ?? LORE_LINES[TT.lore = (TT.lore + 1) % LORE_LINES.length]; el.classList.remove('fade'); }, 260);
+}
+function titleSpot() {
+  const ch = CHARS[TT.spot], lw = WORLD.chars[ch.id], [pose, mk] = SPOT_POSES[TT.pose % SPOT_POSES.length], mv = mk && ch.moves[mk];
+  $('#tSpot').innerHTML = `<canvas id="tSpotCv" title="点一下换个架势"></canvas><div class="sp-i"><b style="color:${ch.color}">${ch.name}</b><span>${ch.title} · ${NJ_EL[ch.id].k}相 · ${lw.side}</span><q>${lw.quote}</q><small>${mv ? `${icSVG(mv.id)}${MOVE_INPUT[mk]} · ${mv.name}` : pose === 'win' ? '胜姿' : `${ch.role.split('：')[0]} · 点人物换架势`}</small></div><div class="sp-b"><button type="button" data-spot="-1" aria-label="上一位">◀</button><button type="button" data-spot="1" aria-label="下一位">▶</button><button type="button" data-spotgo="dossier">档案</button><button type="button" class="hot" data-spotgo="fight">出战</button></div>`;
+  requestAnimationFrame(() => spotDraw($('#tSpotCv'), ch, pose));
+}
+function titleDaily() {
+  const d = dailyOf(), a = CHAR[d.p1], b = CHAR[d.opp], st = STAGES.find(s => s.id === d.stage), done = dailyDone(), k = streakNow();
+  $('#tDaily').innerHTML = `<h4>今日试炼<span>${done ? '✓ 今天已完成' : k ? `已连续 ${k} 天` : '每天刷新'}</span></h4><p>用 <b style="color:${a.color}">${a.name}</b> 在「${st.name}」击败${AI_LEVELS[d.ai].name}难度的 <b style="color:${b.color}">${b.name}</b></p><p class="g">目标：${goalText(d.goals[1])}</p><button type="button" class="t-go" data-daily>${done ? '再打一次' : '挑战 · 链印 +2'}</button>`;
+}
+function titleRec() {
+  const s = REC.stats, ca = cloudAch(), list = ACH.filter(a => !a.retired), got = list.filter(a => REC.ach[a.id] || ca[a.id]).length, seals = evSeals();
+  $('#tRec').innerHTML = `<div class="rs"><span><b>${s.wins}</b>胜 / ${s.games} 场</span><span><b>${s.maxHits}</b>最高连段</span><span><b>${got}</b>/${list.length} 成就</span><span><b>${seals}</b>链印</span></div><div class="themes" role="group" aria-label="标题页配色">${THEMES.map(t => `<button type="button" data-theme="${t.id}" style="--c:${t.c}" aria-pressed="${EVT.theme === t.id}"${seals < t.need ? ' aria-disabled="true"' : ''} title="${t.name}${seals < t.need ? ` · 链印 ${t.need} 解锁` : ''}" aria-label="配色 ${t.name}"></button>`).join('')}</div>`;
+}
+function titleChain() {
+  $('#tChain').innerHTML = CHARS.map((ch, i) => {
+    const cx = 52 + i * 96, big = i % 2 === 0, w = 112, h = big ? 46 : 20, x0 = cx - w / 2, x1 = cx + w / 2, y0 = 40 - h / 2, y1 = 40 + h / 2, r = h / 2;
+    return `<g class="lk${big ? '' : ' thin'}" data-lk="${i}" style="--c:${ch.color}"><title>${NJ_EL[ch.id].k}相之链 · ${ch.name}</title><rect x="${x0}" y="${y0 - 10}" width="${w}" height="${h + 20}"/><path class="hl" d="M${cx} ${y0}H${x0 + r}A${r} ${r} 0 0 0 ${x0 + r} ${y1}H${cx}"/><path class="hr" d="M${cx} ${y0}H${x1 - r}A${r} ${r} 0 0 1 ${x1 - r} ${y1}H${cx}"/></g>`;
+  }).join('');
+}
+function linkMend(i) { clearTimeout(TT.timers[i]); TT.broken.delete(i); const g = $(`#tChain [data-lk="${i}"]`); if (g) g.classList.remove('cut'); }
+/* 裂纹：从一点放射出几条折线，外加几段蛛网环 */
+function crackPaths(x, y, n, len, seed, rings = 0) {
+  const r = mulberry32(seed), out = [], ends = [];
+  for (let i = 0; i < n; i++) {
+    let a = (i / n) * Math.PI * 2 + (r() - .5) * .6, px = x, py = y, d = `M${px | 0} ${py | 0}`; const pts = [];
+    const segs = 3 + Math.floor(r() * 4), L = len * (.45 + r() * .85);
+    for (let k = 0; k < segs; k++) { a += (r() - .5) * .7; const l = L / segs * (.6 + r() * .8); px += Math.cos(a) * l; py += Math.sin(a) * l; d += `L${px | 0} ${py | 0}`; pts.push([px, py]); }
+    out.push(d); ends.push(pts);
+  }
+  for (let q = 1; q <= rings; q++) for (let i = 0; i < n; i++) {
+    if (r() < .35) continue;
+    const A = ends[i][Math.min(q, ends[i].length - 1)], B = ends[(i + 1) % n][Math.min(q, ends[(i + 1) % n].length - 1)];
+    out.push(`M${A[0] | 0} ${A[1] | 0}L${((A[0] + B[0]) / 2 + (r() - .5) * 18) | 0} ${((A[1] + B[1]) / 2 + (r() - .5) * 18) | 0}L${B[0] | 0} ${B[1] | 0}`);
+  }
+  return out;
+}
+function crackAt(x, y) {
+  const svg = $('#tCrack'); if (!svg) return;
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'ck');
+  g.innerHTML = crackPaths(x, y, 7, 150, (Math.random() * 2 ** 31) | 0, 1).map(d => `<path pathLength="1" d="${d}"/>`).join('') + `<circle cx="${x | 0}" cy="${y | 0}" r="2"/>`;
+  svg.appendChild(g); setTimeout(() => g.remove(), 2300);
+  const all = svg.querySelectorAll('.ck'); if (all.length > 5) all[0].remove();
+}
+function titleWatch(on) {
+  const pg = $('#PG_TITLE'); if (!pg) return;
+  pg.classList.toggle('watch', !!on);
+  if (on && G.f.length === 2) $('#tWatchHint').textContent = `观战：${G.f[0].ch.name} 对 ${G.f[1].ch.name}（${(STAGES.find(s => s.id === G.stage) || {}).name || ''}）· 点任意处或按任意键返回`;
+}
+function titleTick() {
+  if (G.page !== 'PG_TITLE' || document.hidden || $('#PG_TITLE').classList.contains('watch')) return;
+  TT.tick++; titleLore();
+  const sp = $('#tSpot');
+  if (TT.tick % 2 === 0 && Date.now() - TT.idle > 15000 && !sp.matches(':hover') && !sp.contains(document.activeElement)) { TT.spot = (TT.spot + 1) % CHARS.length; TT.pose = 0; titleSpot(); }
+}
+$('#tChain').addEventListener('click', e => {
+  const g = e.target.closest('[data-lk]'); if (!g) return;
+  const i = +g.dataset.lk; SFX.init();
+  if (TT.broken.has(i)) return;
+  TT.broken.add(i); g.classList.add('cut'); SFX.play('break');
+  const ch = CHARS[i]; TT.spot = i; TT.pose = 0; TT.idle = Date.now(); titleSpot();
+  titleLore(`${NJ_EL[ch.id].k}相之链断开——${ch.name}：「${WORLD.chars[ch.id].quote}」`);
+  clearTimeout(TT.timers[i]); TT.timers[i] = setTimeout(() => linkMend(i), 7000);
+  if (TT.broken.size === CHARS.length) {
+    EVT.breaks++; evtSave(); SFX.play('finish');
+    const pg = $('#PG_TITLE'), chain = $('#tChain');
+    pg.classList.remove('flash'); void pg.offsetWidth; pg.classList.add('flash'); chain.classList.add('all');
+    titleLore(`七链尽断，天枢显形了一瞬（第 ${EVT.breaks} 次）。想知道链的尽头锁着什么，去「裂链之夜」。`);
+    setTimeout(() => { pg.classList.remove('flash'); chain.classList.remove('all'); CHARS.forEach((_, k) => linkMend(k)); }, 1700);
+  }
+});
+$('#tLogo').addEventListener('click', () => {
+  const h = $('#tLogo'), b = h.getBoundingClientRect(), p = $('#PG_TITLE').getBoundingClientRect();
+  SFX.init(); SFX.play('swing'); h.classList.add('split'); clearTimeout(TT.split); TT.split = setTimeout(() => h.classList.remove('split'), 900);
+  crackAt((b.left + b.width * .28 - p.left) / p.width * W, (b.top + b.height * .5 - p.top) / p.height * H);
+});
+$('#tLore').addEventListener('click', () => titleLore());
+$('#tSpot').addEventListener('click', e => { if (e.target.id !== 'tSpotCv') return; SFX.init(); SFX.play('swing'); TT.pose++; TT.idle = Date.now(); titleSpot(); });
+$('#PG_TITLE').addEventListener('pointerdown', e => {
+  const pg = e.currentTarget; TT.idle = e.target.closest?.('.t-side') ? Date.now() : TT.idle;
+  if (e.target !== pg) return;
+  if (pg.classList.contains('watch')) { titleWatch(false); return; }
+  const b = pg.getBoundingClientRect();
+  crackAt((e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H); SFX.init(); SFX.play('hit');
+});
+
+/* ---------- 世界观页 ---------- */
+const W8 = { tab: 'intro', char: 'CH_JIN', place: 'STG_01', open: 4 };
+const WTABS = [['intro', '天枢'], ['chars', '七相'], ['map', '地图'], ['time', '编年'], ['frag', '残卷']];
+function buildWorld() {
+  const nf = WORLD.frags.filter((_, i) => evCleared(i)).length;
+  $('#wTabs').innerHTML = WTABS.map(([k, n]) => `<button type="button" role="tab" data-wtab="${k}" aria-selected="${W8.tab === k}">${n}${k === 'frag' ? ` ${nf}/${WORLD.frags.length}` : ''}</button>`).join('');
+  $('#wBody').innerHTML = { intro: wIntro, chars: wChars, map: wMap, time: wTime, frag: wFrag }[W8.tab]();
+  requestAnimationFrame(() => {
+    if (W8.tab === 'chars') { $$('#wBody .wroster canvas').forEach((cv, i) => portrait(cv, CHARS[i], false)); spotDraw($('#wDosCv'), CHAR[W8.char], 'win'); }
+    const cv = $('#wPlaceCv');
+    if (W8.tab === 'map' && cv) { const w = cv.clientWidth || 320, h = cv.clientHeight || 180; cv.width = w * DPR; cv.height = h * DPR; cv.getContext('2d').drawImage(stageThumb(W8.place), 0, 0, w * DPR, h * DPR); }
+  });
+}
+function wIntro() {
+  return `<div class="wintro">${WORLD.intro.map(p => `<p>${p}</p>`).join('')}</div>
+  <h3>势力</h3><div class="wfac">${WORLD.factions.map(f => `<div style="--fc:${f.c}"><b>${f.name}</b><small>标记：${f.mark}</small>${f.desc}</div>`).join('')}</div>
+  <h3>七相</h3><div class="welems">${CHARS.map(c => `<button type="button" data-wchar="${c.id}" style="--c:${c.color}"><i>${NJ_EL[c.id].k}</i>${c.name} · ${c.title}</button>`).join('')}</div>`;
+}
+function wChars() {
+  const ch = CHAR[W8.char], lw = WORLD.chars[ch.id];
+  return `<div class="wchars"><div class="wroster">${CHARS.map(c => `<button type="button" class="pc" data-wchar="${c.id}" aria-pressed="${c.id === ch.id}" aria-label="${c.name}"><canvas></canvas><b>${c.name}</b></button>`).join('')}</div>
+  <div class="wdos" style="--cc:${ch.color}"><canvas id="wDosCv"></canvas><div><h3>${ch.name}<small>${ch.title} · ${NJ_EL[ch.id].k}相</small></h3><q>${lw.quote}</q>
+  <dl><dt>阵营</dt><dd>${lw.side}</dd><dt>出身</dt><dd>${lw.from}</dd><dt>为何而战</dt><dd>${lw.why}</dd><dt>关系</dt><dd>${lw.ties}</dd><dt>兵器</dt><dd>「${ch.weapon.name}」${ch.weapon.style}</dd><dt>特性</dt><dd>「${ch.mech.name}」${ch.role}</dd></dl>
+  <div class="actions" style="justify-content:flex-start;margin-top:.3em"><button type="button" class="btn primary" data-wfight="${ch.id}">以${ch.name}出战</button><button type="button" class="btn" data-wmoves="${ch.id}">招式表</button></div></div></div></div>`;
+}
+function wMap() {
+  const by = Object.fromEntries(WORLD.places.map(p => [p.id, p])), route = EVT_NODES.slice(0, 6).map(n => by[n.stage]);
+  const st = STAGES.find(s => s.id === W8.place), pl = by[W8.place], evI = EVT_NODES.findIndex(n => n.stage === W8.place && !(n.id === 'EV7' && !evCleared(5)));
+  const TS = { x: 560, y: 190 }, tsOn = evCleared(5);
+  const svg = `<svg viewBox="0 0 1000 540" role="group" aria-label="缚州地图：点地点看介绍">
+    <path class="river" d="M250 112C300 190 340 230 360 300S420 420 500 455S640 520 720 540"/><text class="lbl" x="372" y="392">寒江</text>
+    <path class="mt" d="M690 118l40-58 30 38 25-33 48 53M150 150l40-55 35 45 30-40 42 50M560 525l30-40 25 30 30-35 40 45"/>
+    ${route.map((p, i) => i ? `<path class="route${evCleared(i - 1) ? ' on' : ''}" d="M${route[i - 1].x} ${route[i - 1].y}L${p.x} ${p.y}"/>` : '').join('')}
+    <path class="route${tsOn ? ' on' : ''}" d="M${by.STG_06.x} ${by.STG_06.y}Q${TS.x + 160} ${TS.y - 40} ${TS.x} ${TS.y}"/>
+    <g class="pl${evCleared(6) ? ' done' : ''}" data-wplace="STG_01"><circle cx="${TS.x}" cy="${TS.y}" r="${tsOn ? 12 : 8}" style="stroke-dasharray:${tsOn ? 0 : '4 4'}"/><text x="${TS.x + 20}" y="${TS.y + 10}">${tsOn ? '天枢' : '天枢（未现）'}</text></g>
+    ${WORLD.places.map(p => { const s = STAGES.find(x => x.id === p.id), i = EVT_NODES.findIndex(n => n.stage === p.id); return `<g class="pl${p.id === W8.place ? ' on' : ''}${i >= 0 && evCleared(i) ? ' done' : ''}" data-wplace="${p.id}"><circle cx="${p.x}" cy="${p.y}" r="12"/><text x="${p.x + 20}" y="${p.y + 10}">${s.name}</text></g>`; }).join('')}
+  </svg>`;
+  return `<div class="wmap">${svg}<div class="wplace"><canvas id="wPlaceCv"></canvas><h3>${st.name}</h3><p class="lk">${pl.lock}${evI >= 0 ? ` · 裂链之夜「${EVT_NODES[evI].name}」` : ''}</p><p>${pl.text}</p><p class="mute">${st.desc}</p>
+  <div class="actions" style="justify-content:flex-start"><button type="button" class="btn primary" data-wstage="${st.id}">在${st.name}对战</button>${evI >= 0 ? `<button type="button" class="btn" data-wevent="${evI}">去${EVT_NODES[evI].name.split(' · ')[0]}</button>` : ''}</div></div></div>`;
+}
+function wTime() {
+  return `<div class="wtime">${WORLD.time.map((t, i) => `<button type="button" data-wtime="${i}" aria-expanded="${W8.open === i}"><b>${t.t}</b>${t.h}${W8.open === i ? `<p>${t.d}</p>` : ''}</button>`).join('')}</div>`;
+}
+function wFrag() {
+  return `<p class="mute" style="margin:0 0 .6em">每通关「裂链之夜」的一道链锁，解锁一页残卷。</p><div class="wfrag">${WORLD.frags.map((f, i) => evCleared(i)
+    ? `<div><small>残卷 ${i + 1} · ${EVT_NODES[i].name}</small><b>${f.name}</b><p>${f.text}</p></div>`
+    : `<div class="lock"><small>残卷 ${i + 1}</small><b>？？？</b><p>通关「${EVT_NODES[i].name}」解锁。</p></div>`).join('')}</div>`;
+}
+
+/* ---------- 裂链之夜（活动页） ---------- */
+const CN_NUM = '一二三四五六七';
+function buildEvent() {
+  const seals = evSeals(), max = THEMES[THEMES.length - 1].need, i = clamp(EVT.sel, 0, EVT_NODES.length - 1), n = EVT_NODES[i], open = evOpen(i), s = evNode(i);
+  const opp = CHAR[n.opp], st = STAGES.find(x => x.id === n.stage), pick = CHAR[EVT.pick] ? EVT.pick : G.sel.p1, d = dailyOf(), done = dailyDone(), k = streakNow(), next = evNext();
+  $('#evBody').innerHTML = `<p class="evintro">天枢开始松动，七道链锁一夜之间同时发烫。从断桥出发，沿着天枢走完七道链锁，看看链的尽头锁着什么。<br><span class="mute">每场三个目标，每达成一个得 1 枚「链印」（不必在同一场全部完成）；赢下一场就能前往下一道链锁，并解锁一页残卷。链印只能靠对战获得，用来解锁标题页配色。进度保存在这台设备上。</span></p>
+  <div class="evbar" title="链印"><div class="evfill" style="width:${Math.min(100, seals / max * 100)}%"></div>${THEMES.slice(1).map(t => `<i class="${seals >= t.need ? 'on' : ''}" style="left:${t.need / max * 100}%" title="${t.name} · 链印 ${t.need}"></i>`).join('')}<span>链印 ${seals}</span></div>
+  <div class="evgrid"><div class="evpath">${EVT_NODES.map((x, j) => { const stars = evNode(j).goals.filter(Boolean).length; return `<button type="button" class="evn${evCleared(j) ? ' clear' : ''}${j === next ? ' next' : ''}" data-evnode="${j}" aria-pressed="${j === i}"${evOpen(j) ? '' : ' aria-disabled="true"'}><b>${CN_NUM[j]}</b><span>${x.name.split(' · ')[1]}</span><em aria-label="${stars} 星">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</em></button>`; }).join('')}</div>
+  <div class="evdet"><header><h3>${n.name}</h3><span>${st.name} · ${AI_LEVELS[n.ai].name}难度${evCleared(i) ? ' · 已通关' : ''}</span></header>
+   <div class="evvs"><canvas id="evOppCv"></canvas><div><p class="story">${open ? n.story : '这道链锁还没松开：先通关上一链。'}</p><ul class="goals">${n.goals.map((g, j) => `<li class="${s.goals[j] ? 'ok' : ''}">${goalText(g)}</li>`).join('')}</ul>
+   <p class="mute" style="margin:.4em 0 0">对手：${open ? `${opp.name} · ${opp.title}` : '？？？'}　道具「${GEAR_BY[n.og].name}」　外援「${AS_BY[n.oa].name}」${evCleared(i) ? `　残卷「${WORLD.frags[i].name}」已解锁` : ''}</p></div></div>
+   <div class="evpick"><span>出战角色</span>${CHARS.map(c => `<button type="button" class="chip" data-evpick="${c.id}" aria-pressed="${pick === c.id}">${c.name}</button>`).join('')}</div>
+   <div class="actions"><button type="button" class="btn primary" id="evGo"${open ? '' : ' disabled'}>${open ? `出战：${CHAR[pick].name} 对 ${opp.name}` : '先通关上一链'}</button></div></div></div>
+  <div class="evlow"><div><h3>今日试炼 <span class="mute">${done ? '✓ 今天已完成' : k ? `已连续 ${k} 天` : '每天零点刷新'}</span></h3><p>用 <b style="color:${CHAR[d.p1].color}">${CHAR[d.p1].name}</b> 在「${STAGES.find(x => x.id === d.stage).name}」击败${AI_LEVELS[d.ai].name}难度的 <b style="color:${CHAR[d.opp].color}">${CHAR[d.opp].name}</b>，同时达成「${goalText(d.goals[1])}」。完成得 2 枚链印，每天一次；累计完成 ${EVT.daily.total} 次。</p><div class="actions" style="justify-content:flex-start;margin-top:.5em"><button type="button" class="btn" data-evdaily>${done ? '再打一次' : '挑战今日试炼'}</button></div></div>
+  <div class="evrew"><h3>链印奖励 · 标题页配色</h3>${THEMES.map(t => `<div class="row" style="--c:${t.c}"><i></i><span>${t.name}</span><small>${t.need ? `链印 ${t.need}` : '默认'}</small>${seals >= t.need ? `<button type="button" class="btn" data-theme="${t.id}" aria-pressed="${EVT.theme === t.id}">${EVT.theme === t.id ? '使用中' : '使用'}</button>` : `<small>还差 ${t.need - seals}</small>`}</div>`).join('')}</div></div>`;
+  requestAnimationFrame(() => spotDraw($('#evOppCv'), opp, open ? 'guard' : 'idle', !open));
+}
+
+/* ---------- 这三页的点击 ---------- */
+const refocus = sel => requestAnimationFrame(() => { const n = $(sel); n && n.focus({ preventScroll: true }); });
+document.addEventListener('click', e => {
+  const t = e.target.closest?.('[data-spot],[data-spotgo],[data-daily],[data-theme],[data-wtab],[data-wchar],[data-wfight],[data-wmoves],[data-wplace],[data-wstage],[data-wevent],[data-wtime],[data-evnode],[data-evpick],[data-evdaily],#tWatch,#evGo');
+  if (!t) return;
+  const d = t.dataset;
+  if (t.tagName !== 'BUTTON') { SFX.init(); SFX.play('ui'); }
+  if (d.spot) { TT.spot = (TT.spot + +d.spot + CHARS.length) % CHARS.length; TT.pose = 0; TT.idle = Date.now(); titleSpot(); refocus(`[data-spot="${d.spot}"]`); }
+  else if (d.spotgo === 'fight') { G.sel.p1 = CHARS[TT.spot].id; G.mode = 'cpu'; go('PG_SELECT'); }
+  else if (d.spotgo === 'dossier') { W8.tab = 'chars'; W8.char = CHARS[TT.spot].id; go('PG_WORLD'); }
+  else if (d.daily !== undefined || d.evdaily !== undefined) { const x = dailyOf(); evStart(x, x.p1); }
+  else if (d.theme) { setTheme(d.theme); refocus(`[data-theme="${d.theme}"]`); }
+  else if (t.id === 'tWatch') titleWatch(true);
+  else if (d.wtab) { W8.tab = d.wtab; buildWorld(); refocus(`[data-wtab="${d.wtab}"]`); }
+  else if (d.wchar) { W8.tab = 'chars'; W8.char = d.wchar; buildWorld(); refocus(`[data-wchar="${d.wchar}"]`); }
+  else if (d.wfight) { G.sel.p1 = d.wfight; G.mode = 'cpu'; go('PG_SELECT'); }
+  else if (d.wmoves) { G.mvTab = d.wmoves; go('PG_MOVES'); }
+  else if (d.wplace) { W8.place = d.wplace; buildWorld(); }
+  else if (d.wstage) { G.sel.stage = d.wstage; G.mode = 'cpu'; go('PG_SELECT'); }
+  else if (d.wevent) { EVT.sel = +d.wevent; go('PG_EVENT'); }
+  else if (d.wtime) { W8.open = W8.open === +d.wtime ? -1 : +d.wtime; buildWorld(); refocus(`[data-wtime="${d.wtime}"]`); }
+  else if (d.evnode) { if (t.getAttribute('aria-disabled') === 'true') { toast('这道链锁还没松开：先通关上一链'); return; } EVT.sel = +d.evnode; buildEvent(); refocus(`[data-evnode="${d.evnode}"]`); }
+  else if (d.evpick) { EVT.pick = d.evpick; buildEvent(); refocus(`[data-evpick="${d.evpick}"]`); }
+  else if (t.id === 'evGo') { const n = EVT_NODES[EVT.sel]; if (evOpen(EVT.sel)) evStart(n, CHAR[EVT.pick] ? EVT.pick : G.sel.p1); }
+});
+
+evtLoad();
+titleChain();
+$('#tCrack').innerHTML = crackPaths(705, 300, 11, 430, 20260301, 2).map(d => `<path pathLength="1" d="${d}"/>`).join('');
+$('#tLore').textContent = LORE_LINES[0];
+TT.spot = Math.floor(Math.random() * CHARS.length);
+buildTitle();
+setInterval(titleTick, 9000);
+
 accInit();
-window.DUANLIAN = { G, CFG, DROP_LEVELS, CHARS, STAGES, KEYMAP, EVENTS, on, startMatch, step, simStep, render, skel, hurtRect, go, callAssist, tryBurn, SUPA, ACC, REC, ROOM, NET, get LS() { return LS; }, accInit, recMatch, lsHashOf, Input, AI, accSignUp, roomJoin };
+window.DUANLIAN = { G, CFG, DROP_LEVELS, CHARS, STAGES, KEYMAP, EVENTS, on, startMatch, step, simStep, render, skel, hurtRect, go, callAssist, tryBurn, SUPA, ACC, REC, ROOM, NET, get LS() { return LS; }, accInit, recMatch, lsHashOf, Input, AI, accSignUp, roomJoin,
+  endMatch, EVT, EVT_NODES, WORLD, THEMES, evStart, evSeals, dailyOf };
 startDemo();
 resizeBattleCanvas();
 if ('ResizeObserver' in window) new ResizeObserver(resizeBattleCanvas).observe(cv);

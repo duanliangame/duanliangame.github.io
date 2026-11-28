@@ -25,6 +25,7 @@
 | `dev/test_online.py` | Playwright：两个页面注册、进大厅、开房间、打完一整局，检查两边是否同步（含直连 / 中转、输入延迟统计） |
 | `dev/test_friends.py` | Playwright：加好友 → 同意 → 邀请切磋 → 打一局（不计战绩）→ 加入好友房间 → 删除好友 |
 | `dev/test_accounts_rooms.py` | Playwright：登录、邮箱验证、改密与找回、私有房间和邀请 |
+| `dev/test_world_event.py` / `docs/WORLD.md` | 标题页 · 世界观 · 裂链之夜（v3.9）：界面流程测试（不联网）/ 世界观与活动设计说明 |
 | `dev/test_backend.sql` | 数据库断言（在测试项目或本地 Postgres 跑，结束时回滚）：权限、双边结算、争议、过期、Elo、匹配、限流、好友、切磋不计分 |
 
 ## index.html 分区（按出现顺序，搜索注释标题即可定位）
@@ -41,6 +42,7 @@
 - **`账户 · 战绩 · 成就 · 联机（Supabase）`**：`SUPA` / `ACC` / `REC` / `ACH` / `NET` / `ROOM` / `LS`
   - 战绩：本机记录 + 服务器结算（`onlineResult` → `submit_online_result`，待提交的报告存本机重试）
   - `房间`（数据库房号、席位和邀请，私有 Presence，`room_start` 开局）、`帧同步（lockstep）`（私有频道、批量发包、输入日志与 20 秒重连）、匹配（`mm_*`）、排行榜、`好友`（`friendships`、`fr*`、好友切磋 `ROOM.spar` → 开局参数 `setup.spar`，服务器返回 `unrated`）
+- **`世界观 · 裂链之夜（活动）· 标题页（v3.9）`**：`WORLD`（世界观文案）、`EVT_NODES` / `GOALS` / `DAILY_GOALS` / `THEMES`（活动）、`EVT`（本机进度）、标题页 `buildTitle` / `titleChain` / `crackAt` / `titleWatch`、`buildWorld`、`buildEvent`、`evStart` / `evAfterMatch`
 - 最后是 `window.DUANLIAN = {...}`（调试 / 测试接口，**不要删**）
 
 ## 硬性规则
@@ -102,6 +104,18 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - 公告表 `public.announcements`：游戏 `annLoad()` 在标题页弹出，每条只弹一次（本机 `dl-ann-seen`）。
 - 与 Codex 分支 `codex/admin-console` 的 `admin_*` / `dl_admin_*` 对象互不依赖（用户要求重做一个）。
 
+## 标题页 · 世界观 · 裂链之夜（v3.9）
+
+- **只是界面**：不进 `simStep`，不改对战规则，`ONLINE_PROTOCOL` 不变。设计和文案说明见 `docs/WORLD.md`。
+- **标题页 `PG_TITLE`**：左栏是 `.t-left`（碎片按钮 `#tShards` 在 DOM 最前面，键盘焦点先落在「对战电脑」；视觉上用 `order` 排在 logo 下面）、logo 上方可点断的天枢七链 `#tChain`、赞助作者 `#sponsor`；右栏 `.t-side` 是角色展台 `#tSpot`（用对战画法 `spotDraw` 画架势，不是立绘）、今日试炼 `#tDaily`、战绩与配色 `#tRec`；`#tCrack` 是裂纹层，点画面空处出裂纹；`#tWatch` 隐藏界面观战。演示对打的活动范围收在画面中间（`startRound` / `clampAll` 里 `G.demo` 的分支）。旧测试依赖的 `#accChip`、`#frBadge`、`#PG_TITLE [data-go="PG_SETTINGS"]`、`.ver` 都保留。
+- **世界观 `PG_WORLD`**：分页 天枢 / 七相 / 地图 / 编年 / 残卷，数据都在 `WORLD`。地图上点地点可以直接在该场景开战；残卷随活动通关解锁。
+- **裂链之夜 `PG_EVENT`**：七场剧情人机战（`EVT_NODES`：对手、场景、难度、对手道具外援、三个目标）。活动对战就是普通人机（`G.mode = 'cpu'`），`startMatch` 多带 `ev` / `evName` / `ai` / `day`；`G.aiLv` 记本场难度（`recMatch` 用它记战绩和「破阵」成就）。结算时 `evAfterMatch` 把结果写进 `#resEvent`，按钮改成「返回活动」。
+  - 目标 `GOALS` 读 1P 的本场统计（`f.stats`）；目标可以分几场达成，赢一场才算通关（解锁下一链和一页残卷）。
+  - 今日试炼 `dailyOf(日期)`：按本机日期算出当天的角色、对手、场景和目标，完成得 2 枚链印，每天只计一次，记连续天数。
+  - 链印 = 活动目标数 + 每日试炼次数 × 2，只用来解锁 `THEMES`（标题页 / 世界观 / 活动页的强调色 `--acc`），**不卖、不影响对战**。
+  - 进度存在本机 `localStorage['duanlian.event.v1']`（`nodes` / `daily` / `theme` / `breaks`），不上传、不跟账户走。
+- 测试：`python3 dev/test_world_event.py`（标题页互动、世界观五个分页、活动通关 / 输了只记目标 / 解锁配色 / 每日试炼只计一次 / 刷新后保留，844×390 不溢出）。
+
 ## 待办（给 Codex）
 
 - **联机协议**：v3.6 使用协议 19，移除场上拾取物。战斗规则随客户端版本固定，好友切磋只同步双方确认的赛制。数据库从 `20261124000000_protocol_range.sql` 起接受 14–30，修改确定性对战规则时递增客户端 `ONLINE_PROTOCOL`（大厅、房间、匹配随之隔开）。
@@ -128,6 +142,7 @@ python3 dev/test_accounts_rooms.py
 python3 dev/test_gm.py                   # 管理后台：登录权限、玩家、物品、成就、封号、公告、管理员；游戏标题页公告
 python3 dev/test_shop.py                 # 商城：通道未开通、充值付款码、余额不足、到账、解锁、设称号
 python3 dev/test_hot_update.py           # 安装包热更新：新版接管、坏版本退回、旧缓存清理
+python3 dev/test_world_event.py          # 标题页 · 世界观 · 裂链之夜：互动、活动进度、每日试炼、844×390
 python3 dev/sim_balance.py http://127.0.0.1:8765/index.html 12   # AI 对 AI 平衡统计（连段长度、拆招、终焉次数）
 ```
 
