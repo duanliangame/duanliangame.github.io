@@ -142,9 +142,17 @@ async def main():
         await a.click('#sideP1 .pc[data-id="CH_YUE"]')
         await a.click('#pickStage [data-id="STG_05"]')
         await b.click('#sideP2 .pc[data-id="CH_YING"]')
+        # 房主缓存与开局时的服务器配置不同，双方仍应使用同一个服务器版本。
+        await a.evaluate("""() => {
+          DUANLIAN.CONF.data = {global: {HP: 800}};
+          localStorage.setItem('mock.t.game_config', JSON.stringify([{version: 42, data: {global: {HP: 1050}}}]));
+        }""")
         await a.click("#btnFight")
         await b.click("#btnFight")
         await asyncio.gather(*(page.wait_for_function("DUANLIAN.LS.on") for page in (a, b)))
+        for page in (a, b):
+            assert await page.evaluate("DUANLIAN.G.rules.global.HP") == 1050
+        assert await a.evaluate("JSON.parse(localStorage.getItem('mock.t.games')).at(-1).setup.cfgv") == 42
         start = time.monotonic()
 
         if ACTION == "mixed":
@@ -154,11 +162,15 @@ async def main():
             await b.wait_for_function("DUANLIAN.LS.frame >= 300")
             if ACTION == "reload":
                 before = await b.evaluate("DUANLIAN.LS.frame")
+                await a.evaluate("""localStorage.setItem('mock.t.game_config', JSON.stringify([
+                  {version: 43, data: {global: {HP: 1600}}}
+                ]))""")
                 await b.evaluate("window.__DISCONNECT = true")
                 await asyncio.sleep(3)
                 assert await a.evaluate("DUANLIAN.LS.wait > 1000"), "peer did not wait for inputs"
                 await b.reload()
                 await b.wait_for_function(f"DUANLIAN.LS.on && DUANLIAN.LS.frame >= {before + 120}")
+                assert await b.evaluate("DUANLIAN.G.rules.global.HP") == 1050
                 await b.evaluate(AI_INPUT)
                 print("reloaded and resumed both players", flush=True)
             else:

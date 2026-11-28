@@ -58,10 +58,10 @@ v3.7 将支付宝与微信支付统一显示为「即将上线」。七名角色
 
 ## 游戏配置（v4.0）
 
-- 表 `public.game_config`（`version` 自增、`data` jsonb ≤ 6000 字节、`note`、`created_by`、`created_at`）：anon / authenticated 只读；写入只能经 `gm_config_save(p_data, p_reason)`（管理员、原因必填、记 `gm_log`，每次插入新版本），后台用 `gm_config_list(p_limit)` 看历史。
+- 玩家只能读取 `public.game_config` 的 `version` 和 `data`。后台通过 `gm_config_list(p_limit)` 查看带操作人、时间和备注的版本历史。`gm_config_save(p_data, p_reason)` 校验管理员权限、原因和 6000 字节上限，并按保存顺序写入版本与前后值审计。
 - 客户端：进标题页 / 备战页时读最新一版（最多每分钟一次），缓存在本机；离线或表不存在时用缓存 / 默认值。配置在客户端会被整理、夹范围后才生效。
-- 联机：房主把当时的配置快照写进开局参数 `setup.cfg`，经 `room_start` → `online_open` 存进 `games.setup`，双方都按这份快照模拟；对战规则变了所以协议升到 20。
-- 同一个迁移把 `online_open` 和 `record_cpu_match` 的角色白名单加上 `CH_SUN / CH_PAN / CH_XIAN / CH_KUI`。没运行迁移时，客户端在联机备战页隐藏新角色。
+- 协议 20 的房主通过 `room_start_v20` 提交开局参数。服务器锁定最新已发布的 `cfgv` 和 `cfg`（空表时为 0 和 null），复用原房间验权，并在同一次请求返回实际存下的 setup。客机和断线恢复仍通过 `online_game` 读取这条记录。配置快照最多 6000 字节，整份 setup 仍受 8192 字节限制。保留快照可让重连一次读到原始规则，也避免配置进入帧同步消息。
+- 同一个迁移在现有 `online_open` 和 `record_cpu_match` 里精确扩展 `CH_SUN / CH_PAN / CH_XIAN / CH_KUI` 的白名单。部署预检应读取生产库中的两个实际定义和 `room_start`，确认其白名单与开局路径。名单内容或出现次数不符时，迁移会报错并回滚。发布 v4.0 客户端前先在目标库验证迁移。
 
 ## 验证
 

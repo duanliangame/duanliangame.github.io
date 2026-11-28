@@ -125,9 +125,9 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - **闪避**：后撤步 / 侧闪共用冷却 `CFG.EVADE_CD`（`f.evCD`，在 `startMove` 里拦；冲刺不算），脚下画冷却圈。独立闪避键 `ev`（1P 空格，2P 回车 / 小键盘 0，触屏「闪」）：按住的方向决定前冲 / 后撤 / 侧闪，不按方向 = 后撤步。后撤步的无敌帧过后可以直接出招（`updMove`）。左右或上下同时按住时，后按下的算数（`Input.read` 按 `Input.at` 记的按下顺序）。
 - **新角色**（`NEW_DEFS`，紧跟兵器化之后加进 `CHARS` / `CHAR`）：隼 `CH_SUN`（疾羽）、磐 `CH_PAN`（磐盾 / 盾反）、弦 `CH_XIAN`（望月：远射加成、站定满弦）、傀 `CH_KUI`（牵丝：傀儡实体 `PUP` + 傀印引爆）。兵器和技能画法借原角色 `base`（`SK*` / `NJ_*` / `WP_*` 表直接引用），图标换成自己的配色和徽章（`IC_PAL` / `IC_FRAME`）。**立绘仍归 Codex**，新角色没有立绘。机制钩子：`v4Tick`（每帧）、`v4Start`（出招）、`v4DmgMul` / `v4OnHit`（`chainHit` 里）、`aegisCounter`（`onHit` / `assistHit` 开头）、`pupSpawn` / `pupUpd`。成就「七人众」固定看原七人 `ORIG7`；头像仍只能选原七人（`profiles` 的头像约束没改）。
 - **大决斗场**（`ARENAS` / `applyArena` / `arenaTick`）：宽 3600、两人最远 1500，镜头按两人距离拉远（最远 `CFG.ZOOM_MIN`），背景四边拉伸补满；场景背景按 `(场景, 宽度)` 缓存多份（`BGC`），备战页提前画好（`bgWarm`），开打第一帧不再卡。石柱 `G.pillars`（`pillarPush` 推人，挡飞行物和弓手的箭）、疾风道 / 聚气阵 `G.zones`、道具 `G.items`（只用 `G.rng` 刷新，联机一致）。经典擂台保持原规则（2400 宽，没有障碍和道具）。擂台在备战页选（`G.sel.arena`），联机由房主选（`mySlots` / `PICK_OPTIONS.arena`）；人机难度也在备战页选（`G.sel.ai` → `startMatch({ ai })`）。
-- **后台配置**（`RULE_*` / `applyRules` / `CONF` / `confLoad`）：配置分 `flags`（功能开关）、`global`（全局与操作）、`mech`（机制参数）、`arena`（决斗场、道具开关、默认擂台）、`chars`（每个角色：启用、生命、走速、攻击、受伤、三个技能冷却）。`applyRules` 把任意输入整理成完整、在范围内的规则并写进 `CFG` 和角色表；**每次 `startMatch` 都重新应用**：离线用 `CONF.data`（服务器最新一版，缓存在 `localStorage['duanlian.config.v1']`），联机用开局参数里的快照 `setup.cfg`（房主开局那一刻的 `CONF.data`），所以双方规则一定一致，对局中途改配置也不影响。`confLoad` 在进标题页 / 备战页时读 `public.game_config`（最多每分钟一次，另外每 5 分钟一次），表不存在或断网就用缓存 / 默认值。生命上限现在按角色（`f.maxHp`）。
+- **后台配置**（`RULE_*` / `applyRules` / `CONF` / `confLoad`）：配置分 `flags`（功能开关）、`global`（全局与操作）、`mech`（机制参数）、`arena`（决斗场、道具开关、默认擂台）、`chars`（每个角色：启用、生命、走速、攻击、受伤、三个技能冷却）。`applyRules` 把任意输入整理成完整、在范围内的规则并写进 `CFG` 和角色表；**每次 `startMatch` 都重新应用**：离线用 `CONF.data`（服务器最新一版，缓存在 `localStorage['duanlian.config.v1']`），联机从服务器保存的 `setup.cfg` 读取开局配置，客机和重连都沿用同一份规则。`confLoad` 在进标题页 / 备战页时读 `public.game_config`（最多每分钟一次，另外每 5 分钟一次），表不存在或断网就用缓存 / 默认值。生命上限现在按角色（`f.maxHp`）。
 - **改规则表时**：改 `RULE_*` 的范围、`RULE_BASE` 的默认值或 `applyRules` 的整理方式都算改对战规则，要递增 `ONLINE_PROTOCOL`（双方按同一份 `setup.cfg` 整理出的规则必须一样）。后台 `admin/index.html` 的 `CFG_SCHEMA` 是从游戏的 `RULE_*` 生成的。改了 `RULE_*`、新增角色或改默认值，要重新生成（生成脚本是 `dev/test_v40.py` 里的 `SCHEMA_JS`；不一致时这个测试会失败）。
-- **服务器**：迁移 `supabase/migrations/20261129000000_game_config.sql`：`game_config` 表（所有人只读，单份配置 ≤ 6000 字节）、`gm_config_save`（管理员、必填原因、记 `gm_log`、每次存成新版本）、`gm_config_list`；`online_open` 和 `record_cpu_match` 的角色白名单加上四名新角色。**没跑这个迁移时**：游戏用默认配置；联机备战页不显示新角色（`rosterNow` 看 `CONF.src`）；人机战绩里新角色的记录会被服务器拒绝（客户端静默忽略，本机战绩照记）。
+- **服务器**：迁移 `supabase/migrations/20261129000000_game_config.sql` 提供配置版本和后台审计，玩家只读 `version` 与 `data`（单份配置 ≤ 6000 字节）。协议 20 通过 `room_start_v20` 开局，服务器把版本和快照存入对局。原联机和人机战绩 RPC 精确扩展四名新角色的白名单。发布 v4.0 前先验证数据库迁移。
 - HUD：磐的盾量条、锐气 / 疾行 / 地形状态、傀印、满弦、闪避冷却圈；每局开头 10 秒和训练模式里显示键位（设置 → 操作 → 对战键位提示）。
 - 平衡（AI 对 AI，难度普通，经典 + 大决斗场各打一轮，新角色对全员）：隼 49%、磐 49%、傀 40%、弦约 34%～40%。电脑不会放风筝，远程和召唤角色在 AI 对打里偏吃亏，真人数据出来后再调。
 - 测试：`python3 dev/test_v40.py`（加减速、闪避冷却和闪避键、后撤步取消、四名新角色机制、大决斗场、同种子同输入跑两遍哈希一致、配置夹范围 / 开关 / 联机快照、服务器读配置、后台配置页和 `CFG_SCHEMA` 对齐、844×390 备战页和触屏闪避键）。
@@ -135,10 +135,10 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 ## 待办（给 Codex）
 
 - **v4.0 后端（作者要求：Codex 先优化、确认后端，再商量上正式服；在那之前不合并、不在正式库跑迁移）**：
-  1. 审查 `supabase/migrations/20261129000000_game_config.sql` 并在测试项目执行（Claude 本地没有 Postgres，这个迁移没执行过）；给 `dev/test_gm.sql` 补 `gm_config_save` / `gm_config_list` 的权限和断言（非管理员拒绝、原因必填、超 6000 字节拒绝、记日志）。
-  2. 生产库有仓库外的改动（见交接文档）：上线前确认生产库里 `online_open` / `record_cpu_match` 的现行定义，迁移只应改角色白名单。
-  3. 评估把配置快照 `setup.cfg` 放进 `games.setup` 的开销（目前整份 ≤ 6000 字节，`online_open` 限 8192）；需要的话改成只传版本号、由服务器取配置。
-  4. 决定 `profiles` 的头像约束要不要放开新角色（现在客户端只让选原七人）。
+  1. `dev/test_gm.sql` 覆盖管理权限、原因、字节上限、审计、版本变更、联机快照和新角色。正式部署前在目标 Supabase 测试项目复验。
+  2. 生产库有仓库外的改动（见交接文档）：上线前只读确认 `online_open` / `record_cpu_match` 的名单与 `room_start` 的开局路径。迁移仅替换现有 RPC 中两处完全匹配的角色白名单。
+  3. 协议 20 的开局请求不携带规则，服务端保留版本和原始快照，供客机和重连一次读取。
+  4. 头像继续沿用原七人，和现有客户端选项一致。
   5. 作者桌面上的独立后台还没有「游戏配置」页；上正式服时按仓库的 `admin/index.html` 同步一份。
 - **联机协议**：v4.0 使用协议 20（v3.6 是 19，移除了场上拾取物；v4.0 的道具只在大决斗场出现）。战斗规则随客户端版本固定，好友切磋只同步双方确认的赛制。数据库从 `20261124000000_protocol_range.sql` 起接受 14–30，修改确定性对战规则时递增客户端 `ONLINE_PROTOCOL`（大厅、房间、匹配随之隔开）。
 

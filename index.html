@@ -6457,13 +6457,14 @@ async function roomMaybeStart() {
   // 双向延迟折算为单程，再留两个广播周期给发送间隔和一次补包。
   const rtt = ROOM.rtt.length ? median(ROOM.rtt) * 1.3 : 220;   // 开局后双方会按实际网络自动调整输入延迟
   const D = clamp(Math.ceil((rtt / 2 + 2 * LS_SEND_MS) / LS_STEP_MS), 7, 20);
-  const setup = { protocol: ONLINE_PROTOCOL, seed: (Math.random() * 2 ** 31) | 0, D, sel: { ...G.sel }, spar: ROOM.spar, cfg: CONF.data || null };   // v4.0：带上后台配置快照，双方按同一份规则开打
+  const setup = { protocol: ONLINE_PROTOCOL, seed: (Math.random() * 2 ** 31) | 0, D, sel: { ...G.sel }, spar: ROOM.spar };
   if (setup.spar) setup.rounds = ROOM.rounds;
   const launch = { id }; ROOM.launch = launch;
   try {
-    await backendCall('room_start', { p_room: ROOM.id, p_game: id, p_setup: setup });
+    const savedSetup = await backendCall('room_start_v20', { p_room: ROOM.id, p_game: id, p_setup: setup });
     if (ROOM.ch !== ch || ROOM.peer?.uid !== peer.uid || !ROOM.ready.every(Boolean)) return;
-    roomSend('start', { id }); lsStart(id, setup);
+    if (!validSetup(savedSetup)) throw new Error('联机规则格式不兼容');
+    roomSend('start', { id }); lsStart(id, savedSetup);
   } catch (e) {
     if (ROOM.ch === ch) { ROOM.ready[0] = false; buildSelect(); toast('开战失败：' + errCN(e)); }
   } finally {
