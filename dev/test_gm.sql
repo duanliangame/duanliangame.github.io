@@ -17,11 +17,17 @@ do $$ begin
   begin perform public.gm_ban('6a000004-0000-0000-0000-000000000004', 1, 'x'); raise exception 'player banned'; exception when insufficient_privilege then null; end;
   begin perform public.gm_item(array['6a000003-0000-0000-0000-000000000003']::uuid[], 'SHOP_PATRON', 'grant', 'x'); raise exception 'player self-granted'; exception when insufficient_privilege then null; end;
   begin perform * from duanlian_private.gm_log; raise exception 'player read log'; exception when insufficient_privilege then null; end;
+  begin perform public.gm_config_save('{}', 'x'); raise exception 'player saved config'; exception when insufficient_privilege then null; end;
+  begin perform public.gm_config_list(); raise exception 'player read config history'; exception when insufficient_privilege then null; end;
+  begin perform note, created_by from public.game_config; raise exception 'player read config metadata'; exception when insufficient_privilege then null; end;
 end $$;
 -- 匿名：连函数都没有执行权限
 reset role; set local role anon;
 do $$ begin
   begin perform public.gm_overview(); raise exception 'anon ran gm'; exception when insufficient_privilege then null; end;
+  begin perform public.gm_config_list(); raise exception 'anon read config history'; exception when insufficient_privilege then null; end;
+  begin perform public.gm_config_save('{}', 'x'); raise exception 'anon saved config'; exception when insufficient_privilege then null; end;
+  begin perform created_at from public.game_config; raise exception 'anon read config metadata'; exception when insufficient_privilege then null; end;
 end $$;
 reset role;
 
@@ -30,6 +36,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', '6a000001-0000-0000-0000-000000000001', true);
 do $$
 declare r jsonb; u timestamptz;
+  v1 bigint; v2 bigint;
   p1 uuid := '6a000003-0000-0000-0000-000000000003'; p2 uuid := '6a000004-0000-0000-0000-000000000004'; adm uuid := '6a000002-0000-0000-0000-000000000002';
 begin
   r := public.gm_me(); assert r->>'role' = 'owner', 'me';
@@ -94,6 +101,22 @@ begin
 
   r := public.gm_log(null, 0); assert jsonb_array_length(r) >= 15, 'log ' || jsonb_array_length(r);
   r := public.gm_matches(0); assert r ? 'games' and r ? 'rooms', 'matches';
+
+  begin v1 := public.gm_config_save('{}', '  '); raise exception 'config saved without reason'; exception when invalid_parameter_value then null; end;
+  begin v1 := public.gm_config_save('[]', 'x'); raise exception 'config array accepted'; exception when invalid_parameter_value then null; end;
+  begin
+    v1 := public.gm_config_save(jsonb_build_object('x', repeat('断', 2000)), 'x');
+    raise exception 'oversized config accepted';
+  exception when invalid_parameter_value then null; end;
+  v1 := public.gm_config_save('{"v":1,"global":{"HP":1300}}', '初版');
+  v2 := public.gm_config_save('{"v":1,"global":{"HP":1400}}', '调生命');
+  r := public.gm_config_list(2);
+  assert v2 > v1 and (r->1->>'version')::bigint = v1 and r->0 @> jsonb_build_object(
+    'version', v2, 'note', '调生命', 'by', 'gmtest_owner'), 'config versions, reason and author';
+  r := public.gm_log(null, 0)->0;
+  assert r @> jsonb_build_object('action', 'config_save', 'reason', '调生命', 'detail', jsonb_build_object(
+    'version', v2, 'after', '{"v":1,"global":{"HP":1400}}'::jsonb))
+    and r#>'{detail,before}' = '{"v":1,"global":{"HP":1300}}'::jsonb, 'config audit before and after';
 end $$;
 
 -- 普通管理员：能管玩家，不能动管理员名单，也不能封其他管理员
@@ -109,6 +132,60 @@ select set_config('request.jwt.claim.sub', '6a000003-0000-0000-0000-000000000003
 do $$ begin
   assert (select count(*) from public.announcements where body = '今晚 10 点维护') = 1, 'player sees live announcement';
   begin insert into public.announcements (body) values ('hack'); raise exception 'player posted'; exception when insufficient_privilege then null; end;
+end $$;
+
+-- 协议 20 对局使用服务器锁定的配置；版本变动后重试和断线读取仍返回原配置。
+do $$
+declare
+  host uuid := '6a000003-0000-0000-0000-000000000003';
+  guest uuid := '6a000004-0000-0000-0000-000000000004';
+  owner_id uuid := '6a000001-0000-0000-0000-000000000001';
+  game uuid := gen_random_uuid();
+  next_game uuid := gen_random_uuid();
+  setup jsonb := '{"protocol":20,"seed":1,"D":9,"spar":false,"sel":{"p1":"CH_SUN","p2":"CH_KUI","stage":"STG_01"}}';
+  opened jsonb;
+  room_id uuid;
+  code text;
+  version_before bigint;
+  version_after bigint;
+begin
+  select version into version_before from public.game_config order by version desc limit 1;
+  assert (select data from public.game_config where version = version_before) = '{"v":1,"global":{"HP":1400}}', 'player config fields';
+  opened := public.room_create(false, 20);
+  room_id := (opened->>'id')::uuid;
+  code := opened->>'code';
+  perform set_config('request.jwt.claim.sub', guest::text, true);
+  assert public.room_enter(code, room_id, 20)->>'guest' = guest::text, 'protocol 20 guest';
+  begin
+    perform public.room_start_v20(room_id, game, setup);
+    raise exception 'guest started v20 room';
+  exception when insufficient_privilege then null; end;
+
+  perform set_config('request.jwt.claim.sub', host::text, true);
+  begin
+    perform public.room_start(room_id, game, setup);
+    raise exception 'v20 opened without authoritative snapshot';
+  exception when invalid_parameter_value then null; end;
+  begin
+    perform public.online_open(game, code, guest, setup || jsonb_build_object('protocol', 20.0, 'cfgv', version_before,
+      'cfg', '{"v":1,"global":{"HP":1400},"flags":{"newChars":false}}'::jsonb));
+    raise exception 'v20 accepted extra settings from direct caller';
+  exception when invalid_parameter_value then null; end;
+  opened := public.room_start_v20(room_id, game, setup || '{"cfgv":-1,"cfg":{"global":{"HP":800}}}');
+  assert opened = setup || jsonb_build_object('cfgv', version_before, 'cfg', '{"v":1,"global":{"HP":1400}}'::jsonb), 'server pinned current settings';
+
+  perform set_config('request.jwt.claim.sub', owner_id::text, true);
+  version_after := public.gm_config_save('{"v":1,"global":{"HP":1600}}', '第二场使用新配置');
+  assert public.online_game(game) is null, 'unrelated user read game';
+
+  perform set_config('request.jwt.claim.sub', host::text, true);
+  assert public.room_start_v20(room_id, game, setup) = opened, 'retry kept original snapshot';
+  assert (public.room_start_v20(room_id, next_game, setup)->>'cfgv')::bigint = version_after, 'new game pinned latest version';
+  perform public.record_cpu_match('CH_PAN', 'CH_XIAN', 'win', '2:0', 5, 1, 'STG_01', '测试');
+  assert exists (select 1 from public.matches where user_id = host and my_char = 'CH_PAN' and opp_char = 'CH_XIAN'), 'new characters CPU record';
+
+  perform set_config('request.jwt.claim.sub', guest::text, true);
+  assert public.online_game(game)->'setup' = opened, 'guest/reconnect received the pinned snapshot';
 end $$;
 reset role;
 select 'gm tests passed' as result;

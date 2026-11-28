@@ -12,7 +12,7 @@
       { id: 'SHOP_PORTRAITS', kind: 'bundle', name: '全角色立绘组合包', descr: '七名角色的原创新版立绘', price_coins: null, sort: 50, active: true }],
     inv: [{ uid: 'u2', item_id: 'SHOP_DUANLIAN', source: 'coins', at: iso(now - 86400e3) }],
     matches: [{ id: 1, user_id: 'u2', mode: 'online', my_char: 'CH_JIN', opp_char: 'CH_LAN', opp_name: '阿乙', result: 'win', max_hits: 14, created_at: iso(now - 7200e3), verified: true }],
-    news: [], log: [], me: null, seq: 1,
+    news: [], log: [], me: null, seq: 1, config: [], cfgSeq: 1,
   };
   const ACH = /^ACH_(FIRST|WIN1|WIN10|WIN50|G100|HIT10|HIT25|LV3|LV4|FIN10|BRK10|PARRY20|BURN|AIR|SIDE|THROW|PERFECT|ALL|CPU2|ON1|ON10)$/;
   const fail = m => { throw new Error(m); };
@@ -64,6 +64,9 @@
     gm_announcements: () => { need(); return db.news.slice().reverse(); },
     gm_announce: a => { need(); if (a.p_id == null) { const id = db.seq++; db.news.push({ id, body: a.p_body, level: a.p_level, active: true, starts_at: iso(Date.now() - 1000), ends_at: a.p_hours ? iso(Date.now() + a.p_hours * 3600e3) : null, created_at: iso(Date.now()) }); write('announce', null, a.p_body, { id }); return id; }
       const n = db.news.find(x => x.id === a.p_id) || fail('not_found'); n.active = a.p_active; write('announce_toggle', null, n.body, { id: n.id, active: n.active }); return n.id; },
+    gm_config_list: a => { need(); return db.config.slice().reverse().slice(0, a.p_limit || 20); },
+    gm_config_save: a => { need(); const r = reason(a.p_reason); if (!a.p_data || typeof a.p_data !== 'object' || JSON.stringify(a.p_data).length > 6000) fail('invalid_config');
+      const v = { version: db.cfgSeq++, data: a.p_data, note: r, created_at: iso(Date.now()), by: pl(db.me).username }; db.config.push(v); write('config_save', null, r, { version: v.version }); return v.version; },
     gm_admins: () => { need(); return Object.entries(db.admins).map(([uid, role]) => ({ uid, role, username: pl(uid).username, nickname: pl(uid).nickname, added_at: iso(now - 86400e3) })); },
     gm_admin_set: a => { need(); if (db.admins[db.me] !== 'owner') fail('not_admin'); const r = reason(a.p_reason); const p = db.players.find(x => x.username === a.p_username) || fail('player_not_found');
       if (p.id === db.me) fail('cannot_change_self'); if (a.p_role) db.admins[p.id] = a.p_role; else delete db.admins[p.id]; write('admin_set', p.id, r, { role: a.p_role || null }); },

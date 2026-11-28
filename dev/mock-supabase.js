@@ -134,23 +134,29 @@
     const read = k => LS_.get('t.' + k, []);
     const save = (k, rows) => LS_.set('t.' + k, rows);
     const profiles = read('profiles'), mine = profiles.find(p => p.id === uid);
-    if (name === 'room_start') {
+    const v20 = name === 'room_start_v20';
+    if (name === 'room_start' || v20) {
       const room = mockRooms().find(r => r.id === a.p_room);
       if (!roomLive(room) || room.host !== uid || !seatLive(room) || room.spar !== a.p_setup.spar
+          || (v20 && a.p_setup.protocol !== 20)
           || (room.protocol ?? 14) !== (a.p_setup.protocol ?? 14)
           || (room.spar && !friendsWith(room.host, room.guest))) return deny();
       a = { ...a, p_code: room.code, p_guest: room.guest }; name = 'online_open';
     }
     if (name.startsWith('room_')) return roomRPC(name, a, uid, profiles);
-    const games = read('games'), game = games.find(g => g.id === a.p_game);
+    const games = read('games');
+    let game = games.find(g => g.id === a.p_game);
     const matches = read('matches');
     let data = null;
     if (name === 'online_open') {
       if (!game) {
-        games.push({ id: a.p_game, code: a.p_code, host: uid, guest: a.p_guest, setup: a.p_setup, status: 'pending', reports: {} });
+        const latest = v20 ? read('game_config').sort((a, b) => b.version - a.version)[0] : null;
+        const setup = v20 ? { ...a.p_setup, cfgv: latest?.version ?? 0, cfg: latest?.data ?? null } : a.p_setup;
+        game = { id: a.p_game, code: a.p_code, host: uid, guest: a.p_guest, setup, status: 'pending', reports: {} };
+        games.push(game);
         save('games', games);
       } else if (game.host !== uid) return deny();
-      data = a.p_game;
+      data = v20 ? game.setup : a.p_game;
     } else if (name === 'online_game') {
       if (game && [game.host, game.guest].includes(uid)) data = game;
     } else if (name === 'submit_online_result') {
