@@ -56,6 +56,13 @@ v3.7 将支付宝与微信支付统一显示为「即将上线」。七名角色
 - 玩家仍可使用已拥有的称号。原立绘组合包仅供预览，暂未开放领取。
 - 部署前检查 `coin_unlocks` 中状态为 `PENDING`、`PROCESSING` 或 `UNKNOWN` 的历史扣减。若仍有在途订单，按一人付原幂等编号确认结果后再处理库存。
 
+## 游戏配置（v4.0）
+
+- 表 `public.game_config`（`version` 自增、`data` jsonb ≤ 6000 字节、`note`、`created_by`、`created_at`）：anon / authenticated 只读；写入只能经 `gm_config_save(p_data, p_reason)`（管理员、原因必填、记 `gm_log`，每次插入新版本），后台用 `gm_config_list(p_limit)` 看历史。
+- 客户端：进标题页 / 备战页时读最新一版（最多每分钟一次），缓存在本机；离线或表不存在时用缓存 / 默认值。配置在客户端会被整理、夹范围后才生效。
+- 联机：房主把当时的配置快照写进开局参数 `setup.cfg`，经 `room_start` → `online_open` 存进 `games.setup`，双方都按这份快照模拟；对战规则变了所以协议升到 20。
+- 同一个迁移把 `online_open` 和 `record_cpu_match` 的角色白名单加上 `CH_SUN / CH_PAN / CH_XIAN / CH_KUI`。没运行迁移时，客户端在联机备战页隐藏新角色。
+
 ## 验证
 
 ```bash

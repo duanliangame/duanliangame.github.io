@@ -37,8 +37,8 @@ async def desktop(b):
     await pg.wait_for_selector("#tSpot canvas")
 
     # 标题页：版本号、旧测试依赖的入口都在
-    assert (await pg.text_content(".ver")).split(" ")[0] == "v3.9"
-    assert await ev(pg, "document.querySelector('meta[name=dl-ver]').content") == "3.9"
+    ver = await ev(pg, "document.querySelector('meta[name=dl-ver]').content")   # 版本号两处一致（不写死，升版本不用改测试）
+    assert (await pg.text_content(".ver")).split(" ")[0] == "v" + ver, ver
     assert await pg.locator("#tShards button").count() == 10
     for sel in ('#PG_TITLE [data-go="PG_SETTINGS"]', "#accChip", "#tShards #frBadge", "#btnVx", "#tShards [data-mode=cpu]"):
         assert await pg.locator(sel).count() == 1, sel
