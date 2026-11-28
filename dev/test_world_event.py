@@ -1,0 +1,196 @@
+"""v3.9 标题页 · 世界观 · 裂链之夜（活动）界面测试（不联网，不需要 Supabase）。
+用法：仓库根目录 python3 -m http.server 8765，然后 python3 dev/test_world_event.py（截图存到 SHOTS 目录，默认 /tmp）
+活动对战不真打：开局后直接改双方胜场和统计，再调用 endMatch 结算。"""
+import asyncio, os
+from playwright.async_api import async_playwright
+
+URL = os.environ.get("URL", "http://127.0.0.1:8765/index.html")
+OUT = os.environ.get("SHOTS", "/tmp")
+
+
+async def local_only(route):
+    if route.request.url.startswith(URL.rsplit("/", 1)[0] + "/"):
+        await route.continue_()
+    else:
+        await route.fulfill(status=200, body="")
+
+
+async def ev(pg, js):
+    return await pg.evaluate(js)
+
+
+async def finish(pg, mine, theirs, stats):
+    """把当前对局直接判成 mine : theirs，并写入 1P 的本场统计，然后结算"""
+    await pg.wait_for_function("DUANLIAN.G.page === 'PG_BATTLE'")
+    await ev(pg, f"""(() => {{ const {{G, endMatch}} = DUANLIAN; G.f[0].wins = {mine}; G.f[1].wins = {theirs};
+        Object.assign(G.f[0].stats, {stats}); endMatch(); }})()""")
+    await pg.wait_for_function("DUANLIAN.G.page === 'PG_RESULT'")
+
+
+async def desktop(b):
+    ctx = await b.new_context(viewport={"width": 1280, "height": 720}, service_workers="block")
+    await ctx.route("**/*", local_only)
+    pg = await ctx.new_page()
+    errors = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    await pg.goto(URL)
+    await pg.wait_for_selector("#tSpot canvas")
+
+    # 标题页：版本号、旧测试依赖的入口都在
+    assert (await pg.text_content(".ver")).split(" ")[0] == "v3.9"
+    assert await ev(pg, "document.querySelector('meta[name=dl-ver]').content") == "3.9"
+    assert await pg.locator("#tShards button").count() == 10
+    for sel in ('#PG_TITLE [data-go="PG_SETTINGS"]', "#accChip", "#tShards #frBadge", "#btnVx", "#tShards [data-mode=cpu]"):
+        assert await pg.locator(sel).count() == 1, sel
+    assert await ev(pg, "document.activeElement === document.body || !!document.activeElement")
+    await pg.screenshot(path=f"{OUT}/v39_title.png")
+
+    # 天枢七链：七节连着打断 → 天枢显形，计数存到本机；过一会儿自动接回去
+    for i in range(7):
+        await pg.click(f'#tChain [data-lk="{i}"]')
+    await pg.wait_for_selector("#PG_TITLE.flash")
+    assert await ev(pg, "DUANLIAN.EVT.breaks") == 1
+    assert await ev(pg, "JSON.parse(localStorage.getItem('duanlian.event.v1')).breaks") == 1
+    await pg.wait_for_function("!document.querySelector('#tChain .cut')", timeout=5000)
+
+    # 角色展台：换人、换架势、去档案
+    name = await pg.text_content("#tSpot .sp-i b")
+    await pg.click('[data-spot="1"]')
+    assert await pg.text_content("#tSpot .sp-i b") != name
+    mv = await pg.text_content("#tSpot .sp-i small")
+    await pg.click("#tSpotCv")
+    assert await pg.text_content("#tSpot .sp-i small") != mv
+    # 点空白处出裂纹；观战隐藏界面，按键恢复
+    await pg.mouse.click(700, 200)
+    await pg.wait_for_selector("#tCrack .ck")
+    await pg.click("#tWatch")
+    await pg.wait_for_selector("#PG_TITLE.watch")
+    assert "观战" in await pg.text_content("#tWatchHint")
+    await pg.keyboard.press("Space")
+    await pg.wait_for_selector("#PG_TITLE:not(.watch)")
+
+    # 世界观：五个分页、人物档案、地图开战
+    await pg.click('#tShards [data-go="PG_WORLD"]')
+    await pg.wait_for_selector("#PG_WORLD.on #wTabs button")
+    for tab in ("chars", "map", "time", "frag", "intro"):
+        await pg.click(f'[data-wtab="{tab}"]')
+        await pg.wait_for_selector(f'[data-wtab="{tab}"][aria-selected=true]')
+    await pg.click('[data-wchar="CH_LEI"]')
+    assert "雷" in await pg.text_content(".wdos h3")
+    await pg.screenshot(path=f"{OUT}/v39_world_chars.png")
+    await pg.click('[data-wtab="time"]'); await pg.click('[data-wtime="0"]')
+    await pg.wait_for_selector('[data-wtime="0"][aria-expanded=true] p')
+    await pg.click('[data-wtab="frag"]')
+    assert await pg.locator(".wfrag .lock").count() == 7
+    await pg.click('[data-wtab="map"]')
+    await pg.click('.wmap [data-wplace="STG_05"]')
+    assert "灯市" in await pg.text_content(".wplace h3")
+    await pg.screenshot(path=f"{OUT}/v39_world_map.png")
+    await pg.click("[data-wstage]")
+    assert await ev(pg, "[DUANLIAN.G.page, DUANLIAN.G.mode, DUANLIAN.G.sel.stage]") == ["PG_SELECT", "cpu", "STG_05"]
+
+    # 裂链之夜：第二链锁着；选角色出战第一链
+    await ev(pg, "DUANLIAN.go('PG_EVENT')")
+    await pg.wait_for_selector("#PG_EVENT.on .evn")
+    assert await pg.get_attribute('[data-evnode="1"]', "aria-disabled") == "true"
+    await pg.dispatch_event('[data-evnode="1"]', 'click')   # aria-disabled：Playwright 不让直接点
+    await pg.wait_for_function("document.querySelector('#toast').textContent.includes('先通关上一链')")
+    await pg.click('[data-evpick="CH_YUE"]')
+    assert "岳 对 澜" in await pg.text_content("#evGo")
+    await pg.screenshot(path=f"{OUT}/v39_event.png")
+    await pg.click("#evGo")
+    await pg.wait_for_function("DUANLIAN.G.page === 'PG_BATTLE'")
+    assert await ev(pg, "(({G}) => [G.mode, G.lastOpts.ev, G.aiLv, G.f[0].ch.id, G.f[1].ch.id, G.stage])(DUANLIAN)") == ["cpu", "EV1", 0, "CH_YUE", "CH_LAN", "STG_01"]
+    await finish(pg, 2, 1, "{maxHits: 7, parries: 1}")
+    assert await pg.locator("#resEvent li.ok").count() == 3
+    res = await pg.text_content("#resEvent")
+    assert "断桥断口" in res and "0 → 3" in res, res
+    assert await pg.text_content("#btnToTitle") == "返回活动"
+    assert await pg.is_hidden("#btnReselect")
+    await pg.screenshot(path=f"{OUT}/v39_result.png")
+    await pg.click("#btnToTitle")
+    await pg.wait_for_selector("#PG_EVENT.on")
+    assert await ev(pg, "[DUANLIAN.EVT.sel, DUANLIAN.evSeals(), DUANLIAN.EVT.nodes.EV1.clear]") == [1, 3, True]
+    assert await pg.get_attribute('[data-evnode="1"]', "aria-disabled") is None
+    assert await pg.locator('[data-evnode="0"].clear').count() == 1
+
+    # 第二链输了：只记达成的目标（拆招），不通关；链印到 4 解锁「寒霜」
+    await pg.click("#evGo")
+    await finish(pg, 0, 2, "{breaks: 1, assists: 2}")
+    assert await ev(pg, "[DUANLIAN.EVT.nodes.EV2.clear, DUANLIAN.EVT.nodes.EV2.goals]") == [False, [False, True, False]]
+    assert "寒霜" in await pg.text_content("#resEvent")
+    await pg.click("#btnToTitle")
+    await pg.click('#evBody [data-theme="shuang"]')
+    assert await ev(pg, "document.querySelector('#app').style.getPropertyValue('--acc')") == "#2f86ad"
+
+    # 今日试炼：完成一次 +2 链印，同一天再完成不重复计
+    await pg.click("[data-evdaily]")
+    await pg.wait_for_function("DUANLIAN.G.lastOpts.ev === 'DAILY'")
+    full = "{maxHits: 30, maxLv: 4, breaks: 5, parries: 5, fins: 5, burns: 5, throws: 5, assists: 0, perfects: 1}"
+    await finish(pg, 2, 0, full)
+    assert await ev(pg, "[DUANLIAN.EVT.daily.total, DUANLIAN.EVT.daily.streak, DUANLIAN.evSeals()]") == [1, 1, 6]
+    await pg.click("#btnRematch")
+    await finish(pg, 2, 0, full)
+    assert "只计一次" in await pg.text_content("#resEvent")
+    assert await ev(pg, "DUANLIAN.EVT.daily.total") == 1
+
+    # 普通人机对战不出活动结算，按钮照旧
+    await ev(pg, "DUANLIAN.startMatch({mode:'cpu', p1:'CH_JIN', p2:'CH_LAN', stage:'STG_02'})")
+    await finish(pg, 2, 0, "{}")
+    assert await pg.text_content("#resEvent") == ""
+    assert await pg.text_content("#btnToTitle") == "返回标题"
+    await pg.click("#btnToTitle")
+    await pg.wait_for_selector("#PG_TITLE.on")
+    assert "★ 4/21" in await pg.text_content("#tEvSub")
+    assert await pg.get_attribute('#tRec [data-theme="shuang"]', "aria-pressed") == "true"
+
+    # 刷新后进度和配色还在
+    await pg.reload()
+    await pg.wait_for_selector("#tSpot canvas")
+    assert await ev(pg, "[DUANLIAN.EVT.nodes.EV1.clear, DUANLIAN.evSeals(), document.querySelector('#app').style.getPropertyValue('--acc')]") == [True, 6, "#2f86ad"]
+    await ev(pg, "DUANLIAN.go('PG_WORLD')"); await pg.click('[data-wtab="frag"]')
+    assert await pg.locator(".wfrag .lock").count() == 6
+
+    print("errors", errors); assert not errors
+    await ctx.close()
+
+
+async def phone(b):
+    ctx = await b.new_context(viewport={"width": 844, "height": 390}, has_touch=True, service_workers="block")
+    await ctx.route("**/*", local_only)
+    pg = await ctx.new_page()
+    errors = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    await pg.goto(URL)
+    await pg.wait_for_selector("#tSpot canvas")
+    # 标题页所有可见元素都在 16:9 舞台里，左栏、碎片和右栏不互相压住
+    out = await ev(pg, """(() => { const app = document.querySelector('#app').getBoundingClientRect(), bad = [];
+      for (const el of document.querySelectorAll('#PG_TITLE *')) { if (!el.offsetParent) continue; const r = el.getBoundingClientRect(); if (!r.width) continue;
+        if (r.left < app.left - 1 || r.right > app.right + 1 || r.top < app.top - 1 || r.bottom > app.bottom + 1) bad.push(el.id || el.className); }
+      const L = document.querySelector('.t-left').getBoundingClientRect(), S = document.querySelector('.t-side').getBoundingClientRect(), T = document.querySelector('#titleTools').getBoundingClientRect();
+      if (L.right > S.left) bad.push('left/side'); if (S.top < T.bottom) bad.push('side/tools');
+      for (const b of document.querySelectorAll('#tShards button')) if (b.scrollWidth > b.clientWidth + 1) bad.push('shard text ' + b.textContent);
+      return bad; })()""")
+    assert not out, out
+    await pg.screenshot(path=f"{OUT}/v39_title_phone.png")
+    await pg.tap('#tShards [data-go="PG_EVENT"]')
+    await pg.wait_for_selector("#PG_EVENT.on .evn")
+    await pg.screenshot(path=f"{OUT}/v39_event_phone.png")
+    await ev(pg, "DUANLIAN.go('PG_WORLD')")
+    await pg.tap('[data-wtab="chars"]')
+    await pg.wait_for_selector(".wdos canvas")
+    await pg.screenshot(path=f"{OUT}/v39_world_phone.png")
+    print("errors", errors); assert not errors
+    await ctx.close()
+
+
+async def main():
+    async with async_playwright() as p:
+        chrome = os.environ.get("CHROME")
+        b = await p.chromium.launch(executable_path=chrome) if chrome else await p.chromium.launch()
+        await desktop(b)
+        await phone(b)
+        await b.close()
+    print("world / event / title passed")
+
+asyncio.run(main())
