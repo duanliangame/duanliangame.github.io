@@ -27,6 +27,8 @@ input,select,textarea{background:var(--ink);border:1px solid var(--line);border-
 textarea{width:100%;min-height:5em;resize:vertical}
 .row{display:flex;gap:.6em;align-items:center;flex-wrap:wrap}.row.sp{justify-content:space-between}
 .grid{display:grid;gap:.8em;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.fld{display:grid;gap:.25em;font-size:.92em}.fld small{display:block;color:var(--mute);font-size:.82em}.fld input,.cfgt input[type=number]{width:100%}
+.chk{display:flex;gap:.45em;align-items:center}.cfgt td{padding:.25em .35em}.cfgt input[type=number]{min-width:4.5em}.cfgs{display:grid;gap:1em}
 .card{background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:.9em 1em}
 .card h3{margin:0 0 .6em;font-size:1em}
 .stat .n{font-size:1.8em;font-weight:700}.stat .l{color:var(--mute);font-size:.85em}
@@ -80,7 +82,7 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--ink3)}
 const SUPA = { URL: 'https://gldzmkdvbiloitgkzqsy.supabase.co', KEY: 'sb_publishable_HXy6mnhoDEv1lKaG7jjiNA_PlSXZoYv' };
 const SB_SRC = ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
   'https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js', 'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'];
-const CHARS = { CH_JIN: '烬', CH_LAN: '澜', CH_YUE: '岳', CH_YING: '影', CH_LING: '铃', CH_SHUANG: '霜', CH_LEI: '雷' };
+const CHARS = { CH_JIN: '烬', CH_LAN: '澜', CH_YUE: '岳', CH_YING: '影', CH_LING: '铃', CH_SHUANG: '霜', CH_LEI: '雷', CH_SUN: '隼', CH_PAN: '磐', CH_XIAN: '弦', CH_KUI: '傀' };
 const ACHS = [['ACH_FIRST','初出茅庐','完成第一场对战'],['ACH_WIN1','首胜','赢下第一场'],['ACH_WIN10','十胜','累计赢 10 场'],['ACH_WIN50','百炼','累计赢 50 场'],
   ['ACH_G100','百战','累计打满 100 场'],['ACH_HIT10','十连','单次连段 10 连'],['ACH_HIT25','连绵不绝','单次连段 25 连'],['ACH_LV3','坠落','连段到「坠落」'],
   ['ACH_LV4','终焉','连段到「终焉」'],['ACH_FIN10','终结者','终结技收尾 10 次'],['ACH_BRK10','断链者','破链 10 次'],['ACH_PARRY20','见招拆招','闪避 20 次'],
@@ -89,11 +91,12 @@ const ACHS = [['ACH_FIRST','初出茅庐','完成第一场对战'],['ACH_WIN1','
 const ACH_NAME = Object.fromEntries(ACHS.map(a => [a[0], a[1]]));
 const ACTIONS = { edit_profile: '修改资料', grant_item: '发放物品', revoke_item: '回收物品', grant_achievement: '发放成就', revoke_achievement: '回收成就',
   reset_record: '清空战绩', ban: '封号', unban: '解封', kick: '踢下线', create_item: '新建商品', edit_item: '修改商品', announce: '发布公告',
-  announce_toggle: '公告上下线', admin_set: '管理员变更' };
+  announce_toggle: '公告上下线', admin_set: '管理员变更', config_save: '游戏配置' };
 const ERRS = { not_admin: '这个账号不是管理员', reason_required: '请填写原因', player_not_found: '找不到这个玩家', protected_admin: '不能操作其他管理员（只有站长可以）',
   cannot_ban_self: '不能封自己', cannot_change_self: '不能修改自己的管理员身份', item_not_found: '商品不存在', bad_rating: '段位分要在 0～5000 之间',
   bad_achievement: '成就不存在', bad_hours: '封禁时长不对', bad_targets: '一次最多发给 500 人', 'rate limit exceeded': '操作太频繁，稍后再试',
-  'Invalid login credentials': '账号或密码不对' };
+  'Invalid login credentials': '账号或密码不对', invalid_config: '配置格式不对或太大（最多 6000 字节）',
+  'gm_config_list': '服务器还没有游戏配置表：先在 Supabase 的 SQL Editor 运行 supabase/migrations/20261129000000_game_config.sql' };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const dt = s => { if (!s) return '—'; if (s === 'infinity') return '永久'; const d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleString('zh-CN', { hour12: false }).replace(/\/(\d)\b/g, '/0$1').slice(0, 16); };
@@ -152,7 +155,7 @@ async function act(fn, args, okText) {
 
 /* ---------- 页面 ---------- */
 const S = { me: null, tab: 'overview', q: '', sort: 'new', off: 0, catalog: null };
-const TABS = [['overview', '总览'], ['players', '玩家'], ['items', '商品'], ['games', '对局'], ['news', '公告'], ['log', '操作日志'], ['admins', '管理员']];
+const TABS = [['overview', '总览'], ['players', '玩家'], ['items', '商品'], ['games', '对局'], ['news', '公告'], ['config', '游戏配置'], ['log', '操作日志'], ['admins', '管理员']];
 function renderTabs() { $('#tabs').innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" aria-selected="${S.tab === k}">${n}</button>`).join(''); }
 async function show(tab) {
   S.tab = tab; renderTabs(); try { history.replaceState(null, '', '#' + tab); } catch (e) { /* file:// 等 */ } const V = $('#view'); V.innerHTML = '<p class="mute">加载中…</p>';
@@ -380,6 +383,80 @@ async function bulkGrant(item) {
 }
 
 /* ---------- 登录 ---------- */
+
+/* ---------- 游戏配置（v4.0）：角色启用与数值、机制、决斗场、全局移动、功能开关 ----------
+   CFG_SCHEMA 由游戏里的 RULE_* 表生成（dev/test_v40.py 会核对两边一致）：[最小, 最大, 名称, 默认]。
+   保存的是完整配置；游戏读到后还会再按范围夹一遍，写错也不会让游戏坏掉。 */
+const CFG_SCHEMA = {"flags":{"grand":"大决斗场模式","items":"决斗场道具刷新","obstacles":"决斗场石柱掩体","zones":"决斗场地形（疾风道 / 聚气阵）","newChars":"新角色（隼 / 磐 / 弦 / 傀）","evadeKey":"独立闪避键","keyHints":"对战键位提示","event":"裂链之夜活动","daily":"今日试炼"},"global":{"MOVE_MUL":[0.6,2.4,"全局移动速度倍率",1.3],"BUFFER":[2,20,"预输入缓存（帧）",8],"DOUBLE_TAP":[6,24,"双击方向判定间隔（帧）",12],"EVADE_CD":[0,120,"闪避冷却（帧）",30],"HP":[600,4000,"默认生命",1600],"ROUND_TIME":[30,199,"每回合秒数",99],"ASSIST_CD":[120,1800,"外援冷却（帧）",720]},"mech":{"EMBER_DMG":[0,60,"烬·余烬每层伤害",12],"FROST_MAX":[1,10,"霜·寒气上限",5],"CHARGE_TIME":[20,300,"雷·积雷帧数",75],"FEATHER_MAX":[1,8,"隼·疾羽上限",4],"FEATHER_DMG":[0,0.4,"隼·每层疾羽伤害",0.12],"SHIELD_MAX":[0,300,"磐·盾量",100],"SHIELD_CUT":[0,0.8,"磐·有盾减伤",0.25],"SHIELD_REGEN":[0,2,"磐·回盾速度",0.2],"AEGIS_T":[6,60,"磐·盾反架势帧数",24],"AEGIS_STUN":[10,90,"磐·盾反硬直",40],"MOON_DIST":[120,800,"弦·远射距离",320],"MOON_BONUS":[0,1,"弦·远射加成",0.3],"MOON_CHARGE":[10,180,"弦·拉满弦帧数",45],"PUP_LIFE":[60,900,"傀·傀儡持续帧数",360],"PUP_EVERY":[15,180,"傀·傀儡出手间隔",36],"PUP_MARK_DMG":[0,150,"傀·傀印爆伤害",45]},"arena":{"grandW":[2400,4800,"大决斗场宽度",3600],"grandSep":[1060,2000,"两人最远距离",1500],"ZOOM":[0.55,1,"镜头最远缩放",0.72],"itemFirst":[60,3600,"开局后首个道具（帧）",600],"itemEvery":[120,3600,"道具刷新间隔（帧）",900],"itemMax":[0,4,"场上道具上限",2],"healAmt":[0,600,"回春丹回复量",140],"buffTime":[60,900,"符的持续帧数",360]},"items":{"IT_HEAL":"回春丹","IT_RAGE":"锐气符","IT_SWIFT":"疾行符"},"arenas":{"AR_CLASSIC":"经典擂台","AR_GRAND":"大决斗场"},"charKeys":{"hp":[600,4000,"生命"],"walk":[1.5,9,"走路速度"],"atk":[0.5,2,"攻击倍率"],"def":[0.5,2,"受伤倍率"],"cdS":[0,1800,"技能一冷却"],"cdFS":[0,1800,"技能二冷却"],"cdBS":[0,1800,"技能三冷却"]},"chars":{"CH_JIN":{"name":"烬","walk":4.3,"atk":1.1,"def":0.97,"cdS":90,"cdFS":150,"cdBS":240},"CH_LAN":{"name":"澜","walk":5.2,"atk":0.9,"def":1.03,"cdS":100,"cdFS":120,"cdBS":300},"CH_YUE":{"name":"岳","walk":3.4,"atk":1.02,"def":1,"cdS":120,"cdFS":150,"cdBS":600},"CH_YING":{"name":"影","walk":4.8,"atk":0.95,"def":1.05,"cdS":90,"cdFS":110,"cdBS":180},"CH_LING":{"name":"铃","walk":4,"atk":0.95,"def":1,"cdS":120,"cdFS":80,"cdBS":300},"CH_SHUANG":{"name":"霜","walk":4.2,"atk":1.03,"def":0.97,"cdS":90,"cdFS":100,"cdBS":360},"CH_LEI":{"name":"雷","walk":4.2,"atk":1.12,"def":1,"cdS":120,"cdFS":110,"cdBS":360},"CH_SUN":{"name":"隼","walk":5.5,"atk":0.92,"def":1.06,"cdS":80,"cdFS":110,"cdBS":150},"CH_PAN":{"name":"磐","walk":3.1,"atk":0.97,"def":0.96,"cdS":140,"cdFS":150,"cdBS":260},"CH_XIAN":{"name":"弦","walk":4.3,"atk":1.1,"def":1,"cdS":60,"cdFS":75,"cdBS":320},"CH_KUI":{"name":"傀","walk":4.1,"atk":1.06,"def":1,"cdS":80,"cdFS":200,"cdBS":360}},"newChars":["CH_SUN","CH_PAN","CH_XIAN","CH_KUI"]};
+const cfgGet = (o, path) => path.split('.').reduce((a, k) => (a && typeof a === 'object' ? a[k] : undefined), o);
+function cfgFill(d) {
+  const S0 = CFG_SCHEMA, src = d && typeof d === 'object' ? d : {}, num = (v, lim) => typeof v === 'number' && isFinite(v) ? v : lim[3];
+  const out = { v: 1, flags: {}, global: {}, mech: {}, arena: { items: {} }, chars: {} };
+  for (const k in S0.flags) out.flags[k] = typeof cfgGet(src, 'flags.' + k) === 'boolean' ? cfgGet(src, 'flags.' + k) : true;
+  for (const sec of ['global', 'mech', 'arena']) for (const k in S0[sec]) out[sec][k] = num(cfgGet(src, `${sec}.${k}`), S0[sec][k]);
+  out.arena.mode = cfgGet(src, 'arena.mode') in S0.arenas ? cfgGet(src, 'arena.mode') : 'AR_CLASSIC';
+  for (const k in S0.items) out.arena.items[k] = typeof cfgGet(src, 'arena.items.' + k) === 'boolean' ? cfgGet(src, 'arena.items.' + k) : true;
+  for (const id in S0.chars) {
+    const c = S0.chars[id], o = cfgGet(src, 'chars.' + id) || {}, r = { on: typeof o.on === 'boolean' ? o.on : true };
+    for (const k in S0.charKeys) r[k] = typeof o[k] === 'number' && isFinite(o[k]) ? o[k] : (k === 'hp' ? out.global.HP : c[k]);
+    out.chars[id] = r;
+  }
+  return out;
+}
+const cfgNum = (path, v, lim, extra = '') => `<input type="number" step="any" min="${lim[0]}" max="${lim[1]}" value="${v}" data-c="${path}" aria-label="${esc(lim[2])}"${extra}>`;
+const cfgFld = (sec, k, v) => { const L = CFG_SCHEMA[sec][k]; return `<label class="fld"><span>${esc(L[2])}<small>${L[0]}～${L[1]} · 默认 ${L[3]}</small></span>${cfgNum(`${sec}.${k}`, v, L)}</label>`; };
+function cfgForm(d) {
+  const S0 = CFG_SCHEMA, ck = Object.keys(S0.charKeys);
+  return `<div class="cfgs">
+    <div class="card"><h3>功能开关</h3><div class="grid">${Object.entries(S0.flags).map(([k, n]) => `<label class="chk"><input type="checkbox" data-c="flags.${k}" ${d.flags[k] ? 'checked' : ''}>${esc(n)}</label>`).join('')}</div></div>
+    <div class="card"><h3>全局与操作</h3><div class="grid">${Object.keys(S0.global).map(k => cfgFld('global', k, d.global[k])).join('')}</div></div>
+    <div class="card"><h3>决斗场</h3><div class="grid">
+      <label class="fld"><span>备战页默认擂台<small>玩家还能自己换</small></span><select data-c="arena.mode">${Object.entries(S0.arenas).map(([k, n]) => `<option value="${k}" ${d.arena.mode === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+      ${Object.keys(S0.arena).map(k => cfgFld('arena', k, d.arena[k])).join('')}</div>
+      <div class="row" style="margin-top:.6em"><span class="mute">刷新的道具：</span>${Object.entries(S0.items).map(([k, n]) => `<label class="chk"><input type="checkbox" data-c="arena.items.${k}" ${d.arena.items[k] ? 'checked' : ''}>${esc(n)}</label>`).join('')}</div></div>
+    <div class="card scroll"><h3>角色</h3><table class="cfgt"><tr><th>角色</th><th>启用</th>${ck.map(k => `<th>${esc(S0.charKeys[k][2])}</th>`).join('')}</tr>
+      ${Object.entries(S0.chars).map(([id, c]) => `<tr><td>${esc(c.name)}${S0.newChars.includes(id) ? ' <span class="tag">新</span>' : ''}</td><td><input type="checkbox" data-c="chars.${id}.on" ${d.chars[id].on ? 'checked' : ''} aria-label="启用 ${esc(c.name)}"></td>
+        ${ck.map(k => `<td>${cfgNum(`chars.${id}.${k}`, d.chars[id][k], S0.charKeys[k])}</td>`).join('')}</tr>`).join('')}</table>
+      <p class="mute">冷却单位是帧（60 帧 = 1 秒）；攻击 / 受伤是倍率，1 为基准。关掉的角色在备战页不出现；至少要留两名，全关会自动恢复原七人。</p></div>
+    <div class="card"><h3>机制参数</h3><div class="grid">${Object.keys(S0.mech).map(k => cfgFld('mech', k, d.mech[k])).join('')}</div></div>
+  </div>`;
+}
+/* 从表单读出完整配置；超出范围的数按范围夹住，返回 [配置, 被修正的项数] */
+function cfgRead(root) {
+  const d = cfgFill({}); let fixed = 0;
+  root.querySelectorAll('[data-c]').forEach(el => {
+    const path = el.dataset.c.split('.'), last = path.pop(), obj = path.reduce((a, k) => a[k], d);
+    if (el.type === 'checkbox') obj[last] = el.checked;
+    else if (el.tagName === 'SELECT') obj[last] = el.value;
+    else {
+      const lo = +el.min, hi = +el.max, v = el.value === '' ? NaN : +el.value;
+      if (!isFinite(v)) { fixed++; return; }
+      const c = Math.min(hi, Math.max(lo, v)); if (c !== v) fixed++; obj[last] = c;
+    }
+  });
+  return [d, fixed];
+}
+VIEWS.config = async V => {
+  const list = await API.rpc('gm_config_list', { p_limit: 20 }), cur = list[0];
+  const d = cfgFill(S.cfgDraft || (cur && cur.data) || {});
+  V.innerHTML = `<div class="card"><div class="row sp"><div><h3 style="margin:0">游戏配置</h3><span class="mute">${cur ? `当前 v${cur.version} · ${esc(cur.by || '?')} · ${dt(cur.created_at)} · ${esc(cur.note)}` : '还没保存过：游戏在用默认值'}${S.cfgDraft ? ' · <b>表单里是未保存的修改</b>' : ''}</span></div>
+      <div class="row"><button class="btn" id="cfgDef">全部填回默认</button><button class="btn pri" id="cfgSave">保存为新版本</button></div></div>
+      <p class="mute" style="margin-bottom:0">保存后，玩家打开游戏或回到标题页 / 备战页时读到新配置（最多 1 分钟）。正在打的对局不受影响；联机按房主开局那一刻的配置，双方一致。</p></div>
+    <div id="cfgForm" style="margin-top:1em">${cfgForm(d)}</div>
+    <div class="card scroll" style="margin-top:1em"><h3>历史版本</h3><table><tr><th>版本</th><th>时间</th><th>操作人</th><th>原因</th><th></th></tr>
+      ${list.map(v => `<tr><td>v${v.version}</td><td>${dt(v.created_at)}</td><td>${esc(v.by || '?')}</td><td>${esc(v.note)}</td><td><button class="btn sm" data-cfgload="${v.version}">载入表单</button></td></tr>`).join('') || '<tr><td colspan="5" class="mute">还没有历史版本</td></tr>'}</table>
+      <p class="mute">「载入表单」只是把那一版填进上面的表单；再点「保存为新版本」才会生效（相当于回滚）。</p></div>`;
+  S.cfgList = list;
+};
+document.addEventListener('click', async e => {
+  const t = e.target.closest('#cfgSave,#cfgDef,[data-cfgload]'); if (!t) return;
+  if (t.id === 'cfgDef') { S.cfgDraft = cfgFill({}); show('config'); toast('已填回默认值，还没保存'); return; }
+  if (t.dataset.cfgload) { const v = (S.cfgList || []).find(x => x.version === +t.dataset.cfgload); if (v) { S.cfgDraft = v.data; show('config'); toast(`已载入 v${v.version}，确认后点「保存为新版本」`); } return; }
+  const [data, fixed] = cfgRead($('#cfgForm'));
+  const r = await ask({ title: '保存游戏配置', body: `会生成一个新版本，玩家最多 1 分钟内读到。${fixed ? `<br>有 ${fixed} 项超出范围或没填，已按范围修正。` : ''}`, ok: '保存' });
+  if (!r) return;
+  try { await act('gm_config_save', { p_data: data, p_reason: r.reason }, '游戏配置已保存'); S.cfgDraft = null; show('config'); } catch (err) { /* act 已提示 */ }
+});
 async function login() {
   const u = $('#lgUser').value.trim(), pw = $('#lgPass').value; $('#lgErr').textContent = '';
   if (!u || !pw) return;
