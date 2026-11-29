@@ -39,9 +39,9 @@ SIM = r"""() => { const D = DUANLIAN, G = D.G, n0 = {held:{}, pressed:{}}, out =
   run(1, n0, {held:{}, pressed:{l:true}}); run(2); run(1, {held:{sig:true}, pressed:{sig:true}}); run(10, H);
   out.pan = { perfect: P.stats.pblocks || 0, jin: J.state, hp: P.hp, max: P.maxHp };
   fight({p1:'CH_PAN', p2:'CH_JIN'}); const P2 = G.f[0], J2 = G.f[1]; J2.x = P2.x + 105; run(40, H); run(1, H, {held:{}, pressed:{l:true}}); run(20, H); out.panShield = P2.sh;
-  // 弦
-  fight({p1:'CH_XIAN', p2:'CH_YUE'}); const X = G.f[0]; G.f[1].x = X.x + 520; run(60); const full = X.moonFull; run(1, {held:{}, pressed:{s:true}}); run(40);
-  out.xian = { full, used: !X.moonFull, hit: !!X.chain || G.f[1].state === 'ST_CHAINED' };
+  // 弦（箭袋；细节见 test_redesign.py）
+  fight({p1:'CH_XIAN', p2:'CH_YUE'}); const X = G.f[0]; G.f[1].x = X.x + 520; run(1, {held:{}, pressed:{s:true}}); run(40);
+  out.xian = { arrows: X.arrows, hit: !!X.chain || G.f[1].state === 'ST_CHAINED' };
   // 傀（协议 23 缠丝；细节见 test_puppet.py）
   fight({p1:'CH_KUI', p2:'CH_LING'}); const K = G.f[0]; run(1, {held:{}, pressed:{sig:true}}); run(20); D.render();   // 傀儡要画得出来
   out.kui = { pup: !!K.pup, ctl: K.ctl, mech: D.CHARS.find(c => c.id === 'CH_KUI').mech.name };
@@ -87,7 +87,7 @@ async def game(b, errors):
     assert r["sun"]["state"] == "ST_AIR" and r["sun"]["wind"] < 100, r["sun"]
     assert r["pan"]["perfect"] == 1 and r["pan"]["jin"] == "ST_STAGGER" and r["pan"]["hp"] == r["pan"]["max"], r["pan"]
     assert r["panShield"] < 100, r["panShield"]
-    assert r["xian"] == {"full": True, "used": True, "hit": True}, r["xian"]
+    assert r["xian"] == {"arrows": 5, "hit": True}, r["xian"]
     assert r["kui"] == {"pup": True, "ctl": "pup", "mech": "缠丝"}, r["kui"]
     g = r["grand"]
     assert g["w"] == 3600 and g["sep"] == 1500 and g["pillars"] == 2 and g["zones"] == 3 and g["itemsOn"], g

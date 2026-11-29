@@ -1,0 +1,123 @@
+"""其余八人重做（协议 23）测试，不联网：通用架势、雷蓄力分段……
+用法：仓库根目录 python3 -m http.server 8765，然后 python3 dev/test_redesign.py [角色ID ...]（CHROME=浏览器路径 可选）"""
+import asyncio
+import os
+import sys
+
+from playwright.async_api import async_playwright
+
+URL = os.environ.get("URL", "http://127.0.0.1:8765/index.html")
+ROOT = URL.rsplit("/", 1)[0] + "/"
+
+COMMON = r"""const D = DUANLIAN, G = D.G, n0 = {held:{}, pressed:{}};
+  const run = (k, a = n0, b = n0) => { for (let i = 0; i < k; i++) { G.frame++; D.simStep(a, b); } };
+  const fight = (p1, p2 = 'CH_JIN', o = {}) => { D.startMatch({mode:'pvp', stage:'STG_01', seed: 7, p1, p2, ...o}); G.paused = true; run(95); return [G.f[0], G.f[1]]; };
+  const P = k => ({held:{}, pressed:{[k]:true}}), SIG = {held:{sig:true}, pressed:{}};
+  const until = (cond, max = 120, a = n0, b = n0) => { for (let i = 0; i < max; i++) { if (cond()) return true; run(1, a, b); } return false; };
+  const det = (p1, p2) => { const play = () => { D.startMatch({mode:'pvp', p1, p2, stage:'STG_02', seed: 9, arena:'AR_GRAND'}); G.paused = true; let s = 4321; const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+      const keys = ['left','right','up','down','l','h','s','brk','fin','ast','ev','sig']; let hold = false; const inp = () => { const o = {held:{}, pressed:{}}; for (const k of keys) { if (rnd() < .3) o.held[k] = true; if (rnd() < .05) o.pressed[k] = true; } if (rnd() < .03) hold = !hold; if (hold) o.held.sig = true; return o; };
+      const hs = []; for (let i = 0; i < 2400; i++) { G.frame++; D.simStep(inp(), inp()); if (i % 400 === 399) hs.push(D.lsHashOf()); if (i % 9 === 0) D.render(); } return hs.join(','); };
+    return [play(), play()]; };
+  const ai = (me, ops, wants) => { let s = 99; const real = Math.random; Math.random = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const ev = {}; D.on('EV_MECH', e => { if (G.f[e.who] && G.f[e.who].ch.id === me) { const k = e.text.replace(/ ?\d+( 段)?$/, '$1').trim(); ev[k] = (ev[k] || 0) + 1; } });
+    for (let k = 0; k < 6; k++) { D.CFG.AI_LEVEL = 2; D.startMatch({mode:'cpu', p1: me, p2: ops[k % ops.length], stage:'STG_01', seed: 31 + k, ai: 2}); G.autoP1 = true; let t = 0; while (G.page === 'PG_BATTLE' && t < 60 * 60 * 6) { D.step(); t++; if (t % 40 === 0) D.render(); } }
+    Math.random = real; return ev; };
+  const out = {};"""
+
+CASES = {}
+
+CASES["CH_LEI"] = r"""
+  let [L, J] = fight('CH_LEI'); J.x = L.x + 500;
+  run(1, SIG); const st = L.state; run(30, SIG); const lv1 = L.chargeLv; run(65, SIG); const lv3 = L.chargeLv; run(1); out.charge = { st, lv1, lv3, stored: L.charge, state: L.state };
+  run(1, P('s')); run(1); out.release = { zlv: L.zlv, move: L.move && L.move.id, left: L.charge };
+  [L, J] = fight('CH_LEI'); J.x = L.x + 120; run(1, P('h')); until(() => J.hp < J.maxHp, 60); const plain = J.maxHp - J.hp;
+  [L, J] = fight('CH_LEI'); J.x = L.x + 600; run(95, SIG); J.x = L.x + 120; run(1, {held:{sig:true}, pressed:{h:true}}); const z = L.zlv; until(() => J.hp < J.maxHp, 60); out.dmg = { plain, full: J.maxHp - J.hp, z, mom: L.chain ? L.chain.mom : 0 };
+  [L, J] = fight('CH_LEI'); J.x = L.x + 500; run(30, SIG); run(1, {held:{sig:true}, pressed:{ev:true}}); out.noEvade = { state: L.state, move: L.move && L.move.id };
+  [L, J] = fight('CH_LEI'); J.x = L.x + 110; run(40, SIG); run(1, SIG, P('l')); run(12, SIG); out.interrupted = { chargeT: L.chargeT, charge: L.charge, chained: !!L.chainedBy };
+  [L, J] = fight('CH_LEI'); J.x = L.x + 600; run(95, SIG); run(1); run(130); out.expire = L.charge;
+  [L, J] = fight('CH_LEI', 'CH_YUE'); J.x = L.x + 150; run(95, SIG); run(1, {held:{sig:true}, pressed:{h:true}}, P('h')); run(20); out.armorBreak = { jState: J.state, chained: !!J.chainedBy };
+  out.det = det('CH_LEI', 'CH_LEI');
+  out.ai = ai('CH_LEI', ['CH_JIN', 'CH_YUE', 'CH_LAN'], []);"""
+
+
+def check_lei(r):
+    c = r["charge"]
+    assert c["st"] == "ST_STANCE" and c["lv1"] == 1 and c["lv3"] == 3 and c["stored"] == 3 and c["state"] == "ST_IDLE", c
+    assert r["release"] == {"zlv": 3, "move": "MV_LEI_S", "left": 0}, r["release"]
+    d = r["dmg"]
+    assert d["z"] == 3 and d["full"] > d["plain"] * 1.5 and d["mom"] > 40, d
+    assert r["noEvade"]["move"] is None and r["noEvade"]["state"] == "ST_STANCE", r["noEvade"]
+    assert r["interrupted"]["chained"] and r["interrupted"]["charge"] == 0, r["interrupted"]
+    assert r["expire"] == 0, r["expire"]
+    assert r["armorBreak"]["chained"], r["armorBreak"]
+    assert r["det"][0] == r["det"][1], r["det"]
+    assert any(k.startswith("蓄力 · ") for k in r["ai"]), r["ai"]
+
+
+CASES["CH_XIAN"] = r"""
+  let [X, J] = fight('CH_XIAN'); J.x = X.x + 600; const a0 = X.arrows; run(1, P('s')); run(12); const e = G.ents.find(e => e.id === 'SK' && e.owner === X); out.shot = { a0, a1: X.arrows, proj: !!e && e.sk === 'proj' };
+  [X, J] = fight('CH_XIAN'); J.x = X.x + 600; X.arrows = 1; run(1, P('s')); run(10); const m = G.ents.find(e => e.id === 'SK' && e.owner === X); out.last = { moon: !!(m && m.hm.moon), dmg: m && m.hm.dmg, arrows: X.arrows };
+  run(40); run(1, P('s')); out.empty = { move: X.move && X.move.id, arrows: X.arrows };
+  until(() => !X.chain && X.state === 'ST_IDLE', 200); run(1, SIG); const st = X.state; run(45, SIG); const two = X.arrows; run(1, {held:{sig:true, right:true}, pressed:{}}); out.reload = { st, two, stopped: X.state !== 'ST_STANCE' };
+  X.arrows = 0; run(1, {held:{}, pressed:{}}); run(20); run(130, SIG); out.full = { arrows: X.arrows, state: X.state };
+  [X, J] = fight('CH_XIAN'); X.arrows = 2; J.x = X.x + 110; run(10, SIG); run(1, SIG, P('l')); run(12, SIG); out.interrupt = { arrows: X.arrows, chained: !!X.chainedBy };
+  [X, J] = fight('CH_XIAN'); J.x = X.x + 600; X.zyT = 300; run(1, P('s')); run(3); out.zy = X.arrows;
+  [X, J] = fight('CH_XIAN'); J.x = X.x + 110; run(1, {held:{right:true}, pressed:{s:true}}); run(14); out.sweep = { move: X.move && X.move.id, proj: G.ents.some(e => e.id === 'SK' && e.sk === 'proj'), hit: J.hp < J.maxHp };
+  out.det = det('CH_XIAN', 'CH_XIAN');
+  out.ai = ai('CH_XIAN', ['CH_JIN', 'CH_YUE', 'CH_LAN'], []);"""
+
+
+def check_xian(r):
+    assert r["shot"] == {"a0": 6, "a1": 5, "proj": True}, r["shot"]
+    assert r["last"] == {"moon": True, "dmg": 63, "arrows": 0}, r["last"]
+    assert r["empty"]["move"] is None and r["empty"]["arrows"] == 0, r["empty"]
+    assert r["reload"]["st"] == "ST_STANCE" and r["reload"]["two"] == 2 and r["reload"]["stopped"], r["reload"]
+    assert r["full"]["arrows"] == 6 and r["full"]["state"] == "ST_IDLE", r["full"]
+    assert r["interrupt"] == {"arrows": 2, "chained": True}, r["interrupt"]
+    assert r["zy"] == 6, r["zy"]
+    assert r["sweep"]["move"] == "MV_XIAN_FS" and not r["sweep"]["proj"] and r["sweep"]["hit"], r["sweep"]
+    assert r["det"][0] == r["det"][1], r["det"]
+    assert r["ai"].get("箭袋 · 装填", 0) > 0, r["ai"]
+
+
+CHECKS = {"CH_LEI": check_lei, "CH_XIAN": check_xian}
+
+
+async def local_only(route):
+    if route.request.url.startswith(ROOT):
+        await route.continue_()
+    else:
+        await route.fulfill(status=200, body="")
+
+
+async def main():
+    ids = sys.argv[1:] or list(CASES)
+    async with async_playwright() as p:
+        chrome = os.environ.get("CHROME")
+        b = await p.chromium.launch(**({"executable_path": chrome} if chrome else {}))
+        errors = []
+        ctx = await b.new_context(viewport={"width": 1280, "height": 720}, service_workers="block")
+        await ctx.route("**/*", local_only)
+        failed = []
+        for cid in ids:
+            pg = await ctx.new_page()
+            pg.on("pageerror", lambda e: errors.append(str(e)))
+            await pg.goto(URL)
+            await pg.wait_for_selector("#tSpot canvas")
+            r = await pg.evaluate("() => { " + COMMON + CASES[cid] + " return out; }")
+            for k, v in r.items():
+                print(cid, k, v)
+            try:
+                CHECKS[cid](r)
+                print(cid, "OK")
+            except AssertionError as e:
+                print(cid, "FAIL", e)
+                failed.append(cid)
+            await pg.close()
+        print("errors", errors[:6])
+        await b.close()
+        assert not errors and not failed, (failed, errors[:3])
+        print("redesign OK")
+
+
+asyncio.run(main())
