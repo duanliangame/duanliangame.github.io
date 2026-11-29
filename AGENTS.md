@@ -44,7 +44,7 @@
   - 战绩：本机记录 + 服务器结算（`onlineResult` → `submit_online_result`，待提交的报告存本机重试）
   - `房间`（数据库房号、席位和邀请，私有 Presence，`room_start` 开局）、`帧同步（lockstep）`（私有频道、批量发包、输入日志与 20 秒重连）、匹配（`mm_*`）、排行榜、`好友`（`friendships`、`fr*`、好友切磋 `ROOM.spar` → 开局参数 `setup.spar`，服务器返回 `unrated`）
 - **`世界观 · 裂链之夜（活动）· 标题页（v3.9）`**：`WORLD`（世界观文案）、`EVT_NODES` / `GOALS` / `DAILY_GOALS` / `THEMES`（活动）、`EVT`（本机进度）、标题页 `buildTitle` / `titleChain` / `crackAt` / `titleWatch`、`buildWorld`、`buildEvent`、`evStart` / `evAfterMatch`
-- **`v4.0 新角色 · 决斗场 · 后台配置（RULES）· 手感 HUD`**（紧跟兵器化之后）：`NEW_DEFS`、机制钩子 `v4Tick` / `v4Start` / `v4OnHit` / `v4DmgMul` / `aegisCounter` / `pupUpd`、`ARENAS` / `applyArena` / `arenaTick` / `pillarPush`、`RULE_*` / `applyRules` / `CONF` / `confLoad`、`v4HUD`、`aiV4`；机动档位 `MOB` 在角色表后面
+- **`v4.0 新角色 · 决斗场 · 后台配置（RULES）· 手感 HUD`**（紧跟兵器化之后）：`NEW_DEFS`、机制钩子 `v4Tick` / `v4OnHit` / `v4DmgMul`、傀儡 `pupStep` / `pupResolve` / `pupStrike`、`ARENAS` / `applyArena` / `arenaTick` / `pillarPush`、`RULE_*` / `applyRules` / `CONF` / `confLoad`、`v4HUD`、`aiV4`；机动档位 `MOB` 在角色表后面
 - 最后是 `window.DUANLIAN = {...}`（调试 / 测试接口，**不要删**）
 
 ## 硬性规则
@@ -123,12 +123,12 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - **对战规则变了，联机协议 20**（数据库从 `20261124000000_protocol_range.sql` 起接受 14–30，新旧客户端在大厅、房间、匹配里自动隔开）。
 - **走路加减速**：`Fighter.neutral` 里的 `wv` / `wz` 是走路速度，按机动档位 `MOB[ch.mob]`（灵动 / 均衡 / 沉重：起步 `acc`、刹车 `dec`、反向 `turn` 帧数，冲刺距离倍率 `dash`）逼近目标速度；进入非行走状态时 `setState` 清零。
 - **闪避**：后撤步 / 侧闪共用冷却 `CFG.EVADE_CD`（`f.evCD`，在 `startMove` 里拦；冲刺不算），脚下画冷却圈。独立闪避键 `ev`（1P 空格，2P 回车 / 小键盘 0，触屏「闪」）：按住的方向决定前冲 / 后撤 / 侧闪，不按方向 = 后撤步。后撤步的无敌帧过后可以直接出招（`updMove`）。左右或上下同时按住时，后按下的算数（`Input.read` 按 `Input.at` 记的按下顺序）。
-- **新角色**（`NEW_DEFS`，紧跟兵器化之后加进 `CHARS` / `CHAR`）：隼 `CH_SUN`（疾羽）、磐 `CH_PAN`（磐盾 / 盾反）、弦 `CH_XIAN`（望月：远射加成、站定满弦）、傀 `CH_KUI`（牵丝：傀儡实体 `PUP` + 傀印引爆）。兵器和技能画法借原角色 `base`（`SK*` / `NJ_*` / `WP_*` 表直接引用），图标换成自己的配色和徽章（`IC_PAL` / `IC_FRAME`）。**立绘仍归 Codex**，新角色没有立绘。机制钩子：`v4Tick`（每帧）、`v4Start`（出招）、`v4DmgMul` / `v4OnHit`（`chainHit` 里）、`aegisCounter`（`onHit` / `assistHit` 开头）、`pupSpawn` / `pupUpd`。成就「七人众」固定看原七人 `ORIG7`；头像仍只能选原七人（`profiles` 的头像约束没改）。
+- **新角色**（`NEW_DEFS`，紧跟兵器化之后加进 `CHARS` / `CHAR`）：隼 `CH_SUN`（疾羽）、磐 `CH_PAN`（磐盾 / 盾反）、弦 `CH_XIAN`（望月：远射加成、站定满弦）、傀 `CH_KUI`（缠丝：两个身体，见下文「专属键 · 傀缠丝」）。兵器和技能画法借原角色 `base`（`SK*` / `NJ_*` / `WP_*` 表直接引用），图标换成自己的配色和徽章（`IC_PAL` / `IC_FRAME`）。**立绘仍归 Codex**，新角色没有立绘。机制钩子：`v4Tick`（每帧）、`v4DmgMul` / `v4OnHit`（`chainHit` 里）。成就「七人众」固定看原七人 `ORIG7`；头像仍只能选原七人（`profiles` 的头像约束没改）。
 - **大决斗场**（`ARENAS` / `applyArena` / `arenaTick`）：宽 3600、两人最远 1500，镜头按两人距离拉远（最远 `CFG.ZOOM_MIN`），背景四边拉伸补满；场景背景按 `(场景, 宽度)` 缓存多份（`BGC`），备战页提前画好（`bgWarm`），开打第一帧不再卡。石柱 `G.pillars`（`pillarPush` 推人，挡飞行物和弓手的箭）、疾风道 / 聚气阵 `G.zones`、道具 `G.items`（只用 `G.rng` 刷新，联机一致）。经典擂台保持原规则（2400 宽，没有障碍和道具）。擂台在备战页选（`G.sel.arena`），联机由房主选（`mySlots` / `PICK_OPTIONS.arena`）；人机难度也在备战页选（`G.sel.ai` → `startMatch({ ai })`）。
 - **后台配置**（`RULE_*` / `applyRules` / `CONF` / `confLoad`）：配置分 `flags`（功能开关）、`global`（全局与操作）、`mech`（机制参数）、`arena`（决斗场、道具开关、默认擂台）、`chars`（每个角色：启用、生命、走速、攻击、受伤、三个技能冷却）。`applyRules` 把任意输入整理成完整、在范围内的规则并写进 `CFG` 和角色表；**每次 `startMatch` 都重新应用**：离线用 `CONF.data`（服务器最新一版，缓存在 `localStorage['duanlian.config.v1']`），联机从服务器保存的 `setup.cfg` 读取开局配置，客机和重连都沿用同一份规则。`confLoad` 在进标题页 / 备战页时读 `public.game_config`（最多每分钟一次，另外每 5 分钟一次），表不存在或断网就用缓存 / 默认值。生命上限现在按角色（`f.maxHp`）。
 - **改规则表时**：改 `RULE_*` 的范围、`RULE_BASE` 的默认值或 `applyRules` 的整理方式都算改对战规则，要递增 `ONLINE_PROTOCOL`（双方按同一份 `setup.cfg` 整理出的规则必须一样）。后台 `admin/index.html` 的 `CFG_SCHEMA` 是从游戏的 `RULE_*` 生成的。改了 `RULE_*`、新增角色或改默认值，要重新生成（生成脚本是 `dev/test_v40.py` 里的 `SCHEMA_JS`；不一致时这个测试会失败）。
 - **服务器**：迁移 `supabase/migrations/20261129000000_game_config.sql` 提供配置版本和后台审计，玩家只读 `version` 与 `data`（单份配置 ≤ 6000 字节）。协议 20 通过 `room_start_v20` 开局，服务器把版本和快照存入对局。原联机和人机战绩 RPC 精确扩展四名新角色的白名单。发布 v4.0 前先验证数据库迁移。
-- HUD：磐的盾量条、锐气 / 疾行 / 地形状态、傀印、满弦、闪避冷却圈；每局开头 10 秒和训练模式里显示键位（设置 → 操作 → 对战键位提示）。
+- HUD：磐的盾量条、锐气 / 疾行 / 地形状态、傀儡耐久条、满弦、闪避冷却圈；每局开头 10 秒和训练模式里显示键位（设置 → 操作 → 对战键位提示）。
 - 平衡（AI 对 AI，难度普通，经典 + 大决斗场各打一轮，新角色对全员）：隼 49%、磐 49%、傀 40%、弦约 34%～40%。电脑不会放风筝，远程和召唤角色在 AI 对打里偏吃亏，真人数据出来后再调。
 - 测试：`python3 dev/test_v40.py`（加减速、闪避冷却和闪避键、后撤步取消、四名新角色机制、大决斗场、同种子同输入跑两遍哈希一致、配置夹范围 / 开关 / 联机快照、服务器读配置、后台配置页和 `CFG_SCHEMA` 对齐、844×390 备战页和触屏闪避键）。
 
@@ -149,6 +149,17 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - **画面全部自己的**：`def.own`、`POSES.s*`、`sunBlade`、`SK / NJ_CAST / NJ_DRAW / NJ_ULT / CH_FX` 的 `CH_SUN`、`PDRAW.feather`。翻身用 `f.flipT`（只影响画面）。
 - **AI**：`aiAir / aiJumpStart / aiVsJump`。
 - **服务器**：协议 22 不需要新迁移（`20261130000000_protocol_21.sql` 接受 20–30）。发布时同步桌面独立后台（字段表换了风量参数）。
+
+## 专属键 · 傀缠丝（协议 23）
+
+- **两个身体**（`ch.puppeteer`）：傀儡挂在本体上（`f.pup`，不是 `G.ents` 实体），`f.ctl`（`'body'` / `'pup'`）决定操作谁。专属键换手（`pupIntake` / `pupSwap`）；傀儡在时操作归傀儡，本体收 `EMPTY`；本体一进受击类状态，控制权自动回本体（`pupStep`）。丝线最长 `THREAD_MAX`（`pupClamp`）。
+- **缠丝**：傀儡招带 `pup: true`。`chainHit` 里这类伤害不立即生效、记在 `c.silk`；本体打中（含收线、奥义）`silkBurst` ×`SILK_MUL`；挣脱按原数结算；拆招作废。`c.byPup` 决定连段拖拽和锁链从谁身上走。
+- **拆招**：`chaiLive` = `bodyLive || pupLive`；拆中傀儡那一下只震开傀儡（`pupStagger`），本体不受影响。
+- **打傀儡**：近身招在 `resolveHits` 里没打到本体时打傀儡，飞行物 / 范围 / 落雷 / 雷球 / 弓手箭也能打到（`pupStrike`），本体按 `PUP_SHARE` 掉血。耐久 `PUP_HP` 归零 → `pupBreak`：断线 `PUP_CUT` 帧（不能换手、唤傀，走得慢），之后后 + 特技唤回。投技和终结技不打傀儡。
+- **招式**：本体抽丝三段 / 鞭挞（`def.own`），丝弹（唯一飞行物）、收线（`sk.type 'reel'`，算本体打中）、唤傀（`'pup'`）；傀儡 `PL / PL2 / PH`。
+- **画面全部自己的**：`POSES.k*` / `kp*`、`drawPuppet` / `drawThreads`、`SK / NJ_CAST / NJ_DRAW / NJ_ULT / CH_FX` 的 `CH_KUI`（奥义 `kuiDoll`）、`PDRAW.thread`；镜头会把傀儡框进画面。
+- **AI**：`aiKui`（傀自己）、`aiVsPup`（对手打傀儡、闪扑击）。
+- **服务器**：协议 23 不需要新迁移（20–30 都接受）。发布时同步桌面独立后台（字段表换了傀儡参数）。联机哈希里加了傀儡位置 / 耐久 / 控制权 / 缠丝。
 
 ## 待办（给 Codex）
 
@@ -186,6 +197,7 @@ python3 dev/test_world_event.py          # 标题页 · 世界观 · 裂链之�
 python3 dev/test_v40.py                  # v4.0：手感、闪避、新角色、大决斗场、确定性、后台配置、手机横屏
 python3 dev/test_guard.py                # 专属键 · 磐举盾：格挡、盾反、破盾、盾击、盾推、立盾、确定性、手机按键
 python3 dev/test_jump.py                 # 专属键 · 隼踏风：起跳、二段跳、蹬墙、空中招、反拆招、对空、确定性、手机按键
+python3 dev/test_puppet.py               # 专属键 · 傀缠丝：换手、缠丝结算与引爆、拆傀儡招、打傀儡、断线唤傀、收线、确定性、手机按键
 python3 dev/sim_balance.py http://127.0.0.1:8765/index.html 12   # AI 对 AI 平衡统计（连段长度、拆招、终焉次数）
 ```
 
