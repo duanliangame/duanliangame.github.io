@@ -639,7 +639,7 @@ const CFG = {
   CHAI_COST: 0.6, CHAI_WIN: 8, CHAI_MISS_LOCK: 45, CHAI_MISS_COST: 15,
   TUG_DECAY: 0.1, TUG_EVADE: 20, TUG_CHAI: 40, ZY_TIME: 480,
   PARRY_WINDOW: 6, PARRY_STUN: 26, PARRY_GAIN: 12, DOUBLE_TAP: 12,
-  EMBER_DMG: 12, ASSIST_CD: 720, ASSIST_START: 300, HEAL: 80,
+  HEAT_SK: 10, HEAT_COOL: 0.25, BERSERK: 300, BERSERK_DMG: 1.3, BERSERK_BURN: 8, HEAT_BACKFIRE: 90, ASSIST_CD: 720, ASSIST_START: 300, HEAL: 80,
   BURN_TIME: 360, BURN_MOM: 1.25, BURN_WIN: 1.25, BURN_DMG: 1.1, WALL_MOM: 25, THROW_RANGE: 112,
   FROST_MAX: 5, FROST_BRK: 0.12, FROST_SPD: 0.06, FREEZE_MOM: 40, ARMOR_DMG: 0.8, CHARGE_TIME: 90, CHARGE_KEEP: 120, ZAP_DMG: 1.75, ZAP_MOM: 30, MONK_FREEZE: 50,
   AI_LEVEL: 1, SHAKE: !REDUCED, SOUND: true, SFX_VOLUME: 100, VIBRATE: true, STICK_MODE: 'float', CAMERA: true, TOUCH_LIFT: 96, SKETCH: true, KEY_HINTS: true,
@@ -678,7 +678,7 @@ const CFG_DESC = {
   Z_MAX: 'Z 轴（纵深）范围', Z_Y0: 'Z=0（最里）时脚底的屏幕高度', Z_Y1: 'Z 最大（最外）时脚底的屏幕高度', Z_SCALE0: '最里侧角色缩放', Z_SCALE1: '最外侧角色缩放',
   Z_SPEED: '纵深移动速度', Z_HIT: '招式默认的纵深判定宽度（Z 差超过就打不中）', Z_BODY: '身体碰撞的纵深厚度（Z 差小于它两人才会互相挡住；比判定窄，不会“撞得到却打不到”）', Z_TRACK: '出手时朝对手纵深自动修正的最大距离（转向）', SIDE_DIST: '侧闪移动的纵深距离',
   PARRY_GAIN: '闪避成功获得的破链能量（侧闪 / 后撤步的无敌时间里躲开一次攻击）',
-  DOUBLE_TAP: '双击方向触发冲刺 / 后撤步的间隔（帧）', EMBER_DMG: '烬「余烬」每层伤害', ASSIST_CD: '外援冷却（帧）', ASSIST_START: '每回合开局外援剩余冷却（帧）',
+  DOUBLE_TAP: '双击方向触发冲刺 / 后撤步的间隔（帧）', HEAT_SK: '烬·技能升温（轻击 4 成、重击 8 成）', HEAT_COOL: '烬·停手后每帧降温', BERSERK: '烬·暴走帧数', BERSERK_DMG: '烬·暴走伤害倍率', BERSERK_BURN: '烬·暴走每秒掉血', HEAT_BACKFIRE: '烬·暴走被拆招的反噬伤害', ASSIST_CD: '外援冷却（帧）', ASSIST_START: '每回合开局外援剩余冷却（帧）',
   HEAL: '药师外援的回复量', CAMERA: '动态镜头（连段时推近）',
   EVADE_CD: '闪避冷却：后撤步 / 侧闪开始后这么多帧内不能再闪（冲刺不算）', ZOOM_MIN: '大决斗场两人拉远时镜头最多缩到多少',
   WIND_MAX: '隼·风量上限', WIND_REGEN: '隼·落地后每帧回风量', JUMP_COST: '隼·起跳耗风量', JUMP2_COST: '隼·二段跳耗风量', FEINT_COST: '隼·空中变招（反拆招）耗风量', WALL_COST: '隼·蹬墙耗风量', JUMP_V: '隼·起跳初速度', JUMP2_V: '隼·二段跳初速度', JUMP_VX: '隼·带方向起跳的水平速度', LAND_LAG: '隼·普通落地硬直帧数', AIR_ACTS: '隼·一次腾空最多出几次空中招', SHIELD_MAX: '磐·盾量上限', GUARD_DRAIN: '磐·格挡耗盾 = 招式伤害 × 这个倍率', SHIELD_REGEN: '磐·放下盾 1 秒后每帧回盾',
@@ -724,8 +724,9 @@ const STATES = {
 const MV = (id, name, startup, active, recovery, dmg, mom, grd, range, hbY, hbH, hitstop, pose, extra = {}) =>
   ({ id, name, startup, active, recovery, dmg, mom, grd, range, hbY, hbH, hitstop, pose, cpush: 6, ...extra });
 const CHARS = [
-  { id: 'CH_JIN', name: '烬', title: '朱炎拳士', role: '均衡型：节奏稳定，最好上手',
-    mech: { id: 'MECH_EMBER', name: '余烬', desc: '连段中每击积 1 层余烬（最多 6）。连段结束时——哪怕被拆招——余烬爆开，每层造成 12 点伤害（不会致死）。' },
+  { id: 'CH_JIN', name: '烬', title: '朱炎拳士', role: '均衡型：越打越烫——烫到最后烧自己',
+    mech: { id: 'MECH_EMBER', name: '过热', desc: '出招升温，停手降温。热量过半伤害和势 +12%，过八成 +22%；烧满进入「暴走」5 秒：伤害 +30%、招式带一次霸体、但每秒掉血，被拆招还会反噬自己。按住专属键原地散热。' },
+    stance: 'vent',
     color: '#e8432b', dark: '#8f2414', alt: '#6f7f8c', altDark: '#38424a', skin: '#d9b08c', hair: '#1a1210', sash: '#efe9df',
     scarf: { at: 'head', n: 5, len: 13 }, build: 28, scale: 1.0,
     walk: 4.3, atk: 1.1, def: 0.97, brkGain: 1.0, chainWin: 1.05, grd: 100, stats: { 攻: 3, 速: 3, 守: 3 },
@@ -1461,7 +1462,7 @@ class Fighter {
       brk: Math.min(CFG.BRK_MAX, CFG.BRK_START + (this.gear === 'GR_BUCKLE' ? 30 : 0)),
       grdMax: this.ch.grd, state: 'ST_IDLE', t: 0, move: null, mt: 0, hitDone: false, blockHit: false, stun: 0, inv: 0, chain: null, chainedBy: null,
       flash: 0, buf: null, inp: EMPTY, landed: false, walkPh: 0, hitAlt: false, refill: 0, denyT: 0, serial: -1,
-      ember: 0, marks: 0, markT: 0, flowT: 0, armorUsed: false, jadeUsed: false, astCD: CFG.ASSIST_START, parryT: -99, lastTapDir: 0, lastTapT: -99,
+      heat: 0, heatIdle: 0, berserk: 0, marks: 0, markT: 0, flowT: 0, armorUsed: false, jadeUsed: false, astCD: CFG.ASSIST_START, parryT: -99, lastTapDir: 0, lastTapT: -99,
       squash: 0, bounced: false, wv: 0, wz: 0, evCD: 0, evDenyT: 0, sh: CFG.SHIELD_MAX, shT: 0, pg: 0, gOff: 99, gBroken: false, planted: false, turnT: 0, blockedT: -99, wind: CFG.WIND_MAX, jumps: 0, airActs: 0, wallKicked: false, flipT: 0, airSerial: 0, landSerial: 0, arrows: CFG.QUIVER, reloadT: 0, moonShot: false, ctl: 'body', cutT: 0, pup: null, rageT: 0, swiftT: 0, zoneSpd: 1, zoneK: '', frost: 0, frostT: 0, charge: 0, chargeT: 0, chargeLv: 0, chargeKeep: 0, zlv: 0, burnT: 0, iceT: 0, frozenT: 0, cd: { S: 0, FS: 0, BS: 0 }, stoneT: 0, stoneUsed: false, castX: 0, stunMax: 1, zyT: 0, chaiLock: 0 });
     this.grd = this.grdMax; this.pose = { ...(this.ch.poseSet || POSES).idle }; this.pv = {}; this.scarf = []; this.ghosts = []; this.swoosh = [];
     if (this.ch.puppeteer) this.pup = pupMake(this);
@@ -1496,6 +1497,7 @@ class Fighter {
     if (this.flowT > 0) this.flowT--;
     if (this.iceT > 0) this.iceT--; if (this.frozenT > 0) this.frozenT--;
     if (this.frost && !this.chainedBy && ++this.frostT > 180) this.frost = 0;
+    if (this.ch.stance === 'vent') heatTick(this);
     if (this.chargeKeep > 0 && --this.chargeKeep <= 0) this.charge = 0;
     if (this.chainedBy && (this.charge || this.chargeT)) { this.charge = 0; this.chargeKeep = 0; this.chargeT = 0; this.chargeLv = 0; }   // 雷：挨打丢掉蓄力
     if (this.marks && ++this.markT > 360) this.marks = 0;
@@ -1625,6 +1627,7 @@ class Fighter {
     if (arrow && !free && this.arrows <= 0) { if (isHuman(this) && this.denyT < G.frame) { this.denyT = G.frame + 40; pop(TOUCH && isLocal1(this) ? '没箭了 · 站定按住「装填」' : `没箭了 · 站定按住 ${keyName(kmOf(this).sig[0])} 装填`, this.x, this.y - 240, MUTE, 18); } return false; }
     if (!skCanCast(this, m)) return false;
     if (arrow) { this.moonShot = false; if (!free) { this.arrows--; this.moonShot = this.arrows === 0; } }
+    if (this.ch.stance === 'vent' && !EVADE_ACTS.has(a) && a !== 'FIN' && a !== 'THROW') heatAdd(this, a);
     if (EVADE_ACTS.has(a)) { this.evCD = Math.round(CFG.EVADE_CD * (this.swiftT > 0 ? .5 : 1)); this.stats.evades = (this.stats.evades || 0) + 1; }
     if (!air && a === 'H') m = antiAir(this, m);   // 对手是腾空的隼：重击改打高处
     this.castX = this.x;
@@ -1774,12 +1777,11 @@ function onHit(a, d, m) {
   if (d.stoneT > 0 && !d.stoneUsed && !m.throw && d.state !== 'ST_GUARD' && zlvOf(a, m) < 3) { d.stoneUsed = true; pop('石肤', d.x, d.y - 270, '#c9b48e', 28, FB); return armorHit(a, d, m); }
   if (m.finisher) return;
   if (m.push) return shovePush(a, d, m);   // 磐·盾推：不起手连段，只把人顶开
-  if (!m.throw && d.state === 'ST_ATTACK' && d.move && d.move.armor && d.mt <= d.move.startup && !d.armorUsed && zlvOf(a, m) < 3) return armorHit(a, d, m);
+  if (!m.throw && d.state === 'ST_ATTACK' && d.move && (d.move.armor || d.berserk > 0) && d.mt <= d.move.startup && !d.armorUsed && zlvOf(a, m) < 3) return armorHit(a, d, m);
   const counter = d.state === 'ST_ATTACK';
   if (d.chain) endChain(d, 'drop');
   d.move = null; d.buf = null; d.chainedBy = a; d.setState('ST_CHAINED');
   a.chain = { target: d, hits: 0, mom: counter ? CFG.COUNTER_MOM : 0, pushed: 0, lv: tugLv(a), pending: 0, committed: 0, last: null, rep: 0, startHp: d.hp };
-  a.ember = 0;
   if (counter) pop('反击起手', d.x, d.y - 250, RED, 24, FB);
   if (m.throw) { d.vy = -7; d.y -= 1; dust(d.x, 8, d.y); shake(10); pop('投', d.x, d.y - 250, BONE, 44, FB); SFX.play('throw'); emit('EV_THROW', { who: a.idx }); }
   if (a.ch.mech.id === 'MECH_FLOW' && a.flowT > 0) { a.chain.mom += 55; a.flowT = 0; pop('回流', a.x, a.y - 250, a.col, 30, FB); emit('EV_MECH', { who: a.idx, text: '回流 +55 势' }); }
@@ -1801,12 +1803,12 @@ function chainHit(a, d, m) {
   const DL = DROP_LEVELS[c.lv], rp = c.rep >= 2;
   (c.route = c.route || []).push({ id: m.id, rp, t: G.frame }); if (c.route.length > 16) c.route.shift();
   const zlv = zlvOf(a, m);
-  const dmg = m.dmg * DL.dmgMul * a.ch.atk * d.ch.def * gearAtk(a) * gearDef(d) * (d.stoneT > 0 ? .8 : 1) * (rp ? CFG.REPEAT_DMG_MUL : 1) * chargeMul(zlv) * (a.burnT > 0 ? CFG.BURN_DMG : 1) * v4DmgMul(a, d, m);
+  const dmg = m.dmg * DL.dmgMul * a.ch.atk * d.ch.def * gearAtk(a) * gearDef(d) * (d.stoneT > 0 ? .8 : 1) * (rp ? CFG.REPEAT_DMG_MUL : 1) * chargeMul(zlv) * heatMul(a) * (a.burnT > 0 ? CFG.BURN_DMG : 1) * v4DmgMul(a, d, m);
   const imm = silk ? 0 : dmg * CFG.IMMEDIATE_RATIO;
   d.hp = Math.max(0, d.hp - imm); c.hits++;
   if (silk) c.silk = (c.silk || 0) + dmg;
   else { c.pending += dmg - imm; if (c.silk > 0) silkBurst(a, d); }   // 本体打中：引爆缠丝
-  c.mom += m.mom * (rp ? CFG.REPEAT_MOM_MUL : 1) * (a.burnT > 0 ? CFG.BURN_MOM : 1);
+  c.mom += m.mom * (rp ? CFG.REPEAT_MOM_MUL : 1) * (a.burnT > 0 ? CFG.BURN_MOM : 1) * heatMul(a);
   d.brk = Math.min(CFG.BRK_MAX, d.brk + DL.gain * bgain(d));
   if (zlv >= 3) {
     c.mom += CFG.ZAP_MOM; fxBolt(d.x, d.y - 120 * d.ch.scale, '#ffe066', 1.4); G.flash = Math.max(G.flash, .25); shake(9);
@@ -1821,7 +1823,6 @@ function chainHit(a, d, m) {
   }
   v4OnHit(a, d, m);
   a.brk = Math.min(CFG.BRK_MAX, a.brk + CFG.GAIN.landHit);
-  if (a.ch.mech.id === 'MECH_EMBER') a.ember = Math.min(6, a.ember + 1);
   if (a.ch.mech.id === 'MECH_BELL') {
     if (m.ring && d.marks > 0) {
       const k = d.marks; c.mom += 15 * k; d.brk = Math.max(0, d.brk - 10 * k); d.marks = 0;
@@ -1869,7 +1870,7 @@ function commit(a, d, threshold) {
 function finisherHit(a, d, m) {
   const c = a.chain;
   (c.route = c.route || []).push({ id: m.id, rp: false, t: G.frame });
-  const dmg = m.dmg * a.ch.atk * d.ch.def * gearAtk(a) * gearDef(d) * DROP_LEVELS[c.lv].fin * (a.burnT > 0 ? CFG.BURN_DMG : 1);
+  const dmg = m.dmg * a.ch.atk * d.ch.def * gearAtk(a) * gearDef(d) * DROP_LEVELS[c.lv].fin * (a.burnT > 0 ? CFG.BURN_DMG : 1) * heatMul(a);
   d.hp = Math.max(0, d.hp - dmg); c.hits++;
   if (c.silk > 0) silkBurst(a, d);
   commit(a, d, false);
@@ -1893,11 +1894,6 @@ function endChain(a, reason) {
   }
   if (loose && c.silk >= 1) { const n = c.silk; c.committed += n; d.hp = Math.max(1, d.hp - n); pop(`缠丝 -${Math.round(n)}`, d.x, d.y - 235 * d.ch.scale, '#d58fc6', 26, FN, 50); }   // 挣脱：缠丝按原数结算
   c.pending = 0; c.silk = 0;
-  if (a.ember > 0 && reason !== 'ko') {
-    const e = a.ember * CFG.EMBER_DMG; a.ember = 0; d.hp = Math.max(1, d.hp - e);
-    pop(`余烬 -${e}`, d.x, d.y - 295, '#ff9a5c', 28, FB); spark(d.x, d.y - 100, '#ff9a5c', 20, 9); ring(d.x, d.y - 100, '#ff9a5c', 8, 110, 16);
-    SFX.play('ember'); emit('EV_MECH', { who: a.idx, text: '余烬 ' + e });
-  }
   a.stats.dmg += Math.round(c.startHp - Math.max(0, d.hp));
   if (!a.stats.best || c.hits > a.stats.best.hits) a.stats.best = { hits: c.hits, lv: c.lv, route: (c.route || []).slice(-12) };
   a.stats.maxHits = Math.max(a.stats.maxHits, c.hits); a.stats.maxLv = Math.max(a.stats.maxLv, c.lv);
@@ -1947,6 +1943,7 @@ function doBreak(d) {
   for (let i = 0; i < 14; i++) { const u = i / 13; G.parts.push({ k: 'frag', x: lerp(h[0], t[0], u), y: lerp(h[1], t[1], u), vx: rand(-7, 7), vy: rand(-9, -2), g: .45, life: 50, max: 50, col: DROP_LEVELS[lv].color, rot: rand(0, 6), vr: rand(-.4, .4) }); }
   d.brk -= chaiCost(d); d.stats.breaks++;
   endChain(a, 'break'); tugPush(d, CFG.TUG_CHAI);
+  if (a.berserk > 0) heatBackfire(a);   // 烬：暴走中被拆，反噬自己
   d.setState('ST_BREAK'); d.stun = 22; d.inv = CFG.BREAK_INV;
   pop('拆', d.x, d.y - 270 * d.ch.scale, d.col, 44, FB);
   if (byPup) pupStagger(a, CFG.BREAK_STAGGER, d.x);
@@ -2224,6 +2221,7 @@ function updateFX() {
   G.flash *= .86; if (G.flash < .02) G.flash = 0;
   for (const p of G.parts) { if (p.delay > 0) { p.delay--; continue; } p.life--; if (p.k === 'ring') continue; p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= .96; if (p.rot !== undefined) p.rot += p.vr; }
   for (const f of G.f) {
+    if (f.berserk > 0 && G.frame % 3 === 0) skFlame(f.x + rand(-26, 26), f.y - rand(20, 170) * f.ch.scale, 1, 9, 0, .6);
     if (f.burnT > 0 && G.frame % 2 === 0) G.parts.push({ k: 'dust', x: f.x + rand(-30, 30), y: f.y - rand(10, 200) * f.ch.scale, vx: rand(-.4, .4), vy: -rand(1.5, 3.5), g: -.02, life: 26, max: 26, col: rgbp(f.col), sz: rand(4, 8) });
     if (f.ch.mech.id === 'MECH_THUNDER' && f.charge > 0 && G.frame % 24 === f.idx * 12) spark(f.x + f.face * rand(10, 40), f.y - rand(80, 160) * f.ch.scale, '#ffe066', 3, 4);
   }
@@ -3036,7 +3034,7 @@ const CASTM = (id, name, startup, active, recovery, pose, extra = {}) => MV(id, 
 const KIT = {
   CH_JIN: {
     S: CASTM('MV_JIN_S', '炎弹', 12, 2, 16, 'palm', { cd: 90, sk: { type: 'proj', spd: 14, hy: 122, w: 26, life: 52 }, hit: HITM('MV_JIN_S', '炎弹', 56, 24, 18, 8, { cpush: 8 }), ai: [260, 680], desc: '向前射出一枚火球，命中就起手（连段中也能接）' }),
-    FS: MV('MV_JIN_FS', '炎跃', 9, 8, 20, 54, 23, 18, 132, 112, 62, 8, 'lunge', { advance: 170, phase: true, cd: 150, trail: 'fire', desc: '冲刺穿过对手，身后留下一道火路：踩在上面持续灼烧', ai: [140, 300] }),
+    FS: MV('MV_JIN_FS', '炎跃', 9, 8, 20, 54, 23, 18, 132, 112, 62, 8, 'lunge', { advance: 170, cd: 150, trail: 'fire', desc: '烈焰突进撞上去，身后留下一道火路：踩在上面持续灼烧', ai: [140, 300] }),
     BS: CASTM('MV_JIN_BS', '火环', 8, 4, 18, 'win', { cd: 240, sk: { type: 'ring', r0: 40, r1: 175, dur: 12 }, hit: HITM('MV_JIN_BS', '火环', 40, 18, 14, 7, { cpush: 12, lift: 18 }), ai: [0, 150], desc: '身周炸开一圈火环，前后贴身的对手都会被打到' }),
   },
   CH_LAN: {
@@ -3122,7 +3120,7 @@ function skHitE(f, op, hm, e) {
   const dir = op.x >= e.x ? 1 : -1;
   let res;
   if (f.chain && f.chain.target === op) { chainHit(f, op, hm); res = 'hit'; }
-  else if (op.state === 'ST_ATTACK' && op.move && op.move.armor && op.mt <= op.move.startup && !op.armorUsed && !(hm.zlv >= 3)) { armorHit(f, op, hm); return 'armor'; }
+  else if (op.state === 'ST_ATTACK' && op.move && (op.move.armor || op.berserk > 0) && op.mt <= op.move.startup && !op.armorUsed && !(hm.zlv >= 3)) { armorHit(f, op, hm); return 'armor'; }
   else { onHit(f, op, hm); res = 'hit'; }
   if (f.serial === e.cast && f.state === 'ST_ATTACK') f.hitDone = true;
   const c = f.chain;
@@ -4907,6 +4905,7 @@ STANCE.charge = {
 
 /* 架势用的姿势 */
 Object.assign(POSES, {
+  jVent: P_(-.18, -.32, .5, -.05, -.42, -.2, .5, .1, -.6, -.15),
   lCharge: P_(.22, .06, 1.02, -.32, -.52, -.55, .42, 1.08, -.95, -.38),
 });
 /* 电脑用架势：按角色分派 */
@@ -4914,6 +4913,15 @@ function aiStance(ai, me, op, dist, tw, aw) {
   if (G.rs !== 'RS_FIGHT') return null;
   if (me.ch.stance === 'charge') return aiCharge(ai, me, op, dist, tw, aw);
   if (me.ch.stance === 'reload') return aiReload(ai, me, op, dist, tw, aw);
+  if (me.ch.stance === 'vent') return aiVent(ai, me, op, dist);
+  return null;
+}
+/* 烬：血少又快烧满时躲远了散热；否则照常进攻（暴走就让它暴走） */
+function aiVent(ai, me, op, dist) {
+  if (me.state === 'ST_STANCE') return dist < 200 || me.heat <= (ai.ventTo || 30) ? { held: {}, pressed: {} } : { held: { sig: true }, pressed: {} };
+  if (me.heat >= 70 && !me.chain && !(me.berserk > 0) && dist > 260 && op.state !== 'ST_ATTACK' && (me.state === 'ST_IDLE' || me.state === 'ST_WALK') && Math.random() < (me.hp < me.maxHp * .4 ? .08 : .006)) {
+    ai.ventTo = me.hp < me.maxHp * .4 ? 10 : 45; return { held: { sig: true }, pressed: {} };
+  }
   return null;
 }
 /* 弦：箭快没了就趁对手离得远站定装填；对手扑近就停下 */
@@ -4946,6 +4954,38 @@ function aiCharge(ai, me, op, dist, tw, aw) {
   }
   return null;
 }
+
+/* 烬：过热 */
+const heatMul = a => a.berserk > 0 ? CFG.BERSERK_DMG : a.heat >= 80 ? 1.22 : a.heat >= 50 ? 1.12 : 1;
+function heatAdd(f, a) {
+  if (f.berserk > 0) return;
+  f.heat = Math.min(100, f.heat + CFG.HEAT_SK * (a[0] === 'L' ? .4 : a === 'H' ? .8 : 1)); f.heatIdle = 0;
+  if (f.heat >= 100) {
+    f.berserk = CFG.BERSERK; const y = f.y - 110 * f.ch.scale;
+    ring(f.x, y, '#ff6a2a', 12, 200, 22); ring(f.x, y, '#ffd36e', 6, 130, 18); spark(f.x, y, '#ffb347', 24, 11); G.flash = Math.max(G.flash, .2); shake(10);
+    pop('暴走', f.x, f.y - 262 * f.ch.scale, '#ff6a2a', 42, FB); if (!G.demo) SFX.play('burn'); emit('EV_MECH', { who: f.idx, text: '过热 · 暴走' });
+  }
+}
+function heatTick(f) {
+  if (G.rs !== 'RS_FIGHT') return;
+  if (f.berserk > 0) {
+    f.hp = Math.max(1, f.hp - CFG.BERSERK_BURN / 60); f.heat = 100;
+    if (--f.berserk <= 0) { f.heat = 40; pop('暴走结束', f.x, f.y - 250, MUTE, 22); }
+    return;
+  }
+  if (f.state === 'ST_ATTACK') f.heatIdle = 0;
+  else if (++f.heatIdle > 90 && f.heat > 0) f.heat = Math.max(0, f.heat - CFG.HEAT_COOL);
+}
+function heatBackfire(f) {
+  f.berserk = 0; f.heat = 40; f.hp = Math.max(1, f.hp - CFG.HEAT_BACKFIRE); const y = f.y - 110 * f.ch.scale;
+  spark(f.x, y, '#ff6a2a', 30, 12); ring(f.x, y, '#ff6a2a', 10, 180, 20); pop(`过热反噬 -${CFG.HEAT_BACKFIRE}`, f.x, f.y - 285, '#ff9a5c', 30, FB); SFX.play('ember'); emit('EV_MECH', { who: f.idx, text: '过热 · 反噬' });
+}
+STANCE.vent = {
+  walk: 0, chain: false, pose: 'jVent', label: '散热',
+  can: f => f.heat > 0 && !(f.berserk > 0),
+  tick: f => { f.heat = Math.max(0, f.heat - 1.2); f.heatIdle = 0; if (G.frame % 4 === 0) G.parts.push({ k: 'dust', x: f.x + rand(-34, 34), y: f.y - rand(60, 190), vx: rand(-.6, .6), vy: -rand(1.4, 3), g: -.02, life: 30, max: 30, col: 'rgba(240,235,225,', sz: rand(5, 10) }); if (f.heat <= 0) emit('EV_MECH', { who: f.idx, text: '过热 · 散热' }); },
+  act: (f, a) => { f.setState('ST_IDLE'); return f.startMove(a); },
+};
 
 /* 弦：站定装填 */
 STANCE.reload = {
@@ -5202,12 +5242,12 @@ function pillarPush() {
 /* ---------- 后台配置 RULES：后台改、前端读；联机开局时把配置快照写进 setup.cfg，双方用同一份 ---------- */
 const RULE_FLAGS = { grand: '大决斗场模式', items: '决斗场道具刷新', obstacles: '决斗场石柱掩体', zones: '决斗场地形（疾风道 / 聚气阵）', newChars: '新角色（隼 / 磐 / 弦 / 傀）', evadeKey: '独立闪避键', keyHints: '对战键位提示', event: '裂链之夜活动', daily: '今日试炼' };
 const RULE_GLOBAL = { MOVE_MUL: [.6, 2.4, '全局移动速度倍率'], BUFFER: [2, 20, '预输入缓存（帧）'], DOUBLE_TAP: [6, 24, '双击方向判定间隔（帧）'], EVADE_CD: [0, 120, '闪避冷却（帧）'], HP: [600, 4000, '默认生命'], ROUND_TIME: [30, 199, '每回合秒数'], ASSIST_CD: [120, 1800, '外援冷却（帧）'] };
-const RULE_MECH = { EMBER_DMG: [0, 60, '烬·余烬每层伤害'], FROST_MAX: [1, 10, '霜·寒气上限'], CHARGE_TIME: [40, 240, '雷·蓄满帧数'], WIND_MAX: [40, 200, '隼·风量上限'], WIND_REGEN: [.2, 3, '隼·落地回风速度'], JUMP_COST: [5, 60, '隼·起跳耗风'], JUMP2_COST: [5, 60, '隼·二段跳耗风'], FEINT_COST: [5, 60, '隼·变招耗风'], LAND_LAG: [0, 30, '隼·落地硬直帧数'],
+const RULE_MECH = { HEAT_SK: [3, 30, '烬·技能升温'], HEAT_COOL: [.05, 1, '烬·降温速度'], BERSERK: [120, 600, '烬·暴走帧数'], BERSERK_DMG: [1, 2, '烬·暴走伤害倍率'], BERSERK_BURN: [0, 30, '烬·暴走每秒掉血'], HEAT_BACKFIRE: [0, 250, '烬·被拆反噬'], FROST_MAX: [1, 10, '霜·寒气上限'], CHARGE_TIME: [40, 240, '雷·蓄满帧数'], WIND_MAX: [40, 200, '隼·风量上限'], WIND_REGEN: [.2, 3, '隼·落地回风速度'], JUMP_COST: [5, 60, '隼·起跳耗风'], JUMP2_COST: [5, 60, '隼·二段跳耗风'], FEINT_COST: [5, 60, '隼·变招耗风'], LAND_LAG: [0, 30, '隼·落地硬直帧数'],
   SHIELD_MAX: [20, 300, '磐·盾量'], GUARD_DRAIN: [.2, 2, '磐·格挡耗盾倍率'], SHIELD_REGEN: [0, 2, '磐·回盾速度'], GUARD_BREAK: [30, 150, '磐·破盾眩晕帧数'], PERFECT_WIN: [3, 16, '磐·盾反判定帧数'], PERFECT_STUN: [10, 60, '磐·盾反后对手硬直'],
   QUIVER: [2, 12, '弦·箭袋容量'], RELOAD: [6, 90, '弦·装一支箭帧数'], LAST_DMG: [1, 3, '弦·满月矢伤害倍率'], LAST_MOM: [0, 80, '弦·满月矢额外势'], PUP_HP: [150, 1200, '傀·傀儡耐久'], PUP_SHARE: [0, 1, '傀·本体分担比例'], PUP_CUT: [60, 900, '傀·断线帧数'], THREAD_MAX: [240, 900, '傀·丝线最长'], SILK_MUL: [1, 2, '傀·引爆倍率'], PUP_SPEED: [2, 9, '傀·傀儡移速'] };
 const RULE_ARENA = { grandW: [2400, 4800, '大决斗场宽度'], grandSep: [1060, 2000, '两人最远距离'], ZOOM: [.55, 1, '镜头最远缩放'], itemFirst: [60, 3600, '开局后首个道具（帧）'], itemEvery: [120, 3600, '道具刷新间隔（帧）'], itemMax: [0, 4, '场上道具上限'], healAmt: [0, 600, '回春丹回复量'], buffTime: [60, 900, '符的持续帧数'] };
 const RULE_CHAR = { hp: [600, 4000, '生命'], walk: [1.5, 9, '走路速度'], atk: [.5, 2, '攻击倍率'], def: [.5, 2, '受伤倍率'], cdS: [0, 1800, '技能一冷却'], cdFS: [0, 1800, '技能二冷却'], cdBS: [0, 1800, '技能三冷却'] };
-const RULE_INT = new Set(['BUFFER', 'DOUBLE_TAP', 'EVADE_CD', 'HP', 'ROUND_TIME', 'ASSIST_CD', 'EMBER_DMG', 'FROST_MAX', 'CHARGE_TIME', 'WIND_MAX', 'JUMP_COST', 'JUMP2_COST', 'FEINT_COST', 'LAND_LAG', 'SHIELD_MAX', 'GUARD_BREAK', 'PERFECT_WIN', 'PERFECT_STUN', 'QUIVER', 'RELOAD', 'LAST_MOM', 'PUP_HP', 'PUP_CUT', 'THREAD_MAX', 'grandW', 'grandSep', 'itemFirst', 'itemEvery', 'itemMax', 'healAmt', 'buffTime', 'hp', 'cdS', 'cdFS', 'cdBS']);
+const RULE_INT = new Set(['BUFFER', 'DOUBLE_TAP', 'EVADE_CD', 'HP', 'ROUND_TIME', 'ASSIST_CD', 'HEAT_SK', 'BERSERK', 'HEAT_BACKFIRE', 'FROST_MAX', 'CHARGE_TIME', 'WIND_MAX', 'JUMP_COST', 'JUMP2_COST', 'FEINT_COST', 'LAND_LAG', 'SHIELD_MAX', 'GUARD_BREAK', 'PERFECT_WIN', 'PERFECT_STUN', 'QUIVER', 'RELOAD', 'LAST_MOM', 'PUP_HP', 'PUP_CUT', 'THREAD_MAX', 'grandW', 'grandSep', 'itemFirst', 'itemEvery', 'itemMax', 'healAmt', 'buffTime', 'hp', 'cdS', 'cdFS', 'cdBS']);
 const RULE_BASE = {
   global: Object.fromEntries(Object.keys(RULE_GLOBAL).map(k => [k, CFG[k]])),
   mech: Object.fromEntries(Object.keys(RULE_MECH).map(k => [k, CFG[k]])),
@@ -5355,6 +5395,12 @@ function v4HUD(c) {
     const [sx, sy] = toScreen(f.x, f.y);
     if (isHuman(f) && f.evCD > 0 && f.state !== 'ST_KO') {   // 闪避冷却：脚下一段弧，转满就能再闪
       c.save(); c.globalAlpha = .7; c.strokeStyle = BONE; c.lineWidth = 3; c.beginPath(); c.arc(sx, sy + 14, 22 * G.cam.z, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - f.evCD / Math.max(1, CFG.EVADE_CD)), false); c.stroke(); c.restore();
+    }
+    if (f.ch.stance === 'vent') {   // 烬：热量条
+      const k = f.berserk > 0 ? 1 : f.heat / 100, w = 220 * k, x = side > 0 ? x0 : x0 - w, bx = side > 0 ? x0 : x0 - 220;
+      c.fillStyle = 'rgba(13,10,9,.7)'; c.fillRect(bx, 52, 220, 7);
+      c.fillStyle = f.berserk > 0 ? (G.frame % 10 < 5 ? '#ffd36e' : '#ff4a1f') : f.heat >= 80 ? '#ff6a2a' : f.heat >= 50 ? '#ff9a3c' : '#c9603a'; c.fillRect(x, 52, w, 7);
+      c.fillStyle = 'rgba(239,233,223,.7)'; for (const u of [.5, .8]) c.fillRect(bx + (side > 0 ? 220 * u : 220 * (1 - u)) - 1, 50, 2, 11);
     }
     if (f.ch.stance === 'reload') {   // 弦：血条下的箭袋
       const n = CFG.QUIVER, w = Math.min(28, 220 / n);
@@ -5828,7 +5874,7 @@ function drawParts(c) {
 }
 function drawFighterAt(c, f) {
   const k = zs(f.z); c.save(); c.translate(f.x, f.y); c.scale(k, k); c.translate(-f.x, -f.y);
-  if (f.burnT > 0) drawAura(c, f); drawGhosts(c, f); drawSwoosh(c, f); drawFighter(c, f); drawStone(c, f); njOver(c, f); c.restore();
+  if (f.burnT > 0 || f.berserk > 0) drawAura(c, f); drawGhosts(c, f); drawSwoosh(c, f); drawFighter(c, f); drawStone(c, f); njOver(c, f); c.restore();
 }
 function drawShadow(c, f) {
   const g = gy(f.z), h = clamp((g - f.y) / 300, 0, .7), k = zs(f.z), rx = 46 * k * (1 - h * .5), ry = 9 * k;
@@ -5938,7 +5984,7 @@ const toScreen = (x, y) => { const t = G.camT; return [(x - t.cx) * t.z + W / 2,
 const astKey = f => !isHuman(f) ? '' : (TOUCH && isLocal1(f)) ? '「援」' : keyName(kmOf(f).ast[0]);
 function mechText(f) {
   switch (f.ch.mech.id) {
-    case 'MECH_EMBER': return `余烬 ${'●'.repeat(f.ember)}${'○'.repeat(6 - f.ember)}`;
+    case 'MECH_EMBER': return f.berserk > 0 ? `暴走 ${(f.berserk / 60).toFixed(1)} 秒` : `热量 ${Math.round(f.heat)}`;
     case 'MECH_FLOW': return f.flowT > 0 ? '回流 · 生效中' : `回流 · 破链只需 ${brkCost(f)}`;
     case 'MECH_ARMOR': return '不动 · 特技 / 前冲技带霸体';
     case 'MECH_SHADOW': return '影步 · 后 + 特技';
@@ -5949,7 +5995,7 @@ function mechText(f) {
 function mechShort(f) {
   const op = G.f[1 - f.idx];
   switch (f.ch.mech.id) {
-    case 'MECH_EMBER': return { t: '●'.repeat(f.ember) + '○'.repeat(6 - f.ember), on: f.ember > 0 };
+    case 'MECH_EMBER': return f.berserk > 0 ? { t: `暴走 ${(f.berserk / 60).toFixed(1)}s`, on: true } : { t: `热量 ${Math.round(f.heat)}${f.heat >= 50 ? ' · 增伤' : ''}`, on: f.heat >= 50 };
     case 'MECH_FLOW': return f.flowT > 0 ? { t: '回流生效', on: true } : { t: `破链 ${brkCost(f)}`, on: false };
     case 'MECH_ARMOR': return { t: '起手霸体', on: f.state === 'ST_ATTACK' && f.move && f.move.armor && f.mt <= f.move.startup };
     case 'MECH_SHADOW': return { t: '后+特 瞬移', on: f.inv > 0 && f.state === 'ST_ATTACK' };
@@ -7956,7 +8002,7 @@ function lsSend(now) {
   LS.ch.send({ type: 'broadcast', event: 'in', payload: lsPayload(now) }).catch(() => {});
 }
 const lsHashOf = () => { let h = 2166136261; const mix = v => { h ^= Math.round(v * 16) | 0; h = Math.imul(h, 16777619); };
-  for (const f of G.f) { mix(f.x); mix(f.y); mix(f.z); mix(f.hp); mix(f.grd); mix(f.brk); mix(f.wins); mix(f.state.length); mix(f.chain ? f.chain.hits * 1000 + f.chain.mom : -1); mix(f.sh || 0); mix(f.wind || 0); mix(f.jumps * 8 + f.airActs); mix(f.charge * 4 + f.zlv); mix(f.chargeT); mix(f.arrows * 100 + f.reloadT); mix(f.chain && f.chain.silk || 0); if (f.pup) { mix(f.pup.x); mix(f.pup.z); mix(f.pup.hp); mix(f.pup.state.length); mix(f.ctl === 'pup' ? 1 : 0); mix(f.cutT); } }
+  for (const f of G.f) { mix(f.x); mix(f.y); mix(f.z); mix(f.hp); mix(f.grd); mix(f.brk); mix(f.wins); mix(f.state.length); mix(f.chain ? f.chain.hits * 1000 + f.chain.mom : -1); mix(f.sh || 0); mix(f.wind || 0); mix(f.jumps * 8 + f.airActs); mix(f.charge * 4 + f.zlv); mix(f.chargeT); mix(f.arrows * 100 + f.reloadT); mix(f.heat); mix(f.berserk); mix(f.chain && f.chain.silk || 0); if (f.pup) { mix(f.pup.x); mix(f.pup.z); mix(f.pup.hp); mix(f.pup.state.length); mix(f.ctl === 'pup' ? 1 : 0); mix(f.cutT); } }
   for (const p of G.pillars || []) if (p.own !== undefined) { mix(p.x); mix(p.t); }   // 磐立在场上的盾
   mix(G.tug || 0); mix(G.timer); mix(G.round); return h >>> 0; };
 function lsHashCheck(f) {

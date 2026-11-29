@@ -80,7 +80,33 @@ def check_xian(r):
     assert r["ai"].get("箭袋 · 装填", 0) > 0, r["ai"]
 
 
-CHECKS = {"CH_LEI": check_lei, "CH_XIAN": check_xian}
+CASES["CH_JIN"] = r"""
+  let [K, J] = fight('CH_JIN', 'CH_YUE'); J.x = K.x + 600; run(1, P('s')); run(1); out.heat = { s: K.heat };
+  run(200); out.cool = K.heat;
+  [K, J] = fight('CH_JIN', 'CH_YUE'); J.x = K.x + 600; K.heat = 95; K.hp = 1000; run(1, P('s')); run(1); const bz = K.berserk > 0; run(60); out.berserk = { on: bz, heat: K.heat, burnt: 1000 - K.hp };
+  run(300); out.after = { berserk: K.berserk, heat: K.heat };
+  [K, J] = fight('CH_JIN', 'CH_YUE'); K.heat = 60; J.x = K.x + 110; const h0 = J.hp; run(1, P('h')); until(() => J.hp < h0, 40); const hot = h0 - J.hp;
+  [K, J] = fight('CH_JIN', 'CH_YUE'); J.x = K.x + 110; const h1 = J.hp; run(1, P('h')); until(() => J.hp < h1, 40); out.mul = { hot, cold: h1 - J.hp };
+  [K, J] = fight('CH_JIN', 'CH_LAN'); J.x = K.x + 100; J.brk = 100; run(1, P('l')); until(() => !!K.chain, 30); K.berserk = 200; K.heat = 100; run(1, P('h')); until(() => K.move && K.move.slot === 'H' && K.mt >= 3, 30); const hpK = K.hp; run(1, n0, P('brk')); out.backfire = { lost: hpK - K.hp, berserk: K.berserk, heat: K.heat };
+  [K, J] = fight('CH_JIN', 'CH_YUE'); J.x = K.x + 600; K.heat = 90; run(1, SIG); const st = K.state; run(40, SIG); out.vent = { st, heat: K.heat };
+  [K, J] = fight('CH_JIN', 'CH_YUE'); J.x = K.x + 150; const sd = Math.sign(J.x - K.x); run(1, {held:{right:true}, pressed:{s:true}}); run(40); out.dash = { crossed: Math.sign(J.x - K.x) !== sd };
+  out.det = det('CH_JIN', 'CH_JIN');
+  out.ai = ai('CH_JIN', ['CH_YUE', 'CH_LAN', 'CH_PAN'], []);"""
+
+
+def check_jin(r):
+    assert r["heat"]["s"] == 10 and r["cool"] == 0, (r["heat"], r["cool"])
+    assert r["berserk"]["on"] and r["berserk"]["heat"] == 100 and 6 <= r["berserk"]["burnt"] <= 10, r["berserk"]
+    assert r["after"]["berserk"] == 0 and r["after"]["heat"] <= 40, r["after"]
+    assert r["mul"]["hot"] > r["mul"]["cold"] * 1.1, r["mul"]
+    assert r["backfire"]["lost"] >= 89 and r["backfire"]["berserk"] == 0 and r["backfire"]["heat"] == 40, r["backfire"]
+    assert r["vent"]["st"] == "ST_STANCE" and r["vent"]["heat"] < 45, r["vent"]
+    assert not r["dash"]["crossed"], r["dash"]
+    assert r["det"][0] == r["det"][1], r["det"]
+    assert r["ai"].get("过热 · 暴走", 0) > 0, r["ai"]
+
+
+CHECKS = {"CH_LEI": check_lei, "CH_XIAN": check_xian, "CH_JIN": check_jin}
 
 
 async def local_only(route):
