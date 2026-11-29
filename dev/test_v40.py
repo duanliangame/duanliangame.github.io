@@ -77,8 +77,8 @@ async def game(b, errors):
     pg.on("pageerror", lambda e: errors.append(str(e)))
     await pg.goto(URL)
     await pg.wait_for_selector("#tSpot canvas")
-    assert await pg.evaluate("document.querySelector('meta[name=dl-ver]').content") == "4.0"
-    assert (await pg.text_content(".ver")).split(" ")[0] == "v4.0"
+    ver = await pg.evaluate("document.querySelector('meta[name=dl-ver]').content")   # 版本号两处一致（不写死，升版本不用改测试）
+    assert (await pg.text_content(".ver")).split(" ")[0] == "v" + ver, ver
     assert await pg.locator("#tChain [data-lk]").count() == 7, "天枢七链仍是原七人"
     r = await pg.evaluate(SIM)
     w = r["walk"]
