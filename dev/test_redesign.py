@@ -197,7 +197,28 @@ def check_lan(r):
     assert r["ai"].get("潮汐 · 换潮", 0) > 0, r["ai"]
 
 
-CHECKS = {"CH_LEI": check_lei, "CH_XIAN": check_xian, "CH_JIN": check_jin, "CH_YUE": check_yue, "CH_SHUANG": check_shuang, "CH_YING": check_ying, "CH_LAN": check_lan}
+CASES["CH_LING"] = r"""
+  let [B, J] = fight('CH_LING', 'CH_JIN'); J.x = B.x + 600;
+  const toBeat = off => { while ((G.clock % D.CFG.BEAT) !== ((D.CFG.BEAT + off - 1) % D.CFG.BEAT)) run(1); };
+  toBeat(0); run(1, P('s')); out.on = { onBeat: B.onBeat, cd: B.cd.S };
+  run(200); toBeat(18); run(1, P('s')); out.off = { onBeat: B.onBeat, cd: B.cd.S };
+  [B, J] = fight('CH_LING', 'CH_JIN'); J.x = B.x + 105; toBeat(0); const h0 = J.hp; run(1, P('l')); until(() => J.hp < h0, 30); const on = h0 - J.hp;
+  [B, J] = fight('CH_LING', 'CH_JIN'); J.x = B.x + 105; toBeat(18); const h1 = J.hp; run(1, P('l')); until(() => J.hp < h1, 30); out.dmg = { on, off: h1 - J.hp };
+  out.marks = { j: J.marks === undefined };
+  out.det = det('CH_LING', 'CH_LING');
+  out.ai = ai('CH_LING', ['CH_JIN', 'CH_YUE', 'CH_LAN'], []);"""
+
+
+def check_ling(r):
+    assert r["on"]["onBeat"] and r["on"]["cd"] < 90, r["on"]
+    assert not r["off"]["onBeat"] and r["off"]["cd"] > 110, r["off"]
+    assert r["dmg"]["on"] > r["dmg"]["off"] * 1.08, r["dmg"]
+    assert r["marks"]["j"], r["marks"]
+    assert r["det"][0] == r["det"][1], r["det"]
+    assert r["ai"].get("节拍 · 踩拍", 0) > 20, r["ai"]
+
+
+CHECKS = {"CH_LEI": check_lei, "CH_XIAN": check_xian, "CH_JIN": check_jin, "CH_YUE": check_yue, "CH_SHUANG": check_shuang, "CH_YING": check_ying, "CH_LAN": check_lan, "CH_LING": check_ling}
 
 
 async def local_only(route):
