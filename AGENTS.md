@@ -134,7 +134,7 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 
 ## 专属键 · 磐举盾（协议 21）
 
-- **专属键 `sig`**：每个角色一个“只有自己能干的事”的键，目前只有磐用。1P `H`，2P `N` / 小键盘 8，触屏在「闪」上方（`padUI` 按角色显示）。联机走输入位 5，数据包格式不变。以后影放印、澜切潮、霜收刀、雷蓄力也用它（见 `docs/CHARACTER_CARDS.md`）。
+- **专属键 `sig`**：每个角色一个“只有自己能干的事”的键，目前只有磐用。1P `H`，2P `N` / 小键盘 8，触屏在按键区外圈（`padUI` 按角色显示）。联机走输入位 5，数据包格式不变。以后影放印、澜切潮、霜收刀、雷蓄力也用它（见 `docs/CHARACTER_CARDS.md`）。
 - **磐**（`ch.guard / noEvade / tugMul / holdArms`）：`ST_GUARD` 只挡正面（朝向锁住，对手绕后 `GUARD_TURN` 帧才转身），飞行物按来向、范围 / 雷球按中心判断；投技、背后、落雷、猎鹰、地面阵法挡不住（`tryGuard` 在 `resolveHits` / `skHitE` / `assistHit` 里）。格挡耗盾 = 招式伤害 × `GUARD_DRAIN`，打穿进 `ST_CRUSH`。按下后 `PERFECT_WIN` 帧内被打中 = 盾反（放下 20 帧内重按不算）。举盾按轻 = 盾击 `GB`；盾推 `push` 走 `shovePush`（不起手连段）；立盾在 `G.pillars` 里加 `own` 石柱（`wallPlant / wallPickup / wallTick`，回合开始清掉）。磐不能闪避（`startMove` 拦 `EVADE_ACTS`），进攻推势 × 0.7。
 - **画面全部自己的**（不再借岳 / 铃）：`def.own` 招式表、`POSES.p*`、`panShield / panHammer`、`SK / NJ_CAST / NJ_DRAW / NJ_ULT / CH_FX` 的 `CH_PAN`、`drawWallShield`。
 - **AI**：`aiGuard`（磐）、`aiVsGuard`（对手走近投技）。
@@ -160,6 +160,12 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - **画面全部自己的**：`POSES.k*` / `kp*`、`drawPuppet` / `drawThreads`、`SK / NJ_CAST / NJ_DRAW / NJ_ULT / CH_FX` 的 `CH_KUI`（奥义 `kuiDoll`）、`PDRAW.thread`；镜头会把傀儡框进画面。
 - **AI**：`aiKui`（傀自己）、`aiVsPup`（对手打傀儡、闪扑击）。
 - **服务器**：协议 23 不需要新迁移（20–30 都接受）。发布时同步桌面独立后台（字段表换了傀儡参数）。联机哈希里加了傀儡位置 / 耐久 / 控制权 / 缠丝。
+
+## 触屏按键布局（v4.3）
+
+- 右手拇指布局（CSS `#touch .b-*`）：「轻」在右下角；重 / 特 / 闪 / 破链在离「轻」同样远的一圈弧线上；专属键、外援、终结在外圈。位置固定，所有角色一致。
+- 不能闪避的角色（磐）：`padUI` 给按键区加 `noev`，「举盾」和变灰的「闪」换位。
+- 改位置时注意四种尺寸（667×375、844×390、926×428、1180×820）不重叠、不出屏。
 
 ## 待办（给 Codex）
 
