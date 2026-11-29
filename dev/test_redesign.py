@@ -60,7 +60,7 @@ CASES["CH_XIAN"] = r"""
   run(40); run(1, P('s')); out.empty = { move: X.move && X.move.id, arrows: X.arrows };
   until(() => !X.chain && X.state === 'ST_IDLE', 200); run(1, SIG); const st = X.state; run(45, SIG); const two = X.arrows; run(1, {held:{sig:true, right:true}, pressed:{}}); out.reload = { st, two, stopped: X.state !== 'ST_STANCE' };
   X.arrows = 0; run(1, {held:{}, pressed:{}}); run(20); run(130, SIG); out.full = { arrows: X.arrows, state: X.state };
-  [X, J] = fight('CH_XIAN'); X.arrows = 2; J.x = X.x + 110; run(10, SIG); run(1, SIG, P('l')); run(12, SIG); out.interrupt = { arrows: X.arrows, chained: !!X.chainedBy };
+  [X, J] = fight('CH_XIAN'); X.arrows = 2; J.x = X.x + 110; run(4, SIG); run(1, SIG, P('l')); run(12, SIG); out.interrupt = { arrows: X.arrows, chained: !!X.chainedBy };
   [X, J] = fight('CH_XIAN'); J.x = X.x + 600; X.zyT = 300; run(1, P('s')); run(3); out.zy = X.arrows;
   [X, J] = fight('CH_XIAN'); J.x = X.x + 110; run(1, {held:{right:true}, pressed:{s:true}}); run(14); out.sweep = { move: X.move && X.move.id, proj: G.ents.some(e => e.id === 'SK' && e.sk === 'proj'), hit: J.hp < J.maxHp };
   out.det = det('CH_XIAN', 'CH_XIAN');
@@ -69,9 +69,9 @@ CASES["CH_XIAN"] = r"""
 
 def check_xian(r):
     assert r["shot"] == {"a0": 6, "a1": 5, "proj": True}, r["shot"]
-    assert r["last"] == {"moon": True, "dmg": 63, "arrows": 0}, r["last"]
+    assert r["last"] == {"moon": True, "dmg": 72, "arrows": 0}, r["last"]
     assert r["empty"]["move"] is None and r["empty"]["arrows"] == 0, r["empty"]
-    assert r["reload"]["st"] == "ST_STANCE" and r["reload"]["two"] == 2 and r["reload"]["stopped"], r["reload"]
+    assert r["reload"]["st"] == "ST_STANCE" and r["reload"]["two"] == 3 and r["reload"]["stopped"], r["reload"]
     assert r["full"]["arrows"] == 6 and r["full"]["state"] == "ST_IDLE", r["full"]
     assert r["interrupt"] == {"arrows": 2, "chained": True}, r["interrupt"]
     assert r["zy"] == 6, r["zy"]
@@ -131,7 +131,7 @@ def check_yue(r):
 CASES["CH_SHUANG"] = r"""
   let [F, J] = fight('CH_SHUANG', 'CH_LAN'); J.x = F.x + 170; run(1, SIG); const st = F.state; run(80, SIG); const full = F.iaiT; const h0 = J.hp; run(1); const mv = F.move && F.move.id; run(14); out.draw = { st, full, mv, dmg: h0 - J.hp, mom: F.chain ? F.chain.mom : 0 };
   [F, J] = fight('CH_SHUANG', 'CH_LAN'); J.x = F.x + 170; run(14, SIG); const h1 = J.hp; run(1); run(14); out.weak = h1 - J.hp;
-  [F, J] = fight('CH_SHUANG', 'CH_JIN'); J.x = F.x + 110; run(30, SIG); const hf = F.hp, hj = J.hp; run(1, SIG, P('h')); until(() => F.state === 'ST_ATTACK' || F.chainedBy, 30, SIG); const cm = F.move && F.move.id; run(16); out.counter = { move: cm, lost: hf - F.hp, hitBack: hj - J.hp > 0, chained: !!F.chainedBy };
+  [F, J] = fight('CH_SHUANG', 'CH_JIN'); J.x = F.x + 110; run(30, SIG); const hf = F.hp, hj = J.hp; run(1, SIG, P('h')); until(() => F.state === 'ST_ATTACK' || F.chainedBy, 30, SIG); const cm = F.move && F.move.id; run(26); out.counter = { move: cm, lost: hf - F.hp, hitBack: hj - J.hp > 0, chained: !!F.chainedBy };
   [F, J] = fight('CH_SHUANG', 'CH_JIN'); J.x = F.x + 70; run(30, SIG); run(1, SIG, {held:{left:true}, pressed:{h:true}}); run(14, SIG); out.throwBeats = { chained: !!F.chainedBy };
   [F, J] = fight('CH_SHUANG', 'CH_JIN'); J.x = F.x + 300; run(30, SIG); J.x = F.x - 105; J.face = 1; run(1, SIG, P('l')); run(12, SIG); out.back = { chained: !!F.chainedBy };
   out.det = det('CH_SHUANG', 'CH_SHUANG');
@@ -140,7 +140,7 @@ CASES["CH_SHUANG"] = r"""
 
 def check_shuang(r):
     d = r["draw"]
-    assert d["st"] == "ST_STANCE" and d["full"] == 72 and d["mv"] == "MV_SHUANG_IAI" and d["dmg"] > 40 and d["mom"] > 40, d
+    assert d["st"] == "ST_STANCE" and d["full"] == 72 and d["mv"] == "MV_SHUANG_IAI" and d["dmg"] > 22 and d["mom"] > 40, d
     assert 0 < r["weak"] < d["dmg"] * .7, (r["weak"], d)
     c = r["counter"]
     assert c["move"] == "MV_SHUANG_IAI" and c["lost"] > 20 and c["hitBack"] and not c["chained"], c
@@ -252,6 +252,20 @@ async def main():
                 print(cid, "FAIL", e)
                 failed.append(cid)
             await pg.close()
+        if not sys.argv[1:]:   # 手机：按了会被拒绝的按钮要置灰
+            ph = await b.new_context(viewport={"width": 844, "height": 390}, has_touch=True, is_mobile=True, service_workers="block")
+            await ph.route("**/*", local_only)
+            m = await ph.new_page(); m.on("pageerror", lambda e: errors.append("phone " + str(e)))
+            await m.goto(URL); await m.wait_for_selector("#tSpot canvas")
+            state = "() => Object.fromEntries(['s','ev','fin'].map(k => [k, document.querySelector(`#touch button[data-k=${k}]`).getAttribute('aria-disabled')]))"
+            start = "(c) => { const D = DUANLIAN, G = D.G; D.startMatch({mode:'cpu', stage:'STG_01', seed: 7, p1: c, p2:'CH_JIN'}); for (let i = 0; i < 100; i++) D.step(); G.ai[1].think = () => ({held:{}, pressed:{}}); G.f[1].x = G.f[0].x + 600; G.paused = false; }"
+            got = {}
+            await m.evaluate(start, "CH_XIAN"); await m.evaluate("DUANLIAN.G.f[0].arrows = 0"); await m.wait_for_timeout(200); got["弦没箭"] = await m.evaluate(state)
+            await m.evaluate(start, "CH_LEI"); await m.evaluate("() => { const f = DUANLIAN.G.f[0]; DUANLIAN.Input.touchHeld.sig = true; }"); await m.wait_for_timeout(250); got["雷蓄力"] = await m.evaluate(state); await m.evaluate("DUANLIAN.Input.touchHeld.sig = false")
+            await m.evaluate(start, "CH_SUN"); await m.evaluate("() => { const f = DUANLIAN.G.f[0]; f.y -= 220; f.vy = -8; f.state = 'ST_AIR'; f.jumps = 1; }"); await m.wait_for_timeout(100); got["隼空中"] = await m.evaluate(state)
+            print("phone", got)
+            if not (got["弦没箭"]["s"] == "true" and got["弦没箭"]["ev"] == "false" and got["雷蓄力"]["ev"] == "true" and got["隼空中"]["ev"] == "true" and got["隼空中"]["fin"] == "true"):
+                failed.append("phone")
         print("errors", errors[:6])
         await b.close()
         assert not errors and not failed, (failed, errors[:3])
