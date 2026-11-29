@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="4.2">
+<meta name="dl-ver" content="4.3">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -498,7 +498,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v4.2 · 背景为电脑自动对战演示</div>
+  <div class="ver">v4.3 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://lianyingxue37-coder.github.io/yingxuelian/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -651,7 +651,7 @@ const CFG = {
   WIND_MAX: 100, WIND_REGEN: 0.9, JUMP_COST: 20, JUMP2_COST: 25, FEINT_COST: 25, WALL_COST: 15, JUMP_V: 19, JUMP2_V: 15, JUMP_VX: 6.5, LAND_LAG: 6, AIR_ACTS: 2,
   MOON_DIST: 320, MOON_BONUS: 0.3, MOON_CHARGE: 45,
   // 傀·缠丝（协议 23）：傀儡常驻，本体用「换手」操控
-  PUP_HP: 450, PUP_SHARE: 0.4, PUP_CUT: 360, THREAD_MAX: 480, SILK_MUL: 1.15, PUP_SPEED: 4.8,
+  PUP_HP: 450, PUP_SHARE: 0.4, PUP_CUT: 360, THREAD_MAX: 480, SILK_MUL: 1.15, PUP_SPEED: 3.8,
   // 专属键 · 磐举盾（协议 21）
   SHIELD_MAX: 100, GUARD_DRAIN: 0.8, SHIELD_REGEN: 0.4, GUARD_BREAK: 70, GUARD_REUSE: 50, PERFECT_WIN: 8, PERFECT_STUN: 26,
   GUARD_TUG: 6, PERFECT_TUG: 30, GUARD_WALK: 1.2, GUARD_TURN: 16, WALL_TIME: 300, WALL_REPLANT: 180,
@@ -1827,7 +1827,7 @@ function chainHit(a, d, m) {
   if (checkKO(d, a)) return;
   // 受击硬直：越往后越短，接不上就被挣脱
   d.stun = d.stunMax = Math.max(4, Math.round((CFG.HS_BASE + m.hitstop) * CFG.WINDOW_MUL * a.ch.chainWin * (a.gear === 'GR_GLASS' ? 1.15 : 1) * (a.burnT > 0 ? CFG.BURN_WIN : 1)
-    * (rp ? .75 : 1) * Math.max(CFG.HS_FLOOR, 1 - CFG.HS_DECAY * (c.hits - 1))));
+    * (rp ? .75 : 1) * (silk ? .7 : 1) * Math.max(CFG.HS_FLOOR, 1 - CFG.HS_DECAY * (c.hits - 1))));   // 傀儡打中的硬直短三成：本体要抓紧引爆
   if (c.rep >= CFG.REPEAT_LIMIT) endChain(a, 'repeat');
 }
 function commit(a, d, threshold) {
@@ -4250,24 +4250,24 @@ const NEW_DEFS = [
       puppeteer: true,
       color: '#9c4f8c', dark: '#4e2246', alt: '#5a8f8a', altDark: '#2a4542', skin: '#dcb69a', hair: '#140d12', sash: '#e9d3e6',
       scarf: { at: 'head', n: 5, len: 13 }, build: 25, scale: 0.98,
-      walk: 4.1, atk: 1.06, def: 1.1, brkGain: 1.0, chainWin: 1.12, grd: 100, stats: { 攻: 3, 速: 3, 守: 2 },
+      walk: 4.1, atk: 0.95, def: 1.1, brkGain: 1.0, chainWin: 1.12, grd: 100, stats: { 攻: 3, 速: 3, 守: 2 },
       moves: {
-        PL: MV('MV_KUI_P1', '丝爪', 6, 3, 9, 30, 13, 0, 104, 112, 70, 5, 'kpClaw', { pup: true, cpush: 4, sfx: 'blade', desc: '换手后按轻：傀儡前爪一抓' }),
-        PL2: MV('MV_KUI_P2', '回爪', 6, 3, 13, 34, 15, 0, 108, 96, 76, 6, 'kpBack', { pup: true, cpush: 5, sfx: 'blade', desc: '傀儡丝爪第二段' }),
-        PH: MV('MV_KUI_PH', '扑击', 12, 8, 18, 62, 26, 0, 92, 88, 90, 9, 'kpLunge', { pup: true, lunge: 170, lift: 20, cpush: 6, sfx: 'heavy', desc: '换手后按重：傀儡扑出去撞人，挑起对手' }),
+        PL: MV('MV_KUI_P1', '丝爪', 9, 3, 18, 24, 10, 0, 104, 112, 70, 5, 'kpClaw', { pup: true, cpush: 4, sfx: 'blade', desc: '换手后按轻：傀儡前爪一抓' }),
+        PL2: MV('MV_KUI_P2', '回爪', 9, 3, 22, 28, 12, 0, 108, 96, 76, 6, 'kpBack', { pup: true, cpush: 5, sfx: 'blade', desc: '傀儡丝爪第二段' }),
+        PH: MV('MV_KUI_PH', '扑击', 16, 8, 30, 50, 20, 0, 92, 88, 90, 9, 'kpLunge', { pup: true, lunge: 170, lift: 20, cpush: 6, sfx: 'heavy', desc: '换手后按重：傀儡扑出去撞人，挑起对手' }),
         FIN: MV('MV_KUI_FIN', '百傀夜行', 14, 12, 30, 168, 0, 0, 160, 120, 130, 18, 'kFin', { finisher: true, cpush: 0 }) } },
     kit: {
       S: CASTM('MV_KUI_S', '丝弹', 10, 2, 14, 'kThrow', { cd: 80, sk: { type: 'proj', spd: 15, hy: 112, w: 26, life: 46 }, hit: HITM('MV_KUI_S', '丝弹', 42, 20, 14, 7, { cpush: 6 }), ai: [220, 600], desc: '弹出一枚丝线结（唯一的飞行物）' }),
-      FS: CASTM('MV_KUI_FS', '收线', 8, 2, 18, 'kPull', { cd: 120, sk: { type: 'reel' }, hit: HITM('MV_KUI_FS', '收线', 46, 22, 0, 8, { lift: 18, cpush: 0 }), desc: '把傀儡猛扯回身边，路上撞到人算本体打中（会引爆缠丝）' }),
+      FS: CASTM('MV_KUI_FS', '收线', 14, 2, 18, 'kPull', { cd: 240, sk: { type: 'reel' }, hit: HITM('MV_KUI_FS', '收线', 28, 12, 0, 8, { lift: 18, cpush: 0 }), desc: '把傀儡猛扯回身边，路上撞到人算本体打中（会引爆缠丝）' }),
       BS: CASTM('MV_KUI_BS', '唤傀', 14, 2, 18, 'kCall', { cd: 60, sk: { type: 'pup' }, desc: '傀儡毁掉、断线结束后，重新唤一具傀儡' }),
     },
     nj: { S: ['丝弹', '傀术 · 丝弹'], FS: ['收线', '傀术 · 收线'], BS: ['唤傀', '傀术 · 唤傀'], FIN: ['百傀夜行', '傀术奥义 · 百傀夜行'] },
     wp: { name: '牵丝手甲', style: '傀术 · 丝线', kind: 'blunt', sfx: 'blade', tip: 0 },
     own: {   // 傀本体自己的轻三段和重击：丝线抽打（不再借烬的拳）
-      L: MV('MV_KUI_L', '抽丝', 7, 3, 11, 34, 15, 0, 150, 112, 44, 5, 'kWhip', { cpush: 4, desc: '丝线像鞭子一样甩出去，比拳脚远' }),
-      L2: MV('MV_KUI_L2', '回抽', 7, 3, 12, 36, 16, 0, 156, 96, 56, 5, 'kBack', { cpush: 4, desc: '反手回抽' }),
-      L3: MV('MV_KUI_L3', '卷挑', 9, 4, 18, 50, 22, 0, 146, 126, 104, 7, 'kCoil', { cpush: 6, lift: 20, desc: '丝线卷住往上一挑' }),
-      H: MV('MV_KUI_H', '鞭挞', 14, 4, 20, 70, 28, 0, 196, 108, 64, 9, 'kSlash', { cpush: 9, desc: '双手合丝抡下去，距离最远' }),
+      L: MV('MV_KUI_L', '抽丝', 9, 3, 11, 34, 15, 0, 128, 112, 44, 5, 'kWhip', { cpush: 4, desc: '丝线像鞭子一样甩出去，比拳脚远' }),
+      L2: MV('MV_KUI_L2', '回抽', 9, 3, 12, 36, 16, 0, 134, 96, 56, 5, 'kBack', { cpush: 4, desc: '反手回抽' }),
+      L3: MV('MV_KUI_L3', '卷挑', 11, 4, 18, 50, 22, 0, 126, 126, 104, 7, 'kCoil', { cpush: 6, lift: 20, desc: '丝线卷住往上一挑' }),
+      H: MV('MV_KUI_H', '鞭挞', 16, 4, 20, 70, 28, 0, 166, 108, 64, 9, 'kSlash', { cpush: 9, desc: '双手合丝抡下去，距离最远' }),
     },
     draw: [], el: { k: '魂', c1: '#f3dcef', c2: '#9c4f8c', glow: 'rgba(220,150,210,' },
     pal: { c: '#d58fc6', d: '#24101f', e: '#f8e6f4' }, frame: 'M24 3L30 17L45 18L33 28L37 44L24 35L11 44L15 28L3 18L18 17Z' },
@@ -4863,10 +4863,7 @@ function pupResolve(f, op) {
   const perfect = op.pg > 0;
   if (tryGuard(f, op, m, q.x, false)) { if (perfect) pupStagger(f, CFG.PERFECT_STUN, op.x); return; }   // 磐举盾：盾反震住傀儡
   onHit(f, op, m);
-  if (reel) {   // 收线撞到人：算本体打中，顺势把人往本体这边带
-    if (op.chainedBy === f) { const gap = Math.abs(f.x - op.x) - 90; if (gap > 0) op.x += Math.sign(f.x - op.x) * Math.min(gap, 130); }
-    if (f.state === 'ST_ATTACK' && f.move === f.ch.moves.FS) f.hitDone = true;
-  }
+  if (reel && op.chainedBy === f) { const gap = Math.abs(f.x - op.x) - 90; if (gap > 0) op.x += Math.sign(f.x - op.x) * Math.min(gap, 130); }   // 收线撞到人：算本体打中，顺势把人往本体这边带（不能取消收招）
 }
 /* 对手打傀儡：傀儡掉耐久，本体按比例跟着掉血 */
 function pupStrike(a, d, m, rect, z, fromX) {

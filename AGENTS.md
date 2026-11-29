@@ -153,7 +153,7 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 ## 专属键 · 傀缠丝（协议 23）
 
 - **两个身体**（`ch.puppeteer`）：傀儡挂在本体上（`f.pup`，不是 `G.ents` 实体），`f.ctl`（`'body'` / `'pup'`）决定操作谁。专属键换手（`pupIntake` / `pupSwap`）；傀儡在时操作归傀儡，本体收 `EMPTY`；本体一进受击类状态，控制权自动回本体（`pupStep`）。丝线最长 `THREAD_MAX`（`pupClamp`）。
-- **缠丝**：傀儡招带 `pup: true`。`chainHit` 里这类伤害不立即生效、记在 `c.silk`；本体打中（含收线、奥义）`silkBurst` ×`SILK_MUL`；挣脱按原数结算；拆招作废。`c.byPup` 决定连段拖拽和锁链从谁身上走。
+- **缠丝**：傀儡招带 `pup: true`。`chainHit` 里这类伤害不立即生效、记在 `c.silk`；本体打中（含收线、奥义）`silkBurst` ×`SILK_MUL`；挣脱按原数结算；拆招作废。傀儡打中的受击硬直 ×0.7（`chainHit`），收线撞到人不能取消收招（平衡用，别顺手改回）。`c.byPup` 决定连段拖拽和锁链从谁身上走。
 - **拆招**：`chaiLive` = `bodyLive || pupLive`；拆中傀儡那一下只震开傀儡（`pupStagger`），本体不受影响。
 - **打傀儡**：近身招在 `resolveHits` 里没打到本体时打傀儡，飞行物 / 范围 / 落雷 / 雷球 / 弓手箭也能打到（`pupStrike`），本体按 `PUP_SHARE` 掉血。耐久 `PUP_HP` 归零 → `pupBreak`：断线 `PUP_CUT` 帧（不能换手、唤傀，走得慢），之后后 + 特技唤回。投技和终结技不打傀儡。
 - **招式**：本体抽丝三段 / 鞭挞（`def.own`），丝弹（唯一飞行物）、收线（`sk.type 'reel'`，算本体打中）、唤傀（`'pup'`）；傀儡 `PL / PL2 / PH`。
