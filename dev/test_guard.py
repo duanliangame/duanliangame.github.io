@@ -31,14 +31,14 @@ SIM = r"""() => { const D = DUANLIAN, G = D.G, n0 = {held:{}, pressed:{}}, out =
   out.broke = { broken: P.gBroken, state: P.state, sh: P.sh }; run(1, H); out.broke.guardAgain = P.state === 'ST_GUARD'; run(400); out.broke.later = { broken: P.gBroken, sh: P.sh };
   [P, J] = fight(); run(20, H); J.x = P.x - 105; J.face = 1; run(1, H, light); run(12, H); out.back = P.maxHp - P.hp;
   [P, J] = fight(); run(20, H); J.x = P.x + 80; run(1, H, {held:{left:true}, pressed:{h:true}}); run(14, H); out.throw = !!J.chain;
-  [P, J] = fight({p2:'CH_LAN'}); J.x = P.x + 420; run(20, H); run(1, H, special); run(60, H); out.proj = { lost: P.maxHp - P.hp, sh: P.sh };
+  [P, J] = fight({p2:'CH_JIN'}); J.x = P.x + 420; run(20, H); run(1, H, special); run(60, H); out.proj = { lost: P.maxHp - P.hp, sh: P.sh };
   [P, J] = fight({p2:'CH_LEI'}); J.x = P.x + 420; run(20, H); run(1, H, special); run(70, H); out.strike = P.maxHp - P.hp;
   [P, J] = fight(); J.x = P.x + 105; run(30, H); run(1, {held:{sig:true}, pressed:{l:true}}); run(1, H); out.bash = P.move && P.move.id;
   [P, J] = fight(); run(1, {held:{}, pressed:{ev:true}}); run(1); out.evade = P.move ? P.move.id : null;
   run(1, {held:{down:true}, pressed:{down:true}}); run(1); run(1, {held:{down:true}, pressed:{down:true}}); run(1); out.side = P.move ? P.move.id : null;
   [P, J] = fight(); J.x = P.x + 110; const jx = J.x; run(1, {held:{right:true}, pressed:{s:true}}); run(50); out.shove = J.x - jx;
   [P, J] = fight(); J.x = D.CFG.WALL_R - 60; P.x = J.x - 110; const tw = G.tug; run(1, {held:{right:true}, pressed:{s:true}}); run(20); out.wall = { tug: G.tug - tw, state: J.state };
-  [P, J] = fight({p2:'CH_LAN'}); J.x = P.x + 420; run(1, {held:{left:true}, pressed:{s:true}}); run(30);
+  [P, J] = fight({p2:'CH_JIN'}); J.x = P.x + 420; run(1, {held:{left:true}, pressed:{s:true}}); run(30);
   out.plant = { pillar: G.pillars.some(p => p.own === 0), planted: P.planted }; run(10, H); out.plant.noGuard = P.state !== 'ST_GUARD'; D.render();
   run(1, n0, special); run(60); out.plant.blocked = P.hp === P.maxHp; run(1, {held:{left:true}, pressed:{s:true}}); run(4); out.plant.picked = !P.planted && !G.pillars.some(p => p.own === 0);
   [P, J] = fight(); run(1, {held:{left:true}, pressed:{s:true}}); run(40); const mid = P.planted; run(300); out.expire = { mid, after: P.planted, pillars: G.pillars.length };
@@ -98,14 +98,17 @@ async def main():
         await m.goto(URL)
         await m.wait_for_selector("#tSpot canvas")
         pads = {}
-        for cid in ("CH_PAN", "CH_JIN"):
+        for cid in ("CH_PAN", "CH_LING"):   # 铃没有专属键
             await m.evaluate("(cid) => { const D = DUANLIAN, G = D.G; D.startMatch({mode:'cpu', stage:'STG_01', seed: 7, p1: cid, p2:'CH_LAN'}); for (let i = 0; i < 100; i++) D.step(); }", cid)
             await m.wait_for_timeout(500)
-            pads[cid] = await m.evaluate("() => Object.fromEntries([...document.querySelectorAll('#touch .pad.r button')].map(b => { const r = b.getBoundingClientRect(); return [b.dataset.k, { shown: r.width > 0, off: b.classList.contains('off'), right: r.right, bottom: r.bottom, top: r.top }]; }))")
+            pads[cid] = await m.evaluate("() => Object.fromEntries([...document.querySelectorAll('#touch .pad.r button')].map(b => { const r = b.getBoundingClientRect(); return [b.dataset.k, { shown: r.width > 0, off: b.classList.contains('off'), right: r.right, bottom: r.bottom, top: r.top, x: r.x + r.width / 2, y: r.y + r.height / 2, d: r.width }]; }))")
         print("pads", {c: {k: (v["shown"], v["off"]) for k, v in p_.items() if k in ("ev", "sig")} for c, p_ in pads.items()})
-        assert pads["CH_PAN"]["sig"]["shown"] and pads["CH_PAN"]["ev"]["off"] and not pads["CH_JIN"]["sig"]["shown"] and not pads["CH_JIN"]["ev"]["off"], pads
+        assert pads["CH_PAN"]["sig"]["shown"] and pads["CH_PAN"]["ev"]["off"] and not pads["CH_LING"]["sig"]["shown"] and not pads["CH_LING"]["ev"]["off"], pads
         sig = pads["CH_PAN"]["sig"]
-        assert sig["right"] <= 844 and sig["top"] > 0 and sig["bottom"] <= pads["CH_PAN"]["ev"]["top"] + 1, sig
+        ev, light = pads["CH_PAN"]["ev"], pads["CH_PAN"]["l"]
+        gap = lambda a, b: ((a["x"] - b["x"]) ** 2 + (a["y"] - b["y"]) ** 2) ** .5
+        assert sig["right"] <= 844 and sig["top"] > 0 and gap(sig, ev) >= (sig["d"] + ev["d"]) / 2 - 1, (sig, ev)
+        assert gap(sig, light) < gap(ev, light), (sig, ev, light)   # 磐不闪避：举盾换到拇指圈内，灰掉的「闪」让到外圈
         print("errors", errors)
         assert not errors, errors
         await b.close()
