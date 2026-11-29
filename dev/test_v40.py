@@ -31,9 +31,9 @@ SIM = r"""() => { const D = DUANLIAN, G = D.G, n0 = {held:{}, pressed:{}}, out =
   fight({p1:'CH_JIN', p2:'CH_LAN'}); run(1, {held:{up:true}, pressed:{ev:true}}); run(1); out.evUp = G.f[0].move && G.f[0].move.id;
   // 后撤步无敌过后能直接出招
   fight({p1:'CH_JIN', p2:'CH_LAN'}); run(1, {held:{}, pressed:{ev:true}}); run(11); run(1, {held:{}, pressed:{l:true}}); run(1); out.bdashCancel = G.f[0].move && G.f[0].move.id;
-  // 隼
-  fight({p1:'CH_SUN', p2:'CH_JIN'}); const S = G.f[0]; S.feather = 3; G.f[1].x = S.x + 160; run(1, {held:{right:true}, pressed:{s:true}}); run(2);
-  out.sun = { feather: S.feather, boost: S.moveBoost, cd: S.cd.FS, move: S.move && S.move.id };
+  // 隼（协议 22 踏风；细节见 test_jump.py）
+  fight({p1:'CH_SUN', p2:'CH_JIN'}); const S = G.f[0]; G.f[1].x = S.x + 600; run(1, {held:{}, pressed:{sig:true}}); run(3);
+  out.sun = { state: S.state, wind: S.wind };
   // 磐（协议 21 举盾；细节见 test_guard.py）
   fight({p1:'CH_PAN', p2:'CH_JIN'}); const P = G.f[0], J = G.f[1]; J.x = P.x + 105; const H = {held:{sig:true}, pressed:{}};
   run(1, n0, {held:{}, pressed:{l:true}}); run(2); run(1, {held:{sig:true}, pressed:{sig:true}}); run(10, H);
@@ -85,7 +85,7 @@ async def game(b, errors):
     assert 0 < w["first"] < w["top"] / 2 and w["drift"] > 0 and w["stopped"], w
     assert r["sideInv"] < .4, r["sideInv"]
     assert (r["evNeutral"], r["evUp"], r["bdashCancel"]) == ("MV_BDASH", "MV_SIDE_U", "MV_JIN_L"), r
-    assert r["sun"]["feather"] == 0 and r["sun"]["boost"] > 1.3 and r["sun"]["cd"] < 60 and r["sun"]["move"] == "MV_SUN_FS", r["sun"]
+    assert r["sun"]["state"] == "ST_AIR" and r["sun"]["wind"] < 100, r["sun"]
     assert r["pan"]["perfect"] == 1 and r["pan"]["jin"] == "ST_STAGGER" and r["pan"]["hp"] == r["pan"]["max"], r["pan"]
     assert r["panShield"] < 100, r["panShield"]
     assert r["xian"] == {"full": True, "used": True, "hit": True}, r["xian"]
