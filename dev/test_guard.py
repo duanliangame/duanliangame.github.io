@@ -98,12 +98,12 @@ async def main():
         await m.goto(URL)
         await m.wait_for_selector("#tSpot canvas")
         pads = {}
-        for cid in ("CH_PAN", "CH_JIN"):
+        for cid in ("CH_PAN", "CH_LING"):   # 铃没有专属键
             await m.evaluate("(cid) => { const D = DUANLIAN, G = D.G; D.startMatch({mode:'cpu', stage:'STG_01', seed: 7, p1: cid, p2:'CH_LAN'}); for (let i = 0; i < 100; i++) D.step(); }", cid)
             await m.wait_for_timeout(500)
             pads[cid] = await m.evaluate("() => Object.fromEntries([...document.querySelectorAll('#touch .pad.r button')].map(b => { const r = b.getBoundingClientRect(); return [b.dataset.k, { shown: r.width > 0, off: b.classList.contains('off'), right: r.right, bottom: r.bottom, top: r.top, x: r.x + r.width / 2, y: r.y + r.height / 2, d: r.width }]; }))")
         print("pads", {c: {k: (v["shown"], v["off"]) for k, v in p_.items() if k in ("ev", "sig")} for c, p_ in pads.items()})
-        assert pads["CH_PAN"]["sig"]["shown"] and pads["CH_PAN"]["ev"]["off"] and not pads["CH_JIN"]["sig"]["shown"] and not pads["CH_JIN"]["ev"]["off"], pads
+        assert pads["CH_PAN"]["sig"]["shown"] and pads["CH_PAN"]["ev"]["off"] and not pads["CH_LING"]["sig"]["shown"] and not pads["CH_LING"]["ev"]["off"], pads
         sig = pads["CH_PAN"]["sig"]
         ev, light = pads["CH_PAN"]["ev"], pads["CH_PAN"]["l"]
         gap = lambda a, b: ((a["x"] - b["x"]) ** 2 + (a["y"] - b["y"]) ** 2) ** .5
