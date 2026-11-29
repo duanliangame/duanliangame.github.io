@@ -34,11 +34,11 @@ SIM = r"""() => { const D = DUANLIAN, G = D.G, n0 = {held:{}, pressed:{}}, out =
   // 隼
   fight({p1:'CH_SUN', p2:'CH_JIN'}); const S = G.f[0]; S.feather = 3; G.f[1].x = S.x + 160; run(1, {held:{right:true}, pressed:{s:true}}); run(2);
   out.sun = { feather: S.feather, boost: S.moveBoost, cd: S.cd.FS, move: S.move && S.move.id };
-  // 磐
-  fight({p1:'CH_PAN', p2:'CH_JIN'}); const P = G.f[0], J = G.f[1]; J.x = P.x + 120;
-  run(1, {held:{left:true}, pressed:{s:true}}); run(1); run(1, n0, {held:{}, pressed:{l:true}}); run(14);
-  out.pan = { counters: P.stats.aegis || 0, jin: J.state, hp: P.hp, max: P.maxHp };
-  fight({p1:'CH_PAN', p2:'CH_JIN'}); const P2 = G.f[0], J2 = G.f[1]; J2.x = P2.x + 110; J2.face = -1; run(1, n0, {held:{}, pressed:{l:true}}); run(20); out.panShield = P2.sh;
+  // 磐（协议 21 举盾；细节见 test_guard.py）
+  fight({p1:'CH_PAN', p2:'CH_JIN'}); const P = G.f[0], J = G.f[1]; J.x = P.x + 105; const H = {held:{sig:true}, pressed:{}};
+  run(1, n0, {held:{}, pressed:{l:true}}); run(2); run(1, {held:{sig:true}, pressed:{sig:true}}); run(10, H);
+  out.pan = { perfect: P.stats.pblocks || 0, jin: J.state, hp: P.hp, max: P.maxHp };
+  fight({p1:'CH_PAN', p2:'CH_JIN'}); const P2 = G.f[0], J2 = G.f[1]; J2.x = P2.x + 105; run(40, H); run(1, H, {held:{}, pressed:{l:true}}); run(20, H); out.panShield = P2.sh;
   // 弦
   fight({p1:'CH_XIAN', p2:'CH_YUE'}); const X = G.f[0]; G.f[1].x = X.x + 520; run(60); const full = X.moonFull; run(1, {held:{}, pressed:{s:true}}); run(40);
   out.xian = { full, used: !X.moonFull, hit: !!X.chain || G.f[1].state === 'ST_CHAINED' };
@@ -57,7 +57,7 @@ SIM = r"""() => { const D = DUANLIAN, G = D.G, n0 = {held:{}, pressed:{}}, out =
   fight({p1:'CH_JIN', p2:'CH_LAN'}); out.classic = { w: D.CFG.STAGE_W, sep: D.CFG.MAX_SEP, pillars: G.pillars.length, itemsOn: G.itemsOn };
   // 确定性：同一种子、同一串输入跑两遍（含新角色和大决斗场），哈希一致
   const play = () => { D.startMatch({mode:'pvp', p1:'CH_KUI', p2:'CH_PAN', stage:'STG_06', seed: 99, arena:'AR_GRAND'}); G.paused = true; let s = 12345; const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
-    const keys = ['left', 'right', 'up', 'down', 'l', 'h', 's', 'brk', 'fin', 'ast', 'ev'], inp = () => { const o = {held:{}, pressed:{}}; for (const k of keys) { if (rnd() < .3) o.held[k] = true; if (rnd() < .04) o.pressed[k] = true; } return o; };
+    const keys = ['left', 'right', 'up', 'down', 'l', 'h', 's', 'brk', 'fin', 'ast', 'ev', 'sig'], inp = () => { const o = {held:{}, pressed:{}}; for (const k of keys) { if (rnd() < .3) o.held[k] = true; if (rnd() < .04) o.pressed[k] = true; } return o; };
     const hs = []; for (let i = 0; i < 2400; i++) { G.frame++; D.simStep(inp(), inp()); if (i % 300 === 299) hs.push(D.lsHashOf()); } return hs.join(','); };
   out.det = [play(), play()];
   // 配置：越界夹住、关掉的角色 / 模式 / 闪避键
@@ -86,7 +86,7 @@ async def game(b, errors):
     assert r["sideInv"] < .4, r["sideInv"]
     assert (r["evNeutral"], r["evUp"], r["bdashCancel"]) == ("MV_BDASH", "MV_SIDE_U", "MV_JIN_L"), r
     assert r["sun"]["feather"] == 0 and r["sun"]["boost"] > 1.3 and r["sun"]["cd"] < 60 and r["sun"]["move"] == "MV_SUN_FS", r["sun"]
-    assert r["pan"]["counters"] == 1 and r["pan"]["jin"] == "ST_STAGGER" and r["pan"]["hp"] == r["pan"]["max"], r["pan"]
+    assert r["pan"]["perfect"] == 1 and r["pan"]["jin"] == "ST_STAGGER" and r["pan"]["hp"] == r["pan"]["max"], r["pan"]
     assert r["panShield"] < 100, r["panShield"]
     assert r["xian"] == {"full": True, "used": True, "hit": True}, r["xian"]
     assert r["kui"]["pup"] and r["kui"]["marks"] == 0 and r["kui"]["dmg"] > 40, r["kui"]
