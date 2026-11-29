@@ -174,7 +174,30 @@ def check_ying(r):
     assert r["ai"].get("影印 · 换位", 0) > 0, r["ai"]
 
 
-CHECKS = {"CH_LEI": check_lei, "CH_XIAN": check_xian, "CH_JIN": check_jin, "CH_YUE": check_yue, "CH_SHUANG": check_shuang, "CH_YING": check_ying}
+CASES["CH_LAN"] = r"""
+  let [L, J] = fight('CH_LAN', 'CH_JIN'); J.x = L.x + 500; run(1, P('sig')); const t1 = L.tide; run(1, P('l')); const m1 = L.move && L.move.id; run(30); run(1, P('sig')); const blocked = L.tide; run(80); run(1, P('sig')); out.flip = { t1, m1, blocked, back: L.tide };
+  [L, J] = fight('CH_LAN', 'CH_JIN'); J.x = L.x + 500; run(100); run(1, P('sig')); run(1, P('s')); const ws = L.move && L.move.id; run(20); const proj = G.ents.some(e => e.id === 'SK' && e.owner === L && e.sk === 'proj'); run(90); run(1, P('l')); run(8); run(1, P('l')); run(8); out.flood = { ws, proj, l2: L.move && L.move.id };
+  [L, J] = fight('CH_LAN', 'CH_JIN'); J.x = L.x + 130; const j0 = J.x; run(1, P('s')); run(18); out.ebbPull = { move: 'S', pulled: j0 - J.x, hit: J.hp < J.maxHp };
+  [L, J] = fight('CH_LAN', 'CH_JIN'); J.x = L.x + 150; run(1, P('sig')); const jx = J.x; run(1, {held:{right:true}, pressed:{s:true}}); run(22); out.shore = { pushed: J.x - jx };
+  [L, J] = fight('CH_LAN', 'CH_JIN'); J.x = L.x + 600; run(490); out.auto = L.tide;
+  [L, J] = fight('CH_LAN', 'CH_JIN'); J.x = L.x + 105; run(1, P('l')); until(() => !!L.chain, 30); until(() => L.hitDone, 10); L.chain.rep = 2; run(1, P('sig')); until(() => L.tide === 1, 10); out.reset = { tide: L.tide, rep: L.chain ? L.chain.rep : -1, brk: L.ch.brkCost || null };
+  out.det = det('CH_LAN', 'CH_LAN');
+  out.ai = ai('CH_LAN', ['CH_JIN', 'CH_YUE', 'CH_XIAN'], []);"""
+
+
+def check_lan(r):
+    f = r["flip"]
+    assert f["t1"] == 1 and f["m1"] == "MV_LAN_WL" and f["blocked"] == 1 and f["back"] == 0, f
+    assert r["flood"]["ws"] == "MV_LAN_WS" and r["flood"]["proj"] and r["flood"]["l2"] == "MV_LAN_WL2", r["flood"]
+    assert r["ebbPull"]["hit"] and r["ebbPull"]["pulled"] > 5, r["ebbPull"]
+    assert r["shore"]["pushed"] > 30, r["shore"]
+    assert r["auto"] == 1, r["auto"]
+    assert r["reset"] == {"tide": 1, "rep": 0, "brk": None}, r["reset"]
+    assert r["det"][0] == r["det"][1], r["det"]
+    assert r["ai"].get("潮汐 · 换潮", 0) > 0, r["ai"]
+
+
+CHECKS = {"CH_LEI": check_lei, "CH_XIAN": check_xian, "CH_JIN": check_jin, "CH_YUE": check_yue, "CH_SHUANG": check_shuang, "CH_YING": check_ying, "CH_LAN": check_lan}
 
 
 async def local_only(route):
