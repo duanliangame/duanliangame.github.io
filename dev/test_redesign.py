@@ -106,7 +106,29 @@ def check_jin(r):
     assert r["ai"].get("过热 · 暴走", 0) > 0, r["ai"]
 
 
-CHECKS = {"CH_LEI": check_lei, "CH_XIAN": check_xian, "CH_JIN": check_jin}
+CASES["CH_YUE"] = r"""
+  let [Y, J] = fight('CH_YUE', 'CH_LAN'); J.x = Y.x + 100; run(1, P('s')); const id = Y.move && Y.move.id; const hp0 = J.hp; run(26); out.grab = { id, dmg: hp0 - J.hp, state: J.state, cd: Y.cd.G > 0 };
+  [Y, J] = fight('CH_YUE', 'CH_LAN'); J.x = Y.x + 400; run(1, P('s')); out.far = Y.move && Y.move.id;
+  [Y, J] = fight('CH_YUE', 'CH_LAN'); J.x = Y.x + 100; J.brk = 100; run(1, P('l')); until(() => !!Y.chain, 30); until(() => Y.state === 'ST_ATTACK' && Y.hitDone, 20); run(1, P('s')); until(() => Y.move && Y.move.grab, 20); const inChain = Y.move && Y.move.id; run(8); const b0 = J.brk; run(1, n0, P('brk')); const missed = J.chaiLock > G.frame; run(20); out.chainGrab = { inChain, missed, chained: !!J.chainedBy, state: J.state };
+  [Y, J] = fight('CH_YUE', 'CH_PAN'); J.x = Y.x + 100; run(10, n0, SIG); const guard = J.state; run(1, P('s'), SIG); const h1 = J.hp; run(26, n0, SIG); out.vsGuard = { guard, hit: J.hp < h1, state: J.state };
+  [Y, J] = fight('CH_YUE', 'CH_LAN'); J.x = Y.x + 100; run(1, P('s')); run(12); run(1, n0, P('ev')); run(14); out.dodge = J.hp === J.maxHp;
+  out.det = det('CH_YUE', 'CH_YUE');
+  out.ai = ai('CH_YUE', ['CH_JIN', 'CH_LAN', 'CH_PAN'], []);"""
+
+
+def check_yue(r):
+    g = r["grab"]
+    assert g["id"] == "MV_YUE_GRAB" and g["dmg"] > 120 and g["state"] in ("ST_KNOCKDOWN", "ST_WAKEUP") and g["cd"], g
+    assert r["far"] == "MV_YUE_S", r["far"]
+    c = r["chainGrab"]
+    assert c["inChain"] == "MV_YUE_GRAB" and c["missed"] and c["state"] in ("ST_KNOCKDOWN", "ST_WAKEUP"), c
+    assert r["vsGuard"]["guard"] == "ST_GUARD" and r["vsGuard"]["hit"], r["vsGuard"]
+    assert r["dodge"], r["dodge"]
+    assert r["det"][0] == r["det"][1], r["det"]
+    assert r["ai"].get("指令投", 0) + r["ai"].get("指令投 · 连段", 0) > 0, r["ai"]
+
+
+CHECKS = {"CH_LEI": check_lei, "CH_XIAN": check_xian, "CH_JIN": check_jin, "CH_YUE": check_yue}
 
 
 async def local_only(route):

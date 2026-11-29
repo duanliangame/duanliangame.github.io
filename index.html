@@ -749,8 +749,8 @@ const CHARS = [
       FS:  MV('MV_LAN_FS',  '逐流', 9, 8, 18, 46, 20, 14, 132, 110, 62, 7, 'lunge', { advance: 170, cpush: 4 }),
       FIN: MV('MV_LAN_FIN', '沧澜尽', 12, 12, 30, 150, 0, 0, 160, 120, 130, 18, 'upper', { finisher: true, cpush: 0 }),
     } },
-  { id: 'CH_YUE', name: '岳', title: '镇山力士', role: '力量型：出招慢，每击连段势高，重锤打得远',
-    mech: { id: 'MECH_ARMOR', name: '不动', desc: '技能一「岩枪阵」、技能二「山崩」在发生前带霸体：能硬吃一击（受 80% 伤害）而不被打断。' },
+  { id: 'CH_YUE', name: '岳', title: '镇山力士', role: '投技型：唯一的指令投——拆不了，挡不住',
+    mech: { id: 'MECH_ARMOR', name: '不动', desc: '贴身时按特技变成「崩山投」：起手慢、但拆不了、挡不住、霸体也扛不住，打中直接砸倒并推一大截势，连段里也能用。远处特技仍是「地裂」；地裂和「山崩」出手前带霸体。' },
     color: '#b0812f', dark: '#5f4318', alt: '#7d7d78', altDark: '#3e3e3a', skin: '#c79a72', hair: '#2a1d10', sash: '#3b2b1a',
     scarf: { at: 'head', n: 3, len: 10 }, build: 34, scale: 1.08,
     walk: 3.4, atk: 1.02, def: 1.0, brkGain: 0.9, chainWin: 0.9, grd: 125, stats: { 攻: 5, 速: 1, 守: 4 },
@@ -1609,6 +1609,7 @@ class Fighter {
       if (!this.ch.jumper || !(a in AIR_MOVE) || this.airActs >= CFG.AIR_ACTS) return false;
       a = AIR_MOVE[a];
     } else if (a === 'FIN' && !(this.chain && this.chain.lv >= CFG.FIN_MIN_LV)) return false;
+    if (a === 'S' && this.ch.moves.GRAB && grabReady(this)) a = 'GRAB';   // 岳：贴身特技 = 指令投
     if (a === 'L' && this.state === 'ST_ATTACK' && this.move && this.move.next && this.grounded) a = this.move.next;   // 轻击三段
     if (a === 'BS' && this.planted) return wallPickup(this);   // 盾插在外面：再按一次 = 收盾
     if (this.pup && (a === 'FS' && !pupAlive(this) || a === 'BS' && (pupAlive(this) || this.cutT > 0))) {
@@ -1766,6 +1767,7 @@ function meleeHit(a, d, m) {
   if (m.throw && !d.grounded) return;
   if (!zNear(a, d, m.zr || CFG.Z_HIT)) return;
   if (!overlap(hr, hurtRect(d))) return;
+  if (m.grab) return grabHit(a, d, m);
   if (tryGuard(a, d, m, a.x, true)) { a.hitDone = true; if (m.dive) diveBounce(a); return; }   // 磐举盾
   a.hitDone = true; onHit(a, d, m);
   if (m.dive) diveBounce(a);   // 隼下踢踩中：弹回空中
@@ -1920,7 +1922,7 @@ function tryBurn(f) {
    对方招式在出手前 CHAI_WIN 帧到命中前（还没打中）都算拆中：拆掉这一招、震开对方、连段结束、暂存作废。
    按早 / 按空：扣 CHAI_MISS_COST 能量，CHAI_MISS_LOCK 帧内不能再拆。攻方可以故意慢半拍骗拆，但慢太多守方就挣脱了。 */
 const chaiCost = d => Math.round(brkCost(d) * CFG.CHAI_COST);
-const chaiMove = m => !!m && (m.dmg > 0 || !!m.sk);   // 近身招式和技能施放都能拆
+const chaiMove = m => !!m && !m.grab && (m.dmg > 0 || !!m.sk);   // 指令投拆不了（提前按就是拆空）   // 近身招式和技能施放都能拆
 const chaiWin = (o, m) => chaiMove(m) && !o.hitDone && o.mt >= m.startup - CFG.CHAI_WIN && o.mt <= m.startup + m.active;
 const bodyLive = a => !!(a && a.state === 'ST_ATTACK' && chaiWin(a, a.move));
 const pupLive = a => { const q = a && a.pup; return !!(q && q.state === 'attack' && q.move && chaiWin(q, q.move)); };   // 傀儡出手同样能拆
@@ -2134,6 +2136,10 @@ class AI {
     if (me.ch.jumper && !me.grounded) return aiAir(this, me, op, dist, tw, aw);
     if (me.pup) { const v = aiKui(this, me, op, dist, tw, aw); if (v) return v; }
     if (me.ch.stance) { const v = aiStance(this, me, op, dist, tw, aw); if (v) return v; }
+    if (me.ch.moves.GRAB) { const v = aiGrab(this, me, op, dist); if (v) return v; }
+    if (op.move && op.move.grab && op.state === 'ST_ATTACK' && op.mt < op.move.startup && op.serial !== this.grabSeen && dist < 170 && ['ST_IDLE', 'ST_WALK'].includes(me.state)) {   // 看到举手就闪
+      this.grabSeen = op.serial; if (Math.random() < .2 + .5 * P.parry) { const o = { held: {}, pressed: {} }; if (!me.ch.noEvade) o.dash = 'BDASH'; else o.held[aw] = true; return o; }
+    }
     if (me.chain) {
       const c = me.chain, m = me.move;
       if (me.astCD <= 0 && ['AS_ARCHER', 'AS_HOUND', 'AS_FALCON', 'AS_MONK'].includes(me.assist) && c.hits > 3 && Math.random() < .02) o.pressed.ast = true;
@@ -3046,6 +3052,7 @@ const KIT = {
     S: CASTM('MV_YUE_S', '地裂', 16, 2, 22, 'stomp', { armor: true, cd: 120, sk: { type: 'proj', spd: 12, hy: 30, w: 30, life: 42, ground: true }, hit: HITM('MV_YUE_S', '地裂', 70, 28, 30, 11, { lift: 34, cpush: 10, hbY: 60 }), ai: [160, 520], desc: '跺地让一排石刺沿地面冲出去，把对手顶上天（可侧闪；出招前霸体）' }),
     FS: MV('MV_YUE_FS', '山崩', 15, 9, 24, 68, 26, 26, 140, 115, 72, 10, 'shoulder', { advance: 150, cpush: 7, armor: true, cd: 150, desc: '霸体冲撞，硬吃一下也要撞上去', ai: [120, 290] }),
     BS: CASTM('MV_YUE_BS', '石肤', 10, 2, 16, 'call', { cd: 600, sk: { type: 'buff', dur: 300 }, ai: [150, 420], desc: '全身覆上石甲 5 秒：第一下攻击硬吃不被打断，之后受到的伤害 -20%' }),
+    GRAB: MV('MV_YUE_GRAB', '崩山投', 18, 4, 36, 150, 45, 0, 108, 110, 150, 16, 'yGrab', { throw: true, grab: true, cpush: 0, zr: 24, cd: 240, cdSlot: 'G', desc: '贴身时按特技：抱起对手砸在地上。起手慢，拆不了、挡不住' }),
   },
   CH_YING: {
     S: CASTM('MV_YING_S', '影镖', 8, 2, 12, 'stab', { cd: 90, sk: { type: 'proj', spd: 17, hy: 118, w: 22, life: 80, back: 24 }, hit: HITM('MV_YING_S', '影镖', 34, 16, 10, 6, { cpush: 4 }), ai: [180, 520], desc: '掷出回旋镖，飞出去再飞回来，来回各能打一下' }),
@@ -3069,7 +3076,8 @@ const KIT = {
   },
 };
 for (const c of CHARS) { const K = KIT[c.id]; for (const k in K) { const m = K[k]; m.slot = k; m.cid = c.id; if (m.hit) { m.hit.slot = k; m.hit.cid = c.id; } c.moves[k] = m; } }
-Object.assign(ICONS, { MECH_SKILL: ICONS.MECH_CANCEL, MV_JIN_BS: ICONS.MECH_EMBER, MV_LAN_BS: ICONS.MV_LAN_S, MV_YUE_BS: ICONS.MECH_ARMOR, MV_LING_BS: ICONS.MECH_BELL, MV_SHUANG_BS: ICONS.MECH_FROST, MV_LEI_BS: ICONS.MECH_THUNDER });
+Object.assign(MOVE_INPUT, { GRAB: '贴身 + 特技' });
+Object.assign(ICONS, { MV_YUE_GRAB: ICONS.MV_THROW, MECH_SKILL: ICONS.MECH_CANCEL, MV_JIN_BS: ICONS.MECH_EMBER, MV_LAN_BS: ICONS.MV_LAN_S, MV_YUE_BS: ICONS.MECH_ARMOR, MV_LING_BS: ICONS.MECH_BELL, MV_SHUANG_BS: ICONS.MECH_FROST, MV_LEI_BS: ICONS.MECH_THUNDER });
 Object.assign(MOVE_INPUT, { S: '特技（技能一）', FS: '前 + 特技（技能二）', BS: '后 + 特技（技能三）', FIN: '奥义（连段中）' });
 const SK_SLOTS = [['S', '特'], ['FS', '前特'], ['BS', '后特']];
 
@@ -3922,7 +3930,7 @@ for (const c of CHARS) {
   W.L.next = 'L2'; W.L2.next = 'L3';
   for (const k of ['L', 'L2']) W[k].gap = Math.floor(W[k].recovery * .35);   // 没打中时：收招过了这几帧才能接下一段
   c.weapon = WP[c.id];
-  c.moves = { L: W.L, L2: W.L2, L3: W.L3, H: W.H, S: o.S, FS: o.FS, ...(o.BS ? { BS: o.BS } : {}), FIN: o.FIN };
+  c.moves = { L: W.L, L2: W.L2, L3: W.L3, H: W.H, S: o.S, FS: o.FS, ...(o.BS ? { BS: o.BS } : {}), FIN: o.FIN, ...(o.GRAB ? { GRAB: o.GRAB } : {}) };
 }
 Object.assign(MOVE_INPUT, { L: '轻击', L2: '轻击 · 第二段', L3: '轻击 · 第三段', H: '重击' });
 
@@ -4905,6 +4913,7 @@ STANCE.charge = {
 
 /* 架势用的姿势 */
 Object.assign(POSES, {
+  yGrabW: P_(-.2, -.15, .55, -.1, -.5, -.25, 2.25, 2.55, 2.0, 2.35), yGrab: P_(.32, .1, .95, -.15, -.7, -.3, 2.75, 3.15, 2.55, 3.0),
   jVent: P_(-.18, -.32, .5, -.05, -.42, -.2, .5, .1, -.6, -.15),
   lCharge: P_(.22, .06, 1.02, -.32, -.52, -.55, .42, 1.08, -.95, -.38),
 });
@@ -4923,6 +4932,16 @@ function aiVent(ai, me, op, dist) {
     ai.ventTo = me.hp < me.maxHp * .4 ? 10 : 45; return { held: { sig: true }, pressed: {} };
   }
   return null;
+}
+/* 岳：贴身时按难度掺指令投（立回和连段里都会） */
+function aiGrab(ai, me, op, dist) {
+  if (!grabReady(me)) return null;
+  const free = (me.state === 'ST_IDLE' || me.state === 'ST_WALK') && me.grounded, cancel = me.chain && me.state === 'ST_ATTACK' && me.hitDone;
+  if (!free && !cancel) return null;
+  const key = cancel ? me.serial : G.frame >> 5;
+  if (ai.grabKey === key) return null;
+  ai.grabKey = key;
+  return Math.random() < (cancel ? .1 + .2 * ai.P.smart : .1 + .25 * ai.P.agg) ? { held: {}, pressed: { s: true } } : null;
 }
 /* 弦：箭快没了就趁对手离得远站定装填；对手扑近就停下 */
 function aiReload(ai, me, op, dist, tw, aw) {
@@ -4986,6 +5005,27 @@ STANCE.vent = {
   tick: f => { f.heat = Math.max(0, f.heat - 1.2); f.heatIdle = 0; if (G.frame % 4 === 0) G.parts.push({ k: 'dust', x: f.x + rand(-34, 34), y: f.y - rand(60, 190), vx: rand(-.6, .6), vy: -rand(1.4, 3), g: -.02, life: 30, max: 30, col: 'rgba(240,235,225,', sz: rand(5, 10) }); if (f.heat <= 0) emit('EV_MECH', { who: f.idx, text: '过热 · 散热' }); },
   act: (f, a) => { f.setState('ST_IDLE'); return f.startMove(a); },
 };
+
+/* 岳：指令投。打中直接结算（连段里的暂存照常结算），砸倒对手 */
+function grabReady(f) {
+  const op = G.f[1 - f.idx], m = f.ch.moves.GRAB;
+  return !!op && !(f.cd.G > 0) && op.grounded && !['ST_KNOCKDOWN', 'ST_WAKEUP', 'ST_KO'].includes(op.state) && op.inv <= 0 && Math.abs(op.x - f.x) <= m.range * f.ch.scale && zNear(f, op, 30) && (op.x - f.x) * f.face > -20;
+}
+function grabHit(a, d, m) {
+  a.hitDone = true;
+  const inChain = !!(a.chain && a.chain.target === d);
+  if (inChain) endChain(a, 'drop');
+  if (d.chain) endChain(d, 'drop');
+  const dmg = m.dmg * a.ch.atk * d.ch.def * gearAtk(a) * gearDef(d);
+  d.hp = Math.max(0, d.hp - dmg); a.stats.dmg += Math.round(dmg); a.stats.grabs = (a.stats.grabs || 0) + 1;
+  tugPush(a, m.mom);
+  d.move = null; d.buf = null; d.chainedBy = null; d.setState('ST_KNOCKDOWN'); d.stun = 46; d.vy = -12; d.vx = a.face * 7; d.y -= 1; d.inv = d.stun + CFG.END_PROTECT;
+  d.x = clamp(a.x + a.face * 70 * a.ch.scale, CFG.WALL_L, CFG.WALL_R);
+  G.hitstop = Math.max(G.hitstop, m.hitstop); G.slow = Math.max(G.slow, 22); G.flash = Math.max(G.flash, .35); shake(24); SFX.play('crush'); buzz([40, 30, 90]);
+  ring(d.x, gy(d.z) - 20, '#d8c49a', 20, 240, 24); dust(d.x, 18, gy(d.z)); skCrackG(d.x, gy(d.z) + 2, 1); skCrackG(d.x, gy(d.z) + 2, -1);
+  pop(`崩山投 -${Math.round(dmg)}`, d.x, d.y - 240, '#e9c46a', 34, FB); emit('EV_MECH', { who: a.idx, text: inChain ? '指令投 · 连段' : '指令投' });
+  checkKO(d, a);
+}
 
 /* 弦：站定装填 */
 STANCE.reload = {
@@ -5986,7 +6026,7 @@ function mechText(f) {
   switch (f.ch.mech.id) {
     case 'MECH_EMBER': return f.berserk > 0 ? `暴走 ${(f.berserk / 60).toFixed(1)} 秒` : `热量 ${Math.round(f.heat)}`;
     case 'MECH_FLOW': return f.flowT > 0 ? '回流 · 生效中' : `回流 · 破链只需 ${brkCost(f)}`;
-    case 'MECH_ARMOR': return '不动 · 特技 / 前冲技带霸体';
+    case 'MECH_ARMOR': return '不动 · 贴身特技 = 崩山投';
     case 'MECH_SHADOW': return '影步 · 后 + 特技';
     case 'MECH_BELL': return '铃音 · 特技引爆';
   }
@@ -5997,7 +6037,7 @@ function mechShort(f) {
   switch (f.ch.mech.id) {
     case 'MECH_EMBER': return f.berserk > 0 ? { t: `暴走 ${(f.berserk / 60).toFixed(1)}s`, on: true } : { t: `热量 ${Math.round(f.heat)}${f.heat >= 50 ? ' · 增伤' : ''}`, on: f.heat >= 50 };
     case 'MECH_FLOW': return f.flowT > 0 ? { t: '回流生效', on: true } : { t: `破链 ${brkCost(f)}`, on: false };
-    case 'MECH_ARMOR': return { t: '起手霸体', on: f.state === 'ST_ATTACK' && f.move && f.move.armor && f.mt <= f.move.startup };
+    case 'MECH_ARMOR': return f.cd.G > 0 ? { t: `投 ${Math.ceil(f.cd.G / 60)}s`, on: false } : { t: grabReady(f) ? '可以投！' : '贴身特 = 投', on: grabReady(f) };
     case 'MECH_SHADOW': return { t: '后+特 瞬移', on: f.inv > 0 && f.state === 'ST_ATTACK' };
     case 'MECH_BELL': return { t: `音 ×${op ? op.marks || 0 : 0}`, on: op && op.marks > 0 };
     case 'MECH_FROST': return { t: `对手寒气 ×${op ? op.frost || 0 : 0}`, on: op && op.frost > 0 };
@@ -6659,7 +6699,7 @@ function padUI(f) {
   else {
     padSet('l', mv.L.id, '轻');
     if (fwd && canThrow(f)) padSet('h', 'MV_THROW', '投'); else padSet('h', mv.H.id, '重');
-    if (back && mv.BS && !(f.pup && pupAlive(f))) padSet('s', mv.BS.id, mv.BS.name); else if (fwd && !(f.pup && !pupAlive(f))) padSet('s', mv.FS.id, mv.FS.name); else padSet('s', mv.S.id, '特');
+    if (back && mv.BS && !(f.pup && pupAlive(f))) padSet('s', mv.BS.id, mv.BS.name); else if (fwd && !(f.pup && !pupAlive(f))) padSet('s', mv.FS.id, mv.FS.name); else if (mv.GRAB && grabReady(f)) padSet('s', mv.GRAB.id, '崩山投'); else padSet('s', mv.S.id, '特');
   }
   padSet('fin', mv.FIN.id, '终结');
   const cst = brkCost(f); if (f.burnT > 0) padSet('brk', 'MECH_BURN', `燃链 ${Math.ceil(f.burnT / 60)}`); else if (!f.chainedBy && !f.chain && f.brk >= cst) padSet('brk', 'MECH_BURN', '燃链'); else padSet('brk', 'SK_BRK', f.chainedBy ? '拆招' : '破链'); padSet('ast', f.assist, AS_BY[f.assist].name, '<i></i>');
