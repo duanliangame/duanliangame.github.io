@@ -6885,12 +6885,14 @@ function padUI(f) {
     if (back && mv.BS && !(f.pup && pupAlive(f))) padSet('s', tm('BS').id, tm('BS').name); else if (fwd && !(f.pup && !pupAlive(f))) padSet('s', tm('FS').id, tm('FS').name); else if (mv.GRAB && grabReady(f)) padSet('s', mv.GRAB.id, '崩山投'); else padSet('s', tm('S').id, '特');
   }
   padSet('fin', mv.FIN.id, '终结');
+  PADB.s.classList.toggle('off', pupCtl);
+  PADB.s.setAttribute('aria-disabled', String(pupCtl));
   const cst = brkCost(f); if (f.burnT > 0) padSet('brk', 'MECH_BURN', `燃链 ${Math.ceil(f.burnT / 60)}`); else if (!f.chainedBy && !f.chain && f.brk >= cst) padSet('brk', 'MECH_BURN', '燃链'); else padSet('brk', 'SK_BRK', f.chainedBy ? '拆招' : '破链'); padSet('ast', f.assist, AS_BY[f.assist].name, '<i></i>');
-  const ast = PADB.ast, brk = PADB.brk, fin = PADB.fin, cost = brkCost(f), canFin = !!(f.chain && f.chain.lv >= CFG.FIN_MIN_LV);
+  const ast = PADB.ast, brk = PADB.brk, fin = PADB.fin, cost = brkCost(f), canFin = !pupCtl && !!(f.chain && f.chain.lv >= CFG.FIN_MIN_LV);
   ast.style.setProperty('--cd', (f.astCD / CFG.ASSIST_CD).toFixed(3)); ast.style.setProperty('--rc', AS_BY[f.assist].col); ast.classList.toggle('rdy', f.astCD <= 0);
   const it = ast.querySelector('i'); if (it) it.textContent = f.astCD > 0 ? Math.ceil(f.astCD / 60) : '';
   brk.style.setProperty('--bk', Math.min(1, f.brk / cost).toFixed(3)); brk.style.setProperty('--rc', f.col); brk.classList.toggle('rdy', f.brk >= (f.chainedBy ? chaiCost(f) : cost)); brk.classList.toggle('hot', !!f.chainedBy && f.brk >= chaiCost(f) && G.frame >= f.chaiLock);
-  fin.style.setProperty('--rc', '#e8432b'); fin.classList.toggle('rdy', canFin); fin.classList.toggle('hot', canFin); fin.classList.toggle('off', !canFin);
+  fin.style.setProperty('--rc', '#e8432b'); fin.classList.toggle('rdy', canFin); fin.classList.toggle('hot', canFin); fin.classList.toggle('off', !canFin); fin.setAttribute('aria-disabled', String(!canFin));
   // 专属键（磐、隼、傀有）；磐不能闪避，「闪」变灰
   const sig = PADB.sig, ev = PADB.ev, guard = !!f.ch.guard, jumper = !!f.ch.jumper, puppeteer = !!f.pup, stance = f.ch.stance && STANCE[f.ch.stance], sigAct = f.ch.sigAct;
   sig.hidden = !guard && !jumper && !puppeteer && !stance && !sigAct;
@@ -6915,7 +6917,11 @@ function padUI(f) {
     padSet('sig', f.ch.mech.id, up ? (nearWallDir(f) && !f.wallKicked ? '蹬墙' : '二段') : '跳'); sig.style.setProperty('--rc', '#e9c46a');
     sig.classList.toggle('off', f.wind < CFG.JUMP_COST || (up && f.jumps >= 2 && !nearWallDir(f))); sig.classList.toggle('rdy', up);
   }
-  if (ev) { ev.classList.toggle('off', !!f.ch.noEvade); ev.parentNode.classList.toggle('noev', !!f.ch.noEvade); }
+  if (ev) {
+    ev.classList.toggle('off', !!f.ch.noEvade || pupCtl);
+    ev.setAttribute('aria-disabled', String(!!f.ch.noEvade || pupCtl));
+    ev.parentNode.classList.toggle('noev', !!f.ch.noEvade);
+  }
 }
 let dimN = 0;
 function touchDim() {

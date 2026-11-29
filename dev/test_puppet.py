@@ -113,13 +113,18 @@ async def main():
         await m.evaluate("() => { const D = DUANLIAN, G = D.G; D.startMatch({mode:'cpu', stage:'STG_01', seed: 7, p1:'CH_KUI', p2:'CH_LAN'}); for (let i = 0; i < 100; i++) D.step(); G.f[1].x = G.f[0].x + 600; G.paused = false; }")
         await m.wait_for_timeout(400)
         labels = "() => Object.fromEntries([...document.querySelectorAll('#touch .pad.r button')].map(b => [b.dataset.k, [b.getBoundingClientRect().width > 0, b.getAttribute('aria-label')]]))"
+        inactive = "() => ['s', 'ev'].map(k => document.querySelector(`#touch button[data-k=${k}]`).getAttribute('aria-disabled'))"
         body = await m.evaluate(labels)
+        assert await m.evaluate(inactive) == ["false", "false"]
         await m.evaluate("() => { DUANLIAN.G.ai[1].think = () => ({held:{}, pressed:{}}); DUANLIAN.G.f[0].ctl = 'pup'; }")
         await m.wait_for_timeout(250)
         pup = await m.evaluate(labels)
         print("phone body", body, "\nphone puppet", pup)
         assert body["sig"] == [True, "换手"] and body["ev"][0], body
         assert pup["l"][1] == "爪" and pup["h"][1] == "扑" and pup["sig"][1] == "回本体", pup
+        assert await m.evaluate(inactive) == ["true", "true"]
+        await m.evaluate("DUANLIAN.G.f[0].ctl = 'body'")
+        await m.wait_for_function("() => ['s', 'ev'].every(k => document.querySelector(`#touch button[data-k=${k}]`).getAttribute('aria-disabled') === 'false')")
         print("errors", errors)
         assert not errors, errors
         await b.close()
