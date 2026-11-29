@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="4.0">
+<meta name="dl-ver" content="4.1">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -492,7 +492,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v4.0 · 背景为电脑自动对战演示</div>
+  <div class="ver">v4.1 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://lianyingxue37-coder.github.io/yingxuelian/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -7072,7 +7072,7 @@ function netLeaveAll() { roomLeave(true); lobbyLeave(); hideInvite(); NET.fr = {
 const WORLD = {
   intro: [
     '三百年前，缚州还没有名字。七相之力在大地上横冲直撞：火焚城、水漫野、山移位、影吞人、音乱心、霜封江、雷劈天。',
-    '镇链司以九座熔炉铸出一条贯穿南北的铁链——「天枢」，把七相分别锁进七道链锁。有了链，才有了缚州，也有了规矩。',
+    '镇链司以九座熔炉铸出一条贯穿南北的铁链——「天枢」，把七相锁进链身，又沿途立下七道链锁，把链钉死在大地上。有了链，才有了缚州，也有了规矩。',
     '规矩很简单：武人交手，每一击都在两人之间结下一环。连段就是链，挣开它、拆掉它就是断链；两边推来推去的那股劲叫「势」，推到尽头就是「终焉」。缚州人管这叫「链斗」，用它定胜负、了恩怨。',
     '三个月前的一个黄昏，断桥上的铁链无声地断开。七相之力从断口漏出来，落到了七个人身上——天枢开始松动了。',
     '七相之外，天枢松动的这三个月里又冒出了四种从没被锁过的力量：风、金、月、魂。拿到它们的人，被缚州人叫作「链外之人」。',
@@ -7105,7 +7105,7 @@ const WORLD = {
   ],
   time: [
     { t: '缚州之前', h: '七相乱世', d: '火焚城、水漫野、山移位、影吞人、音乱心、霜封江、雷劈天。没有规矩，只有灾。' },
-    { t: '天枢元年', h: '九炉铸链', d: '镇链司在断桥与荒原之间立起九座熔炉，铸出天枢链，把七相分别锁进七道链锁。缚州由此得名。' },
+    { t: '天枢元年', h: '九炉铸链', d: '镇链司在断桥与荒原之间立起九座熔炉，铸出天枢链，把七相锁进链身，又沿途立下七道链锁。缚州由此得名。' },
     { t: '天枢八十年', h: '链斗成规', d: '镇链司定下链斗的规矩：连段为链、拆招为断、势尽为终焉。从此私斗也有了章法，胜负当场分明。' },
     { t: '天枢二百一十年', h: '断链盟起', d: '一伙人在竹海立誓「链本无主」，第一次刺杀链锁看守。镇链司剿了三十年，竹海里的人反倒越来越多。' },
     { t: '天枢二百九十九年 · 秋', h: '断桥断链', d: '黄昏时分，断桥上的铁链无声断开。七相之力外泄，落到烬、澜、岳、影、铃、霜、雷七人身上。' },
