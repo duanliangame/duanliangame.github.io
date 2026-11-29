@@ -161,6 +161,14 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - **AI**：`aiKui`（傀自己）、`aiVsPup`（对手打傀儡、闪扑击）。
 - **服务器**：协议 23 不需要新迁移（20–30 都接受）。发布时同步桌面独立后台（字段表换了傀儡参数）。联机哈希里加了傀儡位置 / 耐久 / 控制权 / 缠丝。
 
+## 专属键 · 八人重做（v4.3，设计卡见 docs/CHARACTER_CARDS.md §4）
+
+- **按住型架势**（`ch.stance` → `STANCE[...]`，状态 `ST_STANCE`，`inStance`）：雷 `charge`（`chargeLv` / `chargeMul` / `chargeSk`，招式段数 `f.zlv`，3 段破霸体和石肤）、弦 `reload`（`f.arrows`，`moonShot` 是第 6 支）、烬 `vent`（`heatAdd` / `heatTick` / `heatBackfire`，`f.berserk`）、霜 `iai`（`iaiCatch` 挂在 `tryGuard` 前面，`IAI` 招按 `iaiK` 定伤害；`cd.Q` 是收刀冷却）。
+- **按一下型**（`ch.sigAct` → `SIGACT[...]`，动作 `SIG`）：影 `mark`（`f.mark`，`SWAP` 招换位，挨一下 `markBreak`）、澜 `tide`（`TIDE_MAP` 把招式换成 `W*` 一套；`c.reach` 决定涨潮推远、退潮拉近；连段中换潮清重复）。
+- **没有专属键**：岳 `GRAB`（贴身特技，`grabReady` / `grabHit`；`chaiMove` 排除 `m.grab`）、铃 节拍（`G.clock` 每帧加一，`onBeatNow`；踩拍 `f.onBeat`，联机只在画面上按 `LS.D` 提前显示）。
+- 兵器化那一步会重建 `c.moves`：新增的专属招式键要在那一行带上（`GRAB` / `IAI` / `SWAP` / `W*`）。
+- 测试：`python3 dev/test_redesign.py [角色ID]`。
+
 ## 触屏按键布局（v4.3）
 
 - 右手拇指布局（CSS `#touch .b-*`）：「轻」在右下角；重 / 特 / 闪 / 破链在离「轻」同样远的一圈弧线上；专属键、外援、终结在外圈。位置固定，所有角色一致。
@@ -203,6 +211,7 @@ python3 dev/test_world_event.py          # 标题页 · 世界观 · 裂链之�
 python3 dev/test_v40.py                  # v4.0：手感、闪避、新角色、大决斗场、确定性、后台配置、手机横屏
 python3 dev/test_guard.py                # 专属键 · 磐举盾：格挡、盾反、破盾、盾击、盾推、立盾、确定性、手机按键
 python3 dev/test_jump.py                 # 专属键 · 隼踏风：起跳、二段跳、蹬墙、空中招、反拆招、对空、确定性、手机按键
+python3 dev/test_redesign.py             # 其余八人：蓄力、箭袋、过热、指令投、居合、影印、潮汐、节拍
 python3 dev/test_puppet.py               # 专属键 · 傀缠丝：换手、缠丝结算与引爆、拆傀儡招、打傀儡、断线唤傀、收线、确定性、手机按键
 python3 dev/sim_balance.py http://127.0.0.1:8765/index.html 12   # AI 对 AI 平衡统计（连段长度、拆招、终焉次数）
 ```

@@ -650,7 +650,7 @@ const CFG = {
   // 隼·踏风（协议 22）：跳跃、空中招、蹬墙、对空
   WIND_MAX: 100, WIND_REGEN: 0.9, JUMP_COST: 20, JUMP2_COST: 25, FEINT_COST: 25, WALL_COST: 15, JUMP_V: 19, JUMP2_V: 15, JUMP_VX: 6.5, LAND_LAG: 6, AIR_ACTS: 2,
   QUIVER: 6, RELOAD: 20, LAST_DMG: 1.5, LAST_MOM: 25,
-  IAI_FULL: 72, IAI_MIN: 50, IAI_MAX: 130, IAI_TAKE: 0.6,
+  IAI_FULL: 72, IAI_MIN: 50, IAI_MAX: 130, IAI_TAKE: 0.6, IAI_CD: 150,
   MARK_LIFE: 600, MARK_CD: 180, SWAP_BONUS: 15,
   TIDE_AUTO: 480, TIDE_CD: 90,
   BEAT: 36, BEAT_WIN: 4, BEAT_DMG: 1.12, BEAT_MOM: 1.4, BEAT_CD: 0.7,
@@ -687,7 +687,7 @@ const CFG_DESC = {
   EVADE_CD: '闪避冷却：后撤步 / 侧闪开始后这么多帧内不能再闪（冲刺不算）', ZOOM_MIN: '大决斗场两人拉远时镜头最多缩到多少',
   WIND_MAX: '隼·风量上限', WIND_REGEN: '隼·落地后每帧回风量', JUMP_COST: '隼·起跳耗风量', JUMP2_COST: '隼·二段跳耗风量', FEINT_COST: '隼·空中变招（反拆招）耗风量', WALL_COST: '隼·蹬墙耗风量', JUMP_V: '隼·起跳初速度', JUMP2_V: '隼·二段跳初速度', JUMP_VX: '隼·带方向起跳的水平速度', LAND_LAG: '隼·普通落地硬直帧数', AIR_ACTS: '隼·一次腾空最多出几次空中招', SHIELD_MAX: '磐·盾量上限', GUARD_DRAIN: '磐·格挡耗盾 = 招式伤害 × 这个倍率', SHIELD_REGEN: '磐·放下盾 1 秒后每帧回盾',
   GUARD_BREAK: '磐·破盾眩晕帧数', GUARD_REUSE: '磐·破盾后盾量回到这么多才能再举', PERFECT_WIN: '磐·盾反判定：按下专属键后这么多帧内被打中', PERFECT_STUN: '磐·盾反后对手硬直', GUARD_TUG: '磐·普通格挡推势', PERFECT_TUG: '磐·盾反推势', GUARD_WALK: '磐·举盾时的移动速度', GUARD_TURN: '磐·举盾时对手绕到背后多少帧才转身', WALL_TIME: '磐·立盾持续帧数', WALL_REPLANT: '磐·收盾后多少帧才能再立',
-  BEAT: '铃·一拍的帧数', BEAT_WIN: '铃·踩拍容许的前后帧数', BEAT_DMG: '铃·踩拍伤害倍率', BEAT_MOM: '铃·踩拍势倍率', BEAT_CD: '铃·踩拍时技能冷却倍率', TIDE_AUTO: '澜·不手动换潮时自动涨落的帧数', TIDE_CD: '澜·手动换潮冷却帧数', MARK_LIFE: '影·影印持续帧数', MARK_CD: '影·影印消失后多久能再放', SWAP_BONUS: '影·换位后 1 秒内命中的额外势', IAI_FULL: '霜·蓄锋满所需帧数', IAI_MIN: '霜·拔刀斩最低伤害', IAI_MAX: '霜·拔刀斩满蓄伤害', IAI_TAKE: '霜·当身反斩时自己仍承受的伤害比例', QUIVER: '弦·箭袋容量', RELOAD: '弦·装填一支箭的帧数', LAST_DMG: '弦·最后一支「满月矢」伤害倍率', LAST_MOM: '弦·满月矢额外势',
+  BEAT: '铃·一拍的帧数', BEAT_WIN: '铃·踩拍容许的前后帧数', BEAT_DMG: '铃·踩拍伤害倍率', BEAT_MOM: '铃·踩拍势倍率', BEAT_CD: '铃·踩拍时技能冷却倍率', TIDE_AUTO: '澜·不手动换潮时自动涨落的帧数', TIDE_CD: '澜·手动换潮冷却帧数', MARK_LIFE: '影·影印持续帧数', MARK_CD: '影·影印消失后多久能再放', SWAP_BONUS: '影·换位后 1 秒内命中的额外势', IAI_FULL: '霜·蓄锋满所需帧数', IAI_MIN: '霜·拔刀斩最低伤害', IAI_MAX: '霜·拔刀斩满蓄伤害', IAI_TAKE: '霜·当身反斩时自己仍承受的伤害比例', IAI_CD: '霜·当身后多久不能再收刀（帧）', QUIVER: '弦·箭袋容量', RELOAD: '弦·装填一支箭的帧数', LAST_DMG: '弦·最后一支「满月矢」伤害倍率', LAST_MOM: '弦·满月矢额外势',
   PUP_HP: '傀·傀儡耐久', PUP_SHARE: '傀·傀儡挨打时本体跟着掉血的比例', PUP_CUT: '傀·傀儡毁掉后「断线」帧数', THREAD_MAX: '傀·丝线最长（像素）', SILK_MUL: '傀·本体引爆缠丝的伤害倍率', PUP_SPEED: '傀·傀儡移动速度',
 };
 
@@ -2168,6 +2168,10 @@ class AI {
     if (me.ch.stance) { const v = aiStance(this, me, op, dist, tw, aw); if (v) return v; }
     if (me.ch.moves.GRAB) { const v = aiGrab(this, me, op, dist); if (v) return v; }
     if (me.ch.sigAct) { const v = aiSigAct(this, me, op, dist, tw, aw); if (v) return v; }
+    if (op.state === 'ST_STANCE' && op.ch.stance === 'iai' && !op.iaiUsed && ['ST_IDLE', 'ST_WALK'].includes(me.state) && dist < 230 && Math.random() < .55 + .4 * P.smart) {
+      if (canThrow(me)) return { held: { [tw]: true }, pressed: { h: true } };
+      return { held: dist < 170 ? { [aw]: true } : {}, pressed: {} };
+    }
     if (op.mark && ['ST_IDLE', 'ST_WALK'].includes(me.state) && this.cd <= 0 && Math.abs(op.mark.x - me.x) < me.ch.moves.L.range * me.ch.scale && (op.mark.x - me.x) * me.face > 0 && Math.abs(op.mark.z - me.z) < 24 && Math.random() < .03 + .07 * P.smart) { this.cd = 18; return { held: {}, pressed: { l: true } }; }   // 顺手打碎影印
     if (op.move && op.move.grab && op.state === 'ST_ATTACK' && op.mt < op.move.startup && op.serial !== this.grabSeen && dist < 170 && ['ST_IDLE', 'ST_WALK'].includes(me.state)) {   // 看到举手就闪
       this.grabSeen = op.serial; if (Math.random() < .2 + .5 * P.parry) { const o = { held: {}, pressed: {} }; if (!me.ch.noEvade) o.dash = 'BDASH'; else o.held[aw] = true; return o; }
@@ -2182,9 +2186,9 @@ class AI {
       if (me.ch.jumper && me.state === 'ST_ATTACK' && me.hitDone && me.move.lift && me.serial !== this.jcSer && me.wind >= CFG.JUMP_COST + 10) { this.jcSer = me.serial; if (Math.random() < .3 * P.smart) { o.pressed.sig = true; return o; } }   // 把对手挑起后跳上去接空中招
       if (Math.random() < P.drop) { this.dropAt = c; return o; }
       let k;
-      const room = c.target.stun - 2, fits = x => me.ch.moves[x].startup < room || (me.ch.moves[x].dmg === 0 && room > 14);   // v3.0：挑赶得上对手挣脱的招
+      const room = c.target.stun - 2, mv = x => me.ch.moves[(me.tide && TIDE_MAP[x]) || x], fits = x => mv(x).startup < room || (mv(x).dmg === 0 && room > 14);   // v3.0：挑赶得上对手挣脱的招（澜按当前潮位的招算）
       if (c.lv >= CFG.FIN_MIN_LV && fits('FIN') && (c.lv >= DROP_LEVELS.length - 1 || Math.random() < P.fin * (c.lv >= 3 ? 1 : .5))) k = 'FIN';
-      else { const wallX = me.face > 0 ? CFG.WALL_R : CFG.WALL_L, opts = ['L', 'H', 'S', 'FS'].filter(x => me.ch.moves[x].id !== c.last && !(me.cd && me.cd[x] > 0) && (fits(x) || Math.random() < .15 * (1 - P.smart)) && !(me.ch.moves[x].push && Math.abs(wallX - c.target.x) > 300) && !me.ch.moves[x].leap && !(me.pup && x === 'FS')); k = opts.length ? pick(opts) : 'L'; }   // 盾推会断连段：只在贴墙时用
+      else { const wallX = me.face > 0 ? CFG.WALL_R : CFG.WALL_L, opts = ['L', 'H', 'S', 'FS'].filter(x => mv(x).id !== c.last && !(me.cd && me.cd[x] > 0) && (fits(x) || Math.random() < .15 * (1 - P.smart)) && !(mv(x).push && Math.abs(wallX - c.target.x) > 300) && !mv(x).leap && !(me.pup && x === 'FS')); k = opts.length ? pick(opts) : 'L'; }   // 盾推会断连段：只在贴墙时用
       if (k === 'FS') o.held[tw] = true;
       o.pressed[{ L: 'l', H: 'h', S: 's', FS: 's', FIN: 'fin' }[k]] = true;
       this.link = randi(P.linkMin, P.linkMax);
@@ -2222,7 +2226,7 @@ class AI {
     if (me.grounded) { const sk = aiSkill(this, me, op, dist, dz, tw, aw); if (sk) return sk; }
     if (op.y < gy(op.z) - 60 && dist < 180 && this.cd <= 0 && Math.random() < P.agg * .5) { o.pressed.s = true; this.cd = 24; return o; }
     if (Math.abs(dz) > 20) { if (dist > 150) o.held[tw] = true; return o; }
-    const sc = me.ch.scale, reachL = me.ch.moves.L.range * sc, reachH = me.ch.moves.H.range * sc, reachFS = me.ch.moves.FS.range * sc + me.ch.moves.FS.advance;
+    const sc = me.ch.scale, now = x => me.ch.moves[(me.tide && TIDE_MAP[x]) || x], reachL = now('L').range * sc, reachH = now('H').range * sc, reachFS = now('FS').range * sc + now('FS').advance;
     if (dist > reachH + 5) {
       if (this.cd <= 0 && dist > 320 && Math.random() < .012 * P.agg) { o.dash = 'DASH'; this.cd = 20; return o; }
       if (!me.ch.moves.FS.push && this.cd <= 0 && dist < reachFS && Math.random() < .04 * P.agg) { o.held[tw] = true; o.pressed.s = true; this.cd = randi(30, 60); return o; }
@@ -5052,8 +5056,8 @@ function aiCharge(ai, me, op, dist, tw, aw) {
     }
     return { held: { sig: true }, pressed: {} };
   }
-  if (!me.chain && !me.charge && (me.state === 'ST_IDLE' || me.state === 'ST_WALK') && dist > 230 && op.state !== 'ST_ATTACK' && Math.random() < .015 + .045 * P.smart) {
-    ai.chgWant = Math.random() < .3 + .35 * P.smart ? 3 : 2; return { held: { sig: true }, pressed: {} };
+  if (!me.chain && !me.charge && (me.state === 'ST_IDLE' || me.state === 'ST_WALK') && dist > 260 && op.state !== 'ST_ATTACK' && Math.random() < .006 + .018 * P.smart) {
+    ai.chgWant = Math.random() < .2 + .25 * P.smart ? 3 : 2; return { held: { sig: true }, pressed: {} };
   }
   return null;
 }
@@ -5114,20 +5118,20 @@ function grabHit(a, d, m) {
 /* 霜：居合。按住收刀蓄锋，松开拔刀；收刀中被正面打中 = 当身反斩（每次收刀一次） */
 STANCE.iai = {
   walk: 1.0, chain: true, lockFace: true, pose: 'iSheath', label: '收刀',
-  can: () => true,
+  can: f => !(f.cd.Q > 0),
   enter: f => { f.iaiT = 0; f.iaiUsed = false; f.turnT = 0; SFX.play('ui'); },
   tick: f => {
     if (f.iaiT < CFG.IAI_FULL && ++f.iaiT === CFG.IAI_FULL) { const y = f.y - 110 * f.ch.scale; ring(f.x, y, '#e6f9ff', 8, 70, 12); if (!G.demo) SFX.play('freeze'); emit('EV_MECH', { who: f.idx, text: '居合 · 满锋' }); }
     if (G.frame % 9 === 0) skFlakes(f.x - f.face * 20, f.y - 70 * f.ch.scale, 1, 1);
   },
-  release: f => { if (f.iaiT >= 10 && f.state === 'ST_STANCE') { f.iaiK = f.iaiT / CFG.IAI_FULL; f.setState('ST_IDLE'); f.startMove('IAI'); } f.iaiT = 0; },
+  release: f => { if (f.iaiT >= 10 && f.state === 'ST_STANCE') { f.iaiK = f.iaiT / CFG.IAI_FULL; f.setState('ST_IDLE'); f.startMove('IAI'); f.cd.Q = Math.max(f.cd.Q || 0, 45); } f.iaiT = 0; },
   act: (f, a) => { f.iaiT = 0; f.setState('ST_IDLE'); return f.startMove(a); },
 };
 function iaiCatch(a, d, m, fromX) {
   if (!m || d.iaiUsed || d.chainedBy || d.inv > 0 || m.throw || m.grab || m.finisher || (fromX - d.x) * d.face < -8) return false;
   const take = m.dmg * CFG.IAI_TAKE * a.ch.atk * d.ch.def * gearAtk(a) * gearDef(d);
   d.hp = Math.max(1, d.hp - take); d.flash = 3; a.stats.dmg += Math.round(take); a.blockHit = false;
-  d.iaiUsed = true; d.iaiK = Math.max(.3, d.iaiT / CFG.IAI_FULL) * .7; d.iaiT = 0; d.stats.parries++;
+  d.iaiUsed = true; d.iaiK = Math.max(.3, d.iaiT / CFG.IAI_FULL) * .6; d.iaiT = 0; d.cd.Q = CFG.IAI_CD; d.stats.parries++;
   d.setState('ST_IDLE'); d.face = (a.x >= d.x ? 1 : -1); d.inv = Math.max(d.inv, 12); d.startMove('IAI');
   const y = d.y - 115 * d.ch.scale; ring(d.x, y, '#e6f9ff', 10, 150, 18); spark(d.x + d.face * 30, y, '#ffffff', 16, 9); skFlakes(d.x, y, 12, 5);
   G.hitstop = Math.max(G.hitstop, 9); G.slow = Math.max(G.slow, 12); shake(8); SFX.play('parry');
@@ -5443,12 +5447,12 @@ function pillarPush() {
 /* ---------- 后台配置 RULES：后台改、前端读；联机开局时把配置快照写进 setup.cfg，双方用同一份 ---------- */
 const RULE_FLAGS = { grand: '大决斗场模式', items: '决斗场道具刷新', obstacles: '决斗场石柱掩体', zones: '决斗场地形（疾风道 / 聚气阵）', newChars: '新角色（隼 / 磐 / 弦 / 傀）', evadeKey: '独立闪避键', keyHints: '对战键位提示', event: '裂链之夜活动', daily: '今日试炼' };
 const RULE_GLOBAL = { MOVE_MUL: [.6, 2.4, '全局移动速度倍率'], BUFFER: [2, 20, '预输入缓存（帧）'], DOUBLE_TAP: [6, 24, '双击方向判定间隔（帧）'], EVADE_CD: [0, 120, '闪避冷却（帧）'], HP: [600, 4000, '默认生命'], ROUND_TIME: [30, 199, '每回合秒数'], ASSIST_CD: [120, 1800, '外援冷却（帧）'] };
-const RULE_MECH = { BEAT: [20, 80, '铃·一拍帧数'], BEAT_WIN: [1, 10, '铃·踩拍容许帧数'], BEAT_DMG: [1, 1.6, '铃·踩拍伤害倍率'], BEAT_MOM: [1, 2, '铃·踩拍势倍率'], TIDE_AUTO: [180, 1800, '澜·自动涨落帧数'], TIDE_CD: [0, 600, '澜·换潮冷却帧数'], MARK_LIFE: [120, 1800, '影·影印持续帧数'], MARK_CD: [0, 900, '影·影印冷却帧数'], SWAP_BONUS: [0, 60, '影·换位命中加势'], IAI_FULL: [24, 180, '霜·蓄锋帧数'], IAI_MIN: [20, 120, '霜·拔刀最低伤害'], IAI_MAX: [60, 240, '霜·拔刀满蓄伤害'], IAI_TAKE: [0, 1, '霜·反斩承伤比例'], HEAT_SK: [3, 30, '烬·技能升温'], HEAT_COOL: [.05, 1, '烬·降温速度'], BERSERK: [120, 600, '烬·暴走帧数'], BERSERK_DMG: [1, 2, '烬·暴走伤害倍率'], BERSERK_BURN: [0, 30, '烬·暴走每秒掉血'], HEAT_BACKFIRE: [0, 250, '烬·被拆反噬'], FROST_MAX: [1, 10, '霜·寒气上限'], CHARGE_TIME: [40, 240, '雷·蓄满帧数'], WIND_MAX: [40, 200, '隼·风量上限'], WIND_REGEN: [.2, 3, '隼·落地回风速度'], JUMP_COST: [5, 60, '隼·起跳耗风'], JUMP2_COST: [5, 60, '隼·二段跳耗风'], FEINT_COST: [5, 60, '隼·变招耗风'], LAND_LAG: [0, 30, '隼·落地硬直帧数'],
+const RULE_MECH = { BEAT: [20, 80, '铃·一拍帧数'], BEAT_WIN: [1, 10, '铃·踩拍容许帧数'], BEAT_DMG: [1, 1.6, '铃·踩拍伤害倍率'], BEAT_MOM: [1, 2, '铃·踩拍势倍率'], TIDE_AUTO: [180, 1800, '澜·自动涨落帧数'], TIDE_CD: [0, 600, '澜·换潮冷却帧数'], MARK_LIFE: [120, 1800, '影·影印持续帧数'], MARK_CD: [0, 900, '影·影印冷却帧数'], SWAP_BONUS: [0, 60, '影·换位命中加势'], IAI_FULL: [24, 180, '霜·蓄锋帧数'], IAI_MIN: [20, 120, '霜·拔刀最低伤害'], IAI_MAX: [60, 240, '霜·拔刀满蓄伤害'], IAI_TAKE: [0, 1, '霜·反斩承伤比例'], IAI_CD: [0, 600, '霜·当身后收刀冷却'], HEAT_SK: [3, 30, '烬·技能升温'], HEAT_COOL: [.05, 1, '烬·降温速度'], BERSERK: [120, 600, '烬·暴走帧数'], BERSERK_DMG: [1, 2, '烬·暴走伤害倍率'], BERSERK_BURN: [0, 30, '烬·暴走每秒掉血'], HEAT_BACKFIRE: [0, 250, '烬·被拆反噬'], FROST_MAX: [1, 10, '霜·寒气上限'], CHARGE_TIME: [40, 240, '雷·蓄满帧数'], WIND_MAX: [40, 200, '隼·风量上限'], WIND_REGEN: [.2, 3, '隼·落地回风速度'], JUMP_COST: [5, 60, '隼·起跳耗风'], JUMP2_COST: [5, 60, '隼·二段跳耗风'], FEINT_COST: [5, 60, '隼·变招耗风'], LAND_LAG: [0, 30, '隼·落地硬直帧数'],
   SHIELD_MAX: [20, 300, '磐·盾量'], GUARD_DRAIN: [.2, 2, '磐·格挡耗盾倍率'], SHIELD_REGEN: [0, 2, '磐·回盾速度'], GUARD_BREAK: [30, 150, '磐·破盾眩晕帧数'], PERFECT_WIN: [3, 16, '磐·盾反判定帧数'], PERFECT_STUN: [10, 60, '磐·盾反后对手硬直'],
   QUIVER: [2, 12, '弦·箭袋容量'], RELOAD: [6, 90, '弦·装一支箭帧数'], LAST_DMG: [1, 3, '弦·满月矢伤害倍率'], LAST_MOM: [0, 80, '弦·满月矢额外势'], PUP_HP: [150, 1200, '傀·傀儡耐久'], PUP_SHARE: [0, 1, '傀·本体分担比例'], PUP_CUT: [60, 900, '傀·断线帧数'], THREAD_MAX: [240, 900, '傀·丝线最长'], SILK_MUL: [1, 2, '傀·引爆倍率'], PUP_SPEED: [2, 9, '傀·傀儡移速'] };
 const RULE_ARENA = { grandW: [2400, 4800, '大决斗场宽度'], grandSep: [1060, 2000, '两人最远距离'], ZOOM: [.55, 1, '镜头最远缩放'], itemFirst: [60, 3600, '开局后首个道具（帧）'], itemEvery: [120, 3600, '道具刷新间隔（帧）'], itemMax: [0, 4, '场上道具上限'], healAmt: [0, 600, '回春丹回复量'], buffTime: [60, 900, '符的持续帧数'] };
 const RULE_CHAR = { hp: [600, 4000, '生命'], walk: [1.5, 9, '走路速度'], atk: [.5, 2, '攻击倍率'], def: [.5, 2, '受伤倍率'], cdS: [0, 1800, '技能一冷却'], cdFS: [0, 1800, '技能二冷却'], cdBS: [0, 1800, '技能三冷却'] };
-const RULE_INT = new Set(['BUFFER', 'DOUBLE_TAP', 'EVADE_CD', 'HP', 'ROUND_TIME', 'ASSIST_CD', 'BEAT', 'BEAT_WIN', 'TIDE_AUTO', 'TIDE_CD', 'MARK_LIFE', 'MARK_CD', 'SWAP_BONUS', 'IAI_FULL', 'IAI_MIN', 'IAI_MAX', 'HEAT_SK', 'BERSERK', 'HEAT_BACKFIRE', 'FROST_MAX', 'CHARGE_TIME', 'WIND_MAX', 'JUMP_COST', 'JUMP2_COST', 'FEINT_COST', 'LAND_LAG', 'SHIELD_MAX', 'GUARD_BREAK', 'PERFECT_WIN', 'PERFECT_STUN', 'QUIVER', 'RELOAD', 'LAST_MOM', 'PUP_HP', 'PUP_CUT', 'THREAD_MAX', 'grandW', 'grandSep', 'itemFirst', 'itemEvery', 'itemMax', 'healAmt', 'buffTime', 'hp', 'cdS', 'cdFS', 'cdBS']);
+const RULE_INT = new Set(['BUFFER', 'DOUBLE_TAP', 'EVADE_CD', 'HP', 'ROUND_TIME', 'ASSIST_CD', 'BEAT', 'BEAT_WIN', 'TIDE_AUTO', 'TIDE_CD', 'MARK_LIFE', 'MARK_CD', 'SWAP_BONUS', 'IAI_FULL', 'IAI_MIN', 'IAI_MAX', 'IAI_CD', 'HEAT_SK', 'BERSERK', 'HEAT_BACKFIRE', 'FROST_MAX', 'CHARGE_TIME', 'WIND_MAX', 'JUMP_COST', 'JUMP2_COST', 'FEINT_COST', 'LAND_LAG', 'SHIELD_MAX', 'GUARD_BREAK', 'PERFECT_WIN', 'PERFECT_STUN', 'QUIVER', 'RELOAD', 'LAST_MOM', 'PUP_HP', 'PUP_CUT', 'THREAD_MAX', 'grandW', 'grandSep', 'itemFirst', 'itemEvery', 'itemMax', 'healAmt', 'buffTime', 'hp', 'cdS', 'cdFS', 'cdBS']);
 const RULE_BASE = {
   global: Object.fromEntries(Object.keys(RULE_GLOBAL).map(k => [k, CFG[k]])),
   mech: Object.fromEntries(Object.keys(RULE_MECH).map(k => [k, CFG[k]])),
@@ -5766,8 +5770,8 @@ function aiVsPup(ai, me, op, dist) {
     ai.pupSeen = q.serial;
     if (!me.ch.noEvade && Math.random() < .08 + .28 * P.parry) { o.dash = me.z < 25 ? 'SIDE_D' : me.z > 75 ? 'SIDE_U' : (Math.random() < .5 ? 'SIDE_U' : 'SIDE_D'); return o; }
   }
-  if (ai.cd <= 0 && d * me.face > -10 && Math.abs(d) < me.ch.moves.L.range * me.ch.scale + 20 && dz < 24 && Math.abs(d) < dist && Math.random() < .06 + .2 * P.agg) {
-    o.pressed[Math.random() < .35 ? 'h' : 'l'] = true; ai.cd = randi(16, 32); return o;
+  if (ai.cd <= 0 && d * me.face > -10 && Math.abs(d) < me.ch.moves.L.range * me.ch.scale + 20 && dz < 24 && Math.abs(d) < dist && Math.random() < .12 + .3 * P.agg + .2 * P.smart) {
+    o.pressed[Math.random() < .35 ? 'h' : 'l'] = true; ai.cd = randi(10, 22); return o;
   }
   return null;
 }
