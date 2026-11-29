@@ -128,7 +128,29 @@ def check_yue(r):
     assert r["ai"].get("指令投", 0) + r["ai"].get("指令投 · 连段", 0) > 0, r["ai"]
 
 
-CHECKS = {"CH_LEI": check_lei, "CH_XIAN": check_xian, "CH_JIN": check_jin, "CH_YUE": check_yue}
+CASES["CH_SHUANG"] = r"""
+  let [F, J] = fight('CH_SHUANG', 'CH_LAN'); J.x = F.x + 170; run(1, SIG); const st = F.state; run(80, SIG); const full = F.iaiT; const h0 = J.hp; run(1); const mv = F.move && F.move.id; run(14); out.draw = { st, full, mv, dmg: h0 - J.hp, mom: F.chain ? F.chain.mom : 0 };
+  [F, J] = fight('CH_SHUANG', 'CH_LAN'); J.x = F.x + 170; run(14, SIG); const h1 = J.hp; run(1); run(14); out.weak = h1 - J.hp;
+  [F, J] = fight('CH_SHUANG', 'CH_JIN'); J.x = F.x + 110; run(30, SIG); const hf = F.hp, hj = J.hp; run(1, SIG, P('h')); until(() => F.state === 'ST_ATTACK' || F.chainedBy, 30, SIG); const cm = F.move && F.move.id; run(16); out.counter = { move: cm, lost: hf - F.hp, hitBack: hj - J.hp > 0, chained: !!F.chainedBy };
+  [F, J] = fight('CH_SHUANG', 'CH_JIN'); J.x = F.x + 70; run(30, SIG); run(1, SIG, {held:{left:true}, pressed:{h:true}}); run(14, SIG); out.throwBeats = { chained: !!F.chainedBy };
+  [F, J] = fight('CH_SHUANG', 'CH_JIN'); J.x = F.x + 300; run(30, SIG); J.x = F.x - 105; J.face = 1; run(1, SIG, P('l')); run(12, SIG); out.back = { chained: !!F.chainedBy };
+  out.det = det('CH_SHUANG', 'CH_SHUANG');
+  out.ai = ai('CH_SHUANG', ['CH_JIN', 'CH_YUE', 'CH_LAN'], []);"""
+
+
+def check_shuang(r):
+    d = r["draw"]
+    assert d["st"] == "ST_STANCE" and d["full"] == 72 and d["mv"] == "MV_SHUANG_IAI" and d["dmg"] > 40 and d["mom"] > 40, d
+    assert 0 < r["weak"] < d["dmg"] * .7, (r["weak"], d)
+    c = r["counter"]
+    assert c["move"] == "MV_SHUANG_IAI" and c["lost"] > 20 and c["hitBack"] and not c["chained"], c
+    assert r["throwBeats"]["chained"], r["throwBeats"]
+    assert r["back"]["chained"], r["back"]
+    assert r["det"][0] == r["det"][1], r["det"]
+    assert r["ai"].get("居合 · 当身", 0) + r["ai"].get("居合 · 拔刀命中", 0) > 0, r["ai"]
+
+
+CHECKS = {"CH_LEI": check_lei, "CH_XIAN": check_xian, "CH_JIN": check_jin, "CH_YUE": check_yue, "CH_SHUANG": check_shuang}
 
 
 async def local_only(route):
