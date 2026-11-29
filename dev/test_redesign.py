@@ -150,7 +150,31 @@ def check_shuang(r):
     assert r["ai"].get("居合 · 当身", 0) + r["ai"].get("居合 · 拔刀命中", 0) > 0, r["ai"]
 
 
-CHECKS = {"CH_LEI": check_lei, "CH_XIAN": check_xian, "CH_JIN": check_jin, "CH_YUE": check_yue, "CH_SHUANG": check_shuang}
+CASES["CH_YING"] = r"""
+  let [Y, J] = fight('CH_YING', 'CH_JIN'); J.x = Y.x + 600; const x0 = Y.x; run(1, P('sig')); out.place = { mark: !!Y.mark, at: Y.mark && Math.abs(Y.mark.x - x0) < 1 };
+  run(30, {held:{right:true}, pressed:{}}); const x1 = Y.x; run(1, P('sig')); run(12); out.swap = { back: Math.abs(Y.x - x0) < 2, moved: Math.abs(Y.mark.x - x1) < 2, cd: Y.cd.W > 0 };
+  [Y, J] = fight('CH_YING', 'CH_JIN'); J.x = Y.x + 600; run(1, P('sig')); J.x = Y.mark.x + 100; Y.x = 300; J.face = -1; run(1, n0, P('l')); run(10); out.broken = { mark: !Y.mark, cd: Y.cd.M > 0 };
+  [Y, J] = fight('CH_YING', 'CH_JIN'); Y.mark = { x: J.x + 90, z: Y.z, face: 1, t: 0 }; run(1, P('sig')); run(10); const behind = Y.x > J.x; run(1, P('l')); until(() => !!Y.chain, 30); out.cross = { behind, face: Y.face, mom: Y.chain ? Y.chain.mom : 0 };
+  [Y, J] = fight('CH_YING', 'CH_JIN'); J.x = Y.x + 600; run(1, P('sig')); run(605); out.expire = { mark: !Y.mark, cd: Y.cd.M > 0 };
+  [Y, J] = fight('CH_YING', 'CH_JIN'); J.x = Y.x + 150; const sd = Math.sign(J.x - Y.x); run(1, {held:{right:true}, pressed:{s:true}}); run(40); out.dash = { crossed: Math.sign(J.x - Y.x) !== sd };
+  [Y, J] = fight('CH_YING', 'CH_JIN'); J.x = Y.x + 115; const ax = Y.x; run(1, {held:{left:true}, pressed:{s:true}}); run(13); out.backslash = { move: Y.move && Y.move.id, away: ax - Y.x, hit: J.hp < J.maxHp };
+  out.det = det('CH_YING', 'CH_YING');
+  out.ai = ai('CH_YING', ['CH_JIN', 'CH_YUE', 'CH_LAN'], []);"""
+
+
+def check_ying(r):
+    assert r["place"] == {"mark": True, "at": True}, r["place"]
+    assert r["swap"] == {"back": True, "moved": True, "cd": True}, r["swap"]
+    assert r["broken"] == {"mark": True, "cd": True}, r["broken"]
+    assert r["cross"]["behind"] and r["cross"]["face"] == -1 and r["cross"]["mom"] >= 25, r["cross"]
+    assert r["expire"] == {"mark": True, "cd": True}, r["expire"]
+    assert not r["dash"]["crossed"], r["dash"]
+    assert r["backslash"]["move"] == "MV_YING_BS" and r["backslash"]["away"] > 30 and r["backslash"]["hit"], r["backslash"]
+    assert r["det"][0] == r["det"][1], r["det"]
+    assert r["ai"].get("影印 · 换位", 0) > 0, r["ai"]
+
+
+CHECKS = {"CH_LEI": check_lei, "CH_XIAN": check_xian, "CH_JIN": check_jin, "CH_YUE": check_yue, "CH_SHUANG": check_shuang, "CH_YING": check_ying}
 
 
 async def local_only(route):
