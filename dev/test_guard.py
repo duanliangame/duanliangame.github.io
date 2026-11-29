@@ -31,14 +31,14 @@ SIM = r"""() => { const D = DUANLIAN, G = D.G, n0 = {held:{}, pressed:{}}, out =
   out.broke = { broken: P.gBroken, state: P.state, sh: P.sh }; run(1, H); out.broke.guardAgain = P.state === 'ST_GUARD'; run(400); out.broke.later = { broken: P.gBroken, sh: P.sh };
   [P, J] = fight(); run(20, H); J.x = P.x - 105; J.face = 1; run(1, H, light); run(12, H); out.back = P.maxHp - P.hp;
   [P, J] = fight(); run(20, H); J.x = P.x + 80; run(1, H, {held:{left:true}, pressed:{h:true}}); run(14, H); out.throw = !!J.chain;
-  [P, J] = fight({p2:'CH_LAN'}); J.x = P.x + 420; run(20, H); run(1, H, special); run(60, H); out.proj = { lost: P.maxHp - P.hp, sh: P.sh };
+  [P, J] = fight({p2:'CH_JIN'}); J.x = P.x + 420; run(20, H); run(1, H, special); run(60, H); out.proj = { lost: P.maxHp - P.hp, sh: P.sh };
   [P, J] = fight({p2:'CH_LEI'}); J.x = P.x + 420; run(20, H); run(1, H, special); run(70, H); out.strike = P.maxHp - P.hp;
   [P, J] = fight(); J.x = P.x + 105; run(30, H); run(1, {held:{sig:true}, pressed:{l:true}}); run(1, H); out.bash = P.move && P.move.id;
   [P, J] = fight(); run(1, {held:{}, pressed:{ev:true}}); run(1); out.evade = P.move ? P.move.id : null;
   run(1, {held:{down:true}, pressed:{down:true}}); run(1); run(1, {held:{down:true}, pressed:{down:true}}); run(1); out.side = P.move ? P.move.id : null;
   [P, J] = fight(); J.x = P.x + 110; const jx = J.x; run(1, {held:{right:true}, pressed:{s:true}}); run(50); out.shove = J.x - jx;
   [P, J] = fight(); J.x = D.CFG.WALL_R - 60; P.x = J.x - 110; const tw = G.tug; run(1, {held:{right:true}, pressed:{s:true}}); run(20); out.wall = { tug: G.tug - tw, state: J.state };
-  [P, J] = fight({p2:'CH_LAN'}); J.x = P.x + 420; run(1, {held:{left:true}, pressed:{s:true}}); run(30);
+  [P, J] = fight({p2:'CH_JIN'}); J.x = P.x + 420; run(1, {held:{left:true}, pressed:{s:true}}); run(30);
   out.plant = { pillar: G.pillars.some(p => p.own === 0), planted: P.planted }; run(10, H); out.plant.noGuard = P.state !== 'ST_GUARD'; D.render();
   run(1, n0, special); run(60); out.plant.blocked = P.hp === P.maxHp; run(1, {held:{left:true}, pressed:{s:true}}); run(4); out.plant.picked = !P.planted && !G.pillars.some(p => p.own === 0);
   [P, J] = fight(); run(1, {held:{left:true}, pressed:{s:true}}); run(40); const mid = P.planted; run(300); out.expire = { mid, after: P.planted, pillars: G.pillars.length };
