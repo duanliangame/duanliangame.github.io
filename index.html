@@ -138,7 +138,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 #stick .l{left:.6em;top:50%;transform:translateY(-50%)}#stick .r{right:.6em;top:50%;transform:translateY(-50%)}
 #stick .ring i.on{color:var(--red)}
 #stick .knob{position:absolute;left:50%;top:50%;width:3.9em;height:3.9em;margin:-1.95em 0 0 -1.95em;border-radius:50%;background:rgba(239,233,223,.78);box-shadow:0 0 0 3px rgba(13,10,9,.45),0 .3em .8em rgba(0,0,0,.4);transform:translate(var(--kx),var(--ky))}
-#touch .pad.r{position:absolute;right:0;bottom:0;width:19em;height:10.4em;pointer-events:none}
+#touch .pad.r{position:absolute;right:0;bottom:0;width:16.4em;height:13.4em;pointer-events:none}
 #touch .pad.r button{position:absolute;border-radius:50%;border:2px solid rgba(239,233,223,.45);background:rgba(20,17,16,.28);color:var(--bone);font-size:1em;font-weight:700;text-shadow:0 1px 3px #000;touch-action:none;pointer-events:auto;padding:0;opacity:.9;transition:opacity .18s}
 #touch .pad.r button.on{background:rgba(232,67,43,.7);border-color:var(--bone);opacity:1}
 #touch .pad.r button.thru:not(.on){opacity:.2}
@@ -161,14 +161,18 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.2em,1fr));gap:.6em;padding:.3em 0}
 .icgrid figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:.3em;padding:.6em .3em;background:rgba(239,233,223,.04);border-radius:.6em}
 .icgrid .ic{width:3.4em;height:3.4em}.icgrid figcaption{font-size:.72em;text-align:center;line-height:1.35}.icgrid code{font-size:.9em;color:var(--mute)}
-#touch .b-l{right:.6em;bottom:.6em;width:4.8em;height:4.8em}
-#touch .b-h{right:5.85em;bottom:.8em;width:4.3em;height:4.3em}
-#touch .b-fin{right:1.15em;bottom:5.8em;width:3.7em;height:3.7em}
-#touch .b-s{right:10.55em;bottom:.8em;width:4em;height:4em}
-#touch .b-brk{right:6.15em;bottom:5.6em;width:3.7em;height:3.7em;border-color:rgba(232,67,43,.85)!important;color:#ffb8a8}
-#touch .b-ast{right:10.7em;bottom:5.3em;width:3.7em;height:3.7em;border-color:rgba(214,164,74,.9)!important;color:#ffe2a8}
-#touch .b-ev{right:14.9em;bottom:1em;width:3.7em;height:3.7em;border-color:rgba(143,230,220,.85)!important;color:#c8f4ee}
-#touch .b-sig{right:14.9em;bottom:5.4em;width:3.7em;height:3.7em;border-color:rgba(169,191,204,.95)!important;color:#e6f2f8}
+/* 右手拇指布局：「轻」在右下角，重 / 特 / 闪 / 破链围成一圈弧线（离「轻」同样远）；专属键、外援、终结在外圈 */
+#touch .b-l{right:.6em;bottom:.6em;width:5.4em;height:5.4em}
+#touch .b-h{right:8.25em;bottom:1.35em;width:3.9em;height:3.9em}
+#touch .b-s{right:7.16em;bottom:5.13em;width:3.85em;height:3.85em}
+#touch .b-ev{right:4.18em;bottom:7.68em;width:3.85em;height:3.85em;border-color:rgba(143,230,220,.85)!important;color:#c8f4ee}
+#touch .b-brk{right:.3em;bottom:8.2em;width:3.85em;height:3.85em;border-color:rgba(232,67,43,.85)!important;color:#ffb8a8}
+#touch .b-sig{right:11.3em;bottom:5.3em;width:4em;height:4em;border-color:rgba(169,191,204,.95)!important;color:#e6f2f8}
+#touch .b-ast{right:12.45em;bottom:.95em;width:3.5em;height:3.5em;border-color:rgba(214,164,74,.9)!important;color:#ffe2a8}
+#touch .b-fin{right:8.6em;bottom:9.4em;width:3.6em;height:3.6em}
+/* 不能闪避的角色（磐）：举盾换到「闪」的位置，变灰的「闪」挪到外圈 */
+#touch .pad.r.noev .b-sig{right:4.18em;bottom:7.68em;width:3.85em;height:3.85em}
+#touch .pad.r.noev .b-ev{right:11.3em;bottom:5.3em;width:4em;height:4em}
 #touch .pad.r button.b-sig[hidden]{display:none}
 #wrap:fullscreen{background:#0a0807}#wrap:-webkit-full-screen{background:#0a0807}
 .hudbtn{position:absolute;top:2.4%;width:2.9cqw;height:2.9cqw;min-width:28px;min-height:28px;display:grid;place-items:center;padding:0;pointer-events:auto;background:rgba(13,10,9,.75);border:1px solid rgba(239,233,223,.3);border-radius:.25em;color:var(--bone)}
@@ -6039,7 +6043,7 @@ function padUI(f) {
     padSet('sig', f.ch.mech.id, up ? (nearWallDir(f) && !f.wallKicked ? '蹬墙' : '二段') : '跳'); sig.style.setProperty('--rc', '#e9c46a');
     sig.classList.toggle('off', f.wind < CFG.JUMP_COST || (up && f.jumps >= 2 && !nearWallDir(f))); sig.classList.toggle('rdy', up);
   }
-  if (ev) ev.classList.toggle('off', !!f.ch.noEvade);
+  if (ev) { ev.classList.toggle('off', !!f.ch.noEvade); ev.parentNode.classList.toggle('noev', !!f.ch.noEvade); }
 }
 let dimN = 0;
 function touchDim() {
