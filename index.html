@@ -2404,11 +2404,11 @@ function clampAll() {
    ============================================================ */
 const cv = $('#cv'), ctx = cv.getContext('2d', { alpha: false });
 const DPR = Math.min(2, window.devicePixelRatio || 1); // 缩略图用设备像素比，主画布另设上限
-let renderScale = 1;
+let renderScale = 1, renderDyn = 1;   // renderDyn：自动画质下掉帧就把分辨率往下调（0.55～1）
 function resizeBattleCanvas() {
-  const limits = { low: [768, 1], auto: [1280, 1.5], high: [1920, 2] };
-  const [maxWidth, maxRatio] = limits[CFG.GRAPHICS];
-  const width = Math.min(maxWidth, (cv.clientWidth || W) * Math.min(maxRatio, window.devicePixelRatio || 1));
+  const limits = { low: [768, 1], auto: TOUCH ? [1600, 2] : [2048, 2], high: [2560, 2.5] };   // v4.4：按设备像素比画，高分屏不再糊
+  const [maxWidth, maxRatio] = limits[CFG.GRAPHICS] || limits.auto;
+  const width = Math.min(maxWidth, (cv.clientWidth || W) * Math.min(maxRatio, window.devicePixelRatio || 1)) * (CFG.GRAPHICS === 'auto' ? renderDyn : 1);
   const units = Math.max(1, Math.round(width / 16));
   if (cv.width === units * 16 && cv.height === units * 9) return;
   cv.width = units * 16;
@@ -2585,7 +2585,7 @@ function stageBG(id) {
   if (BGC.has(key)) return BGC.get(key);
   const ox = (BW - W) / 2, b = document.createElement('canvas'); b.width = Math.ceil(BW * renderScale); b.height = H * renderScale;
   let c = b.getContext('2d'); c.scale(renderScale, renderScale); c.translate(ox, 0); PX0 = -ox; PX1 = W + ox; (PAINT[id] || paintBridge)(c); PX0 = 0; PX1 = W;
-  const FD = Math.min(renderScale, 1.5), flW = CFG.STAGE_W + 160, f = document.createElement('canvas'); f.width = Math.ceil(flW * FD); f.height = Math.ceil(FL_H * FD);
+  const FD = Math.min(renderScale, 2), flW = CFG.STAGE_W + 160, f = document.createElement('canvas'); f.width = Math.ceil(flW * FD); f.height = Math.ceil(FL_H * FD);
   c = f.getContext('2d'); c.scale(FD, FD); c.translate(80, -FL_Y); paintFloor(c, id, -80, CFG.STAGE_W + 80);
   const o = { key, bg: b, fl: f, BW, ox, flW }; BGC.set(key, o); if (BGC.size > 2) BGC.delete(BGC.keys().next().value); return o;   // 只留两份（当前对局 + 菜单演示）：大决斗场的背景图在高分屏上一张就几十 MB
 }
@@ -2979,13 +2979,15 @@ const SK = {
       if (act) skSmoke(hx, hy, 1, 9);
       if (sl === 'FS' && act) skSmoke(f.x - F * 20, f.y - rand(30, 150) * s, 2, 16, 'rgba(22,24,48,', -F);
       if (sl === 'BS' && (t === 1 || t === m.startup + 1)) skSmoke(f.x, f.y - 90 * s, 9, 22);
+      if (sl === 'BS' && t > 1 && t <= m.startup + m.active + 6 && t % 2 === 0) skSmoke(f.x + F * 26, f.y - rand(40, 150) * s, 1, 14, 'rgba(22,24,48,', F * 1.5);   // v4.4：后跃沿路留烟
       if (sl === 'FIN' && t === 1) skDim('rgba(6,8,22,', .6, 54);
       if (!first) return;
       if (sl === 'L') skSlash(hx, hy, 0, 110, 'rgba(240,244,255,.95)', 8, 0, 3);
       else if (sl === 'S') { const x = f.x + F * 100 * s, y = f.y - 118 * s; for (const an of [.72, -.72]) { skSlash(x, y, an, 210, 'rgba(24,28,58,.85)', 16, 0, 16); skSlash(x, y, an, 200, 'rgba(230,236,255,.95)', 14, 1, 4); } }
       else if (sl === 'FS') skSlash(f.x + F * 40, f.y - 112 * s, 0, 240, 'rgba(230,236,255,.9)', 12, 2, 4);
       else if (sl === 'FIN') { const x = f.x + F * 110 * s, y = f.y - 115 * s; for (let i = 0; i < 7; i++) { const an = rand(0, Math.PI); skSlash(x + rand(-30, 30), y + rand(-50, 50), an, 240, 'rgba(24,28,58,.85)', 14, i * 3, 14); skSlash(x + rand(-30, 30), y + rand(-50, 50), an, 230, 'rgba(240,244,255,.95)', 12, i * 3 + 1, 3.5); } for (const an of [.75, -.75]) skSlash(x, y, an, 360, 'rgba(240,244,255,1)', 18, 24, 7); }
-      else if (sl !== 'BS') skSlash(hx, hy, F > 0 ? -.5 : .5, 130, 'rgba(131,153,222,.9)', 10, 0, 6);
+      else if (sl === 'BS') { const sh = skW(f, skel(f).sh); wpArc(sh[0], sh[1], 118 * s, -2.0, .9, F, 'rgba(24,28,58,.75)', 'rgba(230,236,255,.95)', 26 * s, 13); skSlash(hx, hy, F > 0 ? .55 : -.55, 150, 'rgba(240,244,255,.95)', 10, 1, 3); }   // v4.4：退影斩 = 后跃中从背后上方回斩到身前
+      else skSlash(hx, hy, F > 0 ? -.5 : .5, 130, 'rgba(131,153,222,.9)', 10, 0, 6);
     },
     hit(a, x, y, pw, sl) { if (BIG(sl)) { skSmoke(x, y, 6, 18); for (const an of [.8, -.8]) skSlash(x, y, an, 120, 'rgba(240,244,255,.95)', 10, 0, 3); } },
     motif(c, t, E) {
@@ -4529,6 +4531,10 @@ SK.CH_SUN = { ghost: '#f0d58a',
   tick(f, m, sl, t, act, first) {
     const [hx, hy] = skAt(f), F = f.face, s = f.ch.scale, g = gy(f.z), sh = skW(f, skel(f).sh);
     if (sl === 'AH' && act && t % 3 === 0) windPuff(hx - F * 20, hy, 2);
+    if ((sl === 'FS' || sl === 'BS') && t === 1) {   // v4.4：起跳 = 脚下一圈气旋 + 几道风痕 + 羽毛
+      const d = sl === 'FS' ? F : -F; P_ADD({ k: 'gust', x: f.x, y: g, r: 26, r1: 170, life: 20, max: 20, col: 'rgba(244,228,184,' }); P_ADD({ k: 'gust', x: f.x, y: g, r: 10, r1: 110, life: 16, max: 16, col: 'rgba(217,164,65,', delay: 3 });
+      windPuff(f.x, g - 20, 9); for (let i = 0; i < 7; i++) P_ADD({ k: 'streak', x: f.x + rand(-34, 34), y: g - rand(10, 170) * s, vx: d * rand(1.5, 4.5), vy: -rand(5, 10), g: .2, life: randi(16, 24), max: 24, len: rand(46, 90), col: i % 2 ? 'rgba(255,248,225,' : 'rgba(217,164,65,' });
+    }
     if (!first) return;
     if (sl === 'L' || sl === 'L2') { skSlash(hx - F * 14, hy, sl === 'L' ? 0 : -.6 * F, 96, 'rgba(217,164,65,.7)', 9, 0, 8); skSlash(hx - F * 14, hy, sl === 'L' ? 0 : -.6 * F, 88, 'rgba(255,248,225,.95)', 8, 0, 2.5); }
     else if (sl === 'L3') { wpArc(sh[0], sh[1], 100 * s, 1.1, -1.6, F, 'rgba(217,164,65,.55)', 'rgba(255,248,225,.95)', 20 * s); windPuff(hx, hy, 6); }
@@ -4642,11 +4648,27 @@ NJ_DRAW.CH_XIAN.proj = (c, e, A, t) => {
   c.fillStyle = big ? '#ffe9a8' : '#e8ecff'; c.strokeStyle = INK; c.lineWidth = 1.6; c.beginPath(); c.moveTo(26, 0); c.lineTo(10, -7); c.lineTo(14, 0); c.lineTo(10, 7); c.closePath(); c.fill(); c.stroke();
   if (big) { c.strokeStyle = 'rgba(255,233,168,.9)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 24 + Math.sin(t * .6) * 3, -1.1, 1.1); c.stroke(); }
 };
-NJ_DRAW.CH_XIAN.trap = (c, e, A, t) => {
-  const x = e.x, y = e.y, r = e.r, on = t > e.arm;
-  c.globalAlpha = A * (on ? 1 : .5);
-  njEll(c, x, y, r, r * .3, 'rgba(143,159,224,.18)', '#c3cdf2', 3); njEll(c, x, y, r * .62, r * .19, null, 'rgba(255,233,168,.85)', 2);
-  c.fillStyle = 'rgba(244,246,255,.9)'; c.beginPath(); c.arc(x, y - 6, 11, -.5, Math.PI + .5); c.arc(x, y - 11, 9, Math.PI + .2, -.2, true); c.fill();
+NJ_DRAW.CH_XIAN.trap = (c, e, A, t) => {   // v4.4 重画：地上的月光法阵（布阵时外圈逐渐画满，生效后内圈转、光点往上飘）
+  const x = e.x, y = e.y, r = e.r, ry = r * .3, arm = clamp(t / Math.max(1, e.arm), 0, 1), on = t > e.arm, k = A * clamp((e.life - t) / 18, 0, 1), pulse = .5 + .5 * Math.sin(t * .16);
+  c.save(); c.translate(x, y); c.lineCap = 'round';
+  c.save(); c.scale(1, .3); const g = c.createRadialGradient(0, 0, 0, 0, 0, r * 1.2);
+  g.addColorStop(0, `rgba(244,246,255,${(.3 + .12 * pulse) * k * arm})`); g.addColorStop(.55, `rgba(143,159,224,${.24 * k * arm})`); g.addColorStop(1, 'rgba(143,159,224,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * 1.2, 0, 7); c.fill(); c.restore();
+  c.globalAlpha = k; c.strokeStyle = 'rgba(13,10,9,.45)'; c.lineWidth = 6; c.beginPath(); c.ellipse(0, 1, r, ry, 0, 0, 7); c.stroke();
+  c.strokeStyle = '#dfe5ff'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, 0, r, ry, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * arm); c.stroke();
+  if (on) {
+    c.strokeStyle = `rgba(255,233,168,${.65 + .3 * pulse})`; c.lineWidth = 2; c.setLineDash([9, 7]); c.lineDashOffset = -t * .9;
+    c.beginPath(); c.ellipse(0, 0, r * .66, ry * .66, 0, 0, 7); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = 'rgba(223,229,255,.85)'; c.lineWidth = 2;
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + t * .015, ca = Math.cos(a), sa = Math.sin(a); line(c, [ca * r * .74, sa * ry * .74], [ca * r * .92, sa * ry * .92]); }
+    for (let i = 0; i < 6; i++) { const u = ((t * 1.3 + i * 23) % 64) / 64, px = Math.cos(i * 1.7 + 1) * r * .62, py = Math.sin(i * 2.3) * ry * .6 - u * 80; c.globalAlpha = k * (1 - u) * .9; c.fillStyle = i % 2 ? '#fff6d6' : '#dfe5ff'; c.beginPath(); c.arc(px, py, 2.4, 0, 7); c.fill(); }
+    c.globalAlpha = k;
+  }
+  const my = -16 - (on ? Math.sin(t * .1) * 4 : 0), mg = c.createRadialGradient(0, my, 0, 0, my, 26);
+  mg.addColorStop(0, `rgba(255,246,214,${.5 * k * arm})`); mg.addColorStop(1, 'rgba(255,246,214,0)'); c.fillStyle = mg; c.beginPath(); c.arc(0, my, 26, 0, 7); c.fill();
+  c.globalAlpha = k * (.4 + .6 * arm); c.fillStyle = 'rgba(244,246,255,.95)'; c.strokeStyle = 'rgba(13,10,9,.55)'; c.lineWidth = 1.5;
+  c.beginPath(); c.arc(0, my, 12, -.55, Math.PI + .55); c.arc(0, my - 6, 10, Math.PI + .25, -.25, true); c.closePath(); c.fill(); c.stroke();
+  c.restore();
 };
 /* 满月：月轮升起，六支箭齐落 */
 NJ_ULT.CH_XIAN = (c, q, t, X, cy, G0) => {
@@ -6545,8 +6567,125 @@ function loop(now) {
   const period = 1000 / (fighting ? CFG.FPS_LIMIT : 30);
   nextPaint = !nextPaint || now - nextPaint >= period ? now + period : nextPaint + period;
   render(lastPaint ? clamp((now - lastPaint) / (1000 / 60), 1, 3) : 1);
+  if (fighting && lastPaint) dynRes(Math.min(100, now - lastPaint), period);
   lastPaint = now;
 }
+/* 自动画质：对战中实际帧间隔持续比目标慢三成以上（约 2 秒），分辨率降一档；换画质设置时复位 */
+let dynEMA = 0, dynSlow = 0;
+function dynRes(dt, period) {
+  if (CFG.GRAPHICS !== 'auto' || document.hidden) { dynSlow = 0; return; }
+  dynEMA = dynEMA ? dynEMA * .94 + dt * .06 : dt;
+  if (dynEMA > period * 1.3 && renderDyn > .56) { if (++dynSlow > 120) { renderDyn = Math.max(.55, renderDyn - .15); dynSlow = 0; dynEMA = period; resizeBattleCanvas(); } }
+  else dynSlow = Math.max(0, dynSlow - 2);
+}
+
+/* ============================================================
+   v4.4 画面精度：发光火花、三层冲击环、刀光斩痕、命中闪光与星芒、飞行物光晕拖尾、刀光弧外晕
+   只动画面（G.parts 和绘制），随机数用 rand()，不碰对战状态；联机两边各画各的。低画质保持原样。
+   ============================================================ */
+const FXHI = () => CFG.GRAPHICS !== 'low';
+function fxLens(c, hl, hw) { c.beginPath(); c.moveTo(-hl, 0); c.quadraticCurveTo(0, -hw, hl, 0); c.quadraticCurveTo(0, hw, -hl, 0); c.fill(); }
+function fxTaper(c, hx, hy, tx, ty, w) {   // 头粗尾尖的一道光
+  const dx = hx - tx, dy = hy - ty, d = Math.hypot(dx, dy) || 1, nx = -dy / d * w / 2, ny = dx / d * w / 2;
+  c.beginPath(); c.moveTo(tx, ty); c.lineTo(hx + nx, hy + ny); c.arc(hx, hy, w / 2, Math.atan2(ny, nx), Math.atan2(ny, nx) + Math.PI, true); c.closePath(); c.fill();
+}
+const FX_DRAW = {
+  spark(c, p, a) {
+    const tx = p.x - p.vx * 2.4, ty = p.y - p.vy * 2.4, w = p.sz * (.6 + a * .5);
+    c.lineCap = 'round'; c.globalAlpha = a * .28; c.strokeStyle = p.col; c.lineWidth = w * 2.8; line(c, [p.x, p.y], [lerp(p.x, tx, .7), lerp(p.y, ty, .7)]);
+    c.globalAlpha = a; c.fillStyle = p.col; fxTaper(c, p.x, p.y, tx, ty, w * 1.3);
+    c.fillStyle = 'rgba(255,252,236,.95)'; fxTaper(c, p.x, p.y, lerp(p.x, tx, .55), lerp(p.y, ty, .55), Math.max(1, w * .55));
+  },
+  ring(c, p, a) {
+    const u = 1 - a, r = lerp(p.r0, p.r1, 1 - Math.pow(1 - u, 3)), lw = 7 * a + 1;
+    c.strokeStyle = p.col; c.beginPath(); c.arc(p.x, p.y, r, 0, 7);
+    c.globalAlpha = a * .22; c.lineWidth = lw * 3.2; c.stroke();
+    c.globalAlpha = a; c.lineWidth = lw; c.stroke();
+    if (a > .4) { c.globalAlpha = (a - .4) * 1.5; c.strokeStyle = 'rgba(255,253,244,1)'; c.lineWidth = Math.max(1, lw * .32); c.stroke(); }
+  },
+  slash(c, p, a) {
+    const L = p.len * (.45 + (1 - a) * .55), w = (p.w || 7) * a + 1.5;
+    c.save(); c.translate(p.x, p.y); c.rotate(p.ang); c.fillStyle = p.col;
+    c.globalAlpha = a * .25; fxLens(c, L * .56, w * 2.6);
+    c.globalAlpha = a; fxLens(c, L / 2, w * 1.25);
+    c.fillStyle = 'rgba(255,253,244,.95)'; fxLens(c, L * .38, Math.max(1, w * .4));
+    c.restore();
+  },
+  bloom(c, p, a) {   // 命中点的一团光：白芯 → 角色色 → 透明
+    const r = p.r * (.55 + (1 - a) * .65), g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+    g.addColorStop(0, `rgba(255,252,240,${a})`); g.addColorStop(.3, p.c + (a * .6) + ')'); g.addColorStop(1, p.c + '0)');
+    c.globalAlpha = 1; c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.fill();
+  },
+  glint(c, p, a) {   // 十字星芒：横长竖短，越来越细
+    const s = p.r * (.7 + (1 - a) * .5);
+    c.save(); c.translate(p.x, p.y); c.rotate(p.rot);
+    c.fillStyle = p.c + (a * .45) + ')'; fxLens(c, s, s * .16); c.rotate(Math.PI / 2); fxLens(c, s * .55, s * .13);
+    c.globalAlpha = a; c.fillStyle = 'rgba(255,253,244,1)'; fxLens(c, s * .55, s * .06); c.rotate(-Math.PI / 2); fxLens(c, s * .9, s * .07);
+    c.restore();
+  },
+};
+Object.assign(FX_DRAW, {
+  gust(c, p, a) {   // 地面气旋：一前一后两段压扁的弧往外扩
+    const u = 1 - a, rx = lerp(p.r, p.r1, 1 - Math.pow(1 - u, 2)), ry = rx * .22;
+    c.strokeStyle = p.col + '.9)'; c.lineCap = 'round'; c.lineWidth = 1.5 + a * 5;
+    c.beginPath(); c.ellipse(p.x, p.y, rx, ry, 0, Math.PI * 1.08, Math.PI * 1.92); c.stroke();
+    c.lineWidth = 1 + a * 3; c.beginPath(); c.ellipse(p.x, p.y, rx * .78, ry * .78, 0, Math.PI * .12, Math.PI * .88); c.stroke();
+  },
+  streak(c, p, a) { const d = Math.hypot(p.vx, p.vy) || 1; c.fillStyle = p.col + '.85)'; fxTaper(c, p.x, p.y, p.x - p.vx / d * p.len, p.y - p.vy / d * p.len, 3.5 * a + 1); },
+});
+Object.assign(PDRAW, { bloom: FX_DRAW.bloom, glint: FX_DRAW.glint, gust: FX_DRAW.gust, streak: FX_DRAW.streak });
+{ const D0 = drawParts; drawParts = function (c) {
+  if (!FXHI()) return D0(c);
+  const rest = [];
+  c.save();
+  for (const p of G.parts) {
+    if (p.delay > 0) continue;
+    const f = FX_DRAW[p.k]; if (!f) { rest.push(p); continue; }
+    const a = clamp(p.life / p.max, 0, 1); c.globalAlpha = a; f(c, p, a);
+  }
+  c.restore();
+  const all = G.parts; G.parts = rest; try { D0(c); } finally { G.parts = all; }
+}; }
+/* 命中：在原有火花、角色特效、兵器特效之外，再加一团光和一个星芒 */
+const fxCol = f => rgbp(((SK[f.ch.id] && SK[f.ch.id].ghost) || f.col || '#efe9df').slice(0, 7));
+{ const H1 = hitFx; hitFx = function (a, x, y, pw) {
+  H1(a, x, y, pw);
+  if (!FXHI() || (G.demo && G.parts.length > 220)) return;
+  const col = fxCol(a);
+  P_ADD({ k: 'bloom', x, y, r: 40 + pw * 6, c: col, life: 9, max: 9 });
+  P_ADD({ k: 'glint', x, y, r: 46 + pw * 7, rot: rand(-.45, .45), c: col, life: 8, max: 8 });
+}; }
+/* 飞行物：身后拖一道渐隐的光，头上一圈光晕（只记在画面这边，不进对战状态） */
+const ENT_TRAIL = new WeakMap();
+{ const E0 = drawEnt; drawEnt = function (c, e) {
+  if (FXHI() && e.id === 'SK' && e.sk === 'proj' && !e.ground && e.y != null) {
+    let t = ENT_TRAIL.get(e); if (!t) ENT_TRAIL.set(e, t = []);
+    const last = t[t.length - 1]; if (!last || Math.abs(last[0] - e.x) > .5) { t.push([e.x, e.y]); if (t.length > 9) t.shift(); }
+    const own = e.owner && e.owner.ch ? e.owner : null, col = own ? fxCol(own) : 'rgba(239,233,223,';
+    const zk = zs(e.z ?? 50), gz = gy(e.z ?? 50);
+    c.save(); c.globalAlpha = clamp(e.alpha ?? 1, 0, 1); c.translate(e.x, gz); c.scale(zk, zk); c.translate(-e.x, -gz);
+    if (t.length > 1) { skRibbon(c, t, 1, 22, col + '.22)'); skRibbon(c, t, .5, 9, col + '.55)'); }
+    const r = 34 + Math.sin(G.frame * .5) * 3, g = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, r);
+    g.addColorStop(0, 'rgba(255,252,240,.55)'); g.addColorStop(.4, col + '.3)'); g.addColorStop(1, col + '0)');
+    c.fillStyle = g; c.beginPath(); c.arc(e.x, e.y, r, 0, 7); c.fill();
+    c.restore();
+  }
+  E0(c, e);
+}; }
+/* 隼在空中：身后拖两道风带（只在画面这边记轨迹） */
+const AIR_TRAIL = new WeakMap();
+{ const F0 = drawFighterAt; drawFighterAt = function (c, f) {
+  if (FXHI() && f.ch && f.ch.jumper) {
+    let t = AIR_TRAIL.get(f); if (!t) AIR_TRAIL.set(f, t = []);
+    const s = f.ch.scale;
+    if (!f.grounded && f.state !== 'ST_KO') { const q = t[t.length - 1]; if (!q || Math.hypot(q[0] - f.x, q[1] - f.y) > 2) { t.push([f.x, f.y]); if (t.length > 11) t.shift(); } }
+    else if (t.length) t.splice(0, 2);
+    if (t.length > 2) { c.save(); skRibbon(c, t.map(q => [q[0], q[1] - 120 * s]), 1, 42, 'rgba(244,228,184,.3)'); skRibbon(c, t.map(q => [q[0], q[1] - 60 * s]), .5, 20, 'rgba(217,164,65,.45)'); skRibbon(c, t.map(q => [q[0], q[1] - 120 * s]), .5, 7, 'rgba(255,248,225,.8)'); c.restore(); }
+  }
+  F0(c, f);
+}; }
+/* 刀光弧：先铺一层更宽更淡的外晕，再画原来的弧 */
+{ const A0 = PDRAW.arc; PDRAW.arc = function (c, p, a) { if (FXHI()) A0(c, { ...p, w: p.w * 1.9, r: p.r + p.w * .45 }, a * .22); A0(c, p, a); }; }
 
 /* ============================================================
    页面
@@ -6709,7 +6848,7 @@ function buildSettings() {
   $('#PG_SETTINGS .settings-body').scrollTop = 0;
 }
 function applySettings() {
-  if (settingsTab === 'video') { resizeBattleCanvas(); nextPaint = 0; }
+  if (settingsTab === 'video') { renderDyn = 1; resizeBattleCanvas(); nextPaint = 0; }
   if (settingsTab === 'audio') { SFX.init(); SFX.volume(); }
   saveSettings();
 }
