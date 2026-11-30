@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="4.3">
+<meta name="dl-ver" content="4.3.1">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -498,7 +498,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v4.3 · 背景为电脑自动对战演示</div>
+  <div class="ver">v4.3.1 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://lianyingxue37-coder.github.io/yingxuelian/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -5910,6 +5910,37 @@ function drawFalcon(c, e) {
   c.restore();
 }
 function drawFighter(c, f) { return CFG.SKETCH ? drawFighterSketch(c, f) : drawFighterFlat(c, f); }
+/* 普通外观的衣摆和护具跟着骨架走，高低画质共用轮廓。 */
+const DUEL_GARMENT = {
+  CH_JIN: [21, 0], CH_LAN: [37, 0], CH_YUE: [31, 3], CH_YING: [25, 0], CH_LING: [39, 0], CH_SHUANG: [42, 0],
+  CH_LEI: [27, 2], CH_SUN: [23, 0], CH_PAN: [30, 3], CH_XIAN: [43, 0], CH_KUI: [35, 0],
+};
+function drawDuelGarment(c, f, k) {
+  const spec = DUEL_GARMENT[f.ch.id];
+  if (!spec || f.flash > 0) return;
+  const [hem, plates] = spec, s = k.s, width = f.ch.build * .44;
+  const dark = f.alt ? f.ch.altDark : f.ch.dark;
+  const swing = Math.sin((f.walkPh || 0) * .9) * (f.state === 'ST_WALK' ? 3.2 : 1.8) - clamp((f.vx || 0) * f.face, -6, 6);
+  c.save(); c.translate(k.hip[0], k.hip[1]); c.scale(s, s);
+  c.beginPath(); c.moveTo(-width - 4, -17); c.lineTo(width + 4, -16);
+  c.lineTo(width * .87 + swing, hem * .82); c.lineTo(3 + swing, hem * .65);
+  c.lineTo(-10 + swing, hem); c.lineTo(-width - 7 + swing, hem * .82); c.closePath();
+  c.fillStyle = dark; c.fill(); c.strokeStyle = '#130f13'; c.lineWidth = 2.3; c.stroke();
+  c.strokeStyle = rgbp(f.ch.sash) + '.65)'; c.lineWidth = 1.7;
+  line(c, [-width + 2, 0], [-width - 1 + swing, hem * .74]);
+  line(c, [width - 3, -1], [width * .68 + swing, hem * .68]);
+  if (CFG.GRAPHICS !== 'low') {
+    c.strokeStyle = rgbp(f.col) + '.77)'; c.lineWidth = 1.3;
+    line(c, [-3, 1], [-9 + swing, hem * .68]);
+    line(c, [5, -4], [7 + swing, hem * .56]);
+    for (let i = 0; i < plates; i++) {
+      const y = -13 + i * 7, shift = i * swing / 5;
+      c.fillStyle = rgbp(f.col) + '.70)'; c.fillRect(-width + shift, y, width * 2, 4);
+      c.fillStyle = f.ch.sash; c.fillRect(-width + 2 + shift, y + 1, 2, 2);
+    }
+  }
+  c.restore();
+}
 function hr32(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 10007) / 10007; }; }
 /* 手绘风：毛笔锥形肢体 + 双层墨线 + 套色错位 + 背侧排线；墨线每 5 帧轻微抖动（像逐帧手绘） */
 function drawFighterSketch(c, f) {
@@ -5967,6 +5998,7 @@ function drawFighterSketch(c, f) {
   limb(k.sh, k.be, 14 * s, 11.5 * s, dk, true); limb(k.be, k.bh, 11.5 * s, 9 * s, dk, true); blob(k.bh, 6.8 * s, skin); skProp(c, f, k, false, white);
   limb(k.hip, k.bk, 18 * s, 14 * s, dk, true); limb(k.bk, k.bf, 14 * s, 11 * s, dk, true); foot(k.bk, k.bf, white ? '#fff' : INK);
   limb(k.hip, k.neck, ch.build * .86 * s, ch.build * 1.06 * s, col, false);
+  drawDuelGarment(c, f, k);
   if (!white) {
     const dx = k.neck[0] - k.hip[0], dy = k.neck[1] - k.hip[1], L = Math.hypot(dx, dy) || 1;
     c.strokeStyle = 'rgba(255,255,255,.32)'; c.lineWidth = 3 * s; c.beginPath(); c.moveTo(k.hip[0] + dx * .35 + dy / L * ch.build * .28 * s, k.hip[1] + dy * .35 - dx / L * ch.build * .28 * s); c.lineTo(k.hip[0] + dx * .8 + dy / L * ch.build * .3 * s, k.hip[1] + dy * .8 - dx / L * ch.build * .3 * s); c.stroke();
@@ -6013,6 +6045,7 @@ function drawFighterFlat(c, f) {
   seg(k.sh, k.be, 14 * s, dk); seg(k.be, k.bh, 12 * s, dk); ball(k.bh, 7 * s, white ? '#fff' : ch.skin); skProp(c, f, k, false, white);
   seg(k.hip, k.bk, 17 * s, dk); seg(k.bk, k.bf, 15 * s, dk);
   seg(k.hip, k.neck, ch.build * s, col);
+  drawDuelGarment(c, f, k);
   c.strokeStyle = white ? '#fff' : ch.sash; c.lineWidth = 6 * s; line(c, [k.hip[0] - 12 * s, k.hip[1] + 2], [k.hip[0] + 12 * s, k.hip[1] - 2]);
   ball(k.head, k.HR, white ? '#fff' : ch.skin);
   if (!white) {
@@ -6420,6 +6453,88 @@ function drawBanner(c) {
   if (b.sub) txt(c, b.sub, 0, 92 / sc, 26, FU, BONE, 'center', 5, 500);
   c.restore();
 }
+/* 场景调光与打击取景，使用已结算的状态，只在绘制时运行。 */
+const DUEL_LIGHT = {
+  STG_01: ['#f4a963', '#6b2835', '#1e0e1b'],
+  STG_02: ['#83b9b3', '#35546c', '#0c1725'],
+  STG_03: ['#c0d78b', '#466e60', '#12251d'],
+  STG_04: ['#b8d8ff', '#535b99', '#141a2e'],
+  STG_05: ['#ffc17f', '#7e436f', '#251229'],
+  STG_06: ['#ffd798', '#a86b55', '#392330'],
+};
+const duelGradeCache = new Map();
+function duelGrade(stage) {
+  if (duelGradeCache.has(stage)) return duelGradeCache.get(stage);
+  const [light, haze, ink] = DUEL_LIGHT[stage] || DUEL_LIGHT.STG_01;
+  const sheet = document.createElement('canvas'); sheet.width = 384; sheet.height = 216;
+  const c = sheet.getContext('2d');
+  const horizon = c.createLinearGradient(0, 0, 0, 216);
+  horizon.addColorStop(0, ink + '67');
+  horizon.addColorStop(.40, haze + '25');
+  horizon.addColorStop(.60, haze + '0e');
+  horizon.addColorStop(.77, ink + '25');
+  horizon.addColorStop(1, ink + 'a8');
+  c.fillStyle = horizon; c.fillRect(0, 0, 384, 216);
+  const focus = c.createRadialGradient(198, 116, 64, 198, 116, 229);
+  focus.addColorStop(0, light + '0a');
+  focus.addColorStop(.55, ink + '03');
+  focus.addColorStop(1, ink + '99');
+  c.fillStyle = focus; c.fillRect(0, 0, 384, 216);
+  duelGradeCache.set(stage, sheet);
+  return sheet;
+}
+function drawDuelLighting(c) {
+  const [light, haze, ink] = DUEL_LIGHT[G.stage] || DUEL_LIGHT.STG_01;
+  c.save();
+  c.setTransform(renderScale, 0, 0, renderScale, 0, 0);
+  c.drawImage(duelGrade(G.stage), 0, 0, W, H);
+  c.restore();
+  for (const f of G.f) {
+    const ground = gy(f.z), z = zs(f.z), height = Math.max(0, ground - f.y);
+    const spread = Math.max(.46, 1 - height / 580) * z;
+    const charge = f.state === 'ST_STANCE' || f.state === 'ST_GUARD';
+    c.save(); c.translate(f.x, ground + 2); c.scale(spread, z);
+    c.fillStyle = ink + '86';
+    c.beginPath(); c.ellipse(0, 1, 70, 13, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = haze + 'a0'; c.lineWidth = 1.5;
+    c.beginPath(); c.ellipse(0, 1, 77, 16, 0, .24, 2.89); c.stroke();
+    if (!G.demo && height < 40 && f.state !== 'ST_KO') {
+      c.strokeStyle = charge ? light : rgbp(f.col) + '.80)';
+      c.lineWidth = charge ? 2.7 : 1.9;
+      c.beginPath(); c.ellipse(0, 1, 59, 10, 0, .55, 2.59); c.stroke();
+      for (const s of [-1, 1]) line(c, [s * 52, 6], [s * 66, 6]);
+    }
+    c.restore();
+  }
+}
+function drawDuelImpact(c, f) {
+  if (G.cine || !f.flash || G.hitstop <= 1 || !['ST_CHAINED', 'ST_STAGGER', 'ST_CRUSH', 'ST_KNOCKDOWN'].includes(f.state)) return;
+  const a = f.chainedBy || G.f[1 - f.idx];
+  if (!a) return;
+  const m = a.move, emphatic = !!(m?.jn || m?.slot === 'H' || m?.slot === 'AH' || G.hitstop > 7);
+  const scale = f.ch.scale, r = emphatic ? 68 : 37, alpha = clamp(f.flash / 5, .24, 1);
+  c.save();
+  c.translate(f.x - a.face * 14 * scale, f.y - clamp(m?.hbY || 107, 64, 148) * scale);
+  c.scale(a.face * scale, scale);
+  c.rotate(emphatic ? -.31 : -.13);
+  c.globalAlpha *= alpha * (REDUCED ? .55 : .88);
+  c.beginPath(); c.moveTo(-r * 1.32, 7); c.lineTo(-r * .23, -1); c.lineTo(-r * .10, -r * .54);
+  c.lineTo(r * .10, -r * .14); c.lineTo(r, -6); c.lineTo(r * .25, 5);
+  c.lineTo(r * .11, r * .46); c.lineTo(-r * .16, 9); c.closePath();
+  c.fillStyle = '#fff4d9'; c.fill(); c.lineWidth = 2.3; c.strokeStyle = a.col; c.stroke();
+  c.globalAlpha *= .69;
+  c.strokeStyle = a.col; c.lineWidth = emphatic ? 3 : 2;
+  c.beginPath(); c.ellipse(0, 0, r * 1.28, r * .49, -.2, .18, 2.96); c.stroke();
+  if (emphatic && !REDUCED && CFG.GRAPHICS !== 'low') {
+    c.strokeStyle = '#fff1d0b8'; c.lineWidth = 1.3;
+    for (let i = 0; i < 5; i++) {
+      const angle = -.85 + i * .38, dx = Math.cos(angle), dy = Math.sin(angle);
+      line(c, [dx * r * .88, dy * r * .53], [dx * r * (1.24 + .16 * (i % 2)), dy * r * .81]);
+    }
+  }
+  c.restore();
+}
+
 function render(motion = 1) {
   const c = ctx; c.setTransform(renderScale, 0, 0, renderScale, 0, 0);
   c.save();
@@ -6440,7 +6555,7 @@ function render(motion = 1) {
   const z = G.cam.z, half = W / (2 * z), cx = clamp(G.cam.x, half, Math.max(half, CFG.STAGE_W - half)), fy = H * .62, ly = G.cam.ly;
   G.camT = { cx, z, fy, ly };
   c.translate(W / 2, fy - ly); c.scale(z, z); c.translate(-cx, -fy);
-  drawStage(c, motion); drawZones(c); drawBounds(c); drawDim(c); njCineBack(c);
+  drawStage(c, motion); drawDuelLighting(c); drawZones(c); drawBounds(c); drawDim(c); njCineBack(c);
   if (G.f.length) {
     for (const f of G.f) { drawShadow(c, f); if (f.pup) drawShadow(c, f.pup); }
     for (const a of G.f) if (a.chain) drawChainLinks(c, a);
@@ -6453,7 +6568,11 @@ function render(motion = 1) {
     for (const f of G.f) if (f.pup) L.push([f.pup.z, 1.8 + (f.pup.state === 'attack' ? 1 : 0), () => drawPuppet(c, f)]);
     for (const f of G.f) if (f.mark) L.push([f.mark.z, .8, () => drawMarkShadow(c, f)]);
     L.sort((p, q) => p[0] - q[0] || p[1] - q[1]); for (const it of L) it[2]();
-    drawMarks(c); njFront(c); drawParts(c); njCineFront(c); if (!G.cine) drawPops(c, true);
+    drawMarks(c); njFront(c); drawParts(c); njCineFront(c);
+    if (!G.cine) {
+      for (const f of G.f) drawDuelImpact(c, f);
+      drawPops(c, true);
+    }
   }
   c.restore();
   if (G.f.length && !G.demo) { if (!G.cine) drawHUD(c); lsHUD(c); touchDim(); }
