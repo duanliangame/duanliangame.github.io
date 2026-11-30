@@ -649,13 +649,13 @@ const CFG = {
   EVADE_CD: 30, ZOOM_MIN: 0.72,
   // 隼·踏风（协议 22）：跳跃、空中招、蹬墙、对空
   WIND_MAX: 100, WIND_REGEN: 0.9, JUMP_COST: 20, JUMP2_COST: 25, FEINT_COST: 25, WALL_COST: 15, JUMP_V: 19, JUMP2_V: 15, JUMP_VX: 6.5, LAND_LAG: 6, AIR_ACTS: 2,
-  QUIVER: 6, RELOAD: 14, LAST_DMG: 1.5, LAST_MOM: 25,
+  QUIVER: 6, RELOAD: 12, LAST_DMG: 1.5, LAST_MOM: 25,
   IAI_FULL: 72, IAI_MIN: 40, IAI_MAX: 95, IAI_TAKE: 0.8, IAI_CD: 240,
   MARK_LIFE: 600, MARK_CD: 180, SWAP_BONUS: 15,
   TIDE_AUTO: 480, TIDE_CD: 90,
   BEAT: 36, BEAT_WIN: 4, BEAT_DMG: 1.25, BEAT_MOM: 1.8, BEAT_CD: 0.7,
   // 傀·缠丝（协议 23）：傀儡常驻，本体用「换手」操控
-  PUP_HP: 450, PUP_SHARE: 0.4, PUP_CUT: 360, THREAD_MAX: 480, SILK_MUL: 1.15, PUP_SPEED: 3.8,
+  PUP_HP: 450, PUP_SHARE: 0.4, PUP_CUT: 360, THREAD_MAX: 380, SILK_MUL: 1.05, PUP_SPEED: 3.8,
   // 专属键 · 磐举盾（协议 21）
   SHIELD_MAX: 100, GUARD_DRAIN: 0.8, SHIELD_REGEN: 0.4, GUARD_BREAK: 70, GUARD_REUSE: 50, PERFECT_WIN: 8, PERFECT_STUN: 26,
   GUARD_TUG: 6, PERFECT_TUG: 30, GUARD_WALK: 1.2, GUARD_TURN: 16, WALL_TIME: 300, WALL_REPLANT: 180,
@@ -745,7 +745,7 @@ const CHARS = [
     mech: { id: 'MECH_FLOW', name: '潮汐', desc: '专属键切换涨潮 / 退潮（不切每 8 秒自动涨落）。涨潮：招式长、推得远、慢一点，特技是潮涌、拍岸、水墙。退潮：快、近、把人往身边带，特技是卷流、逐浪、漩涡。连段中换潮，「重复」衰减清零。' },
     color: '#1f8a8a', dark: '#0f4f52', alt: '#4b63a8', altDark: '#26335a', skin: '#e2c3a3', hair: '#0c1c1e', sash: '#dff3ef',
     scarf: { at: 'hip', n: 7, len: 15 }, build: 25, scale: 0.96,
-    walk: 5.2, atk: 1.1, def: 0.98, brkGain: 1.2, chainWin: 1.25, grd: 90, stats: { 攻: 2, 速: 5, 守: 2 },
+    walk: 5.2, atk: 1.13, def: 0.98, brkGain: 1.5, chainWin: 1.1, grd: 90, stats: { 攻: 2, 速: 5, 守: 2 },
     moves: {
       L:   MV('MV_LAN_L',   '点浪', 4, 3, 9, 22, 10, 6, 122, 135, 42, 4, 'punch', { cpush: 3 }),
       H:   MV('MV_LAN_H',   '回澜踢', 8, 4, 15, 42, 17, 13, 152, 100, 52, 7, 'kick'),
@@ -4317,7 +4317,7 @@ const NEW_DEFS = [
       stance: 'reload',
       color: '#a9b8e8', dark: '#3d4a7a', alt: '#c47a8a', altDark: '#5e2e3a', skin: '#e8cdb0', hair: '#d8dcef', sash: '#f2e8c8',
       scarf: { at: 'hip', n: 6, len: 14 }, build: 24, scale: 0.97,
-      walk: 4.3, atk: 1.22, def: 1.0, brkGain: 1.05, chainWin: 1.1, grd: 90, stats: { 攻: 3, 速: 3, 守: 2 },
+      walk: 4.3, atk: 1.3, def: 1.0, brkGain: 1.05, chainWin: 1.1, grd: 90, stats: { 攻: 3, 速: 3, 守: 2 },
       moves: { FIN: MV('MV_XIAN_FIN', '满月', 14, 12, 30, 165, 0, 0, 160, 120, 130, 18, 'xFin', { finisher: true, cpush: 0 }) } },
     kit: {
       S: CASTM('MV_XIAN_S', '月矢', 9, 2, 11, 'xDraw', { cd: 24, sk: { type: 'proj', spd: 19, hy: 120, w: 24, life: 60 }, hit: HITM('MV_XIAN_S', '月矢', 48, 22, 14, 7, { cpush: 6 }), ai: [200, 900], desc: '射出一支月矢（唯一飞行物），耗 1 支箭' }),
@@ -4336,7 +4336,7 @@ const NEW_DEFS = [
     pal: { c: '#c3cdf2', d: '#141a30', e: '#f4f6ff' }, frame: 'M31 4A21 21 0 1 0 31 44A16 16 0 1 1 31 4Z' },
   { key: 'KUI', base: 'CH_JIN', mob: 'mid',
     ch: { id: 'CH_KUI', name: '傀', title: '牵丝傀师', role: '双身型：本体和傀儡两个身体，换手操控，一个人打夹击',
-      mech: { id: 'MECH_PUPPET', name: '缠丝', desc: '傀儡常驻身边，按专属键「换手」在本体和傀儡之间切换，没被控制的一方原地不动。傀儡打出的伤害先缠在丝上，本体打中时一次引爆（×1.15）；对手挣脱照常结算，被拆招全部作废。傀儡挨打本体跟着掉四成血；傀儡毁掉后本体「断线」6 秒，之后用后 + 特技唤回。' },
+      mech: { id: 'MECH_PUPPET', name: '缠丝', desc: '傀儡常驻身边，按专属键「换手」在本体和傀儡之间切换，没被控制的一方原地不动。傀儡打出的伤害先缠在丝上，本体打中时一次引爆（×1.05）；对手挣脱照常结算，被拆招全部作废。傀儡挨打本体跟着掉四成血；傀儡毁掉后本体「断线」6 秒，之后用后 + 特技唤回。' },
       puppeteer: true,
       color: '#9c4f8c', dark: '#4e2246', alt: '#5a8f8a', altDark: '#2a4542', skin: '#dcb69a', hair: '#140d12', sash: '#e9d3e6',
       scarf: { at: 'head', n: 5, len: 13 }, build: 25, scale: 0.98,
@@ -4354,10 +4354,10 @@ const NEW_DEFS = [
     nj: { S: ['丝弹', '傀术 · 丝弹'], FS: ['收线', '傀术 · 收线'], BS: ['唤傀', '傀术 · 唤傀'], FIN: ['百傀夜行', '傀术奥义 · 百傀夜行'] },
     wp: { name: '牵丝手甲', style: '傀术 · 丝线', kind: 'blunt', sfx: 'blade', tip: 0 },
     own: {   // 傀本体自己的轻三段和重击：丝线抽打（不再借烬的拳）
-      L: MV('MV_KUI_L', '抽丝', 9, 3, 11, 34, 15, 0, 128, 112, 44, 5, 'kWhip', { cpush: 4, desc: '丝线像鞭子一样甩出去，比拳脚远' }),
-      L2: MV('MV_KUI_L2', '回抽', 9, 3, 12, 36, 16, 0, 134, 96, 56, 5, 'kBack', { cpush: 4, desc: '反手回抽' }),
-      L3: MV('MV_KUI_L3', '卷挑', 11, 4, 18, 50, 22, 0, 126, 126, 104, 7, 'kCoil', { cpush: 6, lift: 20, desc: '丝线卷住往上一挑' }),
-      H: MV('MV_KUI_H', '鞭挞', 16, 4, 20, 70, 28, 0, 166, 108, 64, 9, 'kSlash', { cpush: 9, desc: '双手合丝抡下去，距离最远' }),
+      L: MV('MV_KUI_L', '抽丝', 7, 3, 11, 34, 15, 0, 128, 112, 44, 5, 'kWhip', { cpush: 4, desc: '丝线像鞭子一样甩出去，比拳脚远' }),
+      L2: MV('MV_KUI_L2', '回抽', 7, 3, 12, 36, 16, 0, 134, 96, 56, 5, 'kBack', { cpush: 4, desc: '反手回抽' }),
+      L3: MV('MV_KUI_L3', '卷挑', 9, 4, 18, 50, 22, 0, 126, 126, 104, 7, 'kCoil', { cpush: 6, lift: 20, desc: '丝线卷住往上一挑' }),
+      H: MV('MV_KUI_H', '鞭挞', 14, 4, 20, 70, 28, 0, 166, 108, 64, 9, 'kSlash', { cpush: 9, desc: '双手合丝抡下去，距离最远' }),
     },
     draw: [], el: { k: '魂', c1: '#f3dcef', c2: '#9c4f8c', glow: 'rgba(220,150,210,' },
     pal: { c: '#d58fc6', d: '#24101f', e: '#f8e6f4' }, frame: 'M24 3L30 17L45 18L33 28L37 44L24 35L11 44L15 28L3 18L18 17Z' },
@@ -5731,8 +5731,8 @@ function aiVsJump(ai, me, op, dist) {
 }
 
 /* 电脑用傀：本体在外围时换手让傀儡绕到身后夹击；丝够厚或本体危险时换回来引爆；位置合适就收线；傀儡毁了就唤 */
-function aiKui(ai, me, op, dist, tw, aw) {
-  const P = ai.P, q = me.pup, o = { held: {}, pressed: {} }, free = me.state === 'ST_IDLE' || me.state === 'ST_WALK';
+function aiKui(ai, me, op, dist, tw, aw) {   // v4.4：困难电脑换手、引爆的时机封顶，不再近乎完美（之前困难档胜率六七成）
+  const P = { ...ai.P, smart: Math.min(ai.P.smart, .6) }, q = me.pup, o = { held: {}, pressed: {} }, free = me.state === 'ST_IDLE' || me.state === 'ST_WALK';
   if (G.rs !== 'RS_FIGHT') return o;
   if (!pupAlive(me)) {
     if (!me.chain && me.cutT <= 0 && !(me.cd.BS > 0) && free && dist > 200 && Math.random() < .04 + .06 * P.smart) { o.held[aw] = true; o.pressed.s = true; return o; }
@@ -7555,7 +7555,7 @@ document.addEventListener('click', e => {
    ============================================================ */
 const NET = { lobby: null, members: [], status: 'idle', invite: null, invitePoll: 0, readingInvites: false, queue: null, leaving: null };
 const ROOM = { ch: null, code: '', host: false, peer: null, ready: [false, false], rtt: [], pulse: 0, joinedAt: 0, spar: false, rounds: 2 };
-const ONLINE_PROTOCOL = 23;   // 23：傀缠丝（换手、傀儡、缠丝引爆）。22：隼踏风（跳跃、空中招、对空）。21：专属键与磐举盾。20（v4.0）：移动加减速、闪避键、大决斗场、新角色；开局带后台配置快照
+const ONLINE_PROTOCOL = 24;   // 24：傀、澜、弦调数值（双方要同一套数值）。23：傀缠丝（换手、傀儡、缠丝引爆）。22：隼踏风（跳跃、空中招、对空）。21：专属键与磐举盾。20（v4.0）：移动加减速、闪避键、大决斗场、新角色；开局带后台配置快照
 // 位 4 在协议 20 起是闪避键（旧版的跳跃位）；位 5 在协议 21 起是专属键（旧版的防御位）。
 const KEYS12 = ['left', 'right', 'up', 'down', 'ev', 'sig', 'l', 'h', 's', 'brk', 'fin', 'ast'];
 const encIn = r => { let b = 0; KEYS12.forEach((k, i) => { if (!k) return; if (r.held[k]) b |= 1 << i; if (r.pressed[k]) b |= 1 << (i + 12); }); return b; };

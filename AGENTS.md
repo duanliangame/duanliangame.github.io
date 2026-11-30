@@ -159,6 +159,7 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - **招式**：本体抽丝三段 / 鞭挞（`def.own`），丝弹（唯一飞行物）、收线（`sk.type 'reel'`，算本体打中）、唤傀（`'pup'`）；傀儡 `PL / PL2 / PH`。
 - **画面全部自己的**：`POSES.k*` / `kp*`、`drawPuppet` / `drawThreads`、`SK / NJ_CAST / NJ_DRAW / NJ_ULT / CH_FX` 的 `CH_KUI`（奥义 `kuiDoll`）、`PDRAW.thread`；镜头会把傀儡框进画面。
 - **AI**：`aiKui`（傀自己）、`aiVsPup`（对手打傀儡、闪扑击）。
+- **v4.4 平衡（协议 24）**：傀本体起手 7 / 7 / 9 / 14、`SILK_MUL` 1.05、`THREAD_MAX` 380，`aiKui` 的 `smart` 封顶 0.6；澜 `brkGain` 1.5、`chainWin` 1.1、`atk` 1.13；弦 `atk` 1.3、`RELOAD` 12。过程和胜率表在 `docs/CHARACTER_CARDS.md`「v4.4 调整」。
 - **服务器**：协议 23 不需要新迁移（20–30 都接受）。发布时同步桌面独立后台（字段表换了傀儡参数）。联机哈希里加了傀儡位置 / 耐久 / 控制权 / 缠丝。
 
 ## 专属键 · 八人重做（v4.3，设计卡见 docs/CHARACTER_CARDS.md §4）
