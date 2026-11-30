@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="4.3">
+<meta name="dl-ver" content="4.3.1">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -498,7 +498,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v4.3 · 背景为电脑自动对战演示</div>
+  <div class="ver">v4.3.1 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://lianyingxue37-coder.github.io/yingxuelian/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -5910,6 +5910,37 @@ function drawFalcon(c, e) {
   c.restore();
 }
 function drawFighter(c, f) { return CFG.SKETCH ? drawFighterSketch(c, f) : drawFighterFlat(c, f); }
+/* 普通外观的衣摆和护具跟着骨架走，高低画质共用轮廓。 */
+const DUEL_GARMENT = {
+  CH_JIN: [21, 0], CH_LAN: [37, 0], CH_YUE: [31, 3], CH_YING: [25, 0], CH_LING: [39, 0], CH_SHUANG: [42, 0],
+  CH_LEI: [27, 2], CH_SUN: [23, 0], CH_PAN: [30, 3], CH_XIAN: [43, 0], CH_KUI: [35, 0],
+};
+function drawDuelGarment(c, f, k) {
+  const spec = DUEL_GARMENT[f.ch.id];
+  if (!spec || f.flash > 0) return;
+  const [hem, plates] = spec, s = k.s, width = f.ch.build * .44;
+  const dark = f.alt ? f.ch.altDark : f.ch.dark;
+  const swing = Math.sin((f.walkPh || 0) * .9) * (f.state === 'ST_WALK' ? 3.2 : 1.8) - clamp((f.vx || 0) * f.face, -6, 6);
+  c.save(); c.translate(k.hip[0], k.hip[1]); c.scale(s, s);
+  c.beginPath(); c.moveTo(-width - 4, -17); c.lineTo(width + 4, -16);
+  c.lineTo(width * .87 + swing, hem * .82); c.lineTo(3 + swing, hem * .65);
+  c.lineTo(-10 + swing, hem); c.lineTo(-width - 7 + swing, hem * .82); c.closePath();
+  c.fillStyle = dark; c.fill(); c.strokeStyle = '#130f13'; c.lineWidth = 2.3; c.stroke();
+  c.strokeStyle = rgbp(f.ch.sash) + '.65)'; c.lineWidth = 1.7;
+  line(c, [-width + 2, 0], [-width - 1 + swing, hem * .74]);
+  line(c, [width - 3, -1], [width * .68 + swing, hem * .68]);
+  if (CFG.GRAPHICS !== 'low') {
+    c.strokeStyle = rgbp(f.col) + '.77)'; c.lineWidth = 1.3;
+    line(c, [-3, 1], [-9 + swing, hem * .68]);
+    line(c, [5, -4], [7 + swing, hem * .56]);
+    for (let i = 0; i < plates; i++) {
+      const y = -13 + i * 7, shift = i * swing / 5;
+      c.fillStyle = rgbp(f.col) + '.70)'; c.fillRect(-width + shift, y, width * 2, 4);
+      c.fillStyle = f.ch.sash; c.fillRect(-width + 2 + shift, y + 1, 2, 2);
+    }
+  }
+  c.restore();
+}
 function hr32(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 10007) / 10007; }; }
 /* 手绘风：毛笔锥形肢体 + 双层墨线 + 套色错位 + 背侧排线；墨线每 5 帧轻微抖动（像逐帧手绘） */
 function drawFighterSketch(c, f) {
@@ -5967,6 +5998,7 @@ function drawFighterSketch(c, f) {
   limb(k.sh, k.be, 14 * s, 11.5 * s, dk, true); limb(k.be, k.bh, 11.5 * s, 9 * s, dk, true); blob(k.bh, 6.8 * s, skin); skProp(c, f, k, false, white);
   limb(k.hip, k.bk, 18 * s, 14 * s, dk, true); limb(k.bk, k.bf, 14 * s, 11 * s, dk, true); foot(k.bk, k.bf, white ? '#fff' : INK);
   limb(k.hip, k.neck, ch.build * .86 * s, ch.build * 1.06 * s, col, false);
+  drawDuelGarment(c, f, k);
   if (!white) {
     const dx = k.neck[0] - k.hip[0], dy = k.neck[1] - k.hip[1], L = Math.hypot(dx, dy) || 1;
     c.strokeStyle = 'rgba(255,255,255,.32)'; c.lineWidth = 3 * s; c.beginPath(); c.moveTo(k.hip[0] + dx * .35 + dy / L * ch.build * .28 * s, k.hip[1] + dy * .35 - dx / L * ch.build * .28 * s); c.lineTo(k.hip[0] + dx * .8 + dy / L * ch.build * .3 * s, k.hip[1] + dy * .8 - dx / L * ch.build * .3 * s); c.stroke();
@@ -6013,6 +6045,7 @@ function drawFighterFlat(c, f) {
   seg(k.sh, k.be, 14 * s, dk); seg(k.be, k.bh, 12 * s, dk); ball(k.bh, 7 * s, white ? '#fff' : ch.skin); skProp(c, f, k, false, white);
   seg(k.hip, k.bk, 17 * s, dk); seg(k.bk, k.bf, 15 * s, dk);
   seg(k.hip, k.neck, ch.build * s, col);
+  drawDuelGarment(c, f, k);
   c.strokeStyle = white ? '#fff' : ch.sash; c.lineWidth = 6 * s; line(c, [k.hip[0] - 12 * s, k.hip[1] + 2], [k.hip[0] + 12 * s, k.hip[1] - 2]);
   ball(k.head, k.HR, white ? '#fff' : ch.skin);
   if (!white) {
