@@ -6775,14 +6775,13 @@ Object.assign(PDRAW, { bloom: FX_DRAW.bloom, glint: FX_DRAW.glint, gust: FX_DRAW
   c.restore();
   const all = G.parts; G.parts = rest; try { D0(c); } finally { G.parts = all; }
 }; }
-/* 命中：在原有火花、角色特效、兵器特效之外，再加一团光和一个星芒 */
+/* 命中：在原有火花、角色特效、兵器特效之外，再加一团柔光（硬边的冲击星形由 v4.3.1 的 drawDuelImpact 画，这里不重复） */
 const fxCol = f => rgbp(((SK[f.ch.id] && SK[f.ch.id].ghost) || f.col || '#efe9df').slice(0, 7));
 { const H1 = hitFx; hitFx = function (a, x, y, pw) {
   H1(a, x, y, pw);
   if (!FXHI() || (G.demo && G.parts.length > 220)) return;
   const col = fxCol(a);
   P_ADD({ k: 'bloom', x, y, r: 40 + pw * 6, c: col, life: 9, max: 9 });
-  P_ADD({ k: 'glint', x, y, r: 46 + pw * 7, rot: rand(-.45, .45), c: col, life: 8, max: 8 });
 }; }
 /* 飞行物：身后拖一道渐隐的光，头上一圈光晕（只记在画面这边，不进对战状态） */
 const ENT_TRAIL = new WeakMap();

@@ -179,7 +179,7 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 ## 画面精度与界面（v4.4）
 
 - **模块位置**：`index.html` 里紧跟主循环 `loop` / `dynRes` 之后的「v4.4 画面精度」区块。只动画面（`G.parts`、绘制函数），随机数用 `rand()`，不碰对战状态和联机哈希；`CFG.GRAPHICS === 'low'` 时全部退回原来的画法（`FXHI()`）。
-- **粒子**：`FX_DRAW` 接管 `spark`（带光晕的头粗尾尖光痕）、`ring`（外晕 + 主环 + 白芯）、`slash`（两头尖的刀光），新增 `bloom`（命中光团）、`glint`（十字星芒）、`gust`（地面气旋）、`streak`（风痕）。包装 `drawParts` / `hitFx` / `drawEnt`（飞行物拖尾和光晕，轨迹记在 `ENT_TRAIL` 这个 WeakMap 里）/ `drawFighterAt`（隼在空中的风带，`AIR_TRAIL`）/ `PDRAW.arc`（刀光弧外晕）。
+- **粒子**：`FX_DRAW` 接管 `spark`（带光晕的头粗尾尖光痕）、`ring`（外晕 + 主环 + 白芯）、`slash`（两头尖的刀光），新增 `bloom`（命中光团，和 v4.3.1 的 `drawDuelImpact` 冲击星形配合）、`glint`（十字星芒，目前没用上）、`gust`（地面气旋）、`streak`（风痕）。包装 `drawParts` / `hitFx` / `drawEnt`（飞行物拖尾和光晕，轨迹记在 `ENT_TRAIL` 这个 WeakMap 里）/ `drawFighterAt`（隼在空中的风带，`AIR_TRAIL`）/ `PDRAW.arc`（刀光弧外晕）。
 - **重做的特效**：弦「月影阵」（`NJ_DRAW.CH_XIAN.trap`，地上的月光法阵）、影「退影斩」（`SK.CH_YING` 的 BS：沿路留烟 + 回斩新月）、隼「掠空 / 退风」起跳（`SK.CH_SUN`：气旋、风痕、羽毛）。
 - **分辨率**：`resizeBattleCanvas` 自动档按设备像素比画（电脑最宽 2048、手机 1600），`dynRes` 在对战中实际帧间隔持续慢三成以上约 2 秒就把 `renderDyn` 降一档（最低 0.55）；改画质设置时复位。地面贴图倍率上限 2。
 - **界面**：`drawPops` 让飘字互相避让（新的在原位、旧的往上让）；`drawBanner` 亮相后淡到半透明，手机上缩小上移，暂停时不画；暂停页加深加模糊；手机上血条下方的外援 / 特性 / 技能冷却两行放大 1.22 倍。
