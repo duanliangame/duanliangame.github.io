@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="4.3">
+<meta name="dl-ver" content="4.4">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -57,6 +57,7 @@ html,body{margin:0;height:100%;background:#0a0807;color:var(--bone);font:16px/1.
 #app{position:relative;width:min(100vw - env(safe-area-inset-left) - env(safe-area-inset-right),(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9);aspect-ratio:16/9;container-type:size;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .page{position:absolute;inset:0;display:none;font-size:max(11px,1.25cqw)}
+#PG_PAUSE{background:rgba(13,10,9,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .page.on{display:flex}
 button,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -498,7 +499,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v4.3 · 背景为电脑自动对战演示</div>
+  <div class="ver">v4.4 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://lianyingxue37-coder.github.io/yingxuelian/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -6395,8 +6396,9 @@ function drawHUD(c) {
   else { brkGauge(c, A, 40, 676, 380, 1); brkGauge(c, B, 860, 676, 380, -1); }
   if (G.rs === 'RS_FIGHT' || G.tug) tugHUD(c);
   for (const a of G.f) if (a.chain) chainHUD(c, a);
-  infoLine(c, A, 40, 1); infoLine(c, B, 1240, -1);
-  skillRow(c, A, 40, 1); skillRow(c, B, 1240, -1);
+  { const hk = TOUCH ? 1.22 : 1, at = (ax, fn) => { if (hk === 1) return fn(); c.save(); c.translate(ax, 100); c.scale(hk, hk); c.translate(-ax, -100); fn(); c.restore(); };   // v4.4：手机上这两行小一圈看不清，按锚点放大
+    at(40, () => infoLine(c, A, 40, 1)); at(1240, () => infoLine(c, B, 1240, -1));
+    at(284, () => skillRow(c, A, 40, 1)); at(W - 284, () => skillRow(c, B, 1240, -1)); }
   v4HUD(c);
   for (const f of G.f) {
     const [sx, sy] = toScreen(f.x, f.y - 240 * f.ch.scale);
@@ -6420,21 +6422,29 @@ function drawHUD(c) {
     if (!B.chain) { c.save(); c.globalAlpha = hudA('log', W - 420, 140, W - 30, 290); G.log.forEach((l, i) => { c.fillStyle = `rgba(239,233,223,${.9 - i * .1})`; otxt(c, l, W - 40, 156 + i * 18); }); c.restore(); }
   }
 }
+const popW = p => { let n = 0; for (const ch of p.text) n += ch.charCodeAt(0) > 255 ? 1 : .56; return n * p.size + 12; };
 function drawPops(c, world) {
   c.textBaseline = 'alphabetic';
-  for (const p of G.pops) {
-    if (!!p.w !== world) continue;
-    const a = Math.min(1, p.life / 18) * Math.min(1, (p.max - p.life) / 5 + .3), y = p.y - (1 - p.life / p.max) * 36;
-    const t = G.camT, hw = W / (2 * t.z), x = world ? clamp(p.x, t.cx - hw + 110 / t.z, t.cx + hw - 110 / t.z) : p.x;
-    c.globalAlpha = a; txt(c, p.text, x, y, p.size, p.font, p.col, 'center', Math.max(4, p.size / 7), p.font === FN ? 700 : p.font === FU ? 700 : 400);
+  const t = G.camT, hw = W / (2 * t.z), boxes = [];
+  for (let i = G.pops.length - 1; i >= 0; i--) {   // v4.4：新的在原位，旧的往上让，避免几行字叠在一起（只影响画面）
+    const p = G.pops[i]; if (!!p.w !== world) continue;
+    const x = world ? clamp(p.x, t.cx - hw + 110 / t.z, t.cx + hw - 110 / t.z) : p.x, w = popW(p), h = p.size * 1.02;
+    let y = p.y - (1 - p.life / p.max) * 36 + (p.oy || 0), moved = true;
+    for (let k = 0; moved && k < 8; k++) { moved = false; for (const q of boxes) if (Math.abs(q.x - x) < (q.w + w) / 2 && y > q.y - q.h - h * .15 && y - h < q.y + 2) { y = q.y - q.h - 2; moved = true; } }
+    const want = y - (p.y - (1 - p.life / p.max) * 36); p.oy = p.oy === undefined ? want : p.oy + (want - p.oy) * .5;   // 第一次直接让到位，之后平滑
+    const yy = p.y - (1 - p.life / p.max) * 36 + p.oy;
+    boxes.push({ x, y: Math.min(y, yy), w, h });
+    const a = Math.min(1, p.life / 18) * Math.min(1, (p.max - p.life) / 5 + .3);
+    c.globalAlpha = a; txt(c, p.text, x, yy, p.size, p.font, p.col, 'center', Math.max(4, p.size / 7), p.font === FN ? 700 : p.font === FU ? 700 : 400);
   }
   c.globalAlpha = 1;
 }
 function drawBanner(c) {
-  const b = G.banner; if (!b) return;
-  const t = b.max - b.life, sc = t < 8 ? 1.5 - t / 8 * .5 : 1, a = Math.min(1, b.life / 14);
-  c.save(); c.globalAlpha = a; c.translate(640, 340);
-  c.fillStyle = 'rgba(13,10,9,.55)'; c.fillRect(-640, -85, 1280, b.sub ? 200 : 170);
+  const b = G.banner; if (!b || G.page === 'PG_PAUSE') return;
+  const t = b.max - b.life, sc = t < 8 ? 1.5 - t / 8 * .5 : 1, a = Math.min(1, b.life / 14) * (t > 26 ? Math.max(.5, 1 - (t - 26) / 16) : 1);   // v4.4：亮相后淡到半透明，不挡人
+  const k = TOUCH ? .72 : 1;   // 手机上小一号
+  c.save(); c.globalAlpha = a; c.translate(640, TOUCH ? 300 : 340); c.scale(k, k);
+  c.fillStyle = 'rgba(13,10,9,.55)'; c.fillRect(-640 / k, -85, 1280 / k, b.sub ? 200 : 170);
   c.scale(sc, sc); c.textBaseline = 'middle';
   if (b.stamp) { c.save(); c.rotate(-.05); c.fillStyle = 'rgba(232,67,43,.94)'; c.beginPath(); c.moveTo(-250, -78); c.lineTo(236, -92); c.lineTo(268, -46); c.lineTo(250, 66); c.lineTo(-238, 80); c.lineTo(-272, 22); c.closePath(); c.fill();
     c.fillStyle = 'rgba(13,10,9,.35)'; for (let i = 0; i < 5; i++) c.fillRect(-240 + i * 110, 52 - i * 4, 70, 4); c.restore(); }
@@ -6936,7 +6946,7 @@ $('#setList').addEventListener('change', e => {
   if (!s.range) CFG[s.key] = s.opts[+e.target.value][0];
   applySettings();
 });
-function pause(manual) { if (!G.running || G.paused) return; if (G.mode === 'online') { if (manual && LS.on) lsAskQuit(); return; } G.paused = true; go('PG_PAUSE'); }
+function pause(manual) { if (!G.running || G.paused) return; if (G.mode === 'online') { if (manual && LS.on) lsAskQuit(); return; } G.paused = true; go('PG_PAUSE'); render(); }   // 暂停时重画一帧：去掉中间的大横幅
 function resume() { G.paused = false; go('PG_BATTLE'); }
 const GAME_CODES = new Set(Object.values(KEYMAP).flatMap(m => Object.values(m).flat()));
 addEventListener('keydown', e => {
