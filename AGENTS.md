@@ -215,6 +215,8 @@ python3 dev/test_friends.py
 python3 dev/test_accounts_rooms.py
 python3 dev/test_gm.py                   # 管理后台：登录权限、玩家、物品、成就、封号、公告、管理员；游戏标题页公告
 python3 dev/test_shop.py                 # 商城：通道未开通、充值付款码、余额不足、到账、解锁、设称号
+python3 dev/test_skin_revoke.py          # 立绘演武包：装备后开局画立绘，后台回收后进备战恢复默认外观
+python3 dev/test_online_skin.py 60 30    # 两边都装备立绘的联机：只看得到自己的立绘、两端结果一致（C1 / C2 选角色，reload 测重连）
 python3 dev/test_hot_update.py           # 安装包热更新：新版接管、坏版本退回、旧缓存清理
 python3 dev/test_world_event.py          # 标题页 · 世界观 · 裂链之夜：互动、活动进度、每日试炼、844×390
 python3 dev/test_v40.py                  # v4.0：手感、闪避、新角色、大决斗场、确定性、后台配置、手机横屏
