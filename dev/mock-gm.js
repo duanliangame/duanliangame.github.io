@@ -9,6 +9,7 @@
     admins: { u0: 'owner', u1: 'admin' },
     items: [{ id: 'SHOP_DUANLIAN', kind: 'title', name: '断链者', descr: '支持作者的第一枚称号', price_coins: 60, sort: 10, active: true },
       { id: 'SHOP_PATRON', kind: 'title', name: '断链赞助人', descr: '感谢你让断链走得更远', price_coins: 300, sort: 40, active: true },
+      { id: 'SHOP_PORTRAIT_EDITION', kind: 'bundle', name: '十一人立绘演武包', descr: '十一人全身立绘、动作间帧与专属奥义。可在商城试招。', price_coins: null, sort: 51, active: true },
       { id: 'SHOP_PORTRAITS', kind: 'bundle', name: '全角色立绘组合包', descr: '七名角色的原创新版立绘', price_coins: null, sort: 50, active: true }],
     inv: [{ uid: 'u2', item_id: 'SHOP_DUANLIAN', source: 'coins', at: iso(now - 86400e3) }],
     matches: [{ id: 1, user_id: 'u2', mode: 'online', my_char: 'CH_JIN', opp_char: 'CH_LAN', opp_name: '阿乙', result: 'win', max_hits: 14, created_at: iso(now - 7200e3), verified: true }],

@@ -320,6 +320,7 @@
   // 商城（v3.5）：模拟 Edge Function `shop` 的一人付路由。断链币余额存 localStorage 'mock.coins' = { uid: 数量 }；
   // 'mock.yrf' = 'off' 表示充值通道还没开通。测试往 mock.coins 里加数就等于在支付宝付了款。
   const SHOP_ITEMS = [
+    { id: 'SHOP_PORTRAIT_EDITION', kind: 'bundle', name: '十一人立绘演武包', descr: '十一人全身立绘、动作间帧与专属奥义。可在商城试招。', price_coins: null, sort: 51 },
     { id: 'SHOP_DUANLIAN', name: '断链者', descr: '支持作者的第一枚称号', price_coins: 60, sort: 10 },
     { id: 'SHOP_ZHONGYAN', name: '终焉行者', descr: '把势推到尽头的人', price_coins: 120, sort: 20 },
     { id: 'SHOP_PATRON', name: '断链赞助人', descr: '感谢你让断链走得更远', price_coins: null, sort: 40 },
