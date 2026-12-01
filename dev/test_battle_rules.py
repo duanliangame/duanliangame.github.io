@@ -27,6 +27,7 @@ async def verify(browser, width, height):
     )
     await context.route("**/*", local_only)
     await context.add_init_script(LEGACY_SETTINGS)
+    await context.add_init_script("new MutationObserver((ms, ob) => { const m = document.querySelector('meta[name=dl-ver]'); if (m) { localStorage.setItem('duanlian.notes.v1', 'v' + m.content); ob.disconnect(); } }).observe(document, { childList: true, subtree: true })")   # 带旧设置等于老玩家，会弹更新公告（v4.5 起）；这里只测设置
     page = await context.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))

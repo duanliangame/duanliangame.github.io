@@ -7519,7 +7519,7 @@ $('#btnVx').onclick = () => {
 };
 $('#btnResume').onclick = () => resume();
 $('#btnRestart').onclick = () => startMatch(G.lastOpts);
-$('#btnQuit').onclick = () => { G.running = false; startDemo(); go(G.lastOpts?.ev ? 'PG_EVENT' : 'PG_TITLE'); };
+$('#btnQuit').onclick = () => { G.running = false; if (G.lastOpts?.story && ST.ch >= 0) { G.paused = false; storyClose(); return; } startDemo(); go(G.lastOpts?.ev ? 'PG_EVENT' : 'PG_TITLE'); };   // 剧情战里退出：回剧情章节页
 $('#btnToTitle').onclick = () => { if (G.lastOpts?.story && G.mode === 'cpu' && ST.ch >= 0) { startDemo(); storyClose(); return; } if (G.mode === 'online') { roomLeave(); startDemo(); go('PG_ONLINE'); return; } startDemo(); go(G.lastOpts?.ev ? 'PG_EVENT' : 'PG_TITLE'); };
 $('#btnReselect').onclick = () => { startDemo(); go('PG_SELECT'); };
 $('#btnRematch').onclick = () => { if (G.lastOpts?.story && G.mode === 'cpu' && ST.ch >= 0) { stRetry(); return; } if (G.mode === 'online') { if (ROOM.ch) roomPresence(); if (!ROOM.peer) { toast('对手已经离开房间'); return; } ROOM.launch = null; roomSend('again'); startDemo(); G.mode = 'online'; go('PG_SELECT'); return; } startMatch(G.lastOpts); };

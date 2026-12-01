@@ -99,8 +99,17 @@ def main():
         layer_click(page, 5)
         expect(page.locator("#stEnd h3")).to_have_text("第一章 · 断桥　完")
 
-        # 第二章：输两场 → 结算页出现「跳过这一战」→ 跳过后看收尾对话 → 通关
+        # 第二章：先在对战中暂停 → 返回标题，应回到剧情章节页；再从第二章重进
         page.locator("[data-stnext]").click()
+        page.locator("#stSkip").click()   # 影片
+        page.wait_for_function("DUANLIAN.G.page === 'PG_BATTLE' && DUANLIAN.G.paused")
+        layer_click(page, 4)
+        page.wait_for_function("!DUANLIAN.G.paused && DUANLIAN.G.running")
+        page.keyboard.press("Escape")
+        page.locator("#btnQuit").click()
+        page.wait_for_function("DUANLIAN.G.page === 'PG_STORY' && document.querySelector('#storyLayer').hidden && !DUANLIAN.G.running")
+        # 输两场 → 结算页出现「跳过这一战」→ 跳过后看收尾对话 → 通关
+        page.locator("#stList .stc").nth(2).click()
         page.locator("#stSkip").click()   # 影片
         page.wait_for_function("DUANLIAN.G.page === 'PG_BATTLE' && DUANLIAN.G.paused")
         layer_click(page, 4)
