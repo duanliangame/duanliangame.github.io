@@ -12,7 +12,11 @@
     select() { return this; } insert(o) { this.op = 'insert'; this.p = o; return this; } update(o) { this.op = 'update'; this.p = o; return this; }
     eq(k, v) { this.f.push([k, v]); return this; } in(k, a) { this.fin = [k, a]; return this; } delete() { this.op = 'delete'; return this; } order(k, o) { this.ord = [k, o && o.ascending === false ? -1 : 1]; return this; } limit(n) { this.lim = n; return this; }
     single() { this.one = 1; return this; } maybeSingle() { this.one = 2; return this; }
-    then(a, b) { return new Promise(r => setTimeout(() => r(this.exec()), 20)).then(a, b); }
+    abortSignal(signal) { this.signal = signal; return this; }
+    then(a, b) {
+      return new Promise(r => setTimeout(() => r(this.signal?.aborted
+        ? { data: null, error: { message: 'aborted' } } : this.exec()), 20)).then(a, b);
+    }
     exec() {
       const uid = session?.user.id, cosmetic = ['nickname', 'avatar', 'title'];
       const deny = { data: null, error: { code: '42501', message: 'permission denied' } };
@@ -280,6 +284,10 @@
     const readUsers = () => LS_.get('users', []);
     return {
       async getSession() { return { data: { session: current() } }; },
+      async getUser() {
+        const u = readUsers().find(x => x.id === current()?.user.id);
+        return u ? { data: { user: { ...current().user, user_metadata: u.user_metadata } }, error: null } : authError('Not signed in');
+      },
       onAuthStateChange(cb) { authCbs.push(cb); return { data: { subscription: { unsubscribe() {} } } }; },
       async signUp({ email, password, options }) {
         const us = readUsers(), m = options?.data || {};
@@ -309,10 +317,13 @@
         else { u.verified = true; LS_.set('users', us); }
         return signIn(u);
       },
-      async updateUser({ password, current_password }) {
+      async updateUser({ password, current_password, data }) {
         const us = readUsers(), u = us.find(x => x.id === current()?.user.id);
-        if (!u || (persist && current_password !== u.password)) return authError('current password mismatch');
-        u.password = password; LS_.set('users', us); return { data: { user: current().user }, error: null };
+        if (!u || (password && persist && current_password !== u.password)) return authError('current password mismatch');
+        if (password) u.password = password;
+        if (data) u.user_metadata = { ...u.user_metadata, ...data };
+        LS_.set('users', us);
+        return data ? signIn(u) : { data: { user: current().user }, error: null };
       },
       async signOut() { set(null); return { error: null }; },
     };
