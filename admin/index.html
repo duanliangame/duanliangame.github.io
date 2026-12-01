@@ -91,7 +91,7 @@ const ACHS = [['ACH_FIRST','初出茅庐','完成第一场对战'],['ACH_WIN1','
 const ACH_NAME = Object.fromEntries(ACHS.map(a => [a[0], a[1]]));
 const ACTIONS = { edit_profile: '修改资料', grant_item: '发放物品', revoke_item: '回收物品', grant_achievement: '发放成就', revoke_achievement: '回收成就',
   reset_record: '清空战绩', ban: '封号', unban: '解封', kick: '踢下线', create_item: '新建商品', edit_item: '修改商品', announce: '发布公告',
-  announce_toggle: '公告上下线', admin_set: '管理员变更', config_save: '游戏配置' };
+  announce_toggle: '公告上下线', mail: '发信件', admin_set: '管理员变更', config_save: '游戏配置' };
 const ERRS = { not_admin: '这个账号不是管理员', reason_required: '请填写原因', player_not_found: '找不到这个玩家', protected_admin: '不能操作其他管理员（只有站长可以）',
   cannot_ban_self: '不能封自己', cannot_change_self: '不能修改自己的管理员身份', item_not_found: '商品不存在', bad_rating: '段位分要在 0～5000 之间',
   bad_achievement: '成就不存在', bad_hours: '封禁时长不对', bad_targets: '一次最多发给 500 人', 'rate limit exceeded': '操作太频繁，稍后再试',
@@ -202,6 +202,11 @@ const VIEWS = {
       <div class="row" style="margin-top:.5em"><select id="nlevel"><option value="info">普通</option><option value="warn">重要（醒目）</option></select>
       <select id="nhours"><option value="0">一直显示</option><option value="2">2 小时</option><option value="24">1 天</option><option value="72">3 天</option><option value="168">7 天</option></select>
       <button class="btn pri" id="npost">发布</button></div></div>
+      <div class="card" style="margin-top:1em"><h3>发信件</h3><p class="mute" style="margin-top:0">寄到玩家游戏里的「邮箱」，寄信人显示「断链官方」（v4.5）。不填账号就发给所有玩家。</p>
+      <input id="mto" placeholder="指定账号（可留空；多个用逗号分开）" style="width:100%">
+      <input id="msubj" maxlength="30" placeholder="标题（30 字以内）" style="width:100%;margin-top:.5em">
+      <textarea id="mbody" maxlength="300" placeholder="正文（300 字以内）" style="margin-top:.5em"></textarea>
+      <div class="row" style="margin-top:.5em"><button class="btn pri" id="mpost">寄出</button></div></div>
       <div class="card scroll" style="margin-top:1em"><h3>历史公告</h3><table><tr><th>内容</th><th>发布</th><th>结束</th><th>状态</th><th></th></tr>
       ${list.map(a => `<tr><td>${a.level === 'warn' ? '<span class="tag red">重要</span>' : ''}${esc(a.body)}</td><td>${dt(a.created_at)}</td><td>${a.ends_at ? dt(a.ends_at) : '—'}</td>
         <td>${live(a) ? '<span class="tag ok">显示中</span>' : a.active ? '<span class="tag">已过期</span>' : '<span class="tag">已下线</span>'}</td>
@@ -322,7 +327,7 @@ async function playerAct(kind, arg) {
 
 /* ---------- 事件 ---------- */
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-tab],[data-open],[data-close],[data-pact],[data-revoke],[data-ach],[data-page],[data-edititem],[data-newitem],[data-bulk],[data-news],[data-deladmin],#pgo,#npost,#adadd,#logout,#lgGo');
+  const t = e.target.closest('[data-tab],[data-open],[data-close],[data-pact],[data-revoke],[data-ach],[data-page],[data-edititem],[data-newitem],[data-bulk],[data-news],[data-deladmin],#pgo,#npost,#mpost,#adadd,#logout,#lgGo');
   if (!t) return;
   const d = t.dataset;
   try {
@@ -340,6 +345,16 @@ document.addEventListener('click', async e => {
     else if (t.id === 'npost') {
       const body = $('#nbody').value.trim(); if (!body) return toast('写点内容', true);
       await act('gm_announce', { p_id: null, p_body: body, p_level: $('#nlevel').value, p_hours: +$('#nhours').value, p_active: true }, '公告已发布'); show('news');
+    } else if (t.id === 'mpost') {
+      const subj = $('#msubj').value.trim(), body = $('#mbody').value.trim(), names = $('#mto').value.split(/[,，\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+      if (!subj || !body) return toast('标题和正文都要写', true);
+      let ids = null;
+      if (names.length) {
+        ids = [];
+        for (const u of names) { const r = await API.rpc('gm_players', { p_query: u, p_sort: 'new', p_offset: 0 }); const hit = (r.rows || []).find(x => x.username === u); if (!hit) return toast(`找不到账号 ${u}`, true); ids.push(hit.id); }
+      }
+      const r = await ask({ title: ids ? `寄给 ${names.join('、')}` : '寄给所有玩家', reason: false, ok: '寄出' });
+      if (r) { const n = await act('gm_mail', { p_targets: ids, p_subject: subj, p_body: body }); toast(`已寄出 ${n} 封`); $('#msubj').value = $('#mbody').value = $('#mto').value = ''; }
     } else if (t.id === 'adadd') {
       const u = $('#aduser').value.trim().toLowerCase(); if (!u) return;
       const r = await ask({ title: `把 ${u} 设为${$('#adrole').value === 'owner' ? '站长' : '管理员'}` }); if (r) { await act('gm_admin_set', { p_username: u, p_role: $('#adrole').value, p_reason: r.reason }, '已添加'); show('admins'); }

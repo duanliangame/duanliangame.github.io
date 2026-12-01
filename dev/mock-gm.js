@@ -63,6 +63,8 @@
       if (!it) { it = { id: a.p_id }; db.items.push(it); } Object.assign(it, { kind: a.p_kind, name: a.p_name, descr: a.p_descr, price_coins: a.p_price_coins, sort: a.p_sort, active: a.p_active });
       write(isNew ? 'create_item' : 'edit_item', null, r, { item: a.p_id }); },
     gm_announcements: () => { need(); return db.news.slice().reverse(); },
+    gm_mail: a => { need(); const s = String(a.p_subject || '').trim(), b = String(a.p_body || '').trim(); if (!s || s.length > 30 || !b || b.length > 300) fail('bad length');
+      const to = a.p_targets || db.players.map(p => p.id); (db.mail = db.mail || []).push(...to.map(t => ({ to: t, subject: s, body: b }))); write('mail', a.p_targets && a.p_targets.length === 1 ? a.p_targets[0] : null, s, { count: to.length, all: !a.p_targets }); return to.length; },
     gm_announce: a => { need(); if (a.p_id == null) { const id = db.seq++; db.news.push({ id, body: a.p_body, level: a.p_level, active: true, starts_at: iso(Date.now() - 1000), ends_at: a.p_hours ? iso(Date.now() + a.p_hours * 3600e3) : null, created_at: iso(Date.now()) }); write('announce', null, a.p_body, { id }); return id; }
       const n = db.news.find(x => x.id === a.p_id) || fail('not_found'); n.active = a.p_active; write('announce_toggle', null, n.body, { id: n.id, active: n.active }); return n.id; },
     gm_config_list: a => { need(); return db.config.slice().reverse().slice(0, a.p_limit || 20); },

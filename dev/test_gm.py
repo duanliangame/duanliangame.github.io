@@ -108,6 +108,14 @@ async def main():
         await pg.fill("#nbody", "今晚 22:00 维护 30 分钟"); await pg.select_option("#nlevel", "warn"); await pg.click("#npost"); await toast(pg, "公告已发布")
         await pg.wait_for_selector("text=显示中")
         await pg.click("[data-news]"); await pg.click(".modal [data-ok]"); await pg.wait_for_selector("text=已下线")
+        # 发信件（v4.5）：全体 + 指定账号；找不到的账号报错
+        await pg.fill("#msubj", "维护补偿"); await pg.fill("#mbody", "维护辛苦了，给大家寄封信。"); await pg.click("#mpost"); await pg.click(".modal [data-ok]")
+        await toast(pg, "已寄出")
+        all_n = await pg.evaluate("__GM_DB.mail.length"); assert all_n == await pg.evaluate("__GM_DB.players.length"), all_n
+        first = await pg.evaluate("__GM_DB.players[0].username")
+        await pg.fill("#mto", first); await pg.fill("#msubj", "单独一封"); await pg.fill("#mbody", "只寄给你。"); await pg.click("#mpost"); await pg.click(".modal [data-ok]")
+        await toast(pg, "已寄出 1 封")
+        await pg.fill("#mto", "no_such_user_zz"); await pg.fill("#msubj", "x"); await pg.fill("#mbody", "y"); await pg.click("#mpost"); await toast(pg, "找不到账号")
 
         # 日志
         await pg.click("[data-tab=log]"); await pg.wait_for_selector("table")
@@ -154,6 +162,7 @@ async def game_announcement():
         await ctx.route("**/*", local_only)
         await ctx.add_init_script(path=os.path.join(os.path.dirname(MOCK), "mock-supabase.js"))
         await ctx.add_init_script("localStorage.setItem('mock.ann', JSON.stringify([{id: 1, body: '欢迎来到断链', level: 'info'}, {id: 2, body: '今晚维护', level: 'warn'}]))")
+        await ctx.add_init_script("new MutationObserver((ms, ob) => { const m = document.querySelector('meta[name=dl-ver]'); if (m) { localStorage.setItem('duanlian.notes.v1', 'v' + m.content); ob.disconnect(); } }).observe(document, { childList: true, subtree: true })")   # 版本更新公告（v4.5 起）另有测试，这里只看后台公告
         errors = []
         pg = await ctx.new_page(); pg.on("pageerror", lambda e: errors.append(str(e)))
         await pg.goto(URL.replace("admin/index.html", "index.html"))

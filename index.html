@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="4.4.1">
+<meta name="dl-ver" content="4.5">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -483,6 +483,78 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .evres h3{margin:0 0 .2em}
 .evres p{margin:.25em 0 0;font-size:.92em}
 @media (max-width:700px){.wchars,.wmap,.evgrid,.evlow,.wfac{grid-template-columns:1fr}}
+/* ---------- v4.5 剧情 · 邮箱 · 公告 ---------- */
+#PG_TITLE .t-shards .sh-ev{grid-column:span 1;font-size:1.75em;padding-left:1.1em}
+#PG_TITLE .t-shards .sh-story{grid-column:span 1;font:400 1.75em/1 "Ma Shan Zheng",serif;padding-left:1.1em;--bl:1.1em;background:linear-gradient(115deg,rgba(16,13,12,.86) 30%,rgba(131,153,222,.45))}
+#PG_TITLE .t-shards .sh-story small{font:500 .32em "Noto Sans SC",sans-serif;color:#e7ddd2}
+#PG_TITLE .t-shards .sh-story.wide{grid-column:span 2}
+#mailChip{position:relative;display:flex;align-items:center;gap:.4em;background:rgba(13,10,9,.6);border:1px solid var(--line);border-radius:.25em;padding:.3em .8em;min-height:2.4em;color:var(--bone)}
+#mailChip svg{width:1.2em;height:1.2em}#mailChip:hover{border-color:var(--bone)}
+#mailChip .badge{position:absolute;top:-.55em;right:-.55em;margin:0}
+.spanel{width:min(96%,78em)}
+#stList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8em;margin:.6em 0}
+.stc{display:grid;text-align:left;padding:0;border:1px solid var(--line);background:rgba(239,233,223,.03);color:var(--bone);position:relative;overflow:hidden;font:inherit}
+.stc .stp{display:block;aspect-ratio:16/9;background:#141110 var(--bg) center/cover no-repeat}
+.stc .stp canvas{width:100%;height:100%;display:block}
+.stc b{font:400 1.25em "Ma Shan Zheng",serif;padding:.35em .6em 0}
+.stc small{color:var(--mute);padding:0 .6em .55em}
+.stc i{position:absolute;top:.5em;right:.5em;font:700 .75em/1.6 "Noto Sans SC",sans-serif;font-style:normal;background:rgba(13,10,9,.78);padding:0 .6em;border-radius:99em}
+.stc i:empty{display:none}.stc.clear i{color:#7fe0a8}.stc.next i{background:var(--acc);color:#fff}
+.stc:disabled{opacity:.45;filter:grayscale(.8);cursor:default}
+.stc:not(:disabled):hover,.stc:not(:disabled):focus-visible{border-color:var(--bone);outline:none}
+@media(max-width:700px){#stList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#storyLayer{position:absolute;inset:0;z-index:26;font-size:max(12px,1.35cqw);user-select:none;-webkit-user-select:none;cursor:pointer}
+#storyLayer[hidden]{display:none}
+#storyLayer.st-dark{background:#070505}
+#storyLayer.st-scene{background:linear-gradient(transparent 50%,rgba(7,5,5,.6))}
+#stVid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#stSub{position:absolute;left:0;right:0;bottom:7%;text-align:center;font:600 1.5em/1.5 "Noto Sans SC",sans-serif;color:#fff;text-shadow:0 0 .4em #000,0 0 .15em #000;padding:0 8%;pointer-events:none}
+#stNarr{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:1em;padding:0 12%;background:linear-gradient(rgba(7,5,5,.72),rgba(7,5,5,.88)),var(--bg) center/cover no-repeat}
+#stNarr p{margin:0;font:400 2em/1.6 "Ma Shan Zheng",serif;color:var(--bone);text-align:center}
+#stNarr small{color:var(--mute)}
+#stNarr.in p,#stSay.in{animation:stIn .35s ease-out}
+@keyframes stIn{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}
+#stSay{position:absolute;left:4%;right:4%;bottom:5%;display:flex;gap:1.1em;align-items:flex-end;background:rgba(13,10,9,.92);border-top:.25em solid var(--c);padding:.9em 1.3em;box-shadow:0 .6em 2em #000a}
+#stFace{width:6em;height:7.4em;flex:none;margin-top:-3em;border:1px solid var(--line);background:#141110}
+#stSay b{display:block;color:var(--c);font:400 1.35em "Ma Shan Zheng",serif;margin-bottom:.15em}
+#stTxt{margin:0;font-size:1.3em;line-height:1.6;color:var(--bone)}
+#stSay.narr{justify-content:center;text-align:center}#stSay.narr #stTxt{font:400 1.5em/1.6 "Ma Shan Zheng",serif;color:#e7ddd2}
+#storyLayer.st-talk #stSay{bottom:auto;top:50%;transform:translateY(-50%)}
+#storyLayer.st-talk #stSay.in{animation:none}
+#storyLayer.st-scene .st-ctl{top:auto;bottom:calc(5% + 8.6em)}
+#wrap.story #touch{display:none}
+.st-ctl{position:absolute;top:1em;right:1em;display:flex;gap:.6em;z-index:2}
+.st-ctl button{background:rgba(13,10,9,.72);border:1px solid var(--line);color:var(--bone);padding:.35em .9em;border-radius:.25em;font:inherit;font-size:.9em}
+.st-ctl button:hover,.st-ctl button:focus-visible{border-color:var(--bone);outline:none}
+#stEye{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:2em;background:radial-gradient(circle at 50% 46%,#1a0c0a,#050303 62%)}
+#stEye svg{width:min(42vw,24em);height:auto;overflow:visible}
+#stEye .lid{transform-box:fill-box;transform-origin:50% 50%;transform:scaleY(0)}
+#stEye.open .lid{animation:eyeOpen 3.2s 1s ease-in-out forwards}
+@keyframes eyeOpen{0%{transform:scaleY(0)}35%{transform:scaleY(.18)}50%{transform:scaleY(.06)}100%{transform:scaleY(1)}}
+#stEye p{margin:0;font:400 1.6em "Ma Shan Zheng",serif;color:#c9b8a8;opacity:0;text-align:center}
+#stEye.open p{animation:stFade 1.5s 4.4s forwards}
+@keyframes stFade{to{opacity:1}}
+#stEnd{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:1em;text-align:center;padding:0 10%;cursor:default}
+#stEnd h3{margin:0;font:400 3em "Ma Shan Zheng",serif;color:var(--bone)}#stEnd p{margin:0;color:#e7ddd2;font-size:1.15em;line-height:1.7}
+@media (prefers-reduced-motion:reduce){#stNarr.in p,#stSay.in{animation:none}#stEye.open .lid{animation:none;transform:none}#stEye.open p{animation:none;opacity:1}}
+.mpanel{width:min(94%,60em)}
+.mlist,.nlist{list-style:none;margin:.4em 0;padding:0;display:grid;gap:.4em}
+.mlist>li,.nlist>li{border:1px solid var(--line);background:rgba(239,233,223,.03)}
+.mhead,.nhead{width:100%;display:grid;grid-template-columns:7em minmax(0,1fr) auto auto;gap:.8em;align-items:center;text-align:left;background:none;border:0;color:var(--bone);padding:.6em .9em;font:inherit}
+.nhead{grid-template-columns:4.2em minmax(0,1fr) auto}
+.mhead b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mhead span,.nhead span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mhead time,.nhead time{color:var(--mute);font-size:.85em}
+.mhead em{font-style:normal;font-size:.8em;background:rgba(232,67,43,.2);color:#ffb19f;padding:0 .6em;border-radius:99em;white-space:nowrap}
+.mlist .unread .mhead b::before{content:'';display:inline-block;width:.5em;height:.5em;border-radius:50%;background:var(--red);margin-right:.4em;vertical-align:.1em}
+.mbody,.nbody{padding:0 .9em .8em;color:#e7ddd2;line-height:1.7}.mbody p{margin:0 0 .6em;white-space:pre-wrap}.mbody .actions{justify-content:flex-start;margin:0}
+.nlist>li:not(.open) .nbody{display:none}
+.nbody ul{margin:.2em 0;padding-left:1.2em}.nbody p{margin:0;white-space:pre-wrap}.nlist.live li.warn{border-color:#e0a63a}
+.mform{max-width:40em}.mform textarea{font:inherit;color:var(--bone);background:rgba(239,233,223,.06);border:1px solid var(--line);border-radius:.2em;padding:.5em .7em;resize:vertical;user-select:text;-webkit-user-select:text}
+.mform select{font:inherit;color:var(--bone);background:#1a1614;border:1px solid var(--line);padding:.4em .6em;min-height:2.5em}
+#mailBody h4{margin:.8em 0 .2em;color:var(--mute);font-weight:500}
+.notepop{display:grid;gap:.3em;max-width:30em}.notepop b{font:400 1.6em "Ma Shan Zheng",serif;color:var(--acc)}.notepop small{color:var(--mute)}.notepop h4{margin:.3em 0 0}.notepop ul{margin:.2em 0;padding-left:1.2em;line-height:1.7}
+@media(max-width:700px){.mhead{grid-template-columns:5em minmax(0,1fr) auto}.mhead time,.nhead time{display:none}}
 </style>
 </head>
 <body>
@@ -494,6 +566,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
   <div class="t-left">
     <nav class="menu t-shards" aria-label="模式" id="tShards">
       <button data-mode="cpu" class="sh-main">对战电脑<small>1P 对 CPU · 选角色、道具、外援</small></button>
+      <button data-go="PG_STORY" class="sh-story">剧情<small id="tStorySub">断链纪 · 卷一</small></button>
       <button data-go="PG_EVENT" class="sh-ev">裂链之夜<small id="tEvSub">活动 · 天枢七链</small><i class="tag">活动</i></button>
       <button data-go="PG_ONLINE">联机对战<b class="badge" id="frBadge" hidden></b><small>在线对战 · 好友切磋</small></button>
       <button data-mode="pvp">双人对战<small>同一键盘 1P 对 2P</small></button>
@@ -520,8 +593,8 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v4.4.1 · 背景为电脑自动对战演示</div>
-  <div id="titleTools"><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://lianyingxue37-coder.github.io/yingxuelian/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
+  <div class="ver">v4.5 · 背景为电脑自动对战演示</div>
+  <div id="titleTools"><button id="mailChip" type="button" aria-label="邮箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.8"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>邮箱</span><b class="badge" id="mailBadge" hidden></b></button><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://lianyingxue37-coder.github.io/yingxuelian/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
 
@@ -632,6 +705,28 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
   </div>
   <div class="actions"><button class="btn" id="setReset">恢复本页默认</button><button class="btn primary" data-back>完成</button></div>
 </div></section>
+<section class="page" id="PG_STORY"><div class="panel spanel">
+  <h2>剧情 · 断链纪 <small id="stProg"></small></h2>
+  <p class="hint">天枢锁住七相三百年。三个月前，断桥上的铁链断了——断口平得像一面镜子。</p>
+  <div id="stList"></div>
+  <div class="actions"><button class="btn" data-go="PG_WORLD">世界观</button><button class="btn" data-go="PG_TITLE">返回</button></div>
+</div></section>
+
+<section class="page" id="PG_MAIL"><div class="panel mpanel">
+  <h2>邮箱</h2>
+  <nav class="tabs" id="mailTabs" aria-label="邮箱分类"><button type="button" data-mtab="in" aria-pressed="true">信件</button><button type="button" data-mtab="notes" aria-pressed="false">公告</button><button type="button" data-mtab="write" aria-pressed="false" hidden>写信</button></nav>
+  <div id="mailBody"></div>
+  <div class="actions"><button class="btn" data-go="PG_TITLE">返回</button></div>
+</div></section>
+<div id="storyLayer" hidden>
+  <video id="stVid" playsinline preload="auto" hidden></video>
+  <div id="stSub" hidden></div>
+  <div id="stNarr" hidden><p></p><small></small></div>
+  <div id="stSay" hidden><canvas id="stFace"></canvas><div><b id="stWho"></b><p id="stTxt"></p></div></div>
+  <div id="stEye" hidden><svg viewBox="0 0 240 140" aria-hidden="true"><g fill="none" stroke="#3a2a24" stroke-width="7" stroke-dasharray="18 7" opacity=".7"><path d="M-30 20 L270 120"/><path d="M-30 120 L270 20"/><path d="M-30 72 L270 66"/></g><g class="lid"><path d="M40 70 Q120 12 200 70 Q120 128 40 70Z" fill="#e9dccb"/><circle cx="120" cy="70" r="26" fill="#7a1a10"/><circle cx="120" cy="70" r="11" fill="#0a0303"/><circle cx="112" cy="62" r="4" fill="#fff" opacity=".7"/></g><path d="M40 70 Q120 12 200 70 Q120 128 40 70Z" fill="none" stroke="#120806" stroke-width="5"/></svg><p>卷一 · 裂链　完<br>链的尽头，锁着什么？</p></div>
+  <div id="stEnd" hidden><h3></h3><p></p><div class="actions"><button class="btn" type="button" data-stmail>去邮箱</button><button class="btn" type="button" data-stback>返回章节</button><button class="btn primary" type="button" data-stnext>下一章</button></div></div>
+  <div class="st-ctl"><button id="stMute" type="button" hidden>声音 · 开</button><button id="stSkip" type="button">跳过</button><button id="stQuit" type="button">退出剧情</button></div>
+</div>
 <div id="toast" role="status"></div>
 <div id="modal" role="dialog" aria-modal="true" hidden></div>
 </div>
@@ -1288,6 +1383,8 @@ const PAGES = [
   { id: 'PG_TITLE', name: '标题 / 模式选择', desc: '碎片式模式按钮、可打断的天枢七链、角色展台、今日试炼、战绩与配色；左上是赞助作者；背景是电脑自动对战演示，可隐藏界面观战' },
   { id: 'PG_WORLD', name: '世界观', desc: '缚州与天枢链：概述与势力、七相人物档案、地图（可直接在该场景开战）、编年、残卷' },
   { id: 'PG_EVENT', name: '裂链之夜（活动）', desc: '天枢七链：七场剧情人机战，每场三个目标（★），通关解锁残卷；每日试炼；链印解锁标题页配色。进度存在本机' },
+  { id: 'PG_STORY', name: '剧情 · 断链纪', desc: '卷一 · 裂链：八章，过场影片 + 场景对话 + 剧情战；进度存本机' },
+  { id: 'PG_MAIL', name: '邮箱 · 公告', desc: '本机信件（剧情来信、链印）、联网信件（好友互寄、官方信件）、写信、更新公告与后台公告' },
   { id: 'PG_SELECT', name: '备战（角色 / 道具 / 外援 / 场景）', desc: '双方各选角色、携带道具与外援，再选场景；训练模式下选择木桩行为' },
   { id: 'PG_BATTLE', name: '对战', desc: '画布绘制战斗与 HUD；触屏设备显示虚拟按键' },
   { id: 'PG_PAUSE', name: '暂停', desc: 'Esc / P 打开' },
@@ -2360,7 +2457,10 @@ function endMatch() {
   if (onl) { lsStop(); $('#resTitle').textContent = w ? (w.idx === LS.me ? '胜利' : '败北') : '平局'; }
   showResultAchievements(rec?.fresh || []);
   const ev = evAfterMatch(w);   // 不是活动对战时只清空活动结算区，返回 false
-  $('#btnReselect').hidden = onl || ev; $('#btnToTitle').textContent = onl ? '离开房间' : ev ? '返回活动' : '返回标题'; $('#btnRematch').textContent = onl ? '再来一局' : '再战';
+  const sto = storyAfterMatch(w);   // 剧情战：赢了直接接收尾对话（不进结算页），输了在结算页给「再战 / 跳过」
+  if (sto === 'win') return;
+  if (sto === 'lose') stLoseUI();
+  $('#btnReselect').hidden = onl || ev || !!sto; $('#btnToTitle').textContent = onl ? '离开房间' : ev ? '返回活动' : sto ? '返回剧情' : '返回标题'; $('#btnRematch').textContent = onl ? '再来一局' : '再战';
   go('PG_RESULT');
 }
 function showResultAchievements(fresh, append = false) {
@@ -7183,7 +7283,7 @@ function go(id) {
   nextPaint = 0;
   $$('.page').forEach(p => p.classList.toggle('on', p.id === id));
   if (id === 'PG_TITLE' || id === 'PG_SELECT') confLoad();
-  ({ PG_TITLE: buildTitle, PG_WORLD: buildWorld, PG_EVENT: buildEvent, PG_SELECT: buildSelect, PG_MOVES: buildMoves, PG_CODEX: buildCodex, PG_SETTINGS: buildSettings, PG_ACCOUNT: buildAccount, PG_ONLINE: buildOnline, PG_RANK: buildRank, PG_SHOP: buildShop, PG_BAG: buildBag, PG_HEROES: buildHeroes })[id]?.();
+  ({ PG_TITLE: buildTitle, PG_WORLD: buildWorld, PG_EVENT: buildEvent, PG_SELECT: buildSelect, PG_MOVES: buildMoves, PG_CODEX: buildCodex, PG_SETTINGS: buildSettings, PG_ACCOUNT: buildAccount, PG_ONLINE: buildOnline, PG_RANK: buildRank, PG_SHOP: buildShop, PG_BAG: buildBag, PG_HEROES: buildHeroes, PG_STORY: buildStory, PG_MAIL: () => { buildMail(); mailFetch(); notesFetch(); } })[id]?.();
   Input.clear();
   $('#wrap').classList.toggle('battle', id === 'PG_BATTLE' && TOUCH);
   if (id === 'PG_BATTLE') requestAnimationFrame(() => { try { stickReset(); calcLift(); } catch (e) {} });
@@ -7420,9 +7520,9 @@ $('#btnVx').onclick = () => {
 $('#btnResume').onclick = () => resume();
 $('#btnRestart').onclick = () => startMatch(G.lastOpts);
 $('#btnQuit').onclick = () => { G.running = false; startDemo(); go(G.lastOpts?.ev ? 'PG_EVENT' : 'PG_TITLE'); };
-$('#btnToTitle').onclick = () => { if (G.mode === 'online') { roomLeave(); startDemo(); go('PG_ONLINE'); return; } startDemo(); go(G.lastOpts?.ev ? 'PG_EVENT' : 'PG_TITLE'); };
+$('#btnToTitle').onclick = () => { if (G.lastOpts?.story && G.mode === 'cpu' && ST.ch >= 0) { startDemo(); storyClose(); return; } if (G.mode === 'online') { roomLeave(); startDemo(); go('PG_ONLINE'); return; } startDemo(); go(G.lastOpts?.ev ? 'PG_EVENT' : 'PG_TITLE'); };
 $('#btnReselect').onclick = () => { startDemo(); go('PG_SELECT'); };
-$('#btnRematch').onclick = () => { if (G.mode === 'online') { if (ROOM.ch) roomPresence(); if (!ROOM.peer) { toast('对手已经离开房间'); return; } ROOM.launch = null; roomSend('again'); startDemo(); G.mode = 'online'; go('PG_SELECT'); return; } startMatch(G.lastOpts); };
+$('#btnRematch').onclick = () => { if (G.lastOpts?.story && G.mode === 'cpu' && ST.ch >= 0) { stRetry(); return; } if (G.mode === 'online') { if (ROOM.ch) roomPresence(); if (!ROOM.peer) { toast('对手已经离开房间'); return; } ROOM.launch = null; roomSend('again'); startDemo(); G.mode = 'online'; go('PG_SELECT'); return; } startMatch(G.lastOpts); };
 $('#tPause').onclick = () => pause(true);
 $('#setTabs').addEventListener('click', e => {
   const b = e.target.closest('[data-settab]');
@@ -9553,7 +9653,7 @@ const evNode = i => Object.assign({ clear: false, goals: [false, false, false] }
 const evCleared = i => !!evNode(i).clear;
 const evOpen = i => i === 0 || evCleared(i - 1);
 const evStars = () => EVT_NODES.reduce((s, n, i) => s + evNode(i).goals.filter(Boolean).length, 0);
-const evSeals = () => evStars() + EVT.daily.total * 2;
+const evSeals = () => evStars() + EVT.daily.total * 2 + ((MAILS && MAILS.bonus) || 0);   // v4.5：邮箱里领的链印也算
 const evNext = () => EVT_NODES.findIndex((n, i) => !evCleared(i));
 function evtLoad() {
   const o = storeRead(localStorage, EVT_KEY, {}) || {};
@@ -9640,7 +9740,7 @@ function spotDraw(cv, ch, pose, dark) {
 /* ---------- 标题页 ---------- */
 const TT = { spot: 0, pose: 0, lore: 0, broken: new Set(), timers: {}, idle: 0, tick: 0, split: 0 };
 const SPOT_POSES = [['guard', ''], ['punch', 'L'], ['kick', 'H'], ['palm', 'S'], ['lunge', 'FS'], ['upper', 'FIN'], ['win', '']];
-function buildTitle() { titleWatch(false); titleSpot(); titleDaily(); titleRec(); titleEv(); applyTheme(); $('#tShards .sh-ev').hidden = !ruleFlag('event'); $('#tDaily').hidden = !ruleFlag('daily'); }
+function buildTitle() { titleWatch(false); titleSpot(); titleDaily(); titleRec(); titleEv(); applyTheme(); $('#tShards .sh-ev').hidden = !ruleFlag('event'); $('#tDaily').hidden = !ruleFlag('daily'); titleStory(); mailWelcome(); mailBadge(); mailFetch(); notesPopup(); }
 function titleEv() {
   const n = evNext();
   $('#tEvSub').textContent = `活动 · ★ ${evStars()}/${EVT_NODES.length * 3} · ${n < 0 ? '七链已断' : EVT_NODES[n].name.split(' · ')[0]}`;
@@ -9802,6 +9902,395 @@ function buildEvent() {
   if (!ruleFlag('daily')) $('#evBody .evlow > div').hidden = true;
   requestAnimationFrame(() => spotDraw($('#evOppCv'), opp, open ? 'guard' : 'idle', !open));
 }
+
+/* ============================================================
+   v4.5 剧情 · 邮箱 · 公告
+   剧情「断链纪」：过场影片 + 场景对话 + 剧情战，进度存在本机；影片从网站加载（安装包不带影片，断网时改成文字）。
+   邮箱：本机信件（剧情来信、链印）+ 登录后的联网信件（好友互寄、官方信件，见 supabase/migrations/20261202000000_mail.sql）。
+   公告：每个版本的更新要点写在 PATCH_NOTES；更新后第一次回到标题页弹一次，邮箱「公告」页能翻看全部，和后台发布的公告放在一起。
+   ============================================================ */
+const STORY_KEY = 'duanlian.story.v1', MAIL_KEY = 'duanlian.mail.v1', NOTES_KEY = 'duanlian.notes.v1';
+const STORY_WEB = 'https://lianyingxue37-coder.github.io/yingxuelian/story/';
+/* 网站和本地开发直接用相对路径；安装包（Capacitor）里没有影片文件，去网站拿 */
+const storySrc = f => (window.Capacitor ? STORY_WEB : 'story/') + f;
+const STORY = [
+  { id: 'S0', name: '序章 · 铸链', sub: '三百年前', poster: 'forge', stage: 'STG_06', beats: [
+    { v: 'forge', subs: [[0.2, 3.4, '三百年前，七相之力在大地上横冲直撞。'], [3.4, 6.8, '镇链司以九座熔炉，铸出一条贯穿南北的铁链——天枢。'], [6.8, 10.1, '七相被锁进链身。有了链，才有了缚州。']] },
+    { n: ['天枢沿途立下七道链锁，把链钉死在大地上，每一道都有世代的看守。', '从此缚州有了规矩：武人交手，每一击都在两人之间结下一环。连段就是链，拆掉它就是断链。', '缚州人管这叫「链斗」。三百年来，天枢一次也没有断过。'] },
+  ], mail: { from: '隼', title: '寄往缚州各处的信', body: '我是送信的隼。天枢一松，驿道上的信越来越急。以后缚州的消息，都会先送到这个信箱。', seals: 1 } },
+  { id: 'S1', name: '第一章 · 断桥', sub: '三个月前，链断了', poster: 'snap', stage: 'STG_01', beats: [
+    { v: 'snap', subs: [[0.2, 4.2, '三个月前的黄昏，断桥上的铁链无声断开。'], [4.6, 10.1, '断口里，七股光冲向了四面八方。']] },
+    { v: 'fall-a', subs: [[0, 3, '火，钻进了铸链学徒烬的拳套。'], [3, 5, '水，缠上了渡船人澜的长剑。'], [5, 7, '土，听从了守链人岳的巨锤。'], [7, 10.1, '影，从刺客影的脚下站了起来。']] },
+    { v: 'fall-b', subs: [[0, 3, '音，落进了行者铃的铜铃。'], [3, 7, '冰，一夜封住了霜脚下的寒江。'], [7, 10.1, '雷，劈在灯楼顶上雷的枪尖。']] },
+    { n: ['七相之力落到了七个人身上。天枢，开始松动了。', '三个月后。断桥。'] },
+    { fight: { p1: 'CH_JIN', p2: 'CH_PAN', stage: 'STG_01', ai: 0 },
+      pre: [['磐', '镇链司有令：断口三丈之内，谁也不许靠近。'], ['烬', '我在熔炉边长大，这条链就是我们铸的。让我看一眼断口。'], ['磐', '补链的，断链的，看热闹的——我一概不放。'], ['磐', '我不进，你也别过。']],
+      post: [['烬', '断口平得像一面镜子……不是烧断的，也不是砸断的。'], ['磐', '镇链司的仵作也这么说。只是没人敢把这句话写进卷宗。'], ['烬', '能把铁链切成这样的，缚州没几把刀。'], ['磐', '竹海里的那个影子？第二道链锁上，确实留着一枚指印。'], ['烬', '那就去竹海。']] },
+  ], mail: { from: '磐', title: '断口的事', body: '你看过的那道断口，我替你瞒着。镇链司要是问起，就说你被我挡在了三丈之外。', seals: 2 } },
+  { id: 'S2', name: '第二章 · 竹海', sub: '第二道链锁', poster: 'bamboo', stage: 'STG_03', beats: [
+    { v: 'bamboo', subs: [[0.2, 2.6, '晨雾里的竹海，竹叶落地无声。'], [2.6, 5, '影从烬的影子里，站了起来。'], [5.2, 10.1, '影：「你们守的不是天下，是笼子。」']] },
+    { fight: { p1: 'CH_JIN', p2: 'CH_YING', stage: 'STG_03', ai: 1 },
+      pre: [['烬', '第二道链锁上的指印，是你的。'], ['影', '我碰过那道锁，没断它。'], ['影', '断桥那一下……比我的刀还快。'], ['烬', '那就让拳头来问。']],
+      post: [['影', '拳头不错，铸链的。'], ['影', '你想知道链为什么断？去雨庭找铃。链会说话，只有铃听得见。'], ['烬', '你又要去哪？'], ['影', '回影子里。']] },
+  ], mail: { from: '影', title: '竹叶上的字', body: '别信镇链司的卷宗。卷宗上写着天枢有七道链锁，可从来没人说过第七道在哪。', seals: 2 } },
+  { id: 'S3', name: '第三章 · 雨庭', sub: '镇铃观', poster: 'bell', stage: 'STG_02', beats: [
+    { v: 'bell', subs: [[0.2, 3, '镇铃观前，雨从来没有停过。'], [3, 6.5, '铃摇响铜铃，半空浮起一口巨钟。'], [6.5, 10.1, '铃：「听，链在哭。」']] },
+    { fight: { p1: 'CH_LING', p2: 'CH_KUI', stage: 'STG_02', ai: 1 },
+      pre: [['铃', '烬，你拳上的火是从第一道链锁漏出来的。它在哭，哭得很急。'], ['烬', '火也会哭？'], ['傀', '好热闹。铃，我的木偶也在哭——要不要也替它们静一静？'], ['铃', '傀，你的丝线牵着的……不只是木头。'], ['傀', '线在我手里，你在线那头。']],
+      post: [['傀', '（木偶的嘴自己动了一下）第……七……'], ['傀', '……今晚散场了，诸位。'], ['铃', '七道链锁都在哭。最响的那一道，在雪寺的冰瀑里。'], ['烬', '寒江冻了三个月，没人过得去。'], ['铃', '澜的船过得去。']] },
+  ], mail: { from: '铃', title: '雨声', body: '你拳上的火很吵。睡不着的时候，就听一听雨——雨里没有链。', seals: 2 } },
+  { id: 'S4', name: '第四章 · 寒江', sub: '第四道链锁', stage: 'STG_04', beats: [
+    { n: ['寒江冻了三个月，只剩澜的船还划得动。', '船头破开冰面，雪寺的灯在江的尽头亮着。'] },
+    { fight: { p1: 'CH_LAN', p2: 'CH_SHUANG', stage: 'STG_04', ai: 1 },
+      pre: [['澜', '坐稳了。水不跟链讲道理，也不跟冰讲。'], ['霜', '再往前一步，这条江就封你一辈子。'], ['澜', '霜，你每晚都去冰瀑。到底在守什么？'], ['霜', '刀比链快。也比你的嘴快。']],
+      post: [['霜', '……冰瀑后面没有人。只有一卷没烧完的残卷。'], ['弦', '（寺顶）霜，这些人迟早会知道的。'], ['霜', '那就让这些人自己去读。'], ['弦', '残卷上说：天枢的第七道链锁，不在任何一张地图上。'], ['烬', '第七道……傀的木偶，也念过这个数。']] },
+  ], mail: { from: '澜', title: '船钱', body: '船钱免了。下回寒江再冻上，记得叫我。', seals: 2 } },
+  { id: 'S5', name: '第五章 · 灯市', sub: '第五道链锁', stage: 'STG_05', beats: [
+    { n: ['上元夜，灯市的烟花一朵接一朵。', '隼送来一封急信：「荒原的岳要见你。另外，第五道链锁烫得没人敢碰。」'] },
+    { fight: { p1: 'CH_JIN', p2: 'CH_LEI', stage: 'STG_05', ai: 1 },
+      pre: [['雷', '来得正好，今晚的烟花还差一声响。'], ['烬', '链锁烫成这样，你还在这儿看热闹？'], ['雷', '热闹越大，越要看清楚。'], ['雷', '打雷之前，总要先静一静。']],
+      post: [['雷', '好拳。我和岳有过约：谁先输，谁就替对方守一年链。'], ['雷', '今晚是我输了。替我去荒原告诉岳——雷认账。'], ['烬', '你要守哪道链？'], ['雷', '就这一道。它烫成这样，总得有人蹲在旁边。']] },
+  ], mail: { from: '雷', title: '灯楼上', body: '灯楼上看得见荒原。岳要是不认账，你替我揍。', seals: 2 } },
+  { id: 'S6', name: '第六章 · 荒原', sub: '第六道链锁', stage: 'STG_06', beats: [
+    { n: ['正午的荒原，风沙卷过断墙。', '墙上刻着雷和岳的旧约，一半已经被风磨平了。'] },
+    { fight: { p1: 'CH_JIN', p2: 'CH_YUE', stage: 'STG_06', ai: 2 },
+      pre: [['岳', '烬。你出走那天我说过——链在，人在。'], ['烬', '师兄，断桥的断口平得像镜子。镇链司里，谁有那样的刀？'], ['岳', '……'], ['岳', '要问，先赢我。']],
+      post: [['岳', '九座熔炉，如今只剩一座还在烧。'], ['岳', '那是第一代司主的炉。断桥断链的那天黄昏，它也亮了。'], ['烬', '第一代司主……三百年前就死了。'], ['岳', '卷宗上是这么写的。'], ['', '这时，七道链锁同时烫了起来。']] },
+  ], mail: { from: '岳', title: '熔炉', body: '熔炉的事，别告诉镇链司。我会盯着那一座炉——你去断桥，别回头。', seals: 2 } },
+  { id: 'S7', name: '终章 · 天枢', sub: '裂链之夜', stage: 'STG_01', beats: [
+    { n: ['裂链之夜。', '六道链锁的光一齐涌向断桥。天枢在夜空中显出了原形，每一环都烧得通红。'] },
+    { fight: { p1: 'CH_JIN', p2: 'CH_PAN', stage: 'STG_01', ai: 2 },
+      pre: [['磐', '烬。镇链司有令：今夜谁碰天枢，谁就是缚州的罪人。'], ['影', '（桥下）补链也好，断链也好，总得有人先动手。'], ['烬', '这条链，我铸过。'], ['烬', '也该由我来断。'], ['磐', '我不进——'], ['磐', '你也别过。']],
+      post: [['', '烬一拳轰在天枢上。'], ['', '链环崩开的那一刻，四下一片死白。']] },
+    { eye: true },
+  ], mail: { from: '', title: '没有寄信人的信', body: '这是最后一封信。寄信人那一栏，是空的。信纸上只有一行字：「第七道链锁，醒了。」', seals: 3 } },
+];
+const STORY_BY_NAME = Object.fromEntries(CHARS.map(c => [c.name, c]));
+let STS = { done: {}, last: null, mute: false };
+try { STS = Object.assign(STS, JSON.parse(localStorage.getItem(STORY_KEY) || '{}')); } catch (e) { /* 坏数据就从头开始 */ }
+const stSave = () => { try { localStorage.setItem(STORY_KEY, JSON.stringify(STS)); } catch (e) { /* 存不了就算了 */ } };
+const stOpen = i => i === 0 || !!STS.done[STORY[i - 1].id];
+const ST = { ch: -1, beat: -1, lines: null, line: 0, mode: '', losses: 0, retry: false, cues: null };
+const stL = id => $('#storyLayer').querySelector(id);
+function stLayer(on) { $('#storyLayer').hidden = !on; $('#wrap').classList.toggle('story', on); }   // 剧情层盖着的时候收起触屏按键
+
+function buildStory() {
+  const done = STORY.filter(c => STS.done[c.id]).length;
+  $('#stProg').textContent = `卷一 · 裂链　${done} / ${STORY.length}`;
+  $('#stList').innerHTML = STORY.map((c, i) => {
+    const open = stOpen(i), clear = !!STS.done[c.id], next = open && !clear;
+    return `<button type="button" class="stc${clear ? ' clear' : ''}${next ? ' next' : ''}" data-story="${i}" ${open ? '' : 'disabled aria-disabled="true"'}>
+      <span class="stp" style="--bg:url('${c.poster ? storySrc(c.poster + '.jpg') : ''}')">${c.poster ? '' : `<canvas data-stage="${c.stage}"></canvas>`}</span>
+      <b>${c.name}</b><small>${open ? c.sub : '通关上一章后解锁'}</small><i>${clear ? '已通关' : next ? '继续' : open ? '' : '未解锁'}</i></button>`;
+  }).join('');
+  $$('#stList canvas[data-stage]').forEach(cv => { const w = cv.clientWidth || 200, h = cv.clientHeight || 112; cv.width = w * DPR; cv.height = h * DPR; cv.getContext('2d').drawImage(stageThumb(cv.dataset.stage), 0, 0, w * DPR, h * DPR); });
+}
+function storyStart(i) {
+  if (!stOpen(i)) return;
+  tryFullscreen();
+  Object.assign(ST, { ch: i, beat: -1, losses: 0, retry: false });
+  STS.last = STORY[i].id; stSave();
+  stLayer(true); $('#storyLayer').className = '';
+  stNext();
+}
+function stHideAll() {
+  const v = stL('#stVid'); v.pause(); v.removeAttribute('src'); v.load();
+  for (const id of ['#stVid', '#stSub', '#stNarr', '#stSay', '#stEye', '#stEnd']) stL(id).hidden = true;
+  stL('#stMute').hidden = true; ST.cues = null;
+}
+function stNext() {
+  const c = STORY[ST.ch]; ST.beat++;
+  stHideAll();
+  if (ST.beat >= c.beats.length) return stChapterDone();
+  const b = c.beats[ST.beat];
+  if (b.v) return stVideo(b);
+  if (b.n) return stNarr(b.n, c);
+  if (b.fight) return stFight(b);
+  if (b.eye) return stEye();
+  stNext();
+}
+/* 过场影片：字幕跟着时间走；加载失败或卡住就改成文字 */
+function stVideo(b) {
+  const v = stL('#stVid'), L = $('#storyLayer');
+  ST.mode = 'video'; ST.cues = b.subs; L.className = 'st-dark';
+  v.hidden = false; stL('#stSub').hidden = false; stL('#stSub').textContent = ''; stL('#stMute').hidden = false;
+  v.muted = !!STS.mute; stMuteLabel();
+  let started = false;
+  const fail = () => { if (ST.mode !== 'video' || ST.cues !== b.subs) return; v.pause(); ST.mode = ''; stNarr(b.subs.map(s => s[2]), STORY[ST.ch], b.v); };
+  v.onerror = fail;
+  v.onplaying = () => { started = true; };
+  v.onended = () => { if (ST.cues === b.subs) stNext(); };
+  v.ontimeupdate = () => { const t = v.currentTime, q = (b.subs.find(s => t >= s[0] && t < s[1]) || [0, 0, ''])[2]; if (stL('#stSub').textContent !== q) stL('#stSub').textContent = q; };
+  v.src = storySrc(b.v + '.mp4');
+  v.play().catch(() => { v.muted = true; stMuteLabel(); v.play().catch(fail); });
+  setTimeout(() => { if (!started && ST.cues === b.subs) fail(); }, 9000);
+}
+function stMuteLabel() { const v = stL('#stVid'); stL('#stMute').textContent = v.muted ? '声音 · 关' : '声音 · 开'; }
+/* 旁白：一句一页，点一下翻页；没影片时拿影片的封面（或场景）当底 */
+function stNarr(lines, c, poster) {
+  ST.mode = 'narr'; ST.lines = lines; ST.line = 0;
+  const p = poster || c.poster, N = stL('#stNarr');
+  N.style.setProperty('--bg', p ? `url('${storySrc(p + '.jpg')}')` : 'none');
+  $('#storyLayer').className = 'st-dark';
+  N.hidden = false; stNarrShow();
+}
+function stNarrShow() { const N = stL('#stNarr'); N.querySelector('p').textContent = ST.lines[ST.line]; N.querySelector('small').textContent = `${ST.line + 1} / ${ST.lines.length}　点击继续`; N.classList.remove('in'); void N.offsetWidth; N.classList.add('in'); }
+/* 对话：叠在暂停的对战画面上 */
+function stSay(lines, after, dark) {
+  ST.mode = 'say'; ST.lines = lines; ST.line = 0; ST.after = after;
+  $('#storyLayer').className = dark ? 'st-dark st-talk' : 'st-scene';
+  stL('#stSay').hidden = false; stSayShow();
+}
+function stSayShow() {
+  const [who, text] = ST.lines[ST.line], ch = STORY_BY_NAME[who], S = stL('#stSay'), cv = stL('#stFace');
+  S.classList.toggle('narr', !ch); S.style.setProperty('--c', ch ? ch.color : 'var(--bone)');
+  stL('#stWho').textContent = ch ? `${ch.name} · ${ch.title}` : '';
+  stL('#stTxt').textContent = text;
+  cv.hidden = !ch; if (ch) { const w = cv.clientWidth || 96, h = cv.clientHeight || 120; cv.width = w * DPR; cv.height = h * DPR; portrait(cv, ch); }
+  S.classList.remove('in'); void S.offsetWidth; S.classList.add('in');
+}
+function stAdvance() {
+  if (ST.mode === 'narr') { if (++ST.line < ST.lines.length) stNarrShow(); else stNext(); }
+  else if (ST.mode === 'say') { if (++ST.line < ST.lines.length) stSayShow(); else { stL('#stSay').hidden = true; ST.mode = ''; ST.after(); } }
+  else if (ST.mode === 'eye') stNext();
+}
+function stSkip() {
+  if (ST.mode === 'video') { ST.cues = null; stNext(); }
+  else if (ST.mode === 'narr') stNext();
+  else if (ST.mode === 'say') { stL('#stSay').hidden = true; ST.mode = ''; ST.after(); }
+  else if (ST.mode === 'eye') stNext();
+}
+/* 剧情战：开局后先停住说完开场白，再开打；赢了说完收尾再往下走，输了由结算页接手 */
+function stFight(b) {
+  const f = b.fight, c = STORY[ST.ch];
+  ST.mode = 'fight';
+  startMatch({ mode: 'cpu', p1: f.p1, p2: f.p2, stage: f.stage, ai: f.ai, g1: 'GR_NONE', g2: 'GR_NONE', a1: G.sel.a1 || 'AS_ARCHER', a2: 'AS_ARCHER', story: c.id, evName: c.name });
+  G.paused = true; ST.banner = G.banner; G.banner = null;   // 说开场白时先收起「第 1 回合」，开打再亮
+  if (ST.retry) { ST.retry = false; stFightGo(); return; }
+  stSay(b.pre, stFightGo);
+}
+function stFightGo() { stLayer(false); if (ST.banner) { G.banner = ST.banner; ST.banner = null; } G.paused = false; }
+/* endMatch 里调用：剧情战返回 'win' / 'lose'，别的对战返回 '' */
+function storyAfterMatch(w) {
+  const o = G.lastOpts; if (!o || !o.story || G.mode !== 'cpu' || ST.ch < 0 || STORY[ST.ch].id !== o.story) return '';
+  const b = STORY[ST.ch].beats[ST.beat];
+  if (w && w === G.f[0]) {
+    ST.losses = 0;
+    setTimeout(() => { G.banner = null; stLayer(true); stSay(b.post, stNext); }, 900);
+    return 'win';
+  }
+  ST.losses++;
+  return 'lose';
+}
+function stRetry() { ST.retry = true; ST.beat--; stLayer(true); stNext(); }
+function stSkipFight() { const b = STORY[ST.ch].beats[ST.beat]; startDemo(); go('PG_STORY'); stLayer(true); stHideAll(); stSay(b.post, stNext, true); }
+/* 剧情战输了：结算页上说明，连输两场以后可以跳过这一战 */
+function stLoseUI() {
+  const c = STORY[ST.ch];
+  $('#resEvent').innerHTML = `<div class="evres"><h3>剧情 · ${c.name}</h3><p>没赢下来。点「再战」重打这一场${ST.losses >= 2 ? '；也可以跳过这一战，直接看后面的剧情' : ''}。</p>${ST.losses >= 2 ? '<div class="actions" style="justify-content:flex-start"><button class="btn" data-stskip>跳过这一战</button></div>' : ''}</div>`;
+}
+$('#resEvent').addEventListener('click', e => { if (e.target.closest('[data-stskip]')) stSkipFight(); });
+/* 终章尾钩：极暗处，一只眼睛睁开 */
+function stEye() {
+  ST.mode = 'eye'; $('#storyLayer').className = 'st-dark';
+  const E = stL('#stEye'); E.hidden = false; E.classList.remove('open'); void E.offsetWidth; E.classList.add('open');
+}
+function stChapterDone() {
+  const c = STORY[ST.ch], fresh = !STS.done[c.id];
+  STS.done[c.id] = true; stSave();
+  if (fresh && c.mail) mailAddLocal({ id: 'story-' + c.id, from: c.mail.from, title: c.mail.title, body: c.mail.body, gift: c.mail.seals ? { seals: c.mail.seals } : null });
+  startDemo(); go('PG_STORY');
+  const L = $('#storyLayer'), E = stL('#stEnd'), nx = STORY[ST.ch + 1];
+  stLayer(true); L.className = 'st-dark'; ST.mode = 'end';
+  E.querySelector('h3').textContent = `${c.name}　完`;
+  E.querySelector('p').textContent = fresh && c.mail ? `收到一封信：「${c.mail.title}」${c.mail.from ? '——' + c.mail.from : ''}　在邮箱里领取链印 ×${c.mail.seals}` : ST.ch === STORY.length - 1 ? '卷一 · 裂链　完。链的尽头，锁着什么？' : '';
+  E.querySelector('[data-stnext]').hidden = !nx;
+  E.hidden = false;
+  mailBadge();
+}
+function storyClose() { stHideAll(); stLayer(false); ST.mode = ''; ST.ch = -1; if (G.page !== 'PG_STORY') { startDemo(); go('PG_STORY'); } else buildStory(); }
+$('#storyLayer').addEventListener('click', e => {
+  const t = e.target.closest('button');
+  if (t) {
+    if (t.id === 'stSkip') stSkip();
+    else if (t.id === 'stMute') { const v = stL('#stVid'); v.muted = !v.muted; STS.mute = v.muted; stSave(); stMuteLabel(); }
+    else if (t.id === 'stQuit') { if (G.lastOpts?.story && G.page === 'PG_BATTLE') { G.running = false; } storyClose(); }
+    else if (t.dataset.stnext !== undefined) { stLayer(false); storyStart(ST.ch + 1); }
+    else if (t.dataset.stback !== undefined) storyClose();
+    else if (t.dataset.stmail !== undefined) { storyClose(); go('PG_MAIL'); }
+    return;
+  }
+  stAdvance();
+});
+addEventListener('keydown', e => {
+  if ($('#storyLayer').hidden || e.repeat) return;
+  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); e.stopPropagation(); stAdvance(); }
+  else if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); stSkip(); }
+}, true);
+$('#stList').addEventListener('click', e => { const b = e.target.closest('[data-story]'); if (b && !b.disabled) storyStart(+b.dataset.story); });
+
+/* ---------- 邮箱：本机信件 + 联网信件 ---------- */
+var MAILS = { list: [], bonus: 0 };   // var：链印统计 evSeals 在启动早期就会读它
+try { MAILS = Object.assign(MAILS, JSON.parse(localStorage.getItem(MAIL_KEY) || '{}')); } catch (e) { /* 坏数据就当空信箱 */ }
+const mailSave = () => { try { localStorage.setItem(MAIL_KEY, JSON.stringify(MAILS)); } catch (e) { /* 存不了就算了 */ } };
+const MAILNET = { rows: [], ok: null, uid: null, loading: false, tab: 'in', open: null, friends: [] };
+function mailAddLocal(m) {
+  if (MAILS.list.some(x => x.id === m.id)) return;
+  MAILS.list.unshift({ ...m, t: Date.now(), read: false, claimed: false }); MAILS.list = MAILS.list.slice(0, 60); mailSave();
+  toast(`收到一封信：「${m.title}」`);
+}
+function mailWelcome() {
+  mailAddLocal({ id: 'welcome', from: '断链', title: '欢迎来到缚州', body: '这是你的信箱。剧情里的人会给你写信，信里附的链印能解锁标题页的配色。登录账户后，还能和好友互相寄信，也会收到官方的消息。每次更新的要点，在「公告」里。', gift: { seals: 1 } });
+}
+const mailUnread = () => MAILS.list.filter(m => !m.read).length + MAILNET.rows.filter(m => !m.read_at).length;
+function mailBadge() { const b = $('#mailBadge'); if (!b) return; const n = mailUnread(); b.hidden = !n; b.textContent = n > 9 ? '9+' : n; }
+async function mailFetch() {
+  const uid = ACC.user?.id;
+  if (!uid || !ACC.sb || ACC.state !== 'in') { MAILNET.rows = []; MAILNET.uid = null; MAILNET.ok = null; mailBadge(); return; }
+  if (MAILNET.loading) return; MAILNET.loading = true;
+  try {
+    const { data, error } = await ACC.sb.from('mail').select('id,kind,sender,recipient,sender_nick,subject,body,created_at,read_at').eq('recipient', uid).order('created_at', { ascending: false }).limit(60);
+    if (ACC.user?.id !== uid) return;
+    if (error) { MAILNET.ok = false; MAILNET.rows = []; } else { MAILNET.ok = true; MAILNET.rows = data || []; MAILNET.uid = uid; }
+  } catch (e) { MAILNET.ok = false; }
+  finally { MAILNET.loading = false; mailBadge(); if (G.page === 'PG_MAIL') buildMail(); }
+}
+const mailTime = t => { const d = new Date(t); return `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+function buildMail() {
+  const tab = MAILNET.tab, me = MAILNET.uid;
+  $$('#mailTabs [data-mtab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mtab === tab)));
+  $('#mailTabs [data-mtab=write]').hidden = !(ACC.state === 'in' && MAILNET.ok);
+  const B = $('#mailBody');
+  if (tab === 'notes') { B.innerHTML = notesHTML(); return; }
+  if (tab === 'write') { mailWriteForm(B); return; }
+  const net = MAILNET.rows.map(m => ({ net: true, id: 'n' + m.id, rid: m.id, from: m.kind === 'system' ? '断链官方' : m.sender_nick || '好友', title: m.subject, body: m.body, t: Date.parse(m.created_at), read: !!m.read_at, kind: m.kind }));
+  const all = [...MAILS.list, ...net].sort((a, b) => b.t - a.t);
+  const status = ACC.state !== 'in' ? '<p class="hint">登录账户后，可以收到好友和官方的信件。</p>' : MAILNET.ok === false ? '<p class="hint">联网信件暂时用不了（服务还没开通或网络不通），本机信件照常可用。</p>' : '';
+  B.innerHTML = status + (all.length ? `<ul class="mlist">${all.map(m => {
+    const open = MAILNET.open === m.id, gift = m.gift && m.gift.seals;
+    return `<li class="${m.read ? '' : 'unread'}${open ? ' open' : ''}"><button type="button" class="mhead" data-mopen="${esc(m.id)}"><b>${esc(m.from || '（无寄信人）')}</b><span>${esc(m.title)}</span><time>${mailTime(m.t)}</time>${gift ? `<em>${m.claimed ? '已领' : '链印 ×' + gift}</em>` : ''}</button>
+      ${open ? `<div class="mbody"><p>${esc(m.body)}</p><div class="actions">${gift && !m.claimed ? `<button class="btn primary" data-mclaim="${esc(m.id)}">领取链印 ×${gift}</button>` : ''}${m.net ? `<button class="btn" data-mdel="${m.rid}">删除</button>` : ''}${m.net && m.kind === 'friend' ? `<button class="btn" data-mreply="${esc(m.from)}">回信</button>` : ''}</div></div>` : ''}</li>`;
+  }).join('')}</ul>` : '<p class="hint">信箱是空的。</p>');
+}
+async function mailOpen(id) {
+  MAILNET.open = MAILNET.open === id ? null : id;
+  const loc = MAILS.list.find(m => m.id === id);
+  if (loc && !loc.read) { loc.read = true; mailSave(); }
+  const net = id.startsWith('n') && MAILNET.rows.find(m => 'n' + m.id === id);
+  if (net && !net.read_at) { net.read_at = new Date().toISOString(); ACC.sb.rpc('mail_read', { p_id: net.id }).then(() => {}, () => {}); }
+  mailBadge(); buildMail();
+}
+function mailClaim(id) {
+  const m = MAILS.list.find(x => x.id === id); if (!m || m.claimed || !m.gift) return;
+  const before = evSeals(); m.claimed = true; m.read = true; MAILS.bonus = (MAILS.bonus || 0) + (m.gift.seals || 0); mailSave();
+  const after = evSeals(), themes = THEMES.filter(t => before < t.need && after >= t.need);
+  toast(`链印 ${before} → ${after}${themes.length ? '　解锁配色「' + themes.map(t => t.name).join('、') + '」' : ''}`);
+  buildMail(); mailBadge();
+}
+async function mailDelete(rid) {
+  const { error } = await ACC.sb.from('mail').delete().eq('id', rid);
+  if (error) { toast('删除失败，请稍后再试'); return; }
+  MAILNET.rows = MAILNET.rows.filter(m => m.id !== rid); MAILNET.open = null; buildMail(); mailBadge();
+}
+async function mailFriends() {
+  const uid = ACC.user?.id; if (!uid) return [];
+  const { data } = await ACC.sb.from('friendships').select('requester,addressee,status').eq('status', 'accepted');
+  const ids = (data || []).map(f => f.requester === uid ? f.addressee : f.requester);
+  if (!ids.length) return [];
+  const { data: ps } = await ACC.sb.from('profiles').select('id,nickname').in('id', ids);
+  return (ps || []).map(p => ({ id: p.id, nick: p.nickname }));
+}
+async function mailWriteForm(B, to) {
+  B.innerHTML = '<p class="hint">正在读取好友列表…</p>';
+  const fr = MAILNET.friends = await mailFriends();
+  if (MAILNET.tab !== 'write') return;
+  if (!fr.length) { B.innerHTML = '<p class="hint">还没有好友。在「联机对战 → 好友」里加好友后，就能互相写信。</p>'; return; }
+  B.innerHTML = `<form class="form mform" id="mailForm"><label><span>寄给</span><select name="to">${fr.map(f => `<option value="${f.id}"${to && f.nick === to ? ' selected' : ''}>${esc(f.nick)}</option>`).join('')}</select></label>
+    <label><span>标题</span><input name="s" maxlength="30" required placeholder="最多 30 字"></label>
+    <label><span>正文</span><textarea name="b" maxlength="300" rows="5" required placeholder="最多 300 字"></textarea></label>
+    <p class="err" id="mailErr"></p><div class="actions"><button class="btn primary" type="submit">寄出</button></div></form>`;
+}
+async function mailSend(form) {
+  const to = form.to.value, s = form.s.value.trim(), b = form.b.value.trim(), err = $('#mailErr');
+  if (!s || !b) { err.textContent = '标题和正文都要写。'; return; }
+  const btn = form.querySelector('[type=submit]'); btn.disabled = true; err.textContent = '';
+  try {
+    const { error } = await ACC.sb.rpc('mail_send', { p_to: to, p_subject: s, p_body: b });
+    if (error) { err.textContent = /rate|limit/.test(error.message) ? '寄得太快了，歇一会儿再寄。' : /friend/.test(error.message) ? '只能给好友寄信。' : /full/.test(error.message) ? '对方的信箱满了。' : '寄信失败，请稍后再试。'; return; }
+    toast('信已寄出'); MAILNET.tab = 'in'; await mailFetch(); buildMail();
+  } finally { btn.disabled = false; }
+}
+$('#PG_MAIL').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.mtab) { MAILNET.tab = t.dataset.mtab; MAILNET.open = null; buildMail(); }
+  else if (t.dataset.mopen) mailOpen(t.dataset.mopen);
+  else if (t.dataset.mclaim) mailClaim(t.dataset.mclaim);
+  else if (t.dataset.mdel) mailDelete(+t.dataset.mdel);
+  else if (t.dataset.mreply) { MAILNET.tab = 'write'; buildMail(); mailWriteForm($('#mailBody'), t.dataset.mreply); }
+  else if (t.dataset.note) { t.closest('li').classList.toggle('open'); }
+});
+$('#PG_MAIL').addEventListener('submit', e => { if (e.target.id === 'mailForm') { e.preventDefault(); mailSend(e.target); } });
+function goMail(tab) { MAILNET.tab = tab || 'in'; MAILNET.open = null; go('PG_MAIL'); }
+
+/* ---------- 公告：每个版本的更新要点 + 后台发布的公告 ---------- */
+const PATCH_NOTES = [
+  { v: 'v4.5', d: '2026-12-01', title: '剧情「断链纪」上线 · 邮箱 · 公告 · 背包与英雄', items: [
+    '新模式「剧情 · 断链纪」卷一：从序章到终章共八章，配六段过场影片。跟着烬沿天枢一路追查——断桥上的铁链，为什么断得像镜子一样平。',
+    '新增邮箱：剧情里的人会给你寄信，信里附链印（解锁标题页配色）；登录后可以给好友写信，也会收到官方信件。',
+    '新增公告：每次更新的要点都列在这里，更新后第一次打开会提示一次。',
+    '新增背包与英雄：领取「十一人立绘演武包」后，在英雄页给每个角色单独装备或卸下立绘，开战时使用立绘外观。',
+  ] },
+  { v: 'v4.4', d: '2026-12-01', title: '傀、澜、弦平衡 · 特效精度 · 界面', items: [
+    '傀：本体出手更快，缠丝引爆和丝线长度收短；澜：破链充能更高；弦：攻击更高、装填更快。',
+    '特效全面提精：发光火花、冲击环、刀光、命中光团、飞行物拖尾；重做月影阵、退影斩、隼的起跳和空中风带。',
+    '高分屏更清晰，掉帧时自动降分辨率；连段结算字不再叠在一起，手机上横幅更小、血条下的小字更大，暂停页加深。',
+  ] },
+  { v: 'v4.3.2', d: '2026-12-01', title: '商城 · 十一人立绘演武包', items: ['商城上架「十一人立绘演武包」，可以先在商城试招。'] },
+  { v: 'v4.3.1', d: '2026-11-30', title: '普通版视觉提升', items: ['战斗场景按地点调光，命中有冲击闪光，角色补上衣摆和护具。'] },
+  { v: 'v4.3', d: '2026-11-29', title: '新角色傀 · 八人重做 · 新按键布局', items: [
+    '新角色傀：本体和傀儡两个身体，换手操控，傀儡的伤害缠在丝上，本体打中时引爆。',
+    '八名角色按设计卡重做：烬过热、澜潮汐、岳崩山投、影影印换位、铃踩节拍、霜居合、雷蓄力、弦箭袋。',
+    '触屏按键改为右手拇指布局，按下会被拒绝的键会变灰。',
+  ] },
+  { v: 'v4.2', d: '2026-11-29', title: '新角色隼', items: ['隼：全游戏唯一能离地的人——跳跃、空中招、蹬墙、对空。'] },
+  { v: 'v4.1', d: '2026-11-29', title: '新角色磐', items: ['磐：全游戏唯一能挡的人——按住专属键举盾，看准时机完美格挡反击。'] },
+];
+/* 全新安装（本机没有任何旧版本留下的数据）不弹更新公告，直接记成看过；老玩家更新后才弹 */
+{ let fresh = false;
+  try { fresh = !localStorage.getItem(NOTES_KEY) && !Object.keys(localStorage).some(k => /^(duanlian[._]|dl-)/.test(k) && k !== MAIL_KEY && k !== STORY_KEY); if (fresh) localStorage.setItem(NOTES_KEY, PATCH_NOTES[0].v); } catch (e) { /* 存不了就照常弹 */ } }
+const NOTES_NET = { rows: [], ok: null };
+async function notesFetch() {
+  if (!ACC.sb) return;
+  try { const { data, error } = await ACC.sb.from('announcements').select('id,body,level').order('id', { ascending: false }).limit(10); if (!error && data) { NOTES_NET.rows = data; NOTES_NET.ok = true; if (G.page === 'PG_MAIL' && MAILNET.tab === 'notes') buildMail(); } } catch (e) { /* 公告失败不影响游戏 */ }
+}
+function notesHTML() {
+  const live = NOTES_NET.rows.length ? `<h4>官方公告</h4><ul class="nlist live">${NOTES_NET.rows.map(a => `<li class="open${a.level === 'warn' ? ' warn' : ''}"><div class="nbody"><p>${esc(a.body)}</p></div></li>`).join('')}</ul>` : '';
+  return live + `<h4>更新公告</h4><ul class="nlist">${PATCH_NOTES.map((n, i) => `<li class="${i === 0 ? 'open' : ''}"><button type="button" class="nhead" data-note><b>${n.v}</b><span>${esc(n.title)}</span><time>${n.d}</time></button><div class="nbody"><ul>${n.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></li>`).join('')}</ul>`;
+}
+/* 更新后第一次回到标题页：弹一次这次的更新要点（在后台公告之前） */
+function notesPopup() {
+  let seen = ''; try { seen = localStorage.getItem(NOTES_KEY) || ''; } catch (e) { /* 读不到就当没看过 */ }
+  const n = PATCH_NOTES[0]; if (!n || seen === n.v || n.v !== APP_VER) return;
+  const show = () => {
+    if (G.page !== 'PG_TITLE' || !$('#modal')) return;
+    if (!$('#modal').hidden) return setTimeout(show, 1500);
+    modal(`<div class="notepop"><b>${n.v} 更新公告</b><small>${n.d}</small><h4>${esc(n.title)}</h4><ul>${n.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="ibtn"><button class="btn" id="notesAll">全部公告</button><button class="btn primary" id="notesOk">知道了</button></div>`);
+  };
+  setTimeout(show, 600);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#notesOk, #notesAll'); if (!b) return;
+  try { localStorage.setItem(NOTES_KEY, PATCH_NOTES[0].v); } catch (x) { /* ignore */ }
+  modalClose(); if (b.id === 'notesAll') goMail('notes');
+});
+
+function titleStory() {
+  const sh = $('#tShards .sh-story'); if (!sh) return;
+  const n = STORY.findIndex(c => !STS.done[c.id]);
+  $('#tStorySub').textContent = n < 0 ? '断链纪 · 卷一已通关' : `断链纪 · 卷一 · ${STORY[n].name.split(' · ')[0]}`;
+  sh.classList.toggle('wide', !!$('#tShards .sh-ev')?.hidden);
+}
+$('#mailChip').addEventListener('click', () => goMail('in'));
 
 /* ---------- 这三页的点击 ---------- */
 const refocus = sel => requestAnimationFrame(() => { const n = $(sel); n && n.focus({ preventScroll: true }); });
