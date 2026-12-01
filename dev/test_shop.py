@@ -13,7 +13,7 @@ def main():
         chrome = os.environ.get("CHROME")
         browser = p.chromium.launch(**({"executable_path": chrome} if chrome else {}))
         ctx = browser.new_context(viewport={"width": 844, "height": 390}, service_workers="block")
-        ctx.add_init_script(path=MOCK)
+        ctx.add_init_script("if (window === window.top) {\n" + MOCK.read_text(encoding="utf-8") + "\n}")
         origin = URL.rsplit("/", 1)[0]
         ctx.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin + "/") else route.abort())
         page = ctx.new_page()
@@ -27,6 +27,16 @@ def main():
         expect(page.get_by_role("heading", name="全角色立绘组合包")).to_be_visible()
         expect(page.locator(".portrait-pack .shopsoon")).to_have_text("即将上线")
         expect(page.locator("[data-shop-portrait]")).to_have_count(7)
+        edition = page.locator(".shop-edition")
+        expect(edition.get_by_role("heading", name="十一人立绘演武包")).to_be_visible()
+        expect(edition.locator("[data-edition=cpu]")).to_have_count(0)
+        edition.get_by_role("button", name="进入试招").click()
+        arena = page.frame_locator("#editionTrial iframe")
+        expect(arena.locator("#sideP1 .pc")).to_have_count(11)
+        arena.get_by_role("button", name="演示奥义").click()
+        expect(arena.locator("#PG_BATTLE")).to_have_class("page on")
+        page.locator("#trialClose").click()
+        expect(page.locator("#editionTrial iframe")).to_have_count(0)
         for button in page.locator("[data-shop-portrait]").all():
             button.click()
             expect(page.locator("#shopPreview")).to_be_visible()
@@ -39,9 +49,24 @@ def main():
         page.evaluate("""() => localStorage.setItem('mock.t.inventory', JSON.stringify([
             { uid: DUANLIAN.ACC.user.id, item_id: 'SHOP_DUANLIAN' },
             { uid: DUANLIAN.ACC.user.id, item_id: 'SHOP_PORTRAITS' },
+            { uid: DUANLIAN.ACC.user.id, item_id: 'SHOP_PORTRAIT_EDITION' },
         ]))""")
         page.evaluate("DUANLIAN.go('PG_TITLE'); DUANLIAN.go('PG_SHOP')")
         expect(page.locator(".portrait-pack").get_by_text("已拥有")).to_be_visible()
+        expect(edition.get_by_text("已拥有")).to_be_visible()
+        for mode in ("cpu", "pvp"):
+            edition.locator(f"[data-edition={mode}]").click()
+            expect(arena.locator("#sideP1 .pc")).to_have_count(11)
+            frame = page.locator("#editionTrial iframe").element_handle().content_frame()
+            assert frame.evaluate("DUANLIAN.G.mode") == mode
+            arena.locator("#btnSelBack").click()
+            expect(page.locator("#editionTrial")).not_to_be_visible()
+        page.evaluate("""() => {
+          const items = JSON.parse(localStorage.getItem('mock.t.inventory'));
+          localStorage.setItem('mock.t.inventory', JSON.stringify(items.filter(i => i.item_id !== 'SHOP_PORTRAIT_EDITION')));
+          DUANLIAN.go('PG_TITLE'); DUANLIAN.go('PG_SHOP');
+        }""")
+        expect(edition.locator("[data-edition=cpu]")).to_have_count(0)
         page.get_by_role("button", name="设为称号").click()
         expect(page.locator("#shopBody").get_by_text("使用中")).to_be_visible()
         expect(page.locator("[data-shopbuy],[data-shopunlock],.spay")).to_have_count(0)
@@ -50,7 +75,7 @@ def main():
         page.locator("#accEditBtn").click()
         expect(page.locator("[data-ti=SHOP_PORTRAITS]")).to_have_count(0)
         assert not errors, errors
-        print("shop preview passed: disabled channels, 7 portraits, entitlements, 844x390")
+        print("shop passed: 7 portraits, eleven-fighter trial, grant/revoke, CPU/PVP, 844x390")
         browser.close()
 
 
