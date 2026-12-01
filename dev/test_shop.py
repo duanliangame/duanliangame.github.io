@@ -14,6 +14,15 @@ def main():
         browser = p.chromium.launch(**({"executable_path": chrome} if chrome else {}))
         ctx = browser.new_context(viewport={"width": 844, "height": 390}, service_workers="block")
         ctx.add_init_script("if (window === window.top) {\n" + MOCK.read_text(encoding="utf-8") + "\n}")
+        ctx.add_init_script("""if (window === window.top) {
+          window.portraitDraws = 0;
+          const draw = CanvasRenderingContext2D.prototype.drawImage;
+          CanvasRenderingContext2D.prototype.drawImage = function(image, ...rest) {
+            if (this.canvas.id === 'cv' && image instanceof HTMLImageElement && image.src.startsWith('data:image/webp'))
+              window.portraitDraws++;
+            return draw.call(this, image, ...rest);
+          };
+        }""")
         origin = URL.rsplit("/", 1)[0]
         ctx.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin + "/") else route.abort())
         page = ctx.new_page()
@@ -21,7 +30,10 @@ def main():
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(URL)
         page.wait_for_function("DUANLIAN.ACC.state === 'out'")
-        page.locator("[data-go=PG_SHOP]").click()
+        page.locator("#PG_TITLE [data-go=PG_BAG]").click()
+        expect(page.locator("#bagBody").get_by_text("登录后查看账户道具")).to_be_visible()
+        page.locator("#PG_BAG [data-go=PG_TITLE]").click()
+        page.locator("#PG_TITLE [data-go=PG_SHOP]").click()
         expect(page.get_by_role("button", name="支付宝 · 即将上线")).to_be_disabled()
         expect(page.get_by_role("button", name="微信支付 · 即将上线")).to_be_disabled()
         expect(page.get_by_role("heading", name="全角色立绘组合包")).to_be_visible()
@@ -54,6 +66,34 @@ def main():
         page.evaluate("DUANLIAN.go('PG_TITLE'); DUANLIAN.go('PG_SHOP')")
         expect(page.locator(".portrait-pack").get_by_text("已拥有")).to_be_visible()
         expect(edition.get_by_text("已拥有")).to_be_visible()
+        edition.get_by_role("button", name="前往背包").click()
+        page.locator("#PG_BAG").get_by_role("button", name="去装备").click()
+        heroes = page.locator("#PG_HEROES")
+        expect(heroes.locator("#heroList button")).to_have_count(11)
+        heroes.get_by_role("button", name="装备立绘", exact=True).click()
+        expect(heroes.get_by_role("button", name="卸下立绘")).to_be_enabled()
+        expect(heroes.locator(".hero-plate img")).to_be_visible()
+        page.reload()
+        page.wait_for_function("DUANLIAN.ACC.state === 'in'")
+        page.locator("#PG_TITLE [data-go=PG_HEROES]").click()
+        expect(heroes.get_by_role("button", name="卸下立绘")).to_be_visible()
+        heroes.locator("[data-wardrobe-hero=CH_LAN]").click()
+        expect(heroes.get_by_role("button", name="装备立绘", exact=True)).to_be_visible()
+        heroes.locator("#heroesBack").click()
+        page.locator("#PG_TITLE [data-mode=train]").click()
+        page.locator("#sideP1 [data-id=CH_JIN]").click()
+        expect(page.locator("#selectOutfit")).to_have_text("立绘已装备")
+        page.locator("#btnFight").click()
+        page.wait_for_function("DUANLIAN.G.page === 'PG_BATTLE' && window.portraitDraws > 0")
+        page.keyboard.press("Escape")   # 像玩家一样退出对局：暂停 → 返回标题，再进英雄页
+        page.locator("#btnQuit").click()
+        page.locator("#PG_TITLE [data-go=PG_HEROES]").click()
+        heroes.locator("[data-wardrobe-hero=CH_JIN]").click()
+        heroes.get_by_role("button", name="卸下立绘").click()
+        expect(heroes.get_by_role("button", name="装备立绘", exact=True)).to_be_enabled()
+        heroes.get_by_role("button", name="装备立绘", exact=True).click()
+        expect(heroes.get_by_role("button", name="卸下立绘")).to_be_enabled()
+        page.evaluate("DUANLIAN.go('PG_SHOP')")
         for mode in ("cpu", "pvp"):
             edition.locator(f"[data-edition={mode}]").click()
             expect(arena.locator("#sideP1 .pc")).to_have_count(11)
@@ -74,8 +114,11 @@ def main():
         expect(page.locator("#accBody .ptitle").get_by_text("断链者")).to_be_visible()
         page.locator("#accEditBtn").click()
         expect(page.locator("[data-ti=SHOP_PORTRAITS]")).to_have_count(0)
+        page.evaluate("DUANLIAN.go('PG_HEROES')")
+        expect(heroes.get_by_text("待解锁")).to_be_visible()
+        expect(heroes.locator("[data-wardrobe-equip]")).to_have_count(0)
         assert not errors, errors
-        print("shop passed: 7 portraits, eleven-fighter trial, grant/revoke, CPU/PVP, 844x390")
+        print("shop passed: trial, inventory, per-hero equip/unequip, reload, actual battle sprite, revoke, 844x390")
         browser.close()
 
 

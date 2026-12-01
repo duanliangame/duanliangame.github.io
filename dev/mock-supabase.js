@@ -12,11 +12,23 @@
     select() { return this; } insert(o) { this.op = 'insert'; this.p = o; return this; } update(o) { this.op = 'update'; this.p = o; return this; }
     eq(k, v) { this.f.push([k, v]); return this; } in(k, a) { this.fin = [k, a]; return this; } delete() { this.op = 'delete'; return this; } order(k, o) { this.ord = [k, o && o.ascending === false ? -1 : 1]; return this; } limit(n) { this.lim = n; return this; }
     single() { this.one = 1; return this; } maybeSingle() { this.one = 2; return this; }
-    then(a, b) { return new Promise(r => setTimeout(() => r(this.exec()), 20)).then(a, b); }
+    abortSignal(signal) { this.signal = signal; return this; }
+    then(a, b) {
+      return new Promise(r => setTimeout(() => r(this.signal?.aborted
+        ? { data: null, error: { message: 'aborted' } } : this.exec()), 20)).then(a, b);
+    }
     exec() {
       const uid = session?.user.id, cosmetic = ['nickname', 'avatar', 'title'];
       const deny = { data: null, error: { code: '42501', message: 'permission denied' } };
       if (this.t === 'friendships') return this.friends(uid, deny);
+      if (this.t === 'mail') {   // 邮箱：只看、只删自己收到的（同 20261202000000_mail.sql）
+        if (!uid) return deny;
+        let rows = LS_.get('t.mail', []);
+        if (this.op === 'delete') { const keep = rows.filter(r => !(r.recipient === uid && this.f.every(([k, v]) => r[k] === v))); LS_.set('t.mail', keep); return this.done([]); }
+        if (this.op !== 'select') return deny;
+        rows = rows.filter(r => r.recipient === uid && this.f.every(([k, v]) => r[k] === v)).sort((a, b) => b.id - a.id);
+        return this.done(this.lim ? rows.slice(0, this.lim) : rows);
+      }
       // 商城：目录公开只读；库存只看自己的；没拥有的商城称号挂不上（同 20261125000000_shop.sql）
       if (this.t === 'shop_items') return this.op === 'select' ? this.done(SHOP_ITEMS.slice()) : deny;
       if (this.t === 'announcements') return this.op === 'select' ? this.done(LS_.get('ann', []).slice().reverse()) : deny;   // 测试写 localStorage 'mock.ann'
@@ -144,6 +156,20 @@
       a = { ...a, p_code: room.code, p_guest: room.guest }; name = 'online_open';
     }
     if (name.startsWith('room_')) return roomRPC(name, a, uid, profiles);
+    if (name === 'mail_send' || name === 'gm_mail') {   // 邮箱（同 20261202000000_mail.sql）
+      const s = String(a.p_subject || '').trim(), b = String(a.p_body || '').trim(), mail = read('mail');
+      if (!s || s.length > 30 || !b || b.length > 300) return { data: null, error: { message: 'bad length' } };
+      let id = mail.reduce((x, r) => Math.max(x, r.id), 0);
+      const add = (to, kind, nick) => mail.push({ id: ++id, recipient: to, sender: uid, sender_nick: nick, kind, subject: s, body: b, created_at: new Date().toISOString(), read_at: null });
+      if (name === 'gm_mail') { const to = a.p_targets || profiles.map(p => p.id); to.forEach(t => add(t, 'system', '断链官方')); save('mail', mail); return { data: to.length, error: null }; }
+      if (!a.p_to || a.p_to === uid) return { data: null, error: { message: 'bad recipient' } };
+      if (!friendsWith(uid, a.p_to)) return { data: null, error: { code: '42501', message: 'not friends' } };
+      const calls = read('mail_calls').filter(c => Date.now() - c.t < 60000);   // 同 check_limit：按每分钟调用次数算
+      if (calls.filter(c => c.uid === uid).length >= 6) return { data: null, error: { message: 'rate limit exceeded' } };
+      calls.push({ uid, t: Date.now() }); save('mail_calls', calls);
+      add(a.p_to, 'friend', mine ? mine.nickname : ''); save('mail', mail); return { data: id, error: null };
+    }
+    if (name === 'mail_read') { const mail = read('mail'), r = mail.find(x => x.id === a.p_id && x.recipient === uid); if (r && !r.read_at) { r.read_at = new Date().toISOString(); save('mail', mail); } return { data: null, error: null }; }
     const games = read('games');
     let game = games.find(g => g.id === a.p_game);
     const matches = read('matches');
@@ -280,6 +306,10 @@
     const readUsers = () => LS_.get('users', []);
     return {
       async getSession() { return { data: { session: current() } }; },
+      async getUser() {
+        const u = readUsers().find(x => x.id === current()?.user.id);
+        return u ? { data: { user: { ...current().user, user_metadata: u.user_metadata } }, error: null } : authError('Not signed in');
+      },
       onAuthStateChange(cb) { authCbs.push(cb); return { data: { subscription: { unsubscribe() {} } } }; },
       async signUp({ email, password, options }) {
         const us = readUsers(), m = options?.data || {};
@@ -309,10 +339,13 @@
         else { u.verified = true; LS_.set('users', us); }
         return signIn(u);
       },
-      async updateUser({ password, current_password }) {
+      async updateUser({ password, current_password, data }) {
         const us = readUsers(), u = us.find(x => x.id === current()?.user.id);
-        if (!u || (persist && current_password !== u.password)) return authError('current password mismatch');
-        u.password = password; LS_.set('users', us); return { data: { user: current().user }, error: null };
+        if (!u || (password && persist && current_password !== u.password)) return authError('current password mismatch');
+        if (password) u.password = password;
+        if (data) u.user_metadata = { ...u.user_metadata, ...data };
+        LS_.set('users', us);
+        return data ? signIn(u) : { data: { user: current().user }, error: null };
       },
       async signOut() { set(null); return { error: null }; },
     };
