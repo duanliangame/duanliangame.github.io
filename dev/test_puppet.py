@@ -86,10 +86,10 @@ async def main():
             print(k, v)
         assert r["start"] == {"pup": True, "hp": 450, "ctl": "body"}, r["start"]
         assert r["swap"]["ctl1"] == "pup" and r["swap"]["moved"] > 80 and r["swap"]["still"] and r["swap"]["back"] == "body", r["swap"]
-        assert r["thread"] <= 480.5, r["thread"]
+        assert r["thread"] <= 380.5, r["thread"]
         assert r["silk"]["move"] and r["silk"]["silk"] > 15 and r["silk"]["hp"] and r["silk"]["mine"], r["silk"]
         assert abs(r["settle"]["drop"] - r["settle"]["silk"]) < 1, r["settle"]
-        assert r["burst"]["bursts"] == 1 and r["burst"]["left"] in (0, -1) and r["burst"]["drop"] > r["burst"]["silk"] * 1.14, r["burst"]
+        assert r["burst"]["bursts"] == 1 and r["burst"]["left"] in (0, -1) and r["burst"]["drop"] > r["burst"]["silk"] * 1.04, r["burst"]
         c = r["chai"]
         assert c["seen"] and not c["chain"] and c["hp"] and c["pup"] == "hit" and c["body"] != "ST_REPELLED" and c["breaks"] == 1, c
         assert r["struck"]["pup"] > 30 and abs(r["struck"]["body"] - r["struck"]["pup"] * .4) < 1 and not r["struck"]["chained"], r["struck"]

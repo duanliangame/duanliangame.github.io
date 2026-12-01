@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="4.3.2">
+<meta name="dl-ver" content="4.4">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -57,6 +57,7 @@ html,body{margin:0;height:100%;background:#0a0807;color:var(--bone);font:16px/1.
 #app{position:relative;width:min(100vw - env(safe-area-inset-left) - env(safe-area-inset-right),(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9);aspect-ratio:16/9;container-type:size;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .page{position:absolute;inset:0;display:none;font-size:max(11px,1.25cqw)}
+#PG_PAUSE{background:rgba(13,10,9,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .page.on{display:flex}
 button,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -504,7 +505,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v4.3.2 · 背景为电脑自动对战演示</div>
+  <div class="ver">v4.4 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://lianyingxue37-coder.github.io/yingxuelian/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -656,13 +657,13 @@ const CFG = {
   EVADE_CD: 30, ZOOM_MIN: 0.72,
   // 隼·踏风（协议 22）：跳跃、空中招、蹬墙、对空
   WIND_MAX: 100, WIND_REGEN: 0.9, JUMP_COST: 20, JUMP2_COST: 25, FEINT_COST: 25, WALL_COST: 15, JUMP_V: 19, JUMP2_V: 15, JUMP_VX: 6.5, LAND_LAG: 6, AIR_ACTS: 2,
-  QUIVER: 6, RELOAD: 14, LAST_DMG: 1.5, LAST_MOM: 25,
+  QUIVER: 6, RELOAD: 12, LAST_DMG: 1.5, LAST_MOM: 25,
   IAI_FULL: 72, IAI_MIN: 40, IAI_MAX: 95, IAI_TAKE: 0.8, IAI_CD: 240,
   MARK_LIFE: 600, MARK_CD: 180, SWAP_BONUS: 15,
   TIDE_AUTO: 480, TIDE_CD: 90,
   BEAT: 36, BEAT_WIN: 4, BEAT_DMG: 1.25, BEAT_MOM: 1.8, BEAT_CD: 0.7,
   // 傀·缠丝（协议 23）：傀儡常驻，本体用「换手」操控
-  PUP_HP: 450, PUP_SHARE: 0.4, PUP_CUT: 360, THREAD_MAX: 480, SILK_MUL: 1.15, PUP_SPEED: 3.8,
+  PUP_HP: 450, PUP_SHARE: 0.4, PUP_CUT: 360, THREAD_MAX: 380, SILK_MUL: 1.05, PUP_SPEED: 3.8,
   // 专属键 · 磐举盾（协议 21）
   SHIELD_MAX: 100, GUARD_DRAIN: 0.8, SHIELD_REGEN: 0.4, GUARD_BREAK: 70, GUARD_REUSE: 50, PERFECT_WIN: 8, PERFECT_STUN: 26,
   GUARD_TUG: 6, PERFECT_TUG: 30, GUARD_WALK: 1.2, GUARD_TURN: 16, WALL_TIME: 300, WALL_REPLANT: 180,
@@ -752,7 +753,7 @@ const CHARS = [
     mech: { id: 'MECH_FLOW', name: '潮汐', desc: '专属键切换涨潮 / 退潮（不切每 8 秒自动涨落）。涨潮：招式长、推得远、慢一点，特技是潮涌、拍岸、水墙。退潮：快、近、把人往身边带，特技是卷流、逐浪、漩涡。连段中换潮，「重复」衰减清零。' },
     color: '#1f8a8a', dark: '#0f4f52', alt: '#4b63a8', altDark: '#26335a', skin: '#e2c3a3', hair: '#0c1c1e', sash: '#dff3ef',
     scarf: { at: 'hip', n: 7, len: 15 }, build: 25, scale: 0.96,
-    walk: 5.2, atk: 1.1, def: 0.98, brkGain: 1.2, chainWin: 1.25, grd: 90, stats: { 攻: 2, 速: 5, 守: 2 },
+    walk: 5.2, atk: 1.13, def: 0.98, brkGain: 1.5, chainWin: 1.1, grd: 90, stats: { 攻: 2, 速: 5, 守: 2 },
     moves: {
       L:   MV('MV_LAN_L',   '点浪', 4, 3, 9, 22, 10, 6, 122, 135, 42, 4, 'punch', { cpush: 3 }),
       H:   MV('MV_LAN_H',   '回澜踢', 8, 4, 15, 42, 17, 13, 152, 100, 52, 7, 'kick'),
@@ -2411,11 +2412,11 @@ function clampAll() {
    ============================================================ */
 const cv = $('#cv'), ctx = cv.getContext('2d', { alpha: false });
 const DPR = Math.min(2, window.devicePixelRatio || 1); // 缩略图用设备像素比，主画布另设上限
-let renderScale = 1;
+let renderScale = 1, renderDyn = 1;   // renderDyn：自动画质下掉帧就把分辨率往下调（0.55～1）
 function resizeBattleCanvas() {
-  const limits = { low: [768, 1], auto: [1280, 1.5], high: [1920, 2] };
-  const [maxWidth, maxRatio] = limits[CFG.GRAPHICS];
-  const width = Math.min(maxWidth, (cv.clientWidth || W) * Math.min(maxRatio, window.devicePixelRatio || 1));
+  const limits = { low: [768, 1], auto: TOUCH ? [1600, 2] : [2048, 2], high: [2560, 2.5] };   // v4.4：按设备像素比画，高分屏不再糊
+  const [maxWidth, maxRatio] = limits[CFG.GRAPHICS] || limits.auto;
+  const width = Math.min(maxWidth, (cv.clientWidth || W) * Math.min(maxRatio, window.devicePixelRatio || 1)) * (CFG.GRAPHICS === 'auto' ? renderDyn : 1);
   const units = Math.max(1, Math.round(width / 16));
   if (cv.width === units * 16 && cv.height === units * 9) return;
   cv.width = units * 16;
@@ -2592,7 +2593,7 @@ function stageBG(id) {
   if (BGC.has(key)) return BGC.get(key);
   const ox = (BW - W) / 2, b = document.createElement('canvas'); b.width = Math.ceil(BW * renderScale); b.height = H * renderScale;
   let c = b.getContext('2d'); c.scale(renderScale, renderScale); c.translate(ox, 0); PX0 = -ox; PX1 = W + ox; (PAINT[id] || paintBridge)(c); PX0 = 0; PX1 = W;
-  const FD = Math.min(renderScale, 1.5), flW = CFG.STAGE_W + 160, f = document.createElement('canvas'); f.width = Math.ceil(flW * FD); f.height = Math.ceil(FL_H * FD);
+  const FD = Math.min(renderScale, 2), flW = CFG.STAGE_W + 160, f = document.createElement('canvas'); f.width = Math.ceil(flW * FD); f.height = Math.ceil(FL_H * FD);
   c = f.getContext('2d'); c.scale(FD, FD); c.translate(80, -FL_Y); paintFloor(c, id, -80, CFG.STAGE_W + 80);
   const o = { key, bg: b, fl: f, BW, ox, flW }; BGC.set(key, o); if (BGC.size > 2) BGC.delete(BGC.keys().next().value); return o;   // 只留两份（当前对局 + 菜单演示）：大决斗场的背景图在高分屏上一张就几十 MB
 }
@@ -2986,13 +2987,15 @@ const SK = {
       if (act) skSmoke(hx, hy, 1, 9);
       if (sl === 'FS' && act) skSmoke(f.x - F * 20, f.y - rand(30, 150) * s, 2, 16, 'rgba(22,24,48,', -F);
       if (sl === 'BS' && (t === 1 || t === m.startup + 1)) skSmoke(f.x, f.y - 90 * s, 9, 22);
+      if (sl === 'BS' && t > 1 && t <= m.startup + m.active + 6 && t % 2 === 0) skSmoke(f.x + F * 26, f.y - rand(40, 150) * s, 1, 14, 'rgba(22,24,48,', F * 1.5);   // v4.4：后跃沿路留烟
       if (sl === 'FIN' && t === 1) skDim('rgba(6,8,22,', .6, 54);
       if (!first) return;
       if (sl === 'L') skSlash(hx, hy, 0, 110, 'rgba(240,244,255,.95)', 8, 0, 3);
       else if (sl === 'S') { const x = f.x + F * 100 * s, y = f.y - 118 * s; for (const an of [.72, -.72]) { skSlash(x, y, an, 210, 'rgba(24,28,58,.85)', 16, 0, 16); skSlash(x, y, an, 200, 'rgba(230,236,255,.95)', 14, 1, 4); } }
       else if (sl === 'FS') skSlash(f.x + F * 40, f.y - 112 * s, 0, 240, 'rgba(230,236,255,.9)', 12, 2, 4);
       else if (sl === 'FIN') { const x = f.x + F * 110 * s, y = f.y - 115 * s; for (let i = 0; i < 7; i++) { const an = rand(0, Math.PI); skSlash(x + rand(-30, 30), y + rand(-50, 50), an, 240, 'rgba(24,28,58,.85)', 14, i * 3, 14); skSlash(x + rand(-30, 30), y + rand(-50, 50), an, 230, 'rgba(240,244,255,.95)', 12, i * 3 + 1, 3.5); } for (const an of [.75, -.75]) skSlash(x, y, an, 360, 'rgba(240,244,255,1)', 18, 24, 7); }
-      else if (sl !== 'BS') skSlash(hx, hy, F > 0 ? -.5 : .5, 130, 'rgba(131,153,222,.9)', 10, 0, 6);
+      else if (sl === 'BS') { const sh = skW(f, skel(f).sh); wpArc(sh[0], sh[1], 118 * s, -2.0, .9, F, 'rgba(24,28,58,.75)', 'rgba(230,236,255,.95)', 26 * s, 13); skSlash(hx, hy, F > 0 ? .55 : -.55, 150, 'rgba(240,244,255,.95)', 10, 1, 3); }   // v4.4：退影斩 = 后跃中从背后上方回斩到身前
+      else skSlash(hx, hy, F > 0 ? -.5 : .5, 130, 'rgba(131,153,222,.9)', 10, 0, 6);
     },
     hit(a, x, y, pw, sl) { if (BIG(sl)) { skSmoke(x, y, 6, 18); for (const an of [.8, -.8]) skSlash(x, y, an, 120, 'rgba(240,244,255,.95)', 10, 0, 3); } },
     motif(c, t, E) {
@@ -4324,7 +4327,7 @@ const NEW_DEFS = [
       stance: 'reload',
       color: '#a9b8e8', dark: '#3d4a7a', alt: '#c47a8a', altDark: '#5e2e3a', skin: '#e8cdb0', hair: '#d8dcef', sash: '#f2e8c8',
       scarf: { at: 'hip', n: 6, len: 14 }, build: 24, scale: 0.97,
-      walk: 4.3, atk: 1.22, def: 1.0, brkGain: 1.05, chainWin: 1.1, grd: 90, stats: { 攻: 3, 速: 3, 守: 2 },
+      walk: 4.3, atk: 1.3, def: 1.0, brkGain: 1.05, chainWin: 1.1, grd: 90, stats: { 攻: 3, 速: 3, 守: 2 },
       moves: { FIN: MV('MV_XIAN_FIN', '满月', 14, 12, 30, 165, 0, 0, 160, 120, 130, 18, 'xFin', { finisher: true, cpush: 0 }) } },
     kit: {
       S: CASTM('MV_XIAN_S', '月矢', 9, 2, 11, 'xDraw', { cd: 24, sk: { type: 'proj', spd: 19, hy: 120, w: 24, life: 60 }, hit: HITM('MV_XIAN_S', '月矢', 48, 22, 14, 7, { cpush: 6 }), ai: [200, 900], desc: '射出一支月矢（唯一飞行物），耗 1 支箭' }),
@@ -4343,7 +4346,7 @@ const NEW_DEFS = [
     pal: { c: '#c3cdf2', d: '#141a30', e: '#f4f6ff' }, frame: 'M31 4A21 21 0 1 0 31 44A16 16 0 1 1 31 4Z' },
   { key: 'KUI', base: 'CH_JIN', mob: 'mid',
     ch: { id: 'CH_KUI', name: '傀', title: '牵丝傀师', role: '双身型：本体和傀儡两个身体，换手操控，一个人打夹击',
-      mech: { id: 'MECH_PUPPET', name: '缠丝', desc: '傀儡常驻身边，按专属键「换手」在本体和傀儡之间切换，没被控制的一方原地不动。傀儡打出的伤害先缠在丝上，本体打中时一次引爆（×1.15）；对手挣脱照常结算，被拆招全部作废。傀儡挨打本体跟着掉四成血；傀儡毁掉后本体「断线」6 秒，之后用后 + 特技唤回。' },
+      mech: { id: 'MECH_PUPPET', name: '缠丝', desc: '傀儡常驻身边，按专属键「换手」在本体和傀儡之间切换，没被控制的一方原地不动。傀儡打出的伤害先缠在丝上，本体打中时一次引爆（×1.05）；对手挣脱照常结算，被拆招全部作废。傀儡挨打本体跟着掉四成血；傀儡毁掉后本体「断线」6 秒，之后用后 + 特技唤回。' },
       puppeteer: true,
       color: '#9c4f8c', dark: '#4e2246', alt: '#5a8f8a', altDark: '#2a4542', skin: '#dcb69a', hair: '#140d12', sash: '#e9d3e6',
       scarf: { at: 'head', n: 5, len: 13 }, build: 25, scale: 0.98,
@@ -4361,10 +4364,10 @@ const NEW_DEFS = [
     nj: { S: ['丝弹', '傀术 · 丝弹'], FS: ['收线', '傀术 · 收线'], BS: ['唤傀', '傀术 · 唤傀'], FIN: ['百傀夜行', '傀术奥义 · 百傀夜行'] },
     wp: { name: '牵丝手甲', style: '傀术 · 丝线', kind: 'blunt', sfx: 'blade', tip: 0 },
     own: {   // 傀本体自己的轻三段和重击：丝线抽打（不再借烬的拳）
-      L: MV('MV_KUI_L', '抽丝', 9, 3, 11, 34, 15, 0, 128, 112, 44, 5, 'kWhip', { cpush: 4, desc: '丝线像鞭子一样甩出去，比拳脚远' }),
-      L2: MV('MV_KUI_L2', '回抽', 9, 3, 12, 36, 16, 0, 134, 96, 56, 5, 'kBack', { cpush: 4, desc: '反手回抽' }),
-      L3: MV('MV_KUI_L3', '卷挑', 11, 4, 18, 50, 22, 0, 126, 126, 104, 7, 'kCoil', { cpush: 6, lift: 20, desc: '丝线卷住往上一挑' }),
-      H: MV('MV_KUI_H', '鞭挞', 16, 4, 20, 70, 28, 0, 166, 108, 64, 9, 'kSlash', { cpush: 9, desc: '双手合丝抡下去，距离最远' }),
+      L: MV('MV_KUI_L', '抽丝', 7, 3, 11, 34, 15, 0, 128, 112, 44, 5, 'kWhip', { cpush: 4, desc: '丝线像鞭子一样甩出去，比拳脚远' }),
+      L2: MV('MV_KUI_L2', '回抽', 7, 3, 12, 36, 16, 0, 134, 96, 56, 5, 'kBack', { cpush: 4, desc: '反手回抽' }),
+      L3: MV('MV_KUI_L3', '卷挑', 9, 4, 18, 50, 22, 0, 126, 126, 104, 7, 'kCoil', { cpush: 6, lift: 20, desc: '丝线卷住往上一挑' }),
+      H: MV('MV_KUI_H', '鞭挞', 14, 4, 20, 70, 28, 0, 166, 108, 64, 9, 'kSlash', { cpush: 9, desc: '双手合丝抡下去，距离最远' }),
     },
     draw: [], el: { k: '魂', c1: '#f3dcef', c2: '#9c4f8c', glow: 'rgba(220,150,210,' },
     pal: { c: '#d58fc6', d: '#24101f', e: '#f8e6f4' }, frame: 'M24 3L30 17L45 18L33 28L37 44L24 35L11 44L15 28L3 18L18 17Z' },
@@ -4536,6 +4539,10 @@ SK.CH_SUN = { ghost: '#f0d58a',
   tick(f, m, sl, t, act, first) {
     const [hx, hy] = skAt(f), F = f.face, s = f.ch.scale, g = gy(f.z), sh = skW(f, skel(f).sh);
     if (sl === 'AH' && act && t % 3 === 0) windPuff(hx - F * 20, hy, 2);
+    if ((sl === 'FS' || sl === 'BS') && t === 1) {   // v4.4：起跳 = 脚下一圈气旋 + 几道风痕 + 羽毛
+      const d = sl === 'FS' ? F : -F; P_ADD({ k: 'gust', x: f.x, y: g, r: 26, r1: 170, life: 20, max: 20, col: 'rgba(244,228,184,' }); P_ADD({ k: 'gust', x: f.x, y: g, r: 10, r1: 110, life: 16, max: 16, col: 'rgba(217,164,65,', delay: 3 });
+      windPuff(f.x, g - 20, 9); for (let i = 0; i < 7; i++) P_ADD({ k: 'streak', x: f.x + rand(-34, 34), y: g - rand(10, 170) * s, vx: d * rand(1.5, 4.5), vy: -rand(5, 10), g: .2, life: randi(16, 24), max: 24, len: rand(46, 90), col: i % 2 ? 'rgba(255,248,225,' : 'rgba(217,164,65,' });
+    }
     if (!first) return;
     if (sl === 'L' || sl === 'L2') { skSlash(hx - F * 14, hy, sl === 'L' ? 0 : -.6 * F, 96, 'rgba(217,164,65,.7)', 9, 0, 8); skSlash(hx - F * 14, hy, sl === 'L' ? 0 : -.6 * F, 88, 'rgba(255,248,225,.95)', 8, 0, 2.5); }
     else if (sl === 'L3') { wpArc(sh[0], sh[1], 100 * s, 1.1, -1.6, F, 'rgba(217,164,65,.55)', 'rgba(255,248,225,.95)', 20 * s); windPuff(hx, hy, 6); }
@@ -4649,11 +4656,27 @@ NJ_DRAW.CH_XIAN.proj = (c, e, A, t) => {
   c.fillStyle = big ? '#ffe9a8' : '#e8ecff'; c.strokeStyle = INK; c.lineWidth = 1.6; c.beginPath(); c.moveTo(26, 0); c.lineTo(10, -7); c.lineTo(14, 0); c.lineTo(10, 7); c.closePath(); c.fill(); c.stroke();
   if (big) { c.strokeStyle = 'rgba(255,233,168,.9)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 24 + Math.sin(t * .6) * 3, -1.1, 1.1); c.stroke(); }
 };
-NJ_DRAW.CH_XIAN.trap = (c, e, A, t) => {
-  const x = e.x, y = e.y, r = e.r, on = t > e.arm;
-  c.globalAlpha = A * (on ? 1 : .5);
-  njEll(c, x, y, r, r * .3, 'rgba(143,159,224,.18)', '#c3cdf2', 3); njEll(c, x, y, r * .62, r * .19, null, 'rgba(255,233,168,.85)', 2);
-  c.fillStyle = 'rgba(244,246,255,.9)'; c.beginPath(); c.arc(x, y - 6, 11, -.5, Math.PI + .5); c.arc(x, y - 11, 9, Math.PI + .2, -.2, true); c.fill();
+NJ_DRAW.CH_XIAN.trap = (c, e, A, t) => {   // v4.4 重画：地上的月光法阵（布阵时外圈逐渐画满，生效后内圈转、光点往上飘）
+  const x = e.x, y = e.y, r = e.r, ry = r * .3, arm = clamp(t / Math.max(1, e.arm), 0, 1), on = t > e.arm, k = A * clamp((e.life - t) / 18, 0, 1), pulse = .5 + .5 * Math.sin(t * .16);
+  c.save(); c.translate(x, y); c.lineCap = 'round';
+  c.save(); c.scale(1, .3); const g = c.createRadialGradient(0, 0, 0, 0, 0, r * 1.2);
+  g.addColorStop(0, `rgba(244,246,255,${(.3 + .12 * pulse) * k * arm})`); g.addColorStop(.55, `rgba(143,159,224,${.24 * k * arm})`); g.addColorStop(1, 'rgba(143,159,224,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * 1.2, 0, 7); c.fill(); c.restore();
+  c.globalAlpha = k; c.strokeStyle = 'rgba(13,10,9,.45)'; c.lineWidth = 6; c.beginPath(); c.ellipse(0, 1, r, ry, 0, 0, 7); c.stroke();
+  c.strokeStyle = '#dfe5ff'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, 0, r, ry, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * arm); c.stroke();
+  if (on) {
+    c.strokeStyle = `rgba(255,233,168,${.65 + .3 * pulse})`; c.lineWidth = 2; c.setLineDash([9, 7]); c.lineDashOffset = -t * .9;
+    c.beginPath(); c.ellipse(0, 0, r * .66, ry * .66, 0, 0, 7); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = 'rgba(223,229,255,.85)'; c.lineWidth = 2;
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + t * .015, ca = Math.cos(a), sa = Math.sin(a); line(c, [ca * r * .74, sa * ry * .74], [ca * r * .92, sa * ry * .92]); }
+    for (let i = 0; i < 6; i++) { const u = ((t * 1.3 + i * 23) % 64) / 64, px = Math.cos(i * 1.7 + 1) * r * .62, py = Math.sin(i * 2.3) * ry * .6 - u * 80; c.globalAlpha = k * (1 - u) * .9; c.fillStyle = i % 2 ? '#fff6d6' : '#dfe5ff'; c.beginPath(); c.arc(px, py, 2.4, 0, 7); c.fill(); }
+    c.globalAlpha = k;
+  }
+  const my = -16 - (on ? Math.sin(t * .1) * 4 : 0), mg = c.createRadialGradient(0, my, 0, 0, my, 26);
+  mg.addColorStop(0, `rgba(255,246,214,${.5 * k * arm})`); mg.addColorStop(1, 'rgba(255,246,214,0)'); c.fillStyle = mg; c.beginPath(); c.arc(0, my, 26, 0, 7); c.fill();
+  c.globalAlpha = k * (.4 + .6 * arm); c.fillStyle = 'rgba(244,246,255,.95)'; c.strokeStyle = 'rgba(13,10,9,.55)'; c.lineWidth = 1.5;
+  c.beginPath(); c.arc(0, my, 12, -.55, Math.PI + .55); c.arc(0, my - 6, 10, Math.PI + .25, -.25, true); c.closePath(); c.fill(); c.stroke();
+  c.restore();
 };
 /* 满月：月轮升起，六支箭齐落 */
 NJ_ULT.CH_XIAN = (c, q, t, X, cy, G0) => {
@@ -5738,8 +5761,8 @@ function aiVsJump(ai, me, op, dist) {
 }
 
 /* 电脑用傀：本体在外围时换手让傀儡绕到身后夹击；丝够厚或本体危险时换回来引爆；位置合适就收线；傀儡毁了就唤 */
-function aiKui(ai, me, op, dist, tw, aw) {
-  const P = ai.P, q = me.pup, o = { held: {}, pressed: {} }, free = me.state === 'ST_IDLE' || me.state === 'ST_WALK';
+function aiKui(ai, me, op, dist, tw, aw) {   // v4.4：困难电脑换手、引爆的时机封顶，不再近乎完美（之前困难档胜率六七成）
+  const P = { ...ai.P, smart: Math.min(ai.P.smart, .6) }, q = me.pup, o = { held: {}, pressed: {} }, free = me.state === 'ST_IDLE' || me.state === 'ST_WALK';
   if (G.rs !== 'RS_FIGHT') return o;
   if (!pupAlive(me)) {
     if (!me.chain && me.cutT <= 0 && !(me.cd.BS > 0) && free && dist > 200 && Math.random() < .04 + .06 * P.smart) { o.held[aw] = true; o.pressed.s = true; return o; }
@@ -6413,8 +6436,9 @@ function drawHUD(c) {
   else { brkGauge(c, A, 40, 676, 380, 1); brkGauge(c, B, 860, 676, 380, -1); }
   if (G.rs === 'RS_FIGHT' || G.tug) tugHUD(c);
   for (const a of G.f) if (a.chain) chainHUD(c, a);
-  infoLine(c, A, 40, 1); infoLine(c, B, 1240, -1);
-  skillRow(c, A, 40, 1); skillRow(c, B, 1240, -1);
+  { const hk = TOUCH ? 1.22 : 1, at = (ax, fn) => { if (hk === 1) return fn(); c.save(); c.translate(ax, 100); c.scale(hk, hk); c.translate(-ax, -100); fn(); c.restore(); };   // v4.4：手机上这两行小一圈看不清，按锚点放大
+    at(40, () => infoLine(c, A, 40, 1)); at(1240, () => infoLine(c, B, 1240, -1));
+    at(284, () => skillRow(c, A, 40, 1)); at(W - 284, () => skillRow(c, B, 1240, -1)); }
   v4HUD(c);
   for (const f of G.f) {
     const [sx, sy] = toScreen(f.x, f.y - 240 * f.ch.scale);
@@ -6438,21 +6462,29 @@ function drawHUD(c) {
     if (!B.chain) { c.save(); c.globalAlpha = hudA('log', W - 420, 140, W - 30, 290); G.log.forEach((l, i) => { c.fillStyle = `rgba(239,233,223,${.9 - i * .1})`; otxt(c, l, W - 40, 156 + i * 18); }); c.restore(); }
   }
 }
+const popW = p => { let n = 0; for (const ch of p.text) n += ch.charCodeAt(0) > 255 ? 1 : .56; return n * p.size + 12; };
 function drawPops(c, world) {
   c.textBaseline = 'alphabetic';
-  for (const p of G.pops) {
-    if (!!p.w !== world) continue;
-    const a = Math.min(1, p.life / 18) * Math.min(1, (p.max - p.life) / 5 + .3), y = p.y - (1 - p.life / p.max) * 36;
-    const t = G.camT, hw = W / (2 * t.z), x = world ? clamp(p.x, t.cx - hw + 110 / t.z, t.cx + hw - 110 / t.z) : p.x;
-    c.globalAlpha = a; txt(c, p.text, x, y, p.size, p.font, p.col, 'center', Math.max(4, p.size / 7), p.font === FN ? 700 : p.font === FU ? 700 : 400);
+  const t = G.camT, hw = W / (2 * t.z), boxes = [];
+  for (let i = G.pops.length - 1; i >= 0; i--) {   // v4.4：新的在原位，旧的往上让，避免几行字叠在一起（只影响画面）
+    const p = G.pops[i]; if (!!p.w !== world) continue;
+    const x = world ? clamp(p.x, t.cx - hw + 110 / t.z, t.cx + hw - 110 / t.z) : p.x, w = popW(p), h = p.size * 1.02;
+    let y = p.y - (1 - p.life / p.max) * 36 + (p.oy || 0), moved = true;
+    for (let k = 0; moved && k < 8; k++) { moved = false; for (const q of boxes) if (Math.abs(q.x - x) < (q.w + w) / 2 && y > q.y - q.h - h * .15 && y - h < q.y + 2) { y = q.y - q.h - 2; moved = true; } }
+    const want = y - (p.y - (1 - p.life / p.max) * 36); p.oy = p.oy === undefined ? want : p.oy + (want - p.oy) * .5;   // 第一次直接让到位，之后平滑
+    const yy = p.y - (1 - p.life / p.max) * 36 + p.oy;
+    boxes.push({ x, y: Math.min(y, yy), w, h });
+    const a = Math.min(1, p.life / 18) * Math.min(1, (p.max - p.life) / 5 + .3);
+    c.globalAlpha = a; txt(c, p.text, x, yy, p.size, p.font, p.col, 'center', Math.max(4, p.size / 7), p.font === FN ? 700 : p.font === FU ? 700 : 400);
   }
   c.globalAlpha = 1;
 }
 function drawBanner(c) {
-  const b = G.banner; if (!b) return;
-  const t = b.max - b.life, sc = t < 8 ? 1.5 - t / 8 * .5 : 1, a = Math.min(1, b.life / 14);
-  c.save(); c.globalAlpha = a; c.translate(640, 340);
-  c.fillStyle = 'rgba(13,10,9,.55)'; c.fillRect(-640, -85, 1280, b.sub ? 200 : 170);
+  const b = G.banner; if (!b || G.page === 'PG_PAUSE') return;
+  const t = b.max - b.life, sc = t < 8 ? 1.5 - t / 8 * .5 : 1, a = Math.min(1, b.life / 14) * (t > 26 ? Math.max(.5, 1 - (t - 26) / 16) : 1);   // v4.4：亮相后淡到半透明，不挡人
+  const k = TOUCH ? .72 : 1;   // 手机上小一号
+  c.save(); c.globalAlpha = a; c.translate(640, TOUCH ? 300 : 340); c.scale(k, k);
+  c.fillStyle = 'rgba(13,10,9,.55)'; c.fillRect(-640 / k, -85, 1280 / k, b.sub ? 200 : 170);
   c.scale(sc, sc); c.textBaseline = 'middle';
   if (b.stamp) { c.save(); c.rotate(-.05); c.fillStyle = 'rgba(232,67,43,.94)'; c.beginPath(); c.moveTo(-250, -78); c.lineTo(236, -92); c.lineTo(268, -46); c.lineTo(250, 66); c.lineTo(-238, 80); c.lineTo(-272, 22); c.closePath(); c.fill();
     c.fillStyle = 'rgba(13,10,9,.35)'; for (let i = 0; i < 5; i++) c.fillRect(-240 + i * 110, 52 - i * 4, 70, 4); c.restore(); }
@@ -6671,8 +6703,124 @@ function loop(now) {
   const period = 1000 / (fighting ? CFG.FPS_LIMIT : 30);
   nextPaint = !nextPaint || now - nextPaint >= period ? now + period : nextPaint + period;
   render(lastPaint ? clamp((now - lastPaint) / (1000 / 60), 1, 3) : 1);
+  if (fighting && lastPaint) dynRes(Math.min(100, now - lastPaint), period);
   lastPaint = now;
 }
+/* 自动画质：对战中实际帧间隔持续比目标慢三成以上（约 2 秒），分辨率降一档；换画质设置时复位 */
+let dynEMA = 0, dynSlow = 0;
+function dynRes(dt, period) {
+  if (CFG.GRAPHICS !== 'auto' || document.hidden) { dynSlow = 0; return; }
+  dynEMA = dynEMA ? dynEMA * .94 + dt * .06 : dt;
+  if (dynEMA > period * 1.3 && renderDyn > .56) { if (++dynSlow > 120) { renderDyn = Math.max(.55, renderDyn - .15); dynSlow = 0; dynEMA = period; resizeBattleCanvas(); } }
+  else dynSlow = Math.max(0, dynSlow - 2);
+}
+
+/* ============================================================
+   v4.4 画面精度：发光火花、三层冲击环、刀光斩痕、命中闪光与星芒、飞行物光晕拖尾、刀光弧外晕
+   只动画面（G.parts 和绘制），随机数用 rand()，不碰对战状态；联机两边各画各的。低画质保持原样。
+   ============================================================ */
+const FXHI = () => CFG.GRAPHICS !== 'low';
+function fxLens(c, hl, hw) { c.beginPath(); c.moveTo(-hl, 0); c.quadraticCurveTo(0, -hw, hl, 0); c.quadraticCurveTo(0, hw, -hl, 0); c.fill(); }
+function fxTaper(c, hx, hy, tx, ty, w) {   // 头粗尾尖的一道光
+  const dx = hx - tx, dy = hy - ty, d = Math.hypot(dx, dy) || 1, nx = -dy / d * w / 2, ny = dx / d * w / 2;
+  c.beginPath(); c.moveTo(tx, ty); c.lineTo(hx + nx, hy + ny); c.arc(hx, hy, w / 2, Math.atan2(ny, nx), Math.atan2(ny, nx) + Math.PI, true); c.closePath(); c.fill();
+}
+const FX_DRAW = {
+  spark(c, p, a) {
+    const tx = p.x - p.vx * 2.4, ty = p.y - p.vy * 2.4, w = p.sz * (.6 + a * .5);
+    c.lineCap = 'round'; c.globalAlpha = a * .28; c.strokeStyle = p.col; c.lineWidth = w * 2.8; line(c, [p.x, p.y], [lerp(p.x, tx, .7), lerp(p.y, ty, .7)]);
+    c.globalAlpha = a; c.fillStyle = p.col; fxTaper(c, p.x, p.y, tx, ty, w * 1.3);
+    c.fillStyle = 'rgba(255,252,236,.95)'; fxTaper(c, p.x, p.y, lerp(p.x, tx, .55), lerp(p.y, ty, .55), Math.max(1, w * .55));
+  },
+  ring(c, p, a) {
+    const u = 1 - a, r = lerp(p.r0, p.r1, 1 - Math.pow(1 - u, 3)), lw = 7 * a + 1;
+    c.strokeStyle = p.col; c.beginPath(); c.arc(p.x, p.y, r, 0, 7);
+    c.globalAlpha = a * .22; c.lineWidth = lw * 3.2; c.stroke();
+    c.globalAlpha = a; c.lineWidth = lw; c.stroke();
+    if (a > .4) { c.globalAlpha = (a - .4) * 1.5; c.strokeStyle = 'rgba(255,253,244,1)'; c.lineWidth = Math.max(1, lw * .32); c.stroke(); }
+  },
+  slash(c, p, a) {
+    const L = p.len * (.45 + (1 - a) * .55), w = (p.w || 7) * a + 1.5;
+    c.save(); c.translate(p.x, p.y); c.rotate(p.ang); c.fillStyle = p.col;
+    c.globalAlpha = a * .25; fxLens(c, L * .56, w * 2.6);
+    c.globalAlpha = a; fxLens(c, L / 2, w * 1.25);
+    c.fillStyle = 'rgba(255,253,244,.95)'; fxLens(c, L * .38, Math.max(1, w * .4));
+    c.restore();
+  },
+  bloom(c, p, a) {   // 命中点的一团光：白芯 → 角色色 → 透明
+    const r = p.r * (.55 + (1 - a) * .65), g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+    g.addColorStop(0, `rgba(255,252,240,${a})`); g.addColorStop(.3, p.c + (a * .6) + ')'); g.addColorStop(1, p.c + '0)');
+    c.globalAlpha = 1; c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.fill();
+  },
+  glint(c, p, a) {   // 十字星芒：横长竖短，越来越细
+    const s = p.r * (.7 + (1 - a) * .5);
+    c.save(); c.translate(p.x, p.y); c.rotate(p.rot);
+    c.fillStyle = p.c + (a * .45) + ')'; fxLens(c, s, s * .16); c.rotate(Math.PI / 2); fxLens(c, s * .55, s * .13);
+    c.globalAlpha = a; c.fillStyle = 'rgba(255,253,244,1)'; fxLens(c, s * .55, s * .06); c.rotate(-Math.PI / 2); fxLens(c, s * .9, s * .07);
+    c.restore();
+  },
+};
+Object.assign(FX_DRAW, {
+  gust(c, p, a) {   // 地面气旋：一前一后两段压扁的弧往外扩
+    const u = 1 - a, rx = lerp(p.r, p.r1, 1 - Math.pow(1 - u, 2)), ry = rx * .22;
+    c.strokeStyle = p.col + '.9)'; c.lineCap = 'round'; c.lineWidth = 1.5 + a * 5;
+    c.beginPath(); c.ellipse(p.x, p.y, rx, ry, 0, Math.PI * 1.08, Math.PI * 1.92); c.stroke();
+    c.lineWidth = 1 + a * 3; c.beginPath(); c.ellipse(p.x, p.y, rx * .78, ry * .78, 0, Math.PI * .12, Math.PI * .88); c.stroke();
+  },
+  streak(c, p, a) { const d = Math.hypot(p.vx, p.vy) || 1; c.fillStyle = p.col + '.85)'; fxTaper(c, p.x, p.y, p.x - p.vx / d * p.len, p.y - p.vy / d * p.len, 3.5 * a + 1); },
+});
+Object.assign(PDRAW, { bloom: FX_DRAW.bloom, glint: FX_DRAW.glint, gust: FX_DRAW.gust, streak: FX_DRAW.streak });
+{ const D0 = drawParts; drawParts = function (c) {
+  if (!FXHI()) return D0(c);
+  const rest = [];
+  c.save();
+  for (const p of G.parts) {
+    if (p.delay > 0) continue;
+    const f = FX_DRAW[p.k]; if (!f) { rest.push(p); continue; }
+    const a = clamp(p.life / p.max, 0, 1); c.globalAlpha = a; f(c, p, a);
+  }
+  c.restore();
+  const all = G.parts; G.parts = rest; try { D0(c); } finally { G.parts = all; }
+}; }
+/* 命中：在原有火花、角色特效、兵器特效之外，再加一团柔光（硬边的冲击星形由 v4.3.1 的 drawDuelImpact 画，这里不重复） */
+const fxCol = f => rgbp(((SK[f.ch.id] && SK[f.ch.id].ghost) || f.col || '#efe9df').slice(0, 7));
+{ const H1 = hitFx; hitFx = function (a, x, y, pw) {
+  H1(a, x, y, pw);
+  if (!FXHI() || (G.demo && G.parts.length > 220)) return;
+  const col = fxCol(a);
+  P_ADD({ k: 'bloom', x, y, r: 40 + pw * 6, c: col, life: 9, max: 9 });
+}; }
+/* 飞行物：身后拖一道渐隐的光，头上一圈光晕（只记在画面这边，不进对战状态） */
+const ENT_TRAIL = new WeakMap();
+{ const E0 = drawEnt; drawEnt = function (c, e) {
+  if (FXHI() && e.id === 'SK' && e.sk === 'proj' && !e.ground && e.y != null) {
+    let t = ENT_TRAIL.get(e); if (!t) ENT_TRAIL.set(e, t = []);
+    const last = t[t.length - 1]; if (!last || Math.abs(last[0] - e.x) > .5) { t.push([e.x, e.y]); if (t.length > 9) t.shift(); }
+    const own = e.owner && e.owner.ch ? e.owner : null, col = own ? fxCol(own) : 'rgba(239,233,223,';
+    const zk = zs(e.z ?? 50), gz = gy(e.z ?? 50);
+    c.save(); c.globalAlpha = clamp(e.alpha ?? 1, 0, 1); c.translate(e.x, gz); c.scale(zk, zk); c.translate(-e.x, -gz);
+    if (t.length > 1) { skRibbon(c, t, 1, 22, col + '.22)'); skRibbon(c, t, .5, 9, col + '.55)'); }
+    const r = 34 + Math.sin(G.frame * .5) * 3, g = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, r);
+    g.addColorStop(0, 'rgba(255,252,240,.55)'); g.addColorStop(.4, col + '.3)'); g.addColorStop(1, col + '0)');
+    c.fillStyle = g; c.beginPath(); c.arc(e.x, e.y, r, 0, 7); c.fill();
+    c.restore();
+  }
+  E0(c, e);
+}; }
+/* 隼在空中：身后拖两道风带（只在画面这边记轨迹） */
+const AIR_TRAIL = new WeakMap();
+{ const F0 = drawFighterAt; drawFighterAt = function (c, f) {
+  if (FXHI() && f.ch && f.ch.jumper) {
+    let t = AIR_TRAIL.get(f); if (!t) AIR_TRAIL.set(f, t = []);
+    const s = f.ch.scale;
+    if (!f.grounded && f.state !== 'ST_KO') { const q = t[t.length - 1]; if (!q || Math.hypot(q[0] - f.x, q[1] - f.y) > 2) { t.push([f.x, f.y]); if (t.length > 11) t.shift(); } }
+    else if (t.length) t.splice(0, 2);
+    if (t.length > 2) { c.save(); skRibbon(c, t.map(q => [q[0], q[1] - 120 * s]), 1, 42, 'rgba(244,228,184,.3)'); skRibbon(c, t.map(q => [q[0], q[1] - 60 * s]), .5, 20, 'rgba(217,164,65,.45)'); skRibbon(c, t.map(q => [q[0], q[1] - 120 * s]), .5, 7, 'rgba(255,248,225,.8)'); c.restore(); }
+  }
+  F0(c, f);
+}; }
+/* 刀光弧：先铺一层更宽更淡的外晕，再画原来的弧 */
+{ const A0 = PDRAW.arc; PDRAW.arc = function (c, p, a) { if (FXHI()) A0(c, { ...p, w: p.w * 1.9, r: p.r + p.w * .45 }, a * .22); A0(c, p, a); }; }
 
 /* ============================================================
    页面
@@ -6835,7 +6983,7 @@ function buildSettings() {
   $('#PG_SETTINGS .settings-body').scrollTop = 0;
 }
 function applySettings() {
-  if (settingsTab === 'video') { resizeBattleCanvas(); nextPaint = 0; }
+  if (settingsTab === 'video') { renderDyn = 1; resizeBattleCanvas(); nextPaint = 0; }
   if (settingsTab === 'audio') { SFX.init(); SFX.volume(); }
   saveSettings();
 }
@@ -6923,7 +7071,7 @@ $('#setList').addEventListener('change', e => {
   if (!s.range) CFG[s.key] = s.opts[+e.target.value][0];
   applySettings();
 });
-function pause(manual) { if (!G.running || G.paused) return; if (G.mode === 'online') { if (manual && LS.on) lsAskQuit(); return; } G.paused = true; go('PG_PAUSE'); }
+function pause(manual) { if (!G.running || G.paused) return; if (G.mode === 'online') { if (manual && LS.on) lsAskQuit(); return; } G.paused = true; go('PG_PAUSE'); render(); }   // 暂停时重画一帧：去掉中间的大横幅
 function resume() { G.paused = false; go('PG_BATTLE'); }
 const GAME_CODES = new Set(Object.values(KEYMAP).flatMap(m => Object.values(m).flat()));
 addEventListener('keydown', e => {
@@ -7744,7 +7892,7 @@ document.addEventListener('click', e => {
    ============================================================ */
 const NET = { lobby: null, members: [], status: 'idle', invite: null, invitePoll: 0, readingInvites: false, queue: null, leaving: null };
 const ROOM = { ch: null, code: '', host: false, peer: null, ready: [false, false], rtt: [], pulse: 0, joinedAt: 0, spar: false, rounds: 2 };
-const ONLINE_PROTOCOL = 23;   // 23：傀缠丝（换手、傀儡、缠丝引爆）。22：隼踏风（跳跃、空中招、对空）。21：专属键与磐举盾。20（v4.0）：移动加减速、闪避键、大决斗场、新角色；开局带后台配置快照
+const ONLINE_PROTOCOL = 24;   // 24：傀、澜、弦调数值（双方要同一套数值）。23：傀缠丝（换手、傀儡、缠丝引爆）。22：隼踏风（跳跃、空中招、对空）。21：专属键与磐举盾。20（v4.0）：移动加减速、闪避键、大决斗场、新角色；开局带后台配置快照
 // 位 4 在协议 20 起是闪避键（旧版的跳跃位）；位 5 在协议 21 起是专属键（旧版的防御位）。
 const KEYS12 = ['left', 'right', 'up', 'down', 'ev', 'sig', 'l', 'h', 's', 'brk', 'fin', 'ast'];
 const encIn = r => { let b = 0; KEYS12.forEach((k, i) => { if (!k) return; if (r.held[k]) b |= 1 << i; if (r.pressed[k]) b |= 1 << (i + 12); }); return b; };
