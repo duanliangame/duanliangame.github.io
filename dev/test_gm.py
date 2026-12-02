@@ -117,6 +117,30 @@ async def main():
         await toast(pg, "已寄出 1 封")
         await pg.fill("#mto", "no_such_user_zz"); await pg.fill("#msubj", "x"); await pg.fill("#mbody", "y"); await pg.click("#mpost"); await toast(pg, "找不到账号")
 
+        # 扫码订单（v4.6）：点过「我已付款」的排最前；确认到账 → 发货 + 寄信；驳回要原因；上传 / 停用收款码；改价
+        await pg.click("[data-tab=pay]"); await pg.wait_for_selector("text=扫码订单")
+        rows = pg.locator("#view table").first.locator("tr")
+        assert "204817" in await rows.nth(1).inner_text(), await rows.nth(1).inner_text()
+        await pg.click("[data-payok='1']"); await pg.click(".modal [data-ok]"); await toast(pg, "已确认")
+        assert await pg.evaluate("__GM_DB.orders.find(o => o.id === 1).status") == "paid"
+        assert await pg.evaluate("__GM_DB.inv.some(i => i.uid === 'u3' && i.item_id === 'SHOP_PATRON')")
+        assert await pg.evaluate("__GM_DB.mail.some(m => m.to === 'u3' && m.subject === '到账通知')")
+        await pg.click("[data-payno='2']"); await reason(pg, "账单里没有这笔"); await toast(pg, "已驳回")
+        assert await pg.evaluate("__GM_DB.orders.find(o => o.id === 2).status") == "rejected"
+        png = os.path.join(os.path.dirname(MOCK), "_qr_test.png")
+        import base64
+        open(png, "wb").write(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="))
+        try:
+            await pg.select_option("#pch", "alipay"); await pg.fill("#pamt", "30"); await pg.set_input_files("#pfile", png); await pg.click("#pup"); await toast(pg, "收款码已上传")
+        finally:
+            os.remove(png)
+        assert await pg.evaluate("__GM_DB.codes.some(c => c.channel === 'alipay' && c.amount === 30 && c.image.startsWith('data:image/png'))")
+        await pg.wait_for_selector("[data-pcode=wechat][data-on='0']"); await pg.click("[data-pcode=wechat][data-on='0']"); await toast(pg, "已更新")
+        assert await pg.evaluate("__GM_DB.codes.find(c => c.channel === 'wechat').active") is False
+        await pg.click("[data-price=SHOP_DUANLIAN]"); await pg.fill(".modal input[name=price]", "8"); await reason(pg, "调价"); await toast(pg, "价格已更新")
+        assert await pg.evaluate("__GM_DB.items.find(i => i.id === 'SHOP_DUANLIAN').price_cny") == 8
+        await pg.select_option("#pst", "all"); await pg.wait_for_selector("#view table td:has-text('已驳回')")
+
         # 日志
         await pg.click("[data-tab=log]"); await pg.wait_for_selector("table")
         assert await pg.locator("table tr").count() >= 12
