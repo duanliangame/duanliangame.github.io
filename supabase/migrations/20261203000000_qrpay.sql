@@ -169,7 +169,7 @@ begin
   perform duanlian_private.gm_require(auth.uid());
   if p_price is null or p_price <= 0 or p_price > 9999 then raise exception 'bad_price' using errcode = '22023'; end if;
   select price_cny into v_old from public.shop_items where id = p_id;
-  if v_old is null then raise exception 'item_not_found'; end if;
+  if not found then raise exception 'item_not_found'; end if;   -- 价格可以原本为空（例如还没定价的商品）
   update public.shop_items set price_cny = round(p_price, 2) where id = p_id;
   perform duanlian_private.gm_write('item_price', null, v_reason, jsonb_build_object('item', p_id, 'before', v_old, 'after', round(p_price, 2)));
 end;
