@@ -18,7 +18,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": 1280, "height": 720}, service_workers="block")
         await ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(ROOT) else r.fulfill(status=200, body=""))
         await ctx.add_init_script(path=str(Path(__file__).with_name("mock-supabase.js")))
-        await ctx.add_init_script("localStorage.setItem('duanlian.notes.v1', 'v4.5')")
+        await ctx.add_init_script("new MutationObserver((ms, ob) => { const m = document.querySelector('meta[name=dl-ver]'); if (m) { localStorage.setItem('duanlian.notes.v1', 'v' + m.content); ob.disconnect(); } }).observe(document, { childList: true, subtree: true })")   # 当前版本的更新公告记成看过
         a, c = await ctx.new_page(), await ctx.new_page()
         errors = []
         for page in (a, c):

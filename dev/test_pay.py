@@ -22,7 +22,7 @@ async def main():
             ctx = await b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile, service_workers="block")
             await ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(ROOT) else r.fulfill(status=200, body=""))
             await ctx.add_init_script(path=str(Path(__file__).with_name("mock-supabase.js")))
-            await ctx.add_init_script("localStorage.setItem('duanlian.notes.v1', 'v' + '9.9')")   # 不弹更新公告
+            await ctx.add_init_script("new MutationObserver((ms, ob) => { const m = document.querySelector('meta[name=dl-ver]'); if (m) { localStorage.setItem('duanlian.notes.v1', 'v' + m.content); ob.disconnect(); } }).observe(document, { childList: true, subtree: true })")   # 不弹更新公告
             page = await ctx.new_page()
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))

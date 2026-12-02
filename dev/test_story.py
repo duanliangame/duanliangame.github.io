@@ -50,10 +50,11 @@ def main():
         b, page, errors = run(p, {"width": 1280, "height": 720}, False)
         page.wait_for_timeout(1200)
         expect(page.locator("#modal")).to_be_hidden()           # 全新安装：不弹更新公告
-        assert page.evaluate("localStorage.getItem('duanlian.notes.v1')") == "v4.5"
+        VER = 'v' + page.evaluate("document.querySelector('meta[name=dl-ver]').content")   # 当前版本（每次发版都会变）
+        assert page.evaluate("localStorage.getItem('duanlian.notes.v1')") == VER
         page.evaluate("() => { localStorage.removeItem('duanlian.notes.v1'); localStorage.setItem('duanlian.settings.v1', '{}'); }")   # 装成老玩家
         page.reload(); page.wait_for_selector("#tSpot canvas")
-        expect(page.locator("#modal")).to_contain_text("v4.5 更新公告")
+        expect(page.locator("#modal")).to_contain_text(VER + " 更新公告")
         page.locator("#notesOk").click()
         expect(page.locator("#modal")).to_be_hidden()
         expect(page.locator("#mailBadge")).to_have_text("1")   # 欢迎信
@@ -143,7 +144,7 @@ def main():
         assert page.evaluate("MAILS.bonus") == seals0 + 2
         expect(page.locator("#mailBody .mhead", has_text="竹叶上的字")).to_contain_text("已领")
         page.locator("#mailTabs [data-mtab=notes]").click()
-        expect(page.locator("#mailBody .nlist > li").first).to_contain_text("v4.5")
+        expect(page.locator("#mailBody .nlist > li").first).to_contain_text(VER)
         expect(page.locator("#mailTabs [data-mtab=write]")).to_be_hidden()   # 没登录不能写信
         shot(page, "6_mail")
         assert not errors, errors
@@ -151,7 +152,7 @@ def main():
 
         # ---------- 影片加载失败：改成文字 ----------
         b, page, errors = run(p, {"width": 1280, "height": 720}, False, block_video=True)
-        page.evaluate("() => { localStorage.setItem('duanlian.notes.v1', 'v4.5'); }")
+        page.evaluate("v => { localStorage.setItem('duanlian.notes.v1', v); }", VER)
         page.evaluate("DUANLIAN.go('PG_STORY')")
         page.locator("#stList .stc").nth(0).click()
         expect(page.locator("#stNarr p")).to_contain_text("三百年前", timeout=15000)
@@ -160,7 +161,7 @@ def main():
 
         # ---------- 手机横屏：截图看排版 ----------
         b, page, errors = run(p, {"width": 844, "height": 390}, True)
-        page.evaluate("() => { localStorage.setItem('duanlian.notes.v1', 'v4.5'); localStorage.setItem('duanlian.story.v1', JSON.stringify({ done: { S0: true, S1: true } })); }")
+        page.evaluate("v => { localStorage.setItem('duanlian.notes.v1', v); localStorage.setItem('duanlian.story.v1', JSON.stringify({ done: { S0: true, S1: true } })); }", VER)
         page.reload(); page.wait_for_selector("#tSpot canvas"); page.wait_for_timeout(800)
         shot(page, "m1_title")
         page.locator("#PG_TITLE .sh-story").click()
