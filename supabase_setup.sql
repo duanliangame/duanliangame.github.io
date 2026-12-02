@@ -2082,11 +2082,11 @@ begin
     insert into public.inventory (uid, item_id, out_trade_no) values (o.uid, o.item_id, 'QR' || o.code) on conflict do nothing;
     insert into public.mail (recipient, sender, sender_nick, kind, subject, body)
     values (o.uid, auth.uid(), '断链官方', 'system', '到账通知',
-      left(format('订单 %s（%s · ¥%s）已确认到账：「%s」已放进背包，在背包里点「同步道具」就能看到。谢谢支持！', o.code, v_ch, o.amount, coalesce(v_name, o.item_id)), 300));
+      left(format('订单 %s（%s · ¥%s）已确认到账：「%s」已放进背包，在背包里点「同步道具」就能看到。谢谢支持！', o.code, v_ch, trim_scale(o.amount), coalesce(v_name, o.item_id)), 300));
   else
     insert into public.mail (recipient, sender, sender_nick, kind, subject, body)
     values (o.uid, auth.uid(), '断链官方', 'system', '订单未确认',
-      left(format('订单 %s（%s · ¥%s）没有核对到付款：%s。如果已经付了钱，请带上付款记录联系作者（标题页「赞助作者」的微信）。', o.code, v_ch, o.amount, v_reason), 300));
+      left(format('订单 %s（%s · ¥%s）没有核对到付款：%s。如果已经付了钱，请带上付款记录联系作者（标题页「赞助作者」的微信）。', o.code, v_ch, trim_scale(o.amount), v_reason), 300));
   end if;
   perform duanlian_private.gm_write(case when p_ok then 'pay_confirm' else 'pay_reject' end, o.uid, v_reason,
     jsonb_build_object('order', o.code, 'item', o.item_id, 'amount', o.amount, 'channel', o.channel));
