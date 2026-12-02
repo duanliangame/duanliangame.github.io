@@ -139,6 +139,23 @@ async def main():
         assert await pg.evaluate("__GM_DB.codes.find(c => c.channel === 'wechat').active") is False
         await pg.click("[data-price=SHOP_DUANLIAN]"); await pg.fill(".modal input[name=price]", "8"); await reason(pg, "调价"); await toast(pg, "价格已更新")
         assert await pg.evaluate("__GM_DB.items.find(i => i.id === 'SHOP_DUANLIAN').price_cny") == 8
+        # v4.7：通用码（金额留空上传）、单件优惠（五折）、全场八折带截止时间、取消全部优惠
+        open(png, "wb").write(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="))
+        try:
+            await pg.select_option("#pch", "wechat"); await pg.fill("#pamt", ""); await pg.set_input_files("#pfile", png); await pg.click("#pup"); await toast(pg, "通用码已上传")
+        finally:
+            os.remove(png)
+        assert await pg.evaluate("__GM_DB.codes.some(c => c.channel === 'wechat' && c.amount == null && c.active)")
+        await pg.wait_for_selector(".codes figcaption:has-text('通用码')")
+        await pg.wait_for_selector("#view tr:has-text('SHOP_DUANLIAN') .tag:has-text('通用码')")   # 新价格 ¥8 没有固定码，通用码能用
+        await pg.click("[data-sale=SHOP_PATRON]"); await pg.fill(".modal input[name=pct]", "50"); await reason(pg, "周年庆"); await toast(pg, "已优惠 1 件")
+        assert await pg.evaluate("__GM_DB.items.find(i => i.id === 'SHOP_PATRON').sale_cny") == 15
+        await pg.wait_for_selector("#view tr:has-text('SHOP_PATRON') .tag:has-text('优惠 ¥15')")
+        await pg.click("#saleall"); await pg.fill(".modal input[name=until]", "2099-01-01T00:00"); await reason(pg, "全场八折"); await toast(pg, "已优惠 4 件")
+        assert await pg.evaluate("__GM_DB.items.find(i => i.id === 'SHOP_DUANLIAN').sale_cny") == 6.4
+        assert await pg.evaluate("__GM_DB.items.every(i => i.price_cny == null || (i.sale_cny != null && i.sale_until.startsWith('2099') || i.sale_until.startsWith('2098')))")
+        await pg.click("#unsaleall"); await reason(pg, "活动结束"); await toast(pg, "已恢复原价")
+        assert await pg.evaluate("__GM_DB.items.every(i => i.sale_cny == null && i.sale_until == null)")
         await pg.select_option("#pst", "all"); await pg.wait_for_selector("#view table td:has-text('已驳回')")
 
         # 日志

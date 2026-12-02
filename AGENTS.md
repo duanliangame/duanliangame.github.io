@@ -170,6 +170,14 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - 兵器化那一步会重建 `c.moves`：新增的专属招式键要在那一行带上（`GRAB` / `IAI` / `SWAP` / `W*`）。
 - 测试：`python3 dev/test_redesign.py [角色ID]`。
 
+## 专属键反馈（v4.7，协议 25）
+
+- 站定的架势（弦「装填」、烬「散热」，`STANCE` 里 `walk: 0`）按住方向不再取消，只是原地不动——手机上拇指常搭在摇杆上，以前一碰方向就被打断，玩家以为「专属键不能用」。
+- 按了专属键却用不了时，`neutral` 用架势的 `why(f)` 说明原因（箭袋已满 / 没有热量 / 收刀冷却 / 连段中不能）；澜换潮冷却、影印冷却也有提示。
+- 岳：专属键 = 崩山投（`intake` 里 `GRAB_K` → `startMove` 贴身才换成 `GRAB`，远了提示「贴身才能崩山投」）；触屏专属键显示「崩山投」，不贴身时变灰。特技贴身照旧也是崩山投。
+- 铃没有专属键：键盘按了提示踩拍，触屏不显示按钮。
+- 测试：`python3 dev/test_sig_keys.py`（真实键盘 + 触屏按钮，十一人都要有反应；按住方向装填 / 散热；岳贴身崩山投；确定性）。
+
 ## 触屏按键布局（v4.3）
 
 - 右手拇指布局（CSS `#touch .b-*`）：「轻」在右下角；重 / 特 / 闪 / 破链在离「轻」同样远的一圈弧线上；专属键、外援、终结在外圈。位置固定，所有角色一致。
@@ -204,6 +212,7 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - 表和函数：`supabase/migrations/20261203000000_qrpay.sql`。`pay_codes`（渠道 + 金额一张图，玩家只读启用中的）、`pay_orders`（玩家只读自己的；同一商品只留一张未完成订单；最多 5 张）；`pay_order_create / claim / cancel`（点过「我已付款」不能取消）；`gm_pay_orders / gm_pay_decide / gm_pay_codes / gm_pay_code_save / gm_item_price`，都写操作日志。`gm_catalog` 多返回 `price_cny`。
 - 客户端：`PAY` / `payLoad` / `payButton` / `payStart` / `payCreate` / `payShow` / `payClaim` / `payCancel`；商品卡在有对应金额的收款码时显示「扫码购买 ¥X」，商城上方有「我的订单」。表还没建时一切照旧（显示「即将上线」）。矮屏幕上收款码在左、说明在右，一屏放得下。
 - 测试：`dev/test_pay.py`（游戏端全流程，电脑 + 手机横屏）、`dev/test_gm.py`（订单页确认 / 驳回、上传 / 停用收款码、改价）。
+- **v4.7 通用码 + 限时优惠**（迁移 `supabase/migrations/20261204000000_pay_sale.sql`）：`pay_codes.amount` 为空 = 通用码（微信「收款码」/ 支付宝「收钱码」本身，玩家扫码后自己输金额），每个渠道一张；同价有固定金额码时优先用固定码。`shop_items.sale_cny / sale_until` 是优惠价和截止时间（为空 = 不限时），现价规则 `duanlian_private.pay_price` 和客户端 `payPrice` / 后台 `nowPrice` 一致；`pay_order_create` 按现价下单，点过「我已付款」的订单金额不再变。后台「订单」页「价格与优惠」：单件优惠（优惠价或折扣）、全场优惠、取消优惠，走 `gm_item_sale(p_ids, p_sale, p_pct, p_until, p_reason)`。客户端在 `shop_items` 还没有优惠列时自动退回老查询。收款码图片只存在数据库里，不进仓库。
 
 ## 待办（给 Codex）
 
@@ -239,7 +248,8 @@ python3 dev/test_shop.py                 # 商城：通道未开通、充值付�
 python3 dev/test_skin_revoke.py          # 立绘演武包：装备后开局画立绘，后台回收后进备战恢复默认外观
 python3 dev/test_story.py                # 剧情「断链纪」、本机信件、更新公告（SHOTS=目录 时保存截图）
 python3 dev/test_mail.py                 # 联网邮箱：好友互寄、已读、回信、删除、官方群发、限流
-python3 dev/test_pay.py                  # 扫码购买：下单、收款码、订单号、我已付款、确认后到账 + 到账信、取消（SHOTS=目录 时截图）
+python3 dev/test_pay.py                  # 扫码购买：下单、收款码、订单号、我已付款、确认后到账 + 到账信、取消、通用码、限时优惠（SHOTS=目录 时截图）
+python3 dev/test_sig_keys.py             # 专属键：十一人键盘 + 触屏都有反应、按住方向装填 / 散热、岳崩山投、用不了时的原因
 python3 dev/test_online_skin.py 60 30    # 两边都装备立绘的联机：只看得到自己的立绘、两端结果一致（C1 / C2 选角色，reload 测重连）
 python3 dev/test_hot_update.py           # 安装包热更新：新版接管、坏版本退回、旧缓存清理
 python3 dev/test_world_event.py          # 标题页 · 世界观 · 裂链之夜：互动、活动进度、每日试炼、844×390

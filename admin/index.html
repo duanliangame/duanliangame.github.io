@@ -92,7 +92,7 @@ const ACHS = [['ACH_FIRST','初出茅庐','完成第一场对战'],['ACH_WIN1','
 const ACH_NAME = Object.fromEntries(ACHS.map(a => [a[0], a[1]]));
 const ACTIONS = { edit_profile: '修改资料', grant_item: '发放物品', revoke_item: '回收物品', grant_achievement: '发放成就', revoke_achievement: '回收成就',
   reset_record: '清空战绩', ban: '封号', unban: '解封', kick: '踢下线', create_item: '新建商品', edit_item: '修改商品', announce: '发布公告',
-  announce_toggle: '公告上下线', mail: '发信件', pay_confirm: '确认到账', pay_reject: '驳回订单', pay_code: '收款码', item_price: '改价', admin_set: '管理员变更', config_save: '游戏配置' };
+  announce_toggle: '公告上下线', mail: '发信件', pay_confirm: '确认到账', pay_reject: '驳回订单', pay_code: '收款码', item_price: '改价', item_sale: '优惠', admin_set: '管理员变更', config_save: '游戏配置' };
 const ERRS = { not_admin: '这个账号不是管理员', reason_required: '请填写原因', player_not_found: '找不到这个玩家', protected_admin: '不能操作其他管理员（只有站长可以）',
   cannot_ban_self: '不能封自己', cannot_change_self: '不能修改自己的管理员身份', item_not_found: '商品不存在', bad_rating: '段位分要在 0～5000 之间',
   bad_achievement: '成就不存在', bad_hours: '封禁时长不对', bad_targets: '一次最多发给 500 人', 'rate limit exceeded': '操作太频繁，稍后再试',
@@ -158,6 +158,10 @@ async function act(fn, args, okText) {
 const S = { me: null, tab: 'overview', q: '', sort: 'new', off: 0, catalog: null };
 const TABS = [['overview', '总览'], ['players', '玩家'], ['items', '商品'], ['games', '对局'], ['pay', '订单'], ['news', '公告'], ['config', '游戏配置'], ['log', '操作日志'], ['admins', '管理员']];
 function renderTabs() { $('#tabs').innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" aria-selected="${S.tab === k}">${n}</button>`).join(''); }
+/* 现价：优惠中（sale_cny 有值且没过 sale_until）按优惠价，和服务器 duanlian_private.pay_price 一致 */
+const saleOn = i => i.sale_cny != null && (!i.sale_until || new Date(i.sale_until) > new Date());
+const nowPrice = i => saleOn(i) ? +i.sale_cny : i.price_cny != null ? +i.price_cny : null;
+const saleText = i => saleOn(i) ? `<span class="tag warn">优惠 ¥${+i.sale_cny}${i.sale_until ? ' · 到 ' + dt(i.sale_until) : ' · 不限时'}</span>` : '';
 /* 收款码图片：太大就缩到 720 像素宽以内再存（数据库限 40 万字符） */
 function payImage(file) {
   return new Promise(res => {
@@ -197,7 +201,7 @@ const VIEWS = {
     V.innerHTML = `<div class="row sp" style="margin-bottom:.8em"><span class="mute">商品就是玩家号上的道具（称号、组合包）。下架后商城不再显示，已拥有的玩家不受影响。</span><button class="btn pri" data-newitem>新建商品</button></div>
       <div class="card scroll"><table><tr><th>ID</th><th>名称</th><th>类型</th><th>人民币价</th><th>断链币价</th><th>排序</th><th>拥有人数</th><th>状态</th><th></th></tr>
       ${items.map(i => `<tr><td><code>${esc(i.id)}</code></td><td>${esc(i.name)}<br><small class="mute">${esc(i.descr)}</small></td><td>${i.kind === 'bundle' ? '组合包' : '称号'}</td>
-        <td>${i.price_cny != null ? '¥' + i.price_cny : '—'} <button class="btn sm" data-price="${esc(i.id)}" data-now="${i.price_cny ?? ''}">改价</button></td><td>${i.price_coins ?? '—'}</td><td>${i.sort}</td><td>${i.owners}</td><td>${i.active ? '<span class="tag ok">上架</span>' : '<span class="tag">下架</span>'}</td>
+        <td>${i.price_cny != null ? '¥' + i.price_cny : '—'} ${saleText(i)} <button class="btn sm" data-price="${esc(i.id)}" data-now="${i.price_cny ?? ''}">改价</button></td><td>${i.price_coins ?? '—'}</td><td>${i.sort}</td><td>${i.owners}</td><td>${i.active ? '<span class="tag ok">上架</span>' : '<span class="tag">下架</span>'}</td>
         <td class="row">${i.id === 'SHOP_PORTRAIT_EDITION' ? '<a target="_blank" rel="noopener" href="https://lianyingxue37-coder.github.io/yingxuelian/?shop=portrait-edition">商城预览</a>' : ''}<button class="btn sm" data-edititem="${esc(i.id)}">编辑</button><button class="btn sm" data-bulk="${esc(i.id)}">批量发放</button></td></tr>`).join('')}</table></div>`;
   },
   async games(V) {
@@ -214,7 +218,7 @@ const VIEWS = {
     const [orders, codes, items] = await Promise.all([API.rpc('gm_pay_orders', { p_status: st, p_offset: 0 }), API.rpc('gm_pay_codes'), API.rpc('gm_catalog')]);
     S.catalog = items;
     const CH = { wechat: '微信', alipay: '支付宝' }, ST = { open: '待处理', paid: '已到账', rejected: '已驳回', cancelled: '玩家取消' };
-    const priced = new Set(codes.filter(c => c.active).map(c => c.channel + ':' + (+c.amount)));
+    const priced = new Set(codes.filter(c => c.active && c.amount != null).map(c => c.channel + ':' + (+c.amount))), anyCode = new Set(codes.filter(c => c.active && c.amount == null).map(c => c.channel));
     V.innerHTML = `<div class="card scroll"><h3>扫码订单</h3><p class="mute" style="margin-top:0">玩家付款后点「我已付款」的排在最前。对照你的微信 / 支付宝账单：<b>金额一致、备注里有订单号</b>，再点「确认到账」——服务器发货，并给玩家寄一封到账信。对不上就「驳回」（要写原因，玩家会收到信）。</p>
       <div class="row" style="margin-bottom:.5em"><select id="pst">${[['open', '待处理'], ['paid', '已到账'], ['rejected', '已驳回'], ['cancelled', '玩家取消'], ['all', '全部']].map(([k, n]) => `<option value="${k}"${k === st ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
       <table><tr><th>订单号</th><th>玩家</th><th>商品</th><th>金额</th><th>渠道</th><th>下单</th><th>已付款</th><th>付款人昵称</th><th>状态</th><th></th></tr>
@@ -222,11 +226,13 @@ const VIEWS = {
         <td>${dt(o.created_at)}</td><td>${o.claimed_at ? '<span class="tag warn">' + dt(o.claimed_at) + '</span>' : '<span class="mute">还没点</span>'}</td><td>${esc(o.payer_note || '—')}</td>
         <td>${ST[o.status] || o.status}${o.reason && o.status !== 'open' ? '<br><small class="mute">' + esc(o.reason) + '</small>' : ''}</td>
         <td class="row">${o.status === 'open' ? `<button class="btn sm pri" data-payok="${o.id}" data-code="${esc(o.code)}" data-amt="${o.amount}">确认到账</button><button class="btn sm" data-payno="${o.id}" data-code="${esc(o.code)}">驳回</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="10" class="mute">没有订单</td></tr>'}</table></div>
-      <div class="card" style="margin-top:1em"><h3>收款码</h3><p class="mute" style="margin-top:0">在微信「收款码 → 设置金额」或支付宝「收钱码 → 设置金额」里生成<b>固定金额</b>的码，保存图片后上传。金额要和商品的人民币价格一致，玩家才会看到「扫码购买」。同一渠道同一金额再上传会替换。</p>
-      <div class="row"><select id="pch"><option value="wechat">微信</option><option value="alipay">支付宝</option></select><input id="pamt" type="number" step="0.01" min="0.01" max="9999" placeholder="金额（元）" style="width:8em"><input id="pfile" type="file" accept="image/png,image/jpeg,image/webp"><button class="btn pri" id="pup">上传</button></div>
-      <div class="codes">${codes.map(c => `<figure class="${c.active ? '' : 'off'}"><img alt="" src="${esc(c.image)}"><figcaption>${CH[c.channel] || c.channel} ¥${c.amount}　${c.active ? '<span class="tag ok">启用</span>' : '<span class="tag">已停用</span>'}<button class="btn sm" data-pcode="${c.channel}" data-amt="${c.amount}" data-on="${c.active ? 0 : 1}">${c.active ? '停用' : '启用'}</button></figcaption></figure>`).join('') || '<p class="mute">还没有收款码。</p>'}</div></div>
-      <div class="card" style="margin-top:1em"><h3>哪些商品能扫码买</h3><table><tr><th>商品</th><th>人民币价</th><th>微信</th><th>支付宝</th><th></th></tr>
-      ${items.filter(i => i.active).map(i => `<tr><td>${esc(i.name)} <small class="mute">${esc(i.id)}</small></td><td>¥${i.price_cny ?? '—'}</td>${['wechat', 'alipay'].map(c => `<td>${priced.has(c + ':' + (+i.price_cny)) ? '<span class="tag ok">有码</span>' : '<span class="mute">缺 ¥' + (i.price_cny ?? '?') + ' 的码</span>'}</td>`).join('')}<td><button class="btn sm" data-price="${esc(i.id)}" data-now="${i.price_cny ?? ''}">改价</button></td></tr>`).join('')}</table></div>`;
+      <div class="card" style="margin-top:1em"><h3>收款码</h3><p class="mute" style="margin-top:0"><b>通用码</b>（金额留空上传）：就是微信「收款码」/ 支付宝「收钱码」本身，玩家扫码后自己输入金额，所有价格、打折都能用，最省事。<b>固定金额码</b>（填金额上传）：在「设置金额」里生成，玩家不用输金额；同一价格有固定码时优先用它。同一渠道同一金额（或通用码）再上传会替换。</p>
+      <div class="row"><select id="pch"><option value="wechat">微信</option><option value="alipay">支付宝</option></select><input id="pamt" type="number" step="0.01" min="0.01" max="9999" placeholder="金额（留空 = 通用码）" style="width:11em"><input id="pfile" type="file" accept="image/png,image/jpeg,image/webp"><button class="btn pri" id="pup">上传</button></div>
+      <div class="codes">${codes.map(c => `<figure class="${c.active ? '' : 'off'}"><img alt="" src="${esc(c.image)}"><figcaption>${CH[c.channel] || c.channel} ${c.amount == null ? '通用码' : '¥' + c.amount}　${c.active ? '<span class="tag ok">启用</span>' : '<span class="tag">已停用</span>'}<button class="btn sm" data-pcode="${c.channel}" data-amt="${c.amount ?? ''}" data-on="${c.active ? 0 : 1}">${c.active ? '停用' : '启用'}</button></figcaption></figure>`).join('') || '<p class="mute">还没有收款码。</p>'}</div></div>
+      <div class="card" style="margin-top:1em"><h3>价格与优惠</h3><p class="mute" style="margin-top:0">改价、优惠都是实时的：玩家下次打开商城就看到，下单按服务器上的现价算。已经点了「我已付款」的订单金额不变。</p>
+      <div class="row" style="margin-bottom:.5em"><button class="btn pri" id="saleall">全场优惠…</button><button class="btn" id="unsaleall">取消全部优惠</button></div>
+      <table><tr><th>商品</th><th>原价</th><th>优惠</th><th>现价</th><th>微信</th><th>支付宝</th><th></th></tr>
+      ${items.filter(i => i.active).map(i => { const p = nowPrice(i); return `<tr><td>${esc(i.name)} <small class="mute">${esc(i.id)}</small></td><td>${i.price_cny != null ? '¥' + i.price_cny : '—'}</td><td>${saleText(i) || '<span class="mute">—</span>'}</td><td><b>${p != null ? '¥' + p : '—'}</b></td>${['wechat', 'alipay'].map(c => `<td>${p == null ? '<span class="mute">没定价</span>' : priced.has(c + ':' + p) ? '<span class="tag ok">固定码</span>' : anyCode.has(c) ? '<span class="tag ok">通用码</span>' : '<span class="mute">缺码</span>'}</td>`).join('')}<td class="row"><button class="btn sm" data-price="${esc(i.id)}" data-now="${i.price_cny ?? ''}">改价</button><button class="btn sm" data-sale="${esc(i.id)}" data-now="${i.price_cny ?? ''}">优惠</button>${i.sale_cny != null ? `<button class="btn sm" data-unsale="${esc(i.id)}">取消优惠</button>` : ''}</td></tr>`; }).join('')}</table></div>`;
   },
   async news(V) {
     const list = await API.rpc('gm_announcements');
@@ -361,7 +367,7 @@ async function playerAct(kind, arg) {
 
 /* ---------- 事件 ---------- */
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-tab],[data-open],[data-close],[data-pact],[data-revoke],[data-ach],[data-page],[data-edititem],[data-newitem],[data-bulk],[data-news],[data-deladmin],[data-payok],[data-payno],[data-pcode],[data-price],#pgo,#npost,#mpost,#pup,#adadd,#logout,#lgGo');
+  const t = e.target.closest('[data-tab],[data-open],[data-close],[data-pact],[data-revoke],[data-ach],[data-page],[data-edititem],[data-newitem],[data-bulk],[data-news],[data-deladmin],[data-payok],[data-payno],[data-pcode],[data-price],[data-sale],[data-unsale],#saleall,#unsaleall,#pgo,#npost,#mpost,#pup,#adadd,#logout,#lgGo');
   if (!t) return;
   const d = t.dataset;
   try {
@@ -396,15 +402,36 @@ document.addEventListener('click', async e => {
       const r = await ask({ title: `驳回订单 ${d.code}`, danger: true, ok: '驳回' });
       if (r) { await act('gm_pay_decide', { p_id: +d.payno, p_ok: false, p_reason: r.reason }, '已驳回'); show('pay'); }
     } else if (d.pcode) {
-      await act('gm_pay_code_save', { p_channel: d.pcode, p_amount: +d.amt, p_image: null, p_active: d.on === '1' }, '已更新'); show('pay');
+      await act('gm_pay_code_save', { p_channel: d.pcode, p_amount: d.amt === '' ? null : +d.amt, p_image: null, p_active: d.on === '1' }, '已更新'); show('pay');
+    } else if (d.sale || t.id === 'saleall') {
+      const all = t.id === 'saleall', ids = all ? (S.catalog || []).filter(i => i.active && i.price_cny != null).map(i => i.id) : [d.sale];
+      const r = await ask({ title: all ? `全场优惠（${ids.length} 件有价商品）` : `优惠：${d.sale}（原价 ¥${d.now || '—'}）`,
+        body: '填优惠价或折扣（二选一，都填按优惠价）。截止时间留空 = 一直优惠，直到你取消。',
+        fields: (all ? '' : '<label>优惠价（元）<input name="sale" type="number" step="0.01" min="0.01" max="9999"></label>') +
+          '<label>折扣（原价的百分之几，80 = 八折）<input name="pct" type="number" step="1" min="1" max="99"' + (all ? ' value="80"' : '') + '></label>' +
+          '<label>截止时间（选填）<input name="until" type="datetime-local"></label>', ok: '开始优惠' });
+      if (!r) return;
+      const sale = r.sale ? +r.sale : null, pct = r.pct ? Math.round(+r.pct) : null, until = r.until ? new Date(r.until) : null;
+      if (sale == null && pct == null) return toast('填优惠价或折扣', true);
+      if (sale != null && !(sale > 0 && sale <= 9999)) return toast('优惠价填 0.01～9999', true);
+      if (sale == null && !(pct >= 1 && pct <= 99)) return toast('折扣填 1～99', true);
+      if (until && !(until > new Date())) return toast('截止时间要在以后', true);
+      const n = await act('gm_item_sale', { p_ids: ids, p_sale: sale, p_pct: sale == null ? pct : null, p_until: until ? until.toISOString() : null, p_reason: r.reason });
+      toast(`已优惠 ${n} 件商品`); show(S.tab);
+    } else if (d.unsale || t.id === 'unsaleall') {
+      const ids = d.unsale ? [d.unsale] : (S.catalog || []).filter(i => i.sale_cny != null).map(i => i.id);
+      if (!ids.length) return toast('现在没有优惠');
+      const r = await ask({ title: d.unsale ? `取消优惠：${d.unsale}` : `取消全部优惠（${ids.length} 件）`, ok: '取消优惠' });
+      if (r) { await act('gm_item_sale', { p_ids: ids, p_sale: null, p_pct: null, p_until: null, p_reason: r.reason }, '已恢复原价'); show(S.tab); }
     } else if (d.price) {
       const r = await ask({ title: `改价：${d.price}`, fields: `<label>人民币价格（元）<input name="price" type="number" step="0.01" min="0.01" max="9999" value="${esc(d.now)}"></label>` });
       if (r) { const v = +r.price; if (!(v > 0 && v <= 9999)) return toast('价格填 0.01～9999', true); await act('gm_item_price', { p_id: d.price, p_price: v, p_reason: r.reason }, '价格已更新'); show(S.tab); }
     } else if (t.id === 'pup') {
       const f = $('#pfile').files[0], amt = +$('#pamt').value, ch = $('#pch').value;
-      if (!f) return toast('先选一张收款码图片', true); if (!(amt > 0 && amt <= 9999)) return toast('金额填 0.01～9999', true);
+      const blank = $('#pamt').value.trim() === '';
+      if (!f) return toast('先选一张收款码图片', true); if (!blank && !(amt > 0 && amt <= 9999)) return toast('金额填 0.01～9999，或者留空上传通用码', true);
       const img = await payImage(f); if (!img) return toast('图片读不了，换一张试试', true);
-      await act('gm_pay_code_save', { p_channel: ch, p_amount: amt, p_image: img, p_active: true }, '收款码已上传'); show('pay');
+      await act('gm_pay_code_save', { p_channel: ch, p_amount: blank ? null : amt, p_image: img, p_active: true }, blank ? '通用码已上传' : '收款码已上传'); show('pay');
     } else if (t.id === 'adadd') {
       const u = $('#aduser').value.trim().toLowerCase(); if (!u) return;
       const r = await ask({ title: `把 ${u} 设为${$('#adrole').value === 'owner' ? '站长' : '管理员'}` }); if (r) { await act('gm_admin_set', { p_username: u, p_role: $('#adrole').value, p_reason: r.reason }, '已添加'); show('admins'); }

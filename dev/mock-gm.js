@@ -75,12 +75,19 @@
       if (a.p_ok && !db.inv.some(i => i.uid === o.uid && i.item_id === o.item_id)) db.inv.push({ uid: o.uid, item_id: o.item_id, source: 'qr', at: iso(Date.now()) });
       (db.mail = db.mail || []).push({ to: o.uid, subject: a.p_ok ? '到账通知' : '订单未确认', body: o.code });
       write(a.p_ok ? 'pay_confirm' : 'pay_reject', o.uid, r, { order: o.code, item: o.item_id, amount: o.amount }); return { id: o.id, status: o.status }; },
-    gm_pay_codes: () => { need(); return db.codes.slice().sort((x, y) => x.channel.localeCompare(y.channel) || x.amount - y.amount); },
-    gm_pay_code_save: a => { need(); let c = db.codes.find(x => x.channel === a.p_channel && +x.amount === +a.p_amount);
+    gm_pay_codes: () => { need(); return db.codes.slice().sort((x, y) => x.channel.localeCompare(y.channel) || (x.amount ?? -1) - (y.amount ?? -1)); },
+    gm_pay_code_save: a => { need(); let c = db.codes.find(x => x.channel === a.p_channel && (x.amount == null ? a.p_amount == null : a.p_amount != null && +x.amount === +a.p_amount));
       if (a.p_image == null) { if (!c) fail('not_found'); c.active = a.p_active ?? c.active; }
       else { if (!/^data:image\/(png|jpeg|webp);base64,/.test(a.p_image)) fail('bad image');
-        if (c) Object.assign(c, { image: a.p_image, active: a.p_active ?? true }); else db.codes.push(c = { channel: a.p_channel, amount: +a.p_amount, image: a.p_image, active: a.p_active ?? true, created_at: iso(Date.now()) }); }
+        if (c) Object.assign(c, { image: a.p_image, active: a.p_active ?? true }); else db.codes.push(c = { channel: a.p_channel, amount: a.p_amount == null ? null : +a.p_amount, image: a.p_image, active: a.p_active ?? true, created_at: iso(Date.now()) }); }
       write('pay_code', null, a.p_channel + ' ¥' + a.p_amount, { channel: a.p_channel, amount: a.p_amount, active: a.p_active }); },
+    gm_item_sale: a => { need(); const r = reason(a.p_reason); if (!a.p_ids || !a.p_ids.length) fail('no_items');
+      if (a.p_sale != null && !(a.p_sale > 0 && a.p_sale <= 9999)) fail('bad_price'); if (a.p_pct != null && !(a.p_pct >= 1 && a.p_pct <= 99)) fail('bad_pct');
+      if (a.p_until && new Date(a.p_until) <= new Date()) fail('bad_until'); let n = 0;
+      for (const it of db.items.filter(i => a.p_ids.includes(i.id))) { if (a.p_pct != null && a.p_sale == null && it.price_cny == null) continue; n++;
+        it.sale_cny = a.p_sale != null ? Math.round(a.p_sale * 100) / 100 : a.p_pct != null ? Math.max(.01, Math.round(it.price_cny * a.p_pct) / 100) : null;
+        it.sale_until = a.p_sale == null && a.p_pct == null ? null : a.p_until || null; }
+      write('item_sale', null, r, { items: a.p_ids, sale: a.p_sale, pct: a.p_pct, until: a.p_until, count: n }); return n; },
     gm_item_price: a => { need(); const r = reason(a.p_reason); const it = db.items.find(i => i.id === a.p_id) || fail('item_not_found'); if (!(a.p_price > 0 && a.p_price <= 9999)) fail('bad_price');
       const before = it.price_cny; it.price_cny = Math.round(a.p_price * 100) / 100; write('item_price', null, r, { item: it.id, before, after: it.price_cny }); },
     gm_mail: a => { need(); const s = String(a.p_subject || '').trim(), b = String(a.p_body || '').trim(); if (!s || s.length > 30 || !b || b.length > 300) fail('bad length');
