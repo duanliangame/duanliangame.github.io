@@ -7,13 +7,16 @@
     players: [P('u0', 'gm_owner', '站长'), P('u1', 'gm_admin', '管理员'), P('u2', 'player_a', '阿甲', { rating: 1320, stats: { games: 40, wins: 25, onG: 12, onW: 7, maxHits: 22 }, achievements: { ACH_FIRST: true, ACH_WIN1: true } }),
       P('u3', 'player_b', '阿乙', { rating: 980, avatar: 'CH_LAN' }), P('u4', 'player_c', '阿丙')],
     admins: { u0: 'owner', u1: 'admin' },
-    items: [{ id: 'SHOP_DUANLIAN', kind: 'title', name: '断链者', descr: '支持作者的第一枚称号', price_coins: 60, sort: 10, active: true },
-      { id: 'SHOP_PATRON', kind: 'title', name: '断链赞助人', descr: '感谢你让断链走得更远', price_coins: 300, sort: 40, active: true },
-      { id: 'SHOP_PORTRAIT_EDITION', kind: 'bundle', name: '十一人立绘演武包', descr: '十一人全身立绘、动作间帧与专属奥义。可在商城试招。', price_coins: null, sort: 51, active: true },
-      { id: 'SHOP_PORTRAITS', kind: 'bundle', name: '全角色立绘组合包', descr: '七名角色的原创新版立绘', price_coins: null, sort: 50, active: true }],
+    items: [{ id: 'SHOP_DUANLIAN', kind: 'title', name: '断链者', descr: '支持作者的第一枚称号', price_coins: 60, price_cny: 6, sort: 10, active: true },
+      { id: 'SHOP_PATRON', kind: 'title', name: '断链赞助人', descr: '感谢你让断链走得更远', price_coins: 300, price_cny: 30, sort: 40, active: true },
+      { id: 'SHOP_PORTRAIT_EDITION', kind: 'bundle', name: '十一人立绘演武包', descr: '十一人全身立绘、动作间帧与专属奥义。可在商城试招。', price_coins: null, price_cny: 30, sort: 51, active: true },
+      { id: 'SHOP_PORTRAITS', kind: 'bundle', name: '全角色立绘组合包', descr: '七名角色的原创新版立绘', price_coins: null, price_cny: 30, sort: 50, active: true }],
     inv: [{ uid: 'u2', item_id: 'SHOP_DUANLIAN', source: 'coins', at: iso(now - 86400e3) }],
     matches: [{ id: 1, user_id: 'u2', mode: 'online', my_char: 'CH_JIN', opp_char: 'CH_LAN', opp_name: '阿乙', result: 'win', max_hits: 14, created_at: iso(now - 7200e3), verified: true }],
     news: [], log: [], me: null, seq: 1, config: [], cfgSeq: 1,
+    codes: [{ channel: 'wechat', amount: 6, image: 'data:image/png;base64,' + 'A'.repeat(200), active: true, created_at: iso(now - 3600e3) }],
+    orders: [{ id: 1, code: '204817', uid: 'u3', item_id: 'SHOP_PATRON', amount: 30, channel: 'wechat', status: 'open', payer_note: '阿乙', claimed_at: iso(now - 600e3), decided_at: null, reason: null, created_at: iso(now - 900e3) },
+      { id: 2, code: '551203', uid: 'u4', item_id: 'SHOP_DUANLIAN', amount: 6, channel: 'alipay', status: 'open', payer_note: '', claimed_at: null, decided_at: null, reason: null, created_at: iso(now - 300e3) }],
   };
   const ACH = /^ACH_(FIRST|WIN1|WIN10|WIN50|G100|HIT10|HIT25|LV3|LV4|FIN10|BRK10|PARRY20|BURN|AIR|SIDE|THROW|PERFECT|ALL|CPU2|ON1|ON10)$/;
   const fail = m => { throw new Error(m); };
@@ -63,6 +66,23 @@
       if (!it) { it = { id: a.p_id }; db.items.push(it); } Object.assign(it, { kind: a.p_kind, name: a.p_name, descr: a.p_descr, price_coins: a.p_price_coins, sort: a.p_sort, active: a.p_active });
       write(isNew ? 'create_item' : 'edit_item', null, r, { item: a.p_id }); },
     gm_announcements: () => { need(); return db.news.slice().reverse(); },
+    gm_pay_orders: a => { need(); const st = a.p_status || 'open';
+      return db.orders.filter(o => st === 'all' || o.status === st).sort((x, y) => (!!y.claimed_at - !!x.claimed_at) || (y.id - x.id))
+        .map(o => { const p = db.players.find(x => x.id === o.uid) || {}, it = db.items.find(i => i.id === o.item_id) || {}; return { ...o, item_name: it.name, username: p.username, nickname: p.nickname }; }); },
+    gm_pay_decide: a => { need(); const o = db.orders.find(x => x.id === a.p_id) || fail('not_found'); if (o.status !== 'open') fail('already_decided');
+      const r = a.p_ok ? (String(a.p_reason || '').trim() || '核对账单，确认到账') : reason(a.p_reason);
+      o.status = a.p_ok ? 'paid' : 'rejected'; o.decided_at = iso(Date.now()); o.reason = r;
+      if (a.p_ok && !db.inv.some(i => i.uid === o.uid && i.item_id === o.item_id)) db.inv.push({ uid: o.uid, item_id: o.item_id, source: 'qr', at: iso(Date.now()) });
+      (db.mail = db.mail || []).push({ to: o.uid, subject: a.p_ok ? '到账通知' : '订单未确认', body: o.code });
+      write(a.p_ok ? 'pay_confirm' : 'pay_reject', o.uid, r, { order: o.code, item: o.item_id, amount: o.amount }); return { id: o.id, status: o.status }; },
+    gm_pay_codes: () => { need(); return db.codes.slice().sort((x, y) => x.channel.localeCompare(y.channel) || x.amount - y.amount); },
+    gm_pay_code_save: a => { need(); let c = db.codes.find(x => x.channel === a.p_channel && +x.amount === +a.p_amount);
+      if (a.p_image == null) { if (!c) fail('not_found'); c.active = a.p_active ?? c.active; }
+      else { if (!/^data:image\/(png|jpeg|webp);base64,/.test(a.p_image)) fail('bad image');
+        if (c) Object.assign(c, { image: a.p_image, active: a.p_active ?? true }); else db.codes.push(c = { channel: a.p_channel, amount: +a.p_amount, image: a.p_image, active: a.p_active ?? true, created_at: iso(Date.now()) }); }
+      write('pay_code', null, a.p_channel + ' ¥' + a.p_amount, { channel: a.p_channel, amount: a.p_amount, active: a.p_active }); },
+    gm_item_price: a => { need(); const r = reason(a.p_reason); const it = db.items.find(i => i.id === a.p_id) || fail('item_not_found'); if (!(a.p_price > 0 && a.p_price <= 9999)) fail('bad_price');
+      const before = it.price_cny; it.price_cny = Math.round(a.p_price * 100) / 100; write('item_price', null, r, { item: it.id, before, after: it.price_cny }); },
     gm_mail: a => { need(); const s = String(a.p_subject || '').trim(), b = String(a.p_body || '').trim(); if (!s || s.length > 30 || !b || b.length > 300) fail('bad length');
       const to = a.p_targets || db.players.map(p => p.id); (db.mail = db.mail || []).push(...to.map(t => ({ to: t, subject: s, body: b }))); write('mail', a.p_targets && a.p_targets.length === 1 ? a.p_targets[0] : null, s, { count: to.length, all: !a.p_targets }); return to.length; },
     gm_announce: a => { need(); if (a.p_id == null) { const id = db.seq++; db.news.push({ id, body: a.p_body, level: a.p_level, active: true, starts_at: iso(Date.now() - 1000), ends_at: a.p_hours ? iso(Date.now() + a.p_hours * 3600e3) : null, created_at: iso(Date.now()) }); write('announce', null, a.p_body, { id }); return id; }

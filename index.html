@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="4.5">
+<meta name="dl-ver" content="4.6">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -555,6 +555,22 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 #mailBody h4{margin:.8em 0 .2em;color:var(--mute);font-weight:500}
 .notepop{display:grid;gap:.3em;max-width:30em}.notepop b{font:400 1.6em "Ma Shan Zheng",serif;color:var(--acc)}.notepop small{color:var(--mute)}.notepop h4{margin:.3em 0 0}.notepop ul{margin:.2em 0;padding-left:1.2em;line-height:1.7}
 @media(max-width:700px){.mhead{grid-template-columns:5em minmax(0,1fr) auto}.mhead time,.nhead time{display:none}}
+/* v4.6 扫码购买 */
+.qhint{margin:.3em 0 .8em}
+.qrpay{display:grid;gap:.45em;justify-items:start;max-width:28em}.qrpay>b{font:400 1.5em "Ma Shan Zheng",serif;color:var(--acc)}
+.qrpay .qrimg{width:min(15em,60vw,46vh);height:auto;justify-self:center;background:#fff;padding:.4em;border-radius:.3em}
+#modal .ibox{max-height:94%;overflow:auto}
+@media (max-height:520px){#modal .ibox:has(.qrpay){max-width:min(96%,46em)}.qrpay{grid-template-columns:auto minmax(0,1fr);column-gap:1em;max-width:none;align-items:start}.qrpay>b{grid-column:1/-1}.qrpay .qrimg{grid-row:2/span 3;width:min(11em,42vh);justify-self:start}.qrpay ol{font-size:.86em}}
+.qrpay .qamt{margin:0;font-size:1.1em}.qrpay .qcode{font:700 1.35em "Oswald",sans-serif;color:#ffd38a;letter-spacing:.08em}
+.qrpay ol{margin:0;padding-left:1.3em;line-height:1.6;font-size:.92em}.qnote{display:grid;gap:.25em;width:100%;font-size:.9em;color:var(--mute)}
+.qnote input{font:inherit;color:var(--bone);background:rgba(239,233,223,.06);border:1px solid var(--line);border-radius:.2em;padding:.45em .6em;user-select:text;-webkit-user-select:text}
+.ibtn a.btn{text-decoration:none}
+.qorders{list-style:none;margin:.3em 0 .9em;padding:0;display:grid;gap:.35em}
+.qorders li{display:grid;grid-template-columns:5em minmax(0,1fr) 8em 5.5em auto;gap:.6em;align-items:center;border:1px solid var(--line);padding:.45em .7em;background:rgba(239,233,223,.03)}
+.qorders li b{font:700 1.05em "Oswald",sans-serif;letter-spacing:.06em}.qorders li em{font-style:normal;font-size:.85em;color:#e0a63a}
+.qorders li.q-paid em{color:#7fe0a8}.qorders li.q-rejected em{color:#ff8f7a}.qorders li.q-cancelled{opacity:.55}
+.qorders li small{grid-column:2 / -1;color:var(--mute)}.qorders .qact{display:flex;gap:.4em;justify-content:flex-end}
+@media(max-width:700px){.qorders li{grid-template-columns:4.5em minmax(0,1fr) auto}.qorders li>span:nth-of-type(2){display:none}}
 </style>
 </head>
 <body>
@@ -593,7 +609,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v4.5 · 背景为电脑自动对战演示</div>
+  <div class="ver">v4.6 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="mailChip" type="button" aria-label="邮箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.8"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>邮箱</span><b class="badge" id="mailBadge" hidden></b></button><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://lianyingxue37-coder.github.io/yingxuelian/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -8209,8 +8225,8 @@ function editionCard() {
   if (!item) return '';
   const owned = SHOP.owned.has(EDITION_SKU);
   return '<section class="shop-edition"><header><h3>'+esc(item.name)+'</h3></header><p>'+esc(item.descr)+'</p>'+
-    '<small class="shopsoon">'+(owned?'已拥有':'即将上线')+'</small><div class="actions">'+
-    '<button class="btn" data-edition="train">进入试招</button>'+
+    '<small class="shopsoon">'+(owned?'已拥有':payButton(item)?payMoney(item.price_cny):'即将上线')+'</small><div class="actions">'+
+    '<button class="btn" data-edition="train">进入试招</button>'+(owned?'':payButton(item))+
     (owned?'<button class="btn primary" data-go="PG_BAG">前往背包</button><button class="btn" data-edition="cpu">对战电脑</button><button class="btn" data-edition="pvp">本地双人</button>':'')+
     '</div></section>';
 }
@@ -8297,8 +8313,9 @@ async function shopLoad(force = false) {
   SHOP.loading = true;
   try {
     const [catalog, inventory] = await Promise.all([
-      ACC.sb.from('shop_items').select('id,kind,name,descr,sort').order('sort'),
+      ACC.sb.from('shop_items').select('id,kind,name,descr,sort,price_cny').order('sort'),
       syncInventory(),
+      payLoad(),
     ]);
     if (catalog.error) throw catalog.error;
     SHOP.items = catalog.data || [];
@@ -8328,12 +8345,12 @@ function buildShop() {
     const button = owned
       ? equipped ? '<button class="btn" disabled>使用中</button>'
         : '<button class="btn primary" data-shopuse="' + esc(item.id) + '">设为称号</button>'
-      : '<span class="shopsoon">即将上线</span>';
+      : payButton(item) || '<span class="shopsoon">即将上线</span>';
     return '<div class="sitem"><span class="ptitle">' + esc(item.name) + '</span><small class="mute">' +
       esc(item.descr) + '</small>' + button + '</div>';
   }).join('');
-  body.innerHTML = '<div class="shopchannels" aria-label="支付渠道">' +
-    '<button class="btn" disabled>支付宝 · 即将上线</button><button class="btn" disabled>微信支付 · 即将上线</button></div>' +
+  body.innerHTML = (PAY.ok && PAY.codes.length ? '<p class="hint qhint">扫码购买：用' + [...new Set(PAY.codes.map(c => PAY_CH[c.channel]))].join(' / ') + '付款，付款备注里填订单号；管理员核对账单后到账（一般 24 小时内），到账会发邮件通知。</p>' :
+    '<div class="shopchannels" aria-label="支付渠道"><button class="btn" disabled>支付宝 · 即将上线</button><button class="btn" disabled>微信支付 · 即将上线</button></div>') + payOrdersHTML() +
     editionCard() + '<section class="portrait-pack" aria-label="全角色立绘组合包"><header><h3>全角色立绘组合包</h3><span class="shopsoon">即将上线</span></header>' +
     (SHOP.owned.has(SHOP_PACK) ? '<small class="mute">已拥有</small>' : '') +
     '<div class="shop-portraits">' + portraitCards + '</div></section>' +
@@ -8341,6 +8358,98 @@ function buildShop() {
     (SHOP.msg ? '<p class="hint">' + esc(SHOP.msg) + ' <button class="btn" data-shop-refresh>重试</button></p>' :
       !SHOP.loaded && ACC.sb ? '<p class="hint">正在加载称号…</p>' : '');
 }
+/* ---------- v4.6 扫码购买（半自动）：作者的固定金额收款码 + 订单号备注 + 管理员核对后发货 ----------
+   个人收款码不会通知服务器，没有自动到账：玩家付款后点「我已付款」，管理员在后台「订单」页核对账单再确认，服务器发货并寄到账信。
+   表和函数见 supabase/migrations/20261203000000_qrpay.sql；表还没建时这里全部不显示，商城照旧。 */
+const PAY = { codes: [], orders: [], ok: false, busy: false, cur: null };
+const PAY_CH = { wechat: '微信', alipay: '支付宝' };
+const PAY_ST = { open: '待付款', paid: '已到账', rejected: '未确认', cancelled: '已取消' };
+const payMoney = n => '¥' + (+n).toFixed(+n % 1 ? 2 : 0);
+async function payLoad() {
+  if (!ACC.sb) return;
+  try {
+    const { data, error } = await ACC.sb.from('pay_codes').select('channel,amount');
+    PAY.ok = !error; PAY.codes = error ? [] : (data || []);
+    if (ACC.state === 'in' && PAY.ok) {
+      const r = await ACC.sb.from('pay_orders').select('id,code,item_id,amount,channel,status,claimed_at,reason,created_at').order('created_at', { ascending: false }).limit(20);
+      PAY.orders = r.error ? [] : (r.data || []);
+    } else PAY.orders = [];
+  } catch { PAY.ok = false; PAY.codes = []; PAY.orders = []; }
+}
+const payChannels = item => PAY.codes.filter(c => item && +c.amount === +item.price_cny).map(c => c.channel);
+const payOpenOrder = id => PAY.orders.find(o => o.item_id === id && o.status === 'open');
+/* 商品卡上的按钮：已拥有不显示；有对应金额的收款码才显示 */
+function payButton(item) {
+  if (!PAY.ok || !item || SHOP.owned.has(item.id) || !payChannels(item).length) return '';
+  if (ACC.state !== 'in') return '<button class="btn" data-go="PG_ACCOUNT">登录后扫码购买 ' + payMoney(item.price_cny) + '</button>';
+  const o = payOpenOrder(item.id);
+  if (o) return '<button class="btn primary" data-qropen="' + o.id + '">' + (o.claimed_at ? '等待确认 · 订单 ' + o.code : '继续付款 · 订单 ' + o.code) + '</button>';
+  return '<button class="btn primary" data-qrbuy="' + esc(item.id) + '">扫码购买 ' + payMoney(item.price_cny) + '</button>';
+}
+function payOrdersHTML() {
+  if (!PAY.ok || ACC.state !== 'in' || !PAY.orders.length) return '';
+  const name = id => (SHOP.items.find(i => i.id === id) || {}).name || id;
+  return '<h3>我的订单</h3><ul class="qorders">' + PAY.orders.map(o => {
+    const st = o.status === 'open' && o.claimed_at ? '等待确认' : PAY_ST[o.status];
+    const act = o.status === 'open' ? '<button class="btn" data-qropen="' + o.id + '">' + (o.claimed_at ? '查看' : '去付款') + '</button>' + (o.claimed_at ? '' : '<button class="btn" data-qrcancel="' + o.id + '">取消</button>') : '';
+    return '<li class="q-' + o.status + (o.claimed_at ? ' claimed' : '') + '"><b>' + o.code + '</b><span>' + esc(name(o.item_id)) + '</span><span>' + payMoney(o.amount) + ' · ' + PAY_CH[o.channel] + '</span><em>' + st + '</em>' +
+      (o.status === 'rejected' && o.reason ? '<small>' + esc(o.reason) + '</small>' : '') + '<span class="qact">' + act + '</span></li>';
+  }).join('') + '</ul>';
+}
+const payErr = e => { const m = (e && e.message) || ''; return /already_owned/.test(m) ? '你已经拥有这件商品了。' : /no_code/.test(m) ? '这个价格还没有可用的收款码。' : /too_many_open/.test(m) ? '未完成的订单太多了，先付完或取消几张。' : /rate|limit/.test(m) ? '操作太快了，歇一会儿再试。' : /not_cancellable/.test(m) ? '已经点过「我已付款」的订单不能取消，请等管理员处理。' : '出了点问题，请稍后再试。'; };
+async function payStart(id) {
+  const item = SHOP.items.find(i => i.id === id); if (!item || PAY.busy) return;
+  const chs = payChannels(item); if (!chs.length) return toast('这个价格还没有可用的收款码');
+  if (chs.length === 1) return payCreate(item, chs[0]);
+  modal('<div class="qrpay"><b>扫码购买 · ' + esc(item.name) + '</b><p>' + payMoney(item.price_cny) + '　选一种付款方式：</p></div><div class="ibtn">' +
+    chs.map(c => '<button class="btn primary" data-qrch="' + c + '" data-qritem="' + esc(item.id) + '">' + PAY_CH[c] + '</button>').join('') + '<button class="btn" data-qrlater>取消</button></div>');
+}
+async function payCreate(item, ch) {
+  PAY.busy = true;
+  try {
+    const { data, error } = await ACC.sb.rpc('pay_order_create', { p_item: item.id, p_channel: ch });
+    if (error) { modalClose(); toast(payErr(error)); return; }
+    await payLoad(); await payShow(data.id);
+  } finally { PAY.busy = false; if (G.page === 'PG_SHOP') buildShop(); }
+}
+/* 订单页：收款码、金额、订单号、怎么付 */
+async function payShow(id) {
+  const o = PAY.orders.find(x => x.id === +id); if (!o) return;
+  const item = SHOP.items.find(i => i.id === o.item_id) || { name: o.item_id }, ch = PAY_CH[o.channel];
+  const { data } = await ACC.sb.from('pay_codes').select('image').eq('channel', o.channel).eq('amount', o.amount).maybeSingle();
+  PAY.cur = o.id;
+  const img = data && data.image;
+  modal('<div class="qrpay"><b>扫码购买 · ' + esc(item.name) + '</b>' +
+    (img ? '<img class="qrimg" alt="' + ch + '收款码 ' + payMoney(o.amount) + '" src="' + img + '">' : '<p class="err">收款码暂时不可用，请稍后再来。</p>') +
+    '<p class="qamt">' + payMoney(o.amount) + ' · ' + ch + '　订单号 <b class="qcode">' + o.code + '</b></p>' +
+    (o.claimed_at ? '<p class="hint">你已经提交了「我已付款」，管理员核对账单后会发货，并给你发一封到账邮件（一般 24 小时内）。</p>' :
+      '<ol><li>用' + ch + '扫上面的码付款，金额 ' + payMoney(o.amount) + '。手机上先点「保存收款码」，再到' + ch + '「扫一扫」里从相册识别。</li><li>付款时点「添加备注」，填订单号 <b>' + o.code + '</b>，管理员靠它对账。</li><li>付完回来点「我已付款」。管理员核对后到账，会给你发邮件。</li></ol>' +
+      '<label class="qnote">付款人昵称（选填，方便对账）<input id="qrNote" maxlength="40" placeholder="' + ch + '里显示的名字"></label>') +
+    '</div><div class="ibtn">' + (img ? '<a class="btn" download="断链收款码-' + o.code + '.png" href="' + img + '">保存收款码</a>' : '') +
+    '<button class="btn" data-qrlater>' + (o.claimed_at ? '关闭' : '稍后再付') + '</button>' + (o.claimed_at ? '' : '<button class="btn primary" data-qrclaim="' + o.id + '">我已付款</button>') + '</div>');
+}
+async function payClaim(id) {
+  const note = ($('#qrNote') || {}).value || '';
+  const { error } = await ACC.sb.rpc('pay_order_claim', { p_id: +id, p_note: note });
+  if (error) { toast(payErr(error)); return; }
+  await payLoad(); toast('已提交，等管理员核对后到账'); payShow(id);
+  if (G.page === 'PG_SHOP') buildShop();
+}
+async function payCancel(id) {
+  const { error } = await ACC.sb.rpc('pay_order_cancel', { p_id: +id });
+  if (error) { toast(payErr(error)); return; }
+  await payLoad(); toast('订单已取消'); if (G.page === 'PG_SHOP') buildShop();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-qrbuy],[data-qrch],[data-qropen],[data-qrclaim],[data-qrcancel],[data-qrlater]'); if (!t) return;
+  const d = t.dataset;
+  if (d.qrbuy) payStart(d.qrbuy);
+  else if (d.qrch) payCreate(SHOP.items.find(i => i.id === d.qritem), d.qrch);
+  else if (d.qropen) payShow(d.qropen);
+  else if (d.qrclaim) payClaim(d.qrclaim);
+  else if (d.qrcancel) payCancel(d.qrcancel);
+  else if ('qrlater' in d) { PAY.cur = null; modalClose(); }
+});
 async function shopUse(id) {
   if (!SHOP.owned.has(id) || !SHOP_BY[id] || SHOP.busy) return;
   SHOP.busy = true;
@@ -10234,6 +10343,11 @@ function goMail(tab) { MAILNET.tab = tab || 'in'; MAILNET.open = null; go('PG_MA
 
 /* ---------- 公告：每个版本的更新要点 + 后台发布的公告 ---------- */
 const PATCH_NOTES = [
+  { v: 'v4.6', d: '2026-12-02', title: '商城开放扫码购买', items: [
+    '商品卡上有「扫码购买」时，可以用微信 / 支付宝付款：付款备注里填游戏给的订单号，付完点「我已付款」。',
+    '管理员核对账单后到账（一般 24 小时内），东西直接进背包，同时会收到一封到账邮件；商城里能看到「我的订单」。',
+    '手机上点「保存收款码」，再到微信 / 支付宝「扫一扫」里从相册识别。',
+  ] },
   { v: 'v4.5', d: '2026-12-01', title: '剧情「断链纪」上线 · 邮箱 · 公告 · 背包与英雄', items: [
     '新模式「剧情 · 断链纪」卷一：从序章到终章共八章，配六段过场影片。跟着烬沿天枢一路追查——断桥上的铁链，为什么断得像镜子一样平。',
     '新增邮箱：剧情里的人会给你寄信，信里附链印（解锁标题页配色）；登录后可以给好友写信，也会收到官方信件。',

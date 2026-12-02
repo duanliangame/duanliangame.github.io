@@ -31,6 +31,9 @@
       }
       // 商城：目录公开只读；库存只看自己的；没拥有的商城称号挂不上（同 20261125000000_shop.sql）
       if (this.t === 'shop_items') return this.op === 'select' ? this.done(SHOP_ITEMS.slice()) : deny;
+      // 扫码购买（同 20261203000000_qrpay.sql）：收款码只读启用中的；订单只看自己的。测试写 localStorage 'mock.t.pay_codes'
+      if (this.t === 'pay_codes') { if (this.op !== 'select') return deny; return this.done(LS_.get('t.pay_codes', []).filter(r => r.active !== false && this.f.every(([k, v]) => String(r[k]) === String(v)))); }
+      if (this.t === 'pay_orders') { if (this.op !== 'select' || !uid) return deny; const rows = LS_.get('t.pay_orders', []).filter(r => r.uid === uid).sort((a, b) => b.id - a.id); return this.done(this.lim ? rows.slice(0, this.lim) : rows); }
       if (this.t === 'announcements') return this.op === 'select' ? this.done(LS_.get('ann', []).slice().reverse()) : deny;   // 测试写 localStorage 'mock.ann'
       if (this.t === 'inventory' || this.t === 'shop_orders' || this.t === 'coin_unlocks') return this.op === 'select' && uid ? this.done(LS_.get('t.' + this.t, []).filter(r => r.uid === uid)) : deny;
       if (this.t === 'profiles' && this.op === 'update' && typeof this.p.title === 'string' && this.p.title.startsWith('SHOP_')
@@ -168,6 +171,29 @@
       if (calls.filter(c => c.uid === uid).length >= 6) return { data: null, error: { message: 'rate limit exceeded' } };
       calls.push({ uid, t: Date.now() }); save('mail_calls', calls);
       add(a.p_to, 'friend', mine ? mine.nickname : ''); save('mail', mail); return { data: id, error: null };
+    }
+    if (name === 'pay_order_create') {
+      const it = SHOP_ITEMS.find(i => i.id === a.p_item), orders = read('pay_orders'), codes = read('pay_codes');
+      if (!it) return { data: null, error: { message: 'item_not_found' } };
+      if (read('inventory').some(r => r.uid === uid && r.item_id === it.id)) return { data: null, error: { message: 'already_owned' } };
+      if (!codes.some(c => c.channel === a.p_channel && +c.amount === +it.price_cny && c.active !== false)) return { data: null, error: { message: 'no_code' } };
+      let o = orders.find(r => r.uid === uid && r.item_id === it.id && r.status === 'open');
+      if (o) { o.channel = a.p_channel; o.amount = it.price_cny; }
+      else {
+        if (orders.filter(r => r.uid === uid && r.status === 'open').length >= 5) return { data: null, error: { message: 'too_many_open' } };
+        let code; do code = String(Math.floor(Math.random() * 1e6)).padStart(6, '0'); while (orders.some(r => r.code === code));
+        o = { id: orders.reduce((x, r) => Math.max(x, r.id), 0) + 1, code, uid, item_id: it.id, amount: it.price_cny, channel: a.p_channel, status: 'open', payer_note: '', claimed_at: null, reason: null, created_at: new Date().toISOString() };
+        orders.push(o);
+      }
+      save('pay_orders', orders);
+      return { data: { id: o.id, code: o.code, item_id: o.item_id, amount: o.amount, channel: o.channel, claimed_at: o.claimed_at }, error: null };
+    }
+    if (name === 'pay_order_claim' || name === 'pay_order_cancel') {
+      const orders = read('pay_orders'), o = orders.find(r => r.id === a.p_id && r.uid === uid && r.status === 'open');
+      if (!o) return { data: null, error: { message: name === 'pay_order_claim' ? 'not_open' : 'not_cancellable' } };
+      if (name === 'pay_order_claim') { o.claimed_at = new Date().toISOString(); o.payer_note = String(a.p_note || '').trim().slice(0, 40); }
+      else { if (o.claimed_at) return { data: null, error: { message: 'not_cancellable' } }; o.status = 'cancelled'; }
+      save('pay_orders', orders); return { data: null, error: null };
     }
     if (name === 'mail_read') { const mail = read('mail'), r = mail.find(x => x.id === a.p_id && x.recipient === uid); if (r && !r.read_at) { r.read_at = new Date().toISOString(); save('mail', mail); } return { data: null, error: null }; }
     const games = read('games');
@@ -353,10 +379,10 @@
   // 商城（v3.5）：模拟 Edge Function `shop` 的一人付路由。断链币余额存 localStorage 'mock.coins' = { uid: 数量 }；
   // 'mock.yrf' = 'off' 表示充值通道还没开通。测试往 mock.coins 里加数就等于在支付宝付了款。
   const SHOP_ITEMS = [
-    { id: 'SHOP_PORTRAIT_EDITION', kind: 'bundle', name: '十一人立绘演武包', descr: '十一人全身立绘、动作间帧与专属奥义。可在商城试招。', price_coins: null, sort: 51 },
-    { id: 'SHOP_DUANLIAN', name: '断链者', descr: '支持作者的第一枚称号', price_coins: 60, sort: 10 },
-    { id: 'SHOP_ZHONGYAN', name: '终焉行者', descr: '把势推到尽头的人', price_coins: 120, sort: 20 },
-    { id: 'SHOP_PATRON', name: '断链赞助人', descr: '感谢你让断链走得更远', price_coins: null, sort: 40 },
+    { id: 'SHOP_PORTRAIT_EDITION', kind: 'bundle', name: '十一人立绘演武包', descr: '十一人全身立绘、动作间帧与专属奥义。可在商城试招。', price_coins: null, price_cny: 30, sort: 51 },
+    { id: 'SHOP_DUANLIAN', name: '断链者', descr: '支持作者的第一枚称号', price_coins: 60, price_cny: 6, sort: 10 },
+    { id: 'SHOP_ZHONGYAN', name: '终焉行者', descr: '把势推到尽头的人', price_coins: 120, price_cny: 12, sort: 20 },
+    { id: 'SHOP_PATRON', name: '断链赞助人', descr: '感谢你让断链走得更远', price_coins: null, price_cny: 30, sort: 40 },
   ];
   const PACKS = [{ sku_id: 'sku60', name: '60 断链币', price: '6.00', coins: 60 }, { sku_id: 'sku130', name: '130 断链币', price: '12.00', coins: 130 }];
   function shopFn(name, body) {

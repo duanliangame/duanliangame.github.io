@@ -198,6 +198,13 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - **公告**：`PATCH_NOTES` 写每个版本的要点；老玩家更新后回到标题页弹一次（`duanlian.notes.v1` 记看过的版本，全新安装直接记成看过、不弹）；邮箱「公告」页列出全部版本，加上后台发布的公告（`announcements` 表）。
 - 测试：`dev/test_story.py`（公告只弹一次、解锁顺序、影片 + 字幕、旁白、剧情战开场 / 收尾、再战、跳过、来信、链印、影片失败改文字、手机横屏）、`dev/test_mail.py`（好友互寄、已读、回信、删除、官方群发、限流、退出登录）。
 
+## 扫码购买（v4.6，半自动）
+
+- 作者用自己的**固定金额收款码**收款（微信「收款码 → 设置金额」/ 支付宝「收钱码 → 设置金额」），在管理后台「订单」页上传。个人收款码不会通知服务器，所以**没有自动到账**：玩家下单拿到 6 位订单号 → 付款时备注订单号 → 点「我已付款」→ 管理员对照账单点「确认到账」，服务器才发货（`inventory`）并寄到账信（`mail`）。不要做监听手机通知之类的自动确认（违反微信 / 支付宝规则）。
+- 表和函数：`supabase/migrations/20261203000000_qrpay.sql`。`pay_codes`（渠道 + 金额一张图，玩家只读启用中的）、`pay_orders`（玩家只读自己的；同一商品只留一张未完成订单；最多 5 张）；`pay_order_create / claim / cancel`（点过「我已付款」不能取消）；`gm_pay_orders / gm_pay_decide / gm_pay_codes / gm_pay_code_save / gm_item_price`，都写操作日志。`gm_catalog` 多返回 `price_cny`。
+- 客户端：`PAY` / `payLoad` / `payButton` / `payStart` / `payCreate` / `payShow` / `payClaim` / `payCancel`；商品卡在有对应金额的收款码时显示「扫码购买 ¥X」，商城上方有「我的订单」。表还没建时一切照旧（显示「即将上线」）。矮屏幕上收款码在左、说明在右，一屏放得下。
+- 测试：`dev/test_pay.py`（游戏端全流程，电脑 + 手机横屏）、`dev/test_gm.py`（订单页确认 / 驳回、上传 / 停用收款码、改价）。
+
 ## 待办（给 Codex）
 
 - **v4.0 后端（作者要求：Codex 先优化、确认后端，再商量上正式服；在那之前不合并、不在正式库跑迁移）**：
@@ -232,6 +239,7 @@ python3 dev/test_shop.py                 # 商城：通道未开通、充值付�
 python3 dev/test_skin_revoke.py          # 立绘演武包：装备后开局画立绘，后台回收后进备战恢复默认外观
 python3 dev/test_story.py                # 剧情「断链纪」、本机信件、更新公告（SHOTS=目录 时保存截图）
 python3 dev/test_mail.py                 # 联网邮箱：好友互寄、已读、回信、删除、官方群发、限流
+python3 dev/test_pay.py                  # 扫码购买：下单、收款码、订单号、我已付款、确认后到账 + 到账信、取消（SHOTS=目录 时截图）
 python3 dev/test_online_skin.py 60 30    # 两边都装备立绘的联机：只看得到自己的立绘、两端结果一致（C1 / C2 选角色，reload 测重连）
 python3 dev/test_hot_update.py           # 安装包热更新：新版接管、坏版本退回、旧缓存清理
 python3 dev/test_world_event.py          # 标题页 · 世界观 · 裂链之夜：互动、活动进度、每日试炼、844×390
