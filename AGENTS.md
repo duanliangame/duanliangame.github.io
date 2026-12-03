@@ -178,6 +178,23 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - 铃没有专属键：键盘按了提示踩拍，触屏不显示按钮。
 - 测试：`python3 dev/test_sig_keys.py`（真实键盘 + 触屏按钮，十一人都要有反应；按住方向装填 / 散热；岳贴身崩山投；确定性）。
 
+## 新英雄 · 衍（v4.8，协议 26）
+
+- **衍 `CH_YAN`（问局道人）**：`NEW_DEFS` 里 `base: 'CH_JIN'`，轻三段和重击借烬的拳架改名为掌（`wpm`），金色画面自己画（`WP_FX` / `NJ_CAST` / `NJ_ULT` / `NJ_DRAW.CH_YAN.ju|trace` / `njCineTick`），不拿烬的拳套（`SK_PROP` 删掉）。`noSkin: true`：Codex 画好立绘之前英雄页不显示装备按钮，立绘校验也不要求它。
+- **专属键「布局 / 挪移」**（`sigAct: 'ju'`，`yanSig`，登记在 `SIGACT` 声明处）：九宫局是 `G.ents` 里 `sk: 'ju'` 的实体（8 秒，半径 270、纵深 150）。局里的对手 `juSlow` 0.82（算进 `spdMul`），衍站在局里技能冷却每 4 帧多减一次。局在时再按 =「挪移」：局里、着地、没被连的对手挪到衍身前 96、愣 20 帧，局收起；`cd.J` 管再布的冷却。
+- **特技「移步」**（`sk.type 'blink'` → `yanBlink`）：前移 210、8 帧无敌；两人都在局里时闪到对手身后。**前 + 特技「回溯」**（`'rewind'` → `yanMark`，`f.trace` + `sk 'trace'` 虚影）：100 帧后 `yanRewind` 回到时痕，掉的血回来六成（最多 140），被连着就按挣脱结束连段；局里的对手位置一起倒回。时痕在时的致命一击由 `checkKO` 外包一层拦下（留 1 血、下一帧回溯）。
+- **后 + 特技「乱金拆」**（`m.counter`，招式本身不出判定）：起手后 26 帧内 `tryGuard` 外包先问 `yanCatch`——正面的近身招 / 飞行物被拆（投技、指令投、奥义、背后拆不了）；近身就自动出 `LJ`（金掌起手），远处飞来的飞行物原路弹回（八成伤害，`skHitE` 外包记下当前实体 `yanEnt`）。
+- **注意**：主脚本整体在一个大块里，外包函数（`v4Tick` / `checkKO` / `tryGuard` / `skHitE`）对游戏内部生效，但从 `page.evaluate` 直接调 `checkKO` 拿到的是块外那份——测试要走真实对局（见 `dev/test_redesign.py` 的衍）。
+- **平衡**（`atk` 1.14、`def` 0.95、`chainWin` 1.12、`walk` 4.6、`LJ` 80 伤害、挪移硬直 20）：AI 对 AI 每对 12 场，普通 41%、困难 56%。弦、雷是天敌（远程放箭、蓄力破霸体），岳、磐好打。过程见 `docs/CHARACTER_CARDS.md`「v4.8 衍」。
+- **服务器**：迁移 `supabase/migrations/20261205000000_char_yan.sql` 把 `online_open` / `record_cpu_match` 的角色名单加上 `CH_YAN`（只替换完全匹配的两处）。**发布前先在正式库执行**。头像仍只能选原七人。后台 `CFG_SCHEMA` 和角色名表已含衍（发布时同步桌面后台）。
+- 测试：`dev/test_redesign.py CH_YAN`（布局、挪移、局外挪不动、移步、局里闪身后、回溯回血、时痕护身、乱金拆起手、投技拆不了、确定性、电脑会用）、`dev/test_sig_keys.py`（十二人）。
+
+## 装立绘提速（v4.8）
+
+- 立绘数据在 `shop/portrait-edition.html` 里（约 7 MB）。`loadPortraitAssets` 先查本机 Cache Storage `duanlian-portraits`（键带 `PORTRAIT_REV`，Codex 改立绘时加一），没有再下载：安装包先读包里自带的一份，网页版读网站上的；下载中英雄页 `#heroDl` 显示已下载多少 MB。`sw.js` 不再把这 7 MB 存进离线包，也不会在升级时删掉 `duanlian-portraits`。
+- `updateWardrobe` 只等保存到账号这一次联网（两分钟内同步过背包就不再重查），立绘在后台下载；开战前 `warmPortrait` 会再等一次。
+- 测试：`dev/test_skin_speed.py`（下载放慢 4 秒时点装备 2.5 秒内显示「已装备」、显示进度、刷新后不再下载、开战画立绘）。
+
 ## 触屏按键布局（v4.3）
 
 - 右手拇指布局（CSS `#touch .b-*`）：「轻」在右下角；重 / 特 / 闪 / 破链在离「轻」同样远的一圈弧线上；专属键、外援、终结在外圈。位置固定，所有角色一致。
@@ -249,7 +266,8 @@ python3 dev/test_skin_revoke.py          # 立绘演武包：装备后开局画�
 python3 dev/test_story.py                # 剧情「断链纪」、本机信件、更新公告（SHOTS=目录 时保存截图）
 python3 dev/test_mail.py                 # 联网邮箱：好友互寄、已读、回信、删除、官方群发、限流
 python3 dev/test_pay.py                  # 扫码购买：下单、收款码、订单号、我已付款、确认后到账 + 到账信、取消、通用码、限时优惠（SHOTS=目录 时截图）
-python3 dev/test_sig_keys.py             # 专属键：十一人键盘 + 触屏都有反应、按住方向装填 / 散热、岳崩山投、用不了时的原因
+python3 dev/test_skin_speed.py           # 装立绘提速：先存装备、后台下载立绘、本机缓存
+python3 dev/test_sig_keys.py             # 专属键：十二人键盘 + 触屏都有反应、按住方向装填 / 散热、岳崩山投、用不了时的原因
 python3 dev/test_online_skin.py 60 30    # 两边都装备立绘的联机：只看得到自己的立绘、两端结果一致（C1 / C2 选角色，reload 测重连）
 python3 dev/test_hot_update.py           # 安装包热更新：新版接管、坏版本退回、旧缓存清理
 python3 dev/test_world_event.py          # 标题页 · 世界观 · 裂链之夜：互动、活动进度、每日试炼、844×390
