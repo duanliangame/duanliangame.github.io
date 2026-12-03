@@ -31,6 +31,19 @@
   } catch (e) { /* 存储不可用：用安装包自带版本 */ }
 })();
 </script>
+<script>
+/* v4.8 网址搬家：从旧网址（lianyingxue37-coder.github.io 下的 /yingxuelian/）跳过来时，地址后面带着旧网址的本机存档（#dl-import=…）。
+   网页的本机存档按网址分开存，换网址就看不到了，所以由旧网址的跳转页（dev/old-url/404.html）打包带过来；只补新网址上还没有的项，不带登录信息。 */
+(function () {
+  try {
+    var h = location.hash; if (h.indexOf('#dl-import=') !== 0) return;
+    var d = JSON.parse(decodeURIComponent(h.slice(11))), n = 0;
+    for (var k in d) if (Object.prototype.hasOwnProperty.call(d, k) && typeof d[k] === 'string' && /^(duanlian\.|dl-ann-seen$|dl-portrait-edition-ready$)/.test(k) && k !== 'duanlian.auth' && localStorage.getItem(k) == null) { localStorage.setItem(k, d[k]); n++; }
+    localStorage.setItem('dl-imported', String(n));
+  } catch (e) { /* 带过来的数据坏了就算了，照常开始 */ }
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0807">
@@ -611,7 +624,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
   <div class="ver">v4.8 · 背景为电脑自动对战演示</div>
-  <div id="titleTools"><button id="mailChip" type="button" aria-label="邮箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.8"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>邮箱</span><b class="badge" id="mailBadge" hidden></b></button><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://lianyingxue37-coder.github.io/yingxuelian/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
+  <div id="titleTools"><button id="mailChip" type="button" aria-label="邮箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.8"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>邮箱</span><b class="badge" id="mailBadge" hidden></b></button><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://duanliangame.github.io/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
 
@@ -7314,7 +7327,7 @@ function drawPaper(c) {
 }
 if (window.Capacitor || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) $('#dlTitle').remove();
 /* 安装包内：启动时查一下有没有新版本，有就在标题页右上角给一个“更新”按钮（直接下载新安装包） */
-const APP_REPO = 'lianyingxue37-coder/yingxuelian', APP_VER = (($('.ver') || {}).textContent || '').trim().split(' ')[0];
+const APP_REPO = 'duanliangame/duanliangame.github.io', APP_VER = (($('.ver') || {}).textContent || '').trim().split(' ')[0];
 const verNum = s => (String(s).match(/\d+(\.\d+)*/) || ['0'])[0].split('.').map(Number);
 const verNewer = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 function appUpdateCheck() {
@@ -7329,8 +7342,9 @@ function appUpdateCheck() {
 }
 setTimeout(appUpdateCheck, 2500);
 /* 热更新下载：安装包里每次启动查网站（国内连不上时换 jsDelivr），有新版就存到本机，提示重启生效 */
-const HOT_SRC = ['https://lianyingxue37-coder.github.io/yingxuelian/index.html',
-  'https://cdn.jsdelivr.net/gh/lianyingxue37-coder/yingxuelian@main/index.html', 'https://fastly.jsdelivr.net/gh/lianyingxue37-coder/yingxuelian@main/index.html'];
+const HOT_SRC = ['https://duanliangame.github.io/index.html',   // v4.8 起的新网址
+  'https://cdn.jsdelivr.net/gh/duanliangame/duanliangame.github.io@main/index.html', 'https://fastly.jsdelivr.net/gh/duanliangame/duanliangame.github.io@main/index.html',
+  'https://cdn.jsdelivr.net/gh/lianyingxue37-coder/yingxuelian@main/index.html'];   // 旧仓库名（GitHub 会跳到新仓库）兜底
 const HOT_SHELL = +(($('meta[name="dl-shell"]') || {}).content || 0);   // 第一个 dl-shell 是安装包自带的
 { const ms = $$('meta[name="dl-ver"]'), mv = ms.length ? ms[ms.length - 1].content : ''; if ('v' + mv !== APP_VER) console.error(`dl-ver（${mv}）和 .ver（${APP_VER}）不一致`); }
 function hotReady(v) {
@@ -10306,7 +10320,7 @@ function buildEvent() {
    公告：每个版本的更新要点写在 PATCH_NOTES；更新后第一次回到标题页弹一次，邮箱「公告」页能翻看全部，和后台发布的公告放在一起。
    ============================================================ */
 const STORY_KEY = 'duanlian.story.v1', MAIL_KEY = 'duanlian.mail.v1', NOTES_KEY = 'duanlian.notes.v1';
-const STORY_WEB = 'https://lianyingxue37-coder.github.io/yingxuelian/story/';
+const STORY_WEB = 'https://duanliangame.github.io/story/';
 /* 网站和本地开发直接用相对路径；安装包（Capacitor）里没有影片文件，去网站拿 */
 const storySrc = f => (window.Capacitor ? STORY_WEB : 'story/') + f;
 const STORY = [
@@ -10630,8 +10644,9 @@ function goMail(tab) { MAILNET.tab = tab || 'in'; MAILNET.open = null; go('PG_MA
 
 /* ---------- 公告：每个版本的更新要点 + 后台发布的公告 ---------- */
 const PATCH_NOTES = [
-  { v: 'v4.8', d: '2026-12-03', title: '新英雄「衍」· 装立绘不再卡', items: [
-    '新英雄「衍 · 问局道人」：专属键布下九宫局，局里对手走得慢；局在时再按一次「挪移」，把对手挪到身前。',
+  { v: 'v4.8', d: '2026-12-03', title: '新英雄「衍」· 装立绘不再卡 · 网址变短', items: [
+    '网页版搬到新网址 duanliangame.github.io（原来的太长）。旧网址、旧书签会自动跳过来，并带上本机存档；账号要重新登录一次，云端的战绩、背包、好友都在。安卓安装包不受影响。',
+    '新英雄「衍（王也·联）· 问局道人」：专属键布下九宫局，局里对手走得慢；局在时再按一次「挪移」，把对手挪到身前。',
     '衍的技能：「移步」瞬移（局里直接闪到对手身后）、「回溯」回到 1.7 秒前并找回六成掉血（时痕在时挨了致命一击也不倒）、「乱金拆」架手拆招，近身接住就打出一串金掌，远处的飞行物原路弹回去。',
     '装立绘点了马上有反应：先保存装备，立绘在后台下载并显示进度；下过一次以后存在本机，不用再下。',
     '对战规则有改动（联机协议 26），联机双方都要更新到 v4.8。',
@@ -10746,6 +10761,7 @@ window.DUANLIAN = { G, CFG, DROP_LEVELS, CHARS, STAGES, KEYMAP, EVENTS, on, star
   endMatch, EVT, EVT_NODES, WORLD, THEMES, evStart, evSeals, dailyOf,
   applyRules, applyArena, CONF, confLoad, ARENAS, ITEMS, NEW_IDS, RULE_BASE, RULE_FLAGS, RULE_GLOBAL, RULE_MECH, RULE_ARENA, RULE_CHAR, bgWarm, stageBG };
 startDemo();
+try { const n = localStorage.getItem('dl-imported'); if (n != null) { localStorage.removeItem('dl-imported'); setTimeout(() => toast(+n ? `断链搬到新网址了：已带来旧网址上的本机存档（${n} 项），账号需要重新登录一次` : '断链搬到新网址了：账号需要重新登录一次', 6000), 1200); } } catch (e) { /* ignore */ }
 if(new URLSearchParams(location.search).get('shop')==='portrait-edition') go('PG_SHOP');
 resizeBattleCanvas();
 if ('ResizeObserver' in window) new ResizeObserver(resizeBattleCanvas).observe(cv);
