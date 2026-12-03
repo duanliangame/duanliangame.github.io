@@ -12,6 +12,7 @@
 - 仓库在 GitHub 组织 `duanliangame` 下，名字是 `duanliangame.github.io`，网页就是 https://duanliangame.github.io/（组织站点，放在根路径）。以前是 `lianyingxue37-coder/yingxuelian`（网址 `lianyingxue37-coder.github.io/yingxuelian/`），GitHub 会把旧仓库地址（代码、Releases、API）转到新仓库。
 - GitHub Pages **不会**转旧网址：作者账号下另有用户站点仓库 `lianyingxue37-coder/lianyingxue37-coder.github.io`，只放 `dev/old-url/404.html`（改名为 404.html）。旧网址 `/yingxuelian/…` 打开这一页，跳到新网址的同一路径；打开游戏时顺便把旧网址的本机存档（`duanlian.*`、`dl-ann-seen` 等，不含 `duanlian.auth`）放在 `#dl-import=` 里带过去，`index.html` 开头的小脚本只补新网址上还没有的项，然后清掉地址栏里的这段。
 - 网页的本机存档按网址（域名）分开存，换网址就看不到了，所以才要搬；安装包的网址是 `https://localhost`，不受影响。热更新源 `HOT_SRC` 先查新网址，最后保留旧仓库名的 jsDelivr 兜底。
+- 旧网址那个仓库里还放了一份游戏副本 `yingxuelian/index.html`（开头多一段跳转）：jsDelivr 不认改名后的旧仓库，还没更新的旧安装包就从这里热更新一次，之后改从新网址更新。**那个仓库别删**。
 - 测试：`python3 dev/test_url_move.py`（不联网：两个网址都用本地文件模拟）。
 
 ## 仓库结构
@@ -185,16 +186,18 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - 铃没有专属键：键盘按了提示踩拍，触屏不显示按钮。
 - 测试：`python3 dev/test_sig_keys.py`（真实键盘 + 触屏按钮，十一人都要有反应；按住方向装填 / 散热；岳贴身崩山投；确定性）。
 
-## 新英雄 · 衍（v4.8，协议 26）
+## 新英雄 · 衍（王也·联）（v4.8 上线，v4.9 重做，协议 27）
 
-- **衍 `CH_YAN`（问局道人）**：`NEW_DEFS` 里 `base: 'CH_JIN'`，轻三段和重击借烬的拳架改名为掌（`wpm`），金色画面自己画（`WP_FX` / `NJ_CAST` / `NJ_ULT` / `NJ_DRAW.CH_YAN.ju|trace` / `njCineTick`），不拿烬的拳套（`SK_PROP` 删掉）。`noSkin: true`：Codex 画好立绘之前英雄页不显示装备按钮，立绘校验也不要求它。
-- **专属键「布局 / 挪移」**（`sigAct: 'ju'`，`yanSig`，登记在 `SIGACT` 声明处）：九宫局是 `G.ents` 里 `sk: 'ju'` 的实体（8 秒，半径 270、纵深 150）。局里的对手 `juSlow` 0.82（算进 `spdMul`），衍站在局里技能冷却每 4 帧多减一次。局在时再按 =「挪移」：局里、着地、没被连的对手挪到衍身前 96、愣 20 帧，局收起；`cd.J` 管再布的冷却。
-- **特技「移步」**（`sk.type 'blink'` → `yanBlink`）：前移 210、8 帧无敌；两人都在局里时闪到对手身后。**前 + 特技「回溯」**（`'rewind'` → `yanMark`，`f.trace` + `sk 'trace'` 虚影）：100 帧后 `yanRewind` 回到时痕，掉的血回来六成（最多 140），被连着就按挣脱结束连段；局里的对手位置一起倒回。时痕在时的致命一击由 `checkKO` 外包一层拦下（留 1 血、下一帧回溯）。
-- **后 + 特技「乱金拆」**（`m.counter`，招式本身不出判定）：起手后 26 帧内 `tryGuard` 外包先问 `yanCatch`——正面的近身招 / 飞行物被拆（投技、指令投、奥义、背后拆不了）；近身就自动出 `LJ`（金掌起手），远处飞来的飞行物原路弹回（八成伤害，`skHitE` 外包记下当前实体 `yanEnt`）。
-- **注意**：主脚本整体在一个大块里，外包函数（`v4Tick` / `checkKO` / `tryGuard` / `skHitE`）对游戏内部生效，但从 `page.evaluate` 直接调 `checkKO` 拿到的是块外那份——测试要走真实对局（见 `dev/test_redesign.py` 的衍）。
-- **平衡**（`atk` 1.14、`def` 0.95、`chainWin` 1.12、`walk` 4.6、`LJ` 80 伤害、挪移硬直 20）：AI 对 AI 每对 12 场，普通 41%、困难 56%。弦、雷是天敌（远程放箭、蓄力破霸体），岳、磐好打。过程见 `docs/CHARACTER_CARDS.md`「v4.8 衍」。
-- **服务器**：迁移 `supabase/migrations/20261205000000_char_yan.sql` 把 `online_open` / `record_cpu_match` 的角色名单加上 `CH_YAN`（只替换完全匹配的两处）。**发布前先在正式库执行**。头像仍只能选原七人。后台 `CFG_SCHEMA` 和角色名表已含衍（发布时同步桌面后台）。
-- 测试：`dev/test_redesign.py CH_YAN`（布局、挪移、局外挪不动、移步、局里闪身后、回溯回血、时痕护身、乱金拆起手、投技拆不了、确定性、电脑会用）、`dev/test_sig_keys.py`（十二人）。
+- **制作标准**（和磐 / 隼 / 傀一样）：`NEW_DEFS` 里用 `own` 自己的招式表，姿势 `POSES.y*`（`c.poseSet.idle = yIdle`），手上的炁 `SK_PROP.CH_YAN`，挥招特效 `SK.CH_YAN.tick`，技能画面 `NJ_DRAW.CH_YAN.*`，施术 `NJ_CAST`，奥义 `NJ_ULT` + `njCineTick`。**不要再借别的角色**（`base` 只给图标兜底）。名字后的「（王也·联）」是 `ch.tag`，`chName()` 负责显示。立绘归 Codex（`noSkin`）。
+- **原作对照**：王也（《一人之下》）的风后奇门——以自身定中宫起局，局里的空间、时间、方位都能拨动；乱金柝是其中控制时间的术（暂停、减速、快进）；八门搬运在局里的门之间穿梭；土河车（坤字）让大地像河水一样流动；地龙游（艮字）钻地游走；萤火流光（离字）指尖弹出火星；太极阳手挑飞、阴手往回拉（手游）。浦式 / 团藏的时间倒回放在乱金柝和「时痕」里。
+- **顺盘 / 逆盘**（`f.pan`，`PAN_MAP` → `YL…YBS`，`altKey(f, k)` 给出招、电脑、HUD、触屏用）：顺盘阳手 掤捋挤按（挤 `lift`）+ 萤火流光（短程 proj）/ 土河车（地面 proj，`hm.pullIn` 打中卷回身边，`skHitE` 外包）/ 天机变（ring，`panTo: 1`）；逆盘阴手 采挒肘（肘 `reach: 70` 拉近，`chainHit` 里 `m.reach` 优先）+ 搬拦捶 + 八门搬运（`blink`）/ 地龙游（`burrow`：`f.burrow` 前游、无敌，出土推一个带 `spike` 的 ring）/ 乱金柝（`chrono`，`panTo: 0`）。逆盘技能 `cdSlot` 和顺盘同格（S / FS / BS 共用冷却）。
+- **专属键起局 / 收局**（`yanSig`，登记在 `SIGACT` 声明处）：九宫局是 `G.ents` 里 `sk: 'ju'` 的实体（10 秒，半径 300、纵深 150，八门字样、中宫太极），局里对手 `juSlow` 0.92，衍在局里冷却每 4 帧多减一次；收局把局里的对手挪到身前、愣 18 帧。
+- **乱金柝**（`yanChrono`）：先在自己局里倒回时间（`f.hist` 每帧记位置和血量，最多 `YAN_HIST` 帧；找回掉血的三成、最多 70），再把局里（或 300 以内）的对手拉到身前，`op.chronoT` 50 帧：对手的 `Fighter.update` 隔一帧才跑（被连着不慢）。画面 `NJ_DRAW.CH_YAN.chrono` 是罩在对手身上的时盘。
+- **时痕**：每回合一次，在自己局里挨了致命一击（`checkKO` 外包）留 1 血、下一帧时间倒回（找回两成五、最多 80）。
+- **注意**：主脚本整体在一个大块里，外包函数（`v4Tick` / `checkKO` / `skSpawn` / `skHitE` / `drawFighterAt`）对游戏内部生效，`page.evaluate` 里直接调拿到的是块外那份——测试走真实对局。新代码放在 `const SIGACT` 前面时，不能在加载时碰它（要在声明处登记）。
+- **平衡**（`atk` 0.92、`chainWin` 1.0；土河车冷却 4 秒、八门 2.5 秒、乱金柝 10 秒）：AI 对 AI 每对 12 场，普通 48% / 困难 54%。初版（攻击 1.08、慢放 100 帧、倒回五成）是 73% / 80%。
+- **服务器**：v4.8 的 `20261205000000_char_yan.sql` 已放开 `CH_YAN`，重做不用再迁移（协议 27 在 20–30 内）。
+- 测试：`dev/test_redesign.py CH_YAN`（起局 / 收局、阳手挑飞、萤火射程、土河车卷回、天机变入逆盘、阴手回肘拉近、八门到身后、地龙游无敌和出土、乱金柝拉近 + 慢放 + 回顺盘 + 局里倒回、时痕一回合一次、确定性、电脑会用）、`dev/test_sig_keys.py`（十二人）。
 
 ## 装立绘提速（v4.8）
 

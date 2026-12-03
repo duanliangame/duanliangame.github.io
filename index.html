@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="4.8">
+<meta name="dl-ver" content="4.9">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -623,7 +623,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v4.8 · 背景为电脑自动对战演示</div>
+  <div class="ver">v4.9 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="mailChip" type="button" aria-label="邮箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.8"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>邮箱</span><b class="badge" id="mailBadge" hidden></b></button><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://duanliangame.github.io/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -4544,23 +4544,23 @@ const NEW_DEFS = [
     pal: { c: '#d58fc6', d: '#24101f', e: '#f8e6f4' }, frame: 'M24 3L30 17L45 18L33 28L37 44L24 35L11 44L15 28L3 18L18 17Z' },
   { key: 'YAN', base: 'CH_JIN', mob: 'mid',
     ch: { id: 'CH_YAN', name: '衍', tag: '（王也·联）', title: '问局道人', role: '奇门型：起局定中宫，顺盘阳手挑、逆盘阴手拉；乱金柝让局里的时间慢下来、自己的时间倒回去', noSkin: true, dual: true,
-      mech: { id: 'MECH_JU', name: '风后奇门', desc: '专属键「起局」：以自身为中宫布下九宫局（10 秒），局里对手走得慢，衍站在局里技能冷却更快；局在时再按「收局」，把局里的对手挪到身前。招式分顺盘（太极阳手，第三下挑飞）和逆盘（太极阴手，第三下拉回身边），后 + 特技切换：顺盘「天机变」入逆盘，逆盘「乱金柝」回顺盘。每回合一次：在自己局里挨了致命一击，时间倒回两秒前（伤势找回四成）。' },
+      mech: { id: 'MECH_JU', name: '风后奇门', desc: '专属键「起局」：以自身为中宫布下九宫局（10 秒），局里对手走得慢，衍站在局里技能冷却更快；局在时再按「收局」，把局里的对手挪到身前。招式分顺盘（太极阳手，第三下挑飞）和逆盘（太极阴手，第三下拉回身边），后 + 特技切换：顺盘「天机变」入逆盘，逆盘「乱金柝」回顺盘。每回合一次：在自己局里挨了致命一击，时间倒回两秒前（伤势找回两成五）。' },
       sigAct: 'ju',
-      color: '#5f6f86', dark: '#262f3c', alt: '#8a6f4e', altDark: '#3e2f1e', skin: '#e2c4a4', hair: '#15130f', sash: '#e3cf8f',
-      scarf: { at: 'head', n: 6, len: 15 }, build: 23, scale: 1.0,
-      walk: 4.5, atk: 1.08, def: 0.97, brkGain: 1.05, chainWin: 1.1, grd: 95, stats: { 攻: 3, 速: 3, 守: 3 },
+      color: '#5f6f86', dark: '#262f3c', alt: '#8a6f4e', altDark: '#3e2f1e', skin: '#e2c4a4', hair: '#15130f', sash: '#8a7a5a',
+      scarf: { at: 'head', n: 4, len: 9 }, build: 23, scale: 1.0,
+      walk: 4.5, atk: 0.92, def: 0.97, brkGain: 1.05, chainWin: 1.0, grd: 95, stats: { 攻: 3, 速: 3, 守: 3 },   // v4.9 平衡：AI 对 AI 普通 48% / 困难 54%（机制强，基础攻击压低）
       moves: {
         YL: MV('MV_YAN_YL', '采', 5, 3, 11, 26, 13, 6, 126, 112, 50, 5, 'yCai', { cpush: 2, next: 'L2', gap: 3, desc: '逆盘 · 太极阴手：手掌往下一采，出手快' }),
         YL2: MV('MV_YAN_YL2', '挒', 6, 3, 12, 28, 14, 6, 134, 128, 56, 5, 'yLie', { cpush: 2, next: 'L3', gap: 4, desc: '逆盘 · 两手一分，横着撕开' }),
         YL3: MV('MV_YAN_YL3', '肘', 8, 4, 17, 38, 18, 8, 118, 130, 60, 7, 'yZhou', { reach: 70, cpush: -6, desc: '逆盘 · 回肘一带，把对手拉回身边' }),
         YH: MV('MV_YAN_YH', '搬拦捶', 11, 4, 18, 56, 23, 14, 142, 120, 70, 9, 'yChui', { cpush: 6, desc: '逆盘 · 搬、拦、捶三合一，收在一记直捶' }),
-        YS: CASTM('MV_YAN_YS', '八门搬运', 5, 1, 10, 'yGate', { cd: 120, cdSlot: 'S', sk: { type: 'blink' }, jn: '奇门 · 八门搬运', desc: '逆盘 · 从局里的一道门钻进、另一道门出来：局里两人都在时直接出现在对手身后，局外往前挪一大步（瞬间无敌）' }),
+        YS: CASTM('MV_YAN_YS', '八门搬运', 5, 1, 10, 'yGate', { cd: 150, cdSlot: 'S', sk: { type: 'blink' }, jn: '奇门 · 八门搬运', desc: '逆盘 · 从局里的一道门钻进、另一道门出来：局里两人都在时直接出现在对手身后，局外往前挪一大步（瞬间无敌）' }),
         YFS: CASTM('MV_YAN_YFS', '地龙游', 6, 1, 34, 'yDive', { cd: 240, cdSlot: 'FS', sk: { type: 'burrow', dist: 300, dur: 22 }, hit: HITM('MV_YAN_YFS', '地龙游', 50, 22, 14, 8, { lift: 26, cpush: 4 }), jn: '艮字 · 地龙游', desc: '逆盘 · 钻进地下往前游 300（这段时间打不到），出土时地刺把对手挑飞' }),
-        YBS: CASTM('MV_YAN_YBS', '乱金柝', 8, 2, 16, 'yChrono', { cd: 540, cdSlot: 'BS', sk: { type: 'chrono' }, panTo: 0, jn: '风后奇门 · 乱金柝', desc: '逆盘 · 拨动时间：把局里（局外 300 以内）的对手拉到身前，对手的时间慢下来约 1.7 秒；在自己局里时，自己的时间倒回两秒前（这两秒掉的血找回一半）。用完回到顺盘' }),
+        YBS: CASTM('MV_YAN_YBS', '乱金柝', 8, 2, 16, 'yChrono', { cd: 600, cdSlot: 'BS', sk: { type: 'chrono' }, panTo: 0, jn: '风后奇门 · 乱金柝', desc: '逆盘 · 拨动时间：把局里（局外 300 以内）的对手拉到身前，对手的时间慢一半（不到 1 秒）；在自己局里时，自己的时间倒回两秒前（这两秒掉的血找回三成）。用完回到顺盘' }),
         FIN: MV('MV_YAN_FIN', '拨转四盘', 13, 12, 30, 168, 0, 0, 160, 120, 130, 18, 'yFin', { finisher: true, cpush: 0 }) } },
     kit: {
       S: CASTM('MV_YAN_S', '萤火流光', 7, 2, 12, 'yFlick', { cd: 90, sk: { type: 'proj', spd: 22, hy: 118, w: 34, life: 14 }, hit: HITM('MV_YAN_S', '萤火流光', 46, 20, 10, 7, { cpush: 6 }), ai: [140, 320], desc: '顺盘 · 离字：指尖弹出一把火星，射程短、温度极高' }),
-      FS: CASTM('MV_YAN_FS', '土河车', 10, 2, 16, 'yEarth', { cd: 180, sk: { type: 'proj', spd: 13, hy: 30, w: 44, life: 34, ground: true }, hit: HITM('MV_YAN_FS', '土河车', 44, 22, 14, 8, { lift: 22, reach: 110, pullIn: 115 }), ai: [160, 440], desc: '顺盘 · 坤字：大地像河水一样往前涌，打中把对手卷回身边挑起来' }),
+      FS: CASTM('MV_YAN_FS', '土河车', 10, 2, 16, 'yEarth', { cd: 240, sk: { type: 'proj', spd: 13, hy: 30, w: 44, life: 34, ground: true }, hit: HITM('MV_YAN_FS', '土河车', 44, 22, 14, 8, { lift: 22, reach: 110, pullIn: 115 }), ai: [160, 440], desc: '顺盘 · 坤字：大地像河水一样往前涌，打中把对手卷回身边挑起来' }),
       BS: CASTM('MV_YAN_BS', '天机变', 6, 3, 14, 'ySeal', { cd: 120, sk: { type: 'ring', r0: 30, r1: 130, dur: 10 }, hit: HITM('MV_YAN_BS', '天机变', 22, 12, 8, 5, { cpush: 12 }), panTo: 1, ai: [0, 140], desc: '顺盘 · 双手一合拨转阵盘：身周震开一圈炁，转入逆盘' }),
     },
     nj: { S: ['萤火流光', '离字 · 萤火流光'], FS: ['土河车', '坤字 · 土河车'], BS: ['天机变', '奇门 · 天机变'], FIN: ['拨转四盘', '风后奇门 · 拨转四盘'] },
@@ -4981,10 +4981,10 @@ CH_FX.CH_KUI = 'thread';
    专属键「起局」：以自身为中宫布九宫局（G.ents 里 sk 'ju'，10 秒），局里对手走得慢（juSlow），衍站在局里技能冷却快；局在时「收局」把局里的对手挪到身前。
    顺盘 / 逆盘（f.pan，PAN_MAP / altKey）：顺盘太极阳手 掤捋挤按（挤挑飞）+ 萤火流光（离字，短程火星）/ 土河车（坤字，地面涌浪卷回身边）/ 天机变（转逆盘）；
    逆盘太极阴手 采挒肘 + 搬拦捶（肘拉回身边）+ 八门搬运（局里闪到对手身后）/ 地龙游（艮字，钻地前游、出土地刺）/ 乱金柝（拉到身前、对手时间减半、局里自己时间倒回两秒，回顺盘）。
-   每回合一次「时痕」：在自己局里挨了致命一击，留 1 血，下一帧时间倒回两秒前（伤势找回四成）。时间倒回靠 f.hist（每帧记位置和血量，留 YAN_HIST 帧）。
+   每回合一次「时痕」：在自己局里挨了致命一击，留 1 血，下一帧时间倒回两秒前（伤势找回两成五）。时间倒回靠 f.hist（每帧记位置和血量，留 YAN_HIST 帧）。
    全部只读写对战状态（G.ents、fighter 字段），确定性；画面在 POSES.y* / SK_PROP / WP_FX / NJ_DRAW / NJ_CAST / NJ_ULT / njCineTick。 */
-Object.assign(CFG, { YAN_JU_R: 300, YAN_JU_ZR: 150, YAN_JU_LIFE: 600, YAN_JU_CD: 300, YAN_JU_SLOW: .85, YAN_PULL_DX: 100, YAN_PULL_STUN: 18,
-  YAN_BLINK: 210, YAN_HIST: 120, YAN_CHRONO_T: 100, YAN_CHRONO_RANGE: 300, YAN_REW_HEAL: .5, YAN_REW_MAX: 120, YAN_SAVE_HEAL: .4, YAN_SAVE_MAX: 160 });
+Object.assign(CFG, { YAN_JU_R: 300, YAN_JU_ZR: 150, YAN_JU_LIFE: 600, YAN_JU_CD: 300, YAN_JU_SLOW: .92, YAN_PULL_DX: 100, YAN_PULL_STUN: 18,
+  YAN_BLINK: 210, YAN_HIST: 120, YAN_CHRONO_T: 50, YAN_CHRONO_RANGE: 300, YAN_REW_HEAL: .3, YAN_REW_MAX: 70, YAN_SAVE_HEAL: .25, YAN_SAVE_MAX: 80 });
 const yanJu = f => G.ents.find(e => e.id === 'SK' && e.sk === 'ju' && e.owner === f && !e.off);
 const yanIn = (ju, p) => !!ju && !!p && Math.abs(p.x - ju.x) <= CFG.YAN_JU_R && Math.abs(p.z - ju.z) <= CFG.YAN_JU_ZR;
 const yanCol = f => f && f.pan ? ['#9fc4ff', '#e9f2ff', 'rgba(150,190,255,'] : ['#f2cf78', '#fff3cf', 'rgba(240,205,120,'];   // 逆盘阴（银蓝）/ 顺盘阳（金）
@@ -5017,7 +5017,7 @@ function yanSig(f) {
 function yanPan(f, to) {
   if (!!f.pan === !!to) return;
   f.pan = to ? 1 : 0;
-  if (!G.demo) { const [c1, c2] = yanCol(f), y = f.y - 115 * f.ch.scale; ring(f.x, y, c1, 8, 120, 16); ring(f.x, y, c2, 4, 60, 12); pop(f.pan ? '逆盘' : '顺盘', f.x, f.y - 250, c1, 28, FB, 36); }
+  if (!G.demo) { const [c1, c2] = yanCol(f), y = f.y - 115 * f.ch.scale; ring(f.x, y, c1, 8, 120, 16); ring(f.x, y, c2, 4, 60, 12); pop(f.pan ? '逆盘' : '顺盘', f.x, f.y - 180 * f.ch.scale, c1, 22, FB, 36); }
   emit('EV_MECH', { who: f.idx, text: f.pan ? '风后奇门 · 逆盘' : '风后奇门 · 顺盘' });
 }
 /* 八门搬运：局里两人都在时从对手身后那道门出来；局外往前挪 */
@@ -5197,9 +5197,9 @@ NJ_DRAW.CH_YAN.ju = (c, e, A, t) => {   // 九宫局：八门 + 中宫太极，�
 };
 NJ_DRAW.CH_YAN.proj = (c, e, A, t) => {
   if (e.hm && e.hm.slot === 'FS') {   // 土河车：贴地涌过去的土浪
-    const G0 = gy(e.z), w = 60, F = Math.sign(e.vx) || e.face;
-    c.fillStyle = 'rgba(122,98,66,.9)'; c.beginPath(); c.moveTo(e.x - F * w, G0); c.quadraticCurveTo(e.x - F * w * .2, G0 - 56 - Math.sin(t * .5) * 6, e.x + F * w * .5, G0 - 10); c.lineTo(e.x + F * w * .7, G0); c.closePath(); c.fill();
-    c.strokeStyle = '#d8c49a'; c.lineWidth = 2; c.beginPath(); c.moveTo(e.x - F * w * .8, G0 - 6); c.quadraticCurveTo(e.x - F * w * .1, G0 - 50, e.x + F * w * .45, G0 - 12); c.stroke();
+    const G0 = gy(e.z), w = 86, F = Math.sign(e.vx) || e.face;
+    c.fillStyle = 'rgba(156,125,82,.95)'; c.beginPath(); c.moveTo(e.x - F * w, G0); c.quadraticCurveTo(e.x - F * w * .2, G0 - 84 - Math.sin(t * .5) * 8, e.x + F * w * .5, G0 - 14); c.lineTo(e.x + F * w * .7, G0); c.closePath(); c.fill();
+    c.strokeStyle = '#e6d3a4'; c.lineWidth = 3; c.beginPath(); c.moveTo(e.x - F * w * .8, G0 - 8); c.quadraticCurveTo(e.x - F * w * .1, G0 - 76, e.x + F * w * .45, G0 - 16); c.stroke();
     c.fillStyle = '#a88a5c'; for (let i = 0; i < 5; i++) { const u = (t * 3 + i * 17) % 40; c.fillRect(e.x - F * (w * .9 - u), G0 - 30 - Math.sin(u * .2) * 22, 5, 5); }
     return;
   }
@@ -10753,6 +10753,13 @@ function goMail(tab) { MAILNET.tab = tab || 'in'; MAILNET.open = null; go('PG_MA
 
 /* ---------- 公告：每个版本的更新要点 + 后台发布的公告 ---------- */
 const PATCH_NOTES = [
+  { v: 'v4.9', d: '2026-12-03', title: '衍（王也·联）重做', items: [
+    '衍按原作王也的风后奇门重做：自己的太极招式、姿势、手上的炁、特效和奥义，不再借别的角色。',
+    '顺盘「太极阳手」掤捋挤按，第三下挑飞；逆盘「太极阴手」采挒肘，第三下把人拉回身边。后 + 特技切换：顺盘「天机变」入逆盘，逆盘「乱金柝」回顺盘。',
+    '顺盘技能：萤火流光（短程火星）、土河车（地面涌浪，把对手卷回身边）；逆盘技能：八门搬运（局里闪到对手身后）、地龙游（钻地前游，出土地刺）。',
+    '乱金柝：把对手拉到身前、让对手的时间慢一半；在自己的九宫局里还会把自己的时间倒回两秒。专属键起局 / 收局；每回合一次，在局里挨了致命一击会时间倒回。',
+    '对战规则有改动（联机协议 27），联机双方都要更新到 v4.9。',
+  ] },
   { v: 'v4.8', d: '2026-12-03', title: '新英雄「衍」· 装立绘不再卡 · 网址变短', items: [
     '网页版搬到新网址 duanliangame.github.io（原来的太长）。旧网址、旧书签会自动跳过来，并带上本机存档；账号要重新登录一次，云端的战绩、背包、好友都在。安卓安装包不受影响。',
     '新英雄「衍（王也·联）· 问局道人」：专属键布下九宫局，局里对手走得慢；局在时再按一次「挪移」，把对手挪到身前。',

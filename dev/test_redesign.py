@@ -257,7 +257,7 @@ CASES["CH_YAN"] = r"""
   out.ai = ai('CH_YAN', ['CH_JIN', 'CH_YUE', 'CH_LAN'], []);"""
 
 def check_yan(r):
-    assert r["ju"]["placed"] and abs(r["ju"]["slow"] - .85) < 1e-6, r["ju"]
+    assert r["ju"]["placed"] and abs(r["ju"]["slow"] - .92) < 1e-6, r["ju"]
     assert 85 <= r["pull"]["dx"] <= 115 and r["pull"]["st"] == "ST_STAGGER", r["pull"]
     assert r["yang"]["l3"] and r["yang"]["lift"] and r["yang"]["pan"] == 0, r["yang"]
     assert r["flick"] > 0 and r["flickFar"] == 0, (r["flick"], r["flickFar"])
@@ -265,8 +265,8 @@ def check_yan(r):
     assert r["toYin"] == 1 and r["yin"]["dist"] < 110, (r["toYin"], r["yin"])
     assert r["gate"], r["gate"]
     assert 250 <= r["dive"]["moved"] <= 320 and r["dive"]["inv"] > 0 and r["dive"]["hit"], r["dive"]
-    assert r["chrono"]["dx"] < 140 and r["chrono"]["stag"] >= 14 and r["chrono"]["pan"] == 0, r["chrono"]
-    assert r["chrono"]["rewound"] <= 2 and r["chrono"]["healed"] >= 45, r["chrono"]
+    assert r["chrono"]["dx"] < 140 and r["chrono"]["stag"] >= 13 and r["chrono"]["pan"] == 0, r["chrono"]
+    assert r["chrono"]["rewound"] <= 2 and r["chrono"]["healed"] >= 25, r["chrono"]
     assert r["save"]["first"]["st"] != "ST_KO" and r["save"]["first"]["hp"] > 3 and r["save"]["second"] == "ST_KO", r["save"]
     assert r["det"][0] == r["det"][1], r["det"]
     for k in ("风后奇门 · 起局", "风后奇门 · 逆盘", "风后奇门 · 乱金柝"):
