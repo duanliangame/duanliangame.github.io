@@ -10,7 +10,7 @@
   class Q {
     constructor(t) { this.t = t; this.op = 'select'; this.f = []; this.fin = null; this.p = null; this.one = 0; this.ord = null; this.lim = 0; }
     select() { return this; } insert(o) { this.op = 'insert'; this.p = o; return this; } update(o) { this.op = 'update'; this.p = o; return this; }
-    eq(k, v) { this.f.push([k, v]); return this; } in(k, a) { this.fin = [k, a]; return this; } delete() { this.op = 'delete'; return this; } order(k, o) { this.ord = [k, o && o.ascending === false ? -1 : 1]; return this; } limit(n) { this.lim = n; return this; }
+    eq(k, v) { this.f.push([k, v]); return this; } is(k, v) { this.f.push([k, v]); return this; } in(k, a) { this.fin = [k, a]; return this; } delete() { this.op = 'delete'; return this; } order(k, o) { this.ord = [k, o && o.ascending === false ? -1 : 1]; return this; } limit(n) { this.lim = n; return this; }
     single() { this.one = 1; return this; } maybeSingle() { this.one = 2; return this; }
     abortSignal(signal) { this.signal = signal; return this; }
     then(a, b) {
@@ -30,7 +30,7 @@
         return this.done(this.lim ? rows.slice(0, this.lim) : rows);
       }
       // 商城：目录公开只读；库存只看自己的；没拥有的商城称号挂不上（同 20261125000000_shop.sql）
-      if (this.t === 'shop_items') return this.op === 'select' ? this.done(SHOP_ITEMS.slice()) : deny;
+      if (this.t === 'shop_items') return this.op === 'select' ? this.done(shopItems()) : deny;
       // 扫码购买（同 20261203000000_qrpay.sql）：收款码只读启用中的；订单只看自己的。测试写 localStorage 'mock.t.pay_codes'
       if (this.t === 'pay_codes') { if (this.op !== 'select') return deny; return this.done(LS_.get('t.pay_codes', []).filter(r => r.active !== false && this.f.every(([k, v]) => String(r[k]) === String(v)))); }
       if (this.t === 'pay_orders') { if (this.op !== 'select' || !uid) return deny; const rows = LS_.get('t.pay_orders', []).filter(r => r.uid === uid).sort((a, b) => b.id - a.id); return this.done(this.lim ? rows.slice(0, this.lim) : rows); }
@@ -173,16 +173,16 @@
       add(a.p_to, 'friend', mine ? mine.nickname : ''); save('mail', mail); return { data: id, error: null };
     }
     if (name === 'pay_order_create') {
-      const it = SHOP_ITEMS.find(i => i.id === a.p_item), orders = read('pay_orders'), codes = read('pay_codes');
+      const it = shopItems().find(i => i.id === a.p_item), orders = read('pay_orders'), codes = read('pay_codes'), price = it && nowPrice(it);
       if (!it) return { data: null, error: { message: 'item_not_found' } };
       if (read('inventory').some(r => r.uid === uid && r.item_id === it.id)) return { data: null, error: { message: 'already_owned' } };
-      if (!codes.some(c => c.channel === a.p_channel && +c.amount === +it.price_cny && c.active !== false)) return { data: null, error: { message: 'no_code' } };
+      if (!codes.some(c => c.channel === a.p_channel && (c.amount == null || +c.amount === +price) && c.active !== false)) return { data: null, error: { message: 'no_code' } };
       let o = orders.find(r => r.uid === uid && r.item_id === it.id && r.status === 'open');
-      if (o) { o.channel = a.p_channel; o.amount = it.price_cny; }
+      if (o) { if (!o.claimed_at) { o.channel = a.p_channel; o.amount = price; } }
       else {
         if (orders.filter(r => r.uid === uid && r.status === 'open').length >= 5) return { data: null, error: { message: 'too_many_open' } };
         let code; do code = String(Math.floor(Math.random() * 1e6)).padStart(6, '0'); while (orders.some(r => r.code === code));
-        o = { id: orders.reduce((x, r) => Math.max(x, r.id), 0) + 1, code, uid, item_id: it.id, amount: it.price_cny, channel: a.p_channel, status: 'open', payer_note: '', claimed_at: null, reason: null, created_at: new Date().toISOString() };
+        o = { id: orders.reduce((x, r) => Math.max(x, r.id), 0) + 1, code, uid, item_id: it.id, amount: price, channel: a.p_channel, status: 'open', payer_note: '', claimed_at: null, reason: null, created_at: new Date().toISOString() };
         orders.push(o);
       }
       save('pay_orders', orders);
@@ -384,6 +384,9 @@
     { id: 'SHOP_ZHONGYAN', name: '终焉行者', descr: '把势推到尽头的人', price_coins: 120, price_cny: 12, sort: 20 },
     { id: 'SHOP_PATRON', name: '断链赞助人', descr: '感谢你让断链走得更远', price_coins: null, price_cny: 30, sort: 40 },
   ];
+  // 测试可以写 localStorage 'mock.t.shop_items_patch' = { 商品ID: { price_cny, sale_cny, sale_until } } 改价 / 打折
+  const shopItems = () => { const pt = LS_.get('t.shop_items_patch', {}); return SHOP_ITEMS.map(i => ({ sale_cny: null, sale_until: null, ...i, ...(pt[i.id] || {}) })); };
+  const nowPrice = i => i.sale_cny != null && (!i.sale_until || new Date(i.sale_until) > new Date()) ? +i.sale_cny : i.price_cny;
   const PACKS = [{ sku_id: 'sku60', name: '60 断链币', price: '6.00', coins: 60 }, { sku_id: 'sku130', name: '130 断链币', price: '12.00', coins: 130 }];
   function shopFn(name, body) {
     const uid = session?.user.id; if (!uid) return [{ ok: false, error: 'login' }, 401];

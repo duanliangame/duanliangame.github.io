@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="4.6">
+<meta name="dl-ver" content="4.7">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -561,6 +561,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .qrpay .qrimg{width:min(15em,60vw,46vh);height:auto;justify-self:center;background:#fff;padding:.4em;border-radius:.3em}
 #modal .ibox{max-height:94%;overflow:auto}
 @media (max-height:520px){#modal .ibox:has(.qrpay){max-width:min(96%,46em)}.qrpay{grid-template-columns:auto minmax(0,1fr);column-gap:1em;max-width:none;align-items:start}.qrpay>b{grid-column:1/-1}.qrpay .qrimg{grid-row:2/span 3;width:min(11em,42vh);justify-self:start}.qrpay ol{font-size:.86em}}
+.qsale{display:block;color:#ffd38a;font-size:.82em;margin:.1em 0 .25em}.qold{opacity:.55;font-weight:400}
 .qrpay .qamt{margin:0;font-size:1.1em}.qrpay .qcode{font:700 1.35em "Oswald",sans-serif;color:#ffd38a;letter-spacing:.08em}
 .qrpay ol{margin:0;padding-left:1.3em;line-height:1.6;font-size:.92em}.qnote{display:grid;gap:.25em;width:100%;font-size:.9em;color:var(--mute)}
 .qnote input{font:inherit;color:var(--bone);background:rgba(239,233,223,.06);border:1px solid var(--line);border-radius:.2em;padding:.45em .6em;user-select:text;-webkit-user-select:text}
@@ -609,7 +610,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v4.6 · 背景为电脑自动对战演示</div>
+  <div class="ver">v4.7 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="mailChip" type="button" aria-label="邮箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.8"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>邮箱</span><b class="badge" id="mailBadge" hidden></b></button><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://lianyingxue37-coder.github.io/yingxuelian/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -899,7 +900,7 @@ const CHARS = [
       FIN: MV('MV_LAN_FIN', '沧澜尽', 12, 12, 30, 150, 0, 0, 160, 120, 130, 18, 'upper', { finisher: true, cpush: 0 }),
     } },
   { id: 'CH_YUE', name: '岳', title: '镇山力士', role: '投技型：唯一的指令投——拆不了，挡不住',
-    mech: { id: 'MECH_ARMOR', name: '不动', desc: '贴身时按特技变成「崩山投」：起手慢、但拆不了、挡不住、霸体也扛不住，打中直接砸倒并推一大截势，连段里也能用。远处特技仍是「地裂」；地裂和「山崩」出手前带霸体。' },
+    mech: { id: 'MECH_ARMOR', name: '不动', desc: '贴身时按专属键（或特技）出「崩山投」：起手慢、但拆不了、挡不住、霸体也扛不住，打中直接砸倒并推一大截势，连段里也能用。远处特技仍是「地裂」；地裂和「山崩」出手前带霸体。' },
     color: '#b0812f', dark: '#5f4318', alt: '#7d7d78', altDark: '#3e3e3a', skin: '#c79a72', hair: '#2a1d10', sash: '#3b2b1a',
     scarf: { at: 'head', n: 3, len: 10 }, build: 34, scale: 1.08,
     walk: 3.4, atk: 0.98, def: 1.0, brkGain: 0.9, chainWin: 0.9, grd: 125, stats: { 攻: 5, 速: 1, 守: 4 },
@@ -1629,8 +1630,10 @@ class Fighter {
     this.inp = inp; const p = inp.pressed; let a = null;
     const fwd = this.face > 0 ? inp.held.right : inp.held.left, back = this.face > 0 ? inp.held.left : inp.held.right;
     if (p.sig && this.ch.guard && this.gOff >= 20) this.pg = CFG.PERFECT_WIN;   // 刚举起的一瞬间可以盾反（放下 20 帧内再按不算，防连点）
+    if (p.sig && this.ch.beat && isHuman(this) && this.denyT < G.frame) { this.denyT = G.frame + 60; pop('铃没有专属键 · 踩着脚下铃声的拍子出招更重', this.x, this.y - 240, MUTE, 18); }   // v4.7：按了总要有反应
     if (p.sig && this.ch.jumper) a = 'JUMP';   // 隼：专属键 = 跳 / 二段跳 / 蹬墙 / 空中变招
     else if (p.sig && this.ch.sigAct) a = 'SIG';   // 影：放影印 / 换位；澜：换潮
+    else if (p.sig && this.ch.moves.GRAB) a = 'GRAB_K';   // 岳（v4.7）：专属键 = 崩山投（贴身才出，远了提示原因）
     else if (p.ev && ruleFlag('evadeKey')) a = inp.held.up ? 'SIDE_U' : inp.held.down ? 'SIDE_D' : fwd ? 'DASH' : 'BDASH';   // v4.0 闪避键
     else if (p.fin) a = 'FIN';
     else if (p.s) a = this.ch.jumper && !this.grounded ? 'S' : (back && this.ch.moves.BS && !(this.pup && pupAlive(this))) ? 'BS' : (fwd && !(this.pup && !pupAlive(this))) ? 'FS' : 'S';   // 隼在空中只有坠风刃；傀：傀儡在时后 + 特 = 丝弹，傀儡毁了前 + 特 = 丝弹
@@ -1715,6 +1718,7 @@ class Fighter {
     }
     if (guardKey && !this.chain) { this.setState('ST_GUARD'); this.turnT = 0; this.gSerial = (this.gSerial || 0) + 1; return; }
     if (stanceKey) { this.wv = this.wz = 0; this.setState('ST_STANCE'); if (st.enter) st.enter(this); return; }
+    if (st && inp.pressed.sig && isHuman(this) && this.denyT < G.frame) { this.denyT = G.frame + 40; pop(this.chain && !st.chain ? `连段中不能${st.label}` : st.why ? st.why(this) : `现在不能${st.label}`, this.x, this.y - 240, MUTE, 18); }   // v4.7：按了没反应时说清楚为什么
     const d = (inp.held.right ? 1 : 0) - (inp.held.left ? 1 : 0), dz = (inp.held.down ? 1 : 0) - (inp.held.up ? 1 : 0);
     // v4.0：走路有起步和刹车（按机动档位），反向时先刹再起，不再瞬停
     const mob = MOB[this.ch.mob] || MOB.mid, top = this.ch.walk * spdMul(this) * (this.cutT > 0 ? .65 : 1), tgt = d * top * (d === this.face ? 1 : .8), cur = this.wv;
@@ -1752,7 +1756,7 @@ class Fighter {
     if (!this.grounded) { this.setState('ST_FALL'); return; }
     if (this.buf) { const a = this.buf.act; this.buf = null; if (st.act(this, a, inp)) return; }
     const d = (inp.held.right ? 1 : 0) - (inp.held.left ? 1 : 0), dz = (inp.held.down ? 1 : 0) - (inp.held.up ? 1 : 0);
-    if (!inp.held.sig || !st.can(this) || (!st.walk && (d || dz))) { if (st.release) st.release(this, inp); if (this.state === 'ST_STANCE') this.setState('ST_IDLE'); return; }
+    if (!inp.held.sig || !st.can(this)) { if (st.release) st.release(this, inp); if (this.state === 'ST_STANCE') this.setState('ST_IDLE'); return; }   // v4.7：装填 / 散热按着方向也不取消（手机拇指常搭在摇杆上），只是原地不动
     if (st.lockFace) { if ((op.x - this.x) * this.face < -6) { if (++this.turnT >= CFG.GUARD_TURN) { this.face = -this.face; this.turnT = 0; } } else this.turnT = 0; }   // 收刀锁朝向，绕后才慢慢转
     else if (Math.abs(op.x - this.x) > 6) this.face = op.x > this.x ? 1 : -1;
     if (st.walk) { const v = st.walk * spdMul(this); if (d) { this.x += d * v; this.walkPh += .2 * d * this.face; } if (dz) setZ(this, this.z + dz * v); }
@@ -1761,6 +1765,11 @@ class Fighter {
   startMove(a) {
     if (a === 'JUMP') return !!this.ch.jumper && jumpPress(this);
     if (a === 'SIG') return !!this.ch.sigAct && SIGACT[this.ch.sigAct](this);
+    if (a === 'GRAB_K') {   // 岳：专属键只出崩山投
+      if (!this.ch.moves.GRAB) return false;
+      if (!this.grounded || !grabReady(this)) { if (isHuman(this) && this.denyT < G.frame) { this.denyT = G.frame + 30; pop(this.cd.G > 0 ? `崩山投冷却 ${(this.cd.G / 60).toFixed(1)} 秒` : '贴身才能崩山投', this.x, this.y - 240, MUTE, 18); } return false; }
+      a = 'GRAB';
+    }
     const air = !this.grounded;
     if (air) {   // 只有隼能在空中出招（轻 / 重 / 特技各有空中版）
       if (!this.ch.jumper || !(a in AIR_MOVE) || this.airActs >= CFG.AIR_ACTS) return false;
@@ -4466,7 +4475,7 @@ const NEW_DEFS = [
     pal: { c: '#a9bfcc', d: '#151c21', e: '#eef3f6' }, frame: 'M6 5H42V29L24 45L6 29Z' },
   { key: 'XIAN', base: 'CH_LING', mob: 'mid',
     ch: { id: 'CH_XIAN', name: '弦', title: '月弦符师', role: '远程型：六支箭管着节奏——射完得站定装填',
-      mech: { id: 'MECH_MOON', name: '箭袋', desc: '特技「月矢」每发耗 1 支箭（共 6 支）。站定按住专属键装填，移动、出招、挨打就停。最后一支是「满月矢」：伤害 ×1.5、势 +25。终焉中射箭不耗箭。' },
+      mech: { id: 'MECH_MOON', name: '箭袋', desc: '特技「月矢」每发耗 1 支箭（共 6 支）。按住专属键装填（装填时原地不动），出招、挨打就停。最后一支是「满月矢」：伤害 ×1.5、势 +25。终焉中射箭不耗箭。' },
       stance: 'reload',
       color: '#a9b8e8', dark: '#3d4a7a', alt: '#c47a8a', altDark: '#5e2e3a', skin: '#e8cdb0', hair: '#d8dcef', sash: '#f2e8c8',
       scarf: { at: 'hip', n: 6, len: 14 }, build: 24, scale: 0.97,
@@ -5266,6 +5275,7 @@ function heatBackfire(f) {
 STANCE.vent = {
   walk: 0, chain: false, pose: 'jVent', label: '散热',
   can: f => f.heat > 0 && !(f.berserk > 0),
+  why: f => f.berserk > 0 ? '暴走中散不了热' : '没有热量可散 · 先出招攒热',
   tick: f => { f.heat = Math.max(0, f.heat - 1.2); f.heatIdle = 0; if (G.frame % 4 === 0) G.parts.push({ k: 'dust', x: f.x + rand(-34, 34), y: f.y - rand(60, 190), vx: rand(-.6, .6), vy: -rand(1.4, 3), g: -.02, life: 30, max: 30, col: 'rgba(240,235,225,', sz: rand(5, 10) }); if (f.heat <= 0) emit('EV_MECH', { who: f.idx, text: '过热 · 散热' }); },
   act: (f, a) => { f.setState('ST_IDLE'); return f.startMove(a); },
 };
@@ -5295,6 +5305,7 @@ function grabHit(a, d, m) {
 STANCE.iai = {
   walk: 1.0, chain: true, lockFace: true, pose: 'iSheath', label: '收刀',
   can: f => !(f.cd.Q > 0),
+  why: f => `收刀冷却 ${(f.cd.Q / 60).toFixed(1)} 秒`,
   enter: f => { f.iaiT = 0; f.iaiUsed = false; f.turnT = 0; SFX.play('ui'); },
   tick: f => {
     if (f.iaiT < CFG.IAI_FULL && ++f.iaiT === CFG.IAI_FULL) { const y = f.y - 110 * f.ch.scale; ring(f.x, y, '#e6f9ff', 8, 70, 12); if (!G.demo) SFX.play('freeze'); emit('EV_MECH', { who: f.idx, text: '居合 · 满锋' }); }
@@ -5337,7 +5348,7 @@ function tideFlip(f, manual) {
   pop(f.tide ? '涨潮' : '退潮', f.x, f.y - 250 * f.ch.scale, col, 28, FB, 40); emit('EV_MECH', { who: f.idx, text: manual ? '潮汐 · 换潮' : '潮汐 · 自动涨落' });
 }
 SIGACT.tide = f => {
-  if (f.cd.T > 0) return false;
+  if (f.cd.T > 0) { if (isHuman(f) && f.denyT < G.frame) { f.denyT = G.frame + 30; pop(`换潮冷却 ${(f.cd.T / 60).toFixed(1)} 秒`, f.x, f.y - 240, MUTE, 19); } return false; }
   if (!['ST_IDLE', 'ST_WALK', 'ST_ATTACK'].includes(f.state)) return false;
   tideFlip(f, true); return true;
 };
@@ -5372,6 +5383,7 @@ function swapMark(f) {
 STANCE.reload = {
   walk: 0, chain: false, pose: 'xReload', label: '装填',
   can: f => f.arrows < CFG.QUIVER,
+  why: () => '箭袋已满',
   enter: f => { f.reloadT = 0; },
   tick: f => {
     if (++f.reloadT < CFG.RELOAD) return;
@@ -5799,7 +5811,7 @@ function v4HUD(c) {
   }
   if (!TOUCH && ruleFlag('keyHints') && CFG.KEY_HINTS && (G.mode === 'train' || (G.round === 1 && G.timer > (CFG.ROUND_TIME - 10) * 60))) {
     const k = (pid, a) => KEYMAP[pid][a].map(keyName)[0];
-    const line = pid => { const f = G.f[pid === 'P1' ? 0 : 1], guard = f && f.ch.guard; return `移动 ${k(pid, 'up')}${k(pid, 'left')}${k(pid, 'down')}${k(pid, 'right')} · 轻 ${k(pid, 'l')} · 重 ${k(pid, 'h')} · 特 ${k(pid, 's')}（+前 / +后 换技能）· ${guard ? `按住 ${k(pid, 'sig')} 举盾` : f && f.ch.jumper ? `跳 ${k(pid, 'sig')} · 闪避 ${k(pid, 'ev')}` : f && f.ch.puppeteer ? `换手 ${k(pid, 'sig')} · 闪避 ${k(pid, 'ev')}` : f && f.ch.stance ? `按住 ${k(pid, 'sig')} ${STANCE[f.ch.stance].label} · 闪避 ${k(pid, 'ev')}` : f && f.ch.sigAct ? `${f.ch.sigAct === 'mark' ? '影印 / 换位' : '换潮'} ${k(pid, 'sig')} · 闪避 ${k(pid, 'ev')}` : `闪避 ${k(pid, 'ev')}`} · 破链 ${k(pid, 'brk')} · 奥义 ${k(pid, 'fin')} · 外援 ${k(pid, 'ast')}`; };
+    const line = pid => { const f = G.f[pid === 'P1' ? 0 : 1], guard = f && f.ch.guard; return `移动 ${k(pid, 'up')}${k(pid, 'left')}${k(pid, 'down')}${k(pid, 'right')} · 轻 ${k(pid, 'l')} · 重 ${k(pid, 'h')} · 特 ${k(pid, 's')}（+前 / +后 换技能）· ${guard ? `按住 ${k(pid, 'sig')} 举盾` : f && f.ch.jumper ? `跳 ${k(pid, 'sig')} · 闪避 ${k(pid, 'ev')}` : f && f.ch.puppeteer ? `换手 ${k(pid, 'sig')} · 闪避 ${k(pid, 'ev')}` : f && f.ch.stance ? `按住 ${k(pid, 'sig')} ${STANCE[f.ch.stance].label} · 闪避 ${k(pid, 'ev')}` : f && f.ch.sigAct ? `${f.ch.sigAct === 'mark' ? '影印 / 换位' : '换潮'} ${k(pid, 'sig')} · 闪避 ${k(pid, 'ev')}` : f && f.ch.moves.GRAB ? `贴身 ${k(pid, 'sig')} 崩山投 · 闪避 ${k(pid, 'ev')}` : `闪避 ${k(pid, 'ev')}`} · 破链 ${k(pid, 'brk')} · 奥义 ${k(pid, 'fin')} · 外援 ${k(pid, 'ast')}`; };
     c.font = `500 14px ${FU}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(239,233,223,.85)';
     otxt(c, (G.mode === 'pvp' ? '1P ' : '') + line('P1'), 640, 640);
     if (G.mode === 'pvp') otxt(c, '2P ' + line('P2'), 640, 660);
@@ -7669,7 +7681,9 @@ function padUI(f) {
   fin.style.setProperty('--rc', '#e8432b'); fin.classList.toggle('rdy', canFin); fin.classList.toggle('hot', canFin); fin.classList.toggle('off', !canFin); fin.setAttribute('aria-disabled', String(!canFin));
   // 专属键（磐、隼、傀有）；磐不能闪避，「闪」变灰
   const sig = PADB.sig, ev = PADB.ev, guard = !!f.ch.guard, jumper = !!f.ch.jumper, puppeteer = !!f.pup, stance = f.ch.stance && STANCE[f.ch.stance], sigAct = f.ch.sigAct;
-  sig.hidden = !guard && !jumper && !puppeteer && !stance && !sigAct;
+  const grabber = !!f.ch.moves.GRAB;
+  sig.hidden = !guard && !jumper && !puppeteer && !stance && !sigAct && !grabber;
+  if (grabber) { const ok = f.grounded && grabReady(f); padSet('sig', f.ch.moves.GRAB.id, '崩山投'); sig.style.setProperty('--rc', f.col); sig.classList.toggle('off', !ok); sig.classList.toggle('rdy', ok); }
   if (sigAct === 'tide') {
     padSet('sig', f.ch.mech.id, f.tide ? '退潮' : '涨潮'); sig.style.setProperty('--rc', f.tide ? '#8fe6dc' : '#4b63a8');
     sig.classList.toggle('off', f.cd.T > 0); sig.classList.toggle('rdy', !!f.tide);
@@ -8225,7 +8239,7 @@ function editionCard() {
   if (!item) return '';
   const owned = SHOP.owned.has(EDITION_SKU);
   return '<section class="shop-edition"><header><h3>'+esc(item.name)+'</h3></header><p>'+esc(item.descr)+'</p>'+
-    '<small class="shopsoon">'+(owned?'已拥有':payButton(item)?payMoney(item.price_cny):'即将上线')+'</small><div class="actions">'+
+    '<small class="shopsoon">'+(owned?'已拥有':payButton(item)?payPriceHTML(item):'即将上线')+'</small><div class="actions">'+
     '<button class="btn" data-edition="train">进入试招</button>'+(owned?'':payButton(item))+
     (owned?'<button class="btn primary" data-go="PG_BAG">前往背包</button><button class="btn" data-edition="cpu">对战电脑</button><button class="btn" data-edition="pvp">本地双人</button>':'')+
     '</div></section>';
@@ -8313,7 +8327,7 @@ async function shopLoad(force = false) {
   SHOP.loading = true;
   try {
     const [catalog, inventory] = await Promise.all([
-      ACC.sb.from('shop_items').select('id,kind,name,descr,sort,price_cny').order('sort'),
+      ACC.sb.from('shop_items').select('id,kind,name,descr,sort,price_cny,sale_cny,sale_until').order('sort').then(r => r.error ? ACC.sb.from('shop_items').select('id,kind,name,descr,sort,price_cny').order('sort') : r),
       syncInventory(),
       payLoad(),
     ]);
@@ -8364,7 +8378,16 @@ function buildShop() {
 const PAY = { codes: [], orders: [], ok: false, busy: false, cur: null };
 const PAY_CH = { wechat: '微信', alipay: '支付宝' };
 const PAY_ST = { open: '待付款', paid: '已到账', rejected: '未确认', cancelled: '已取消' };
-const payMoney = n => '¥' + (+n).toFixed(+n % 1 ? 2 : 0);
+const payMoney = n => '¥' + String(Math.round(+n * 100) / 100);   // 6 → ¥6，9.6 → ¥9.6，12.35 → ¥12.35
+/* v4.7 限时优惠：sale_cny 有值且没过 sale_until（为空 = 不限时）就按优惠价；服务器下单时按同样规则算金额 */
+const paySale = item => !!item && item.sale_cny != null && (!item.sale_until || new Date(item.sale_until).getTime() > Date.now());
+const payPrice = item => !item ? null : paySale(item) ? +item.sale_cny : item.price_cny != null ? +item.price_cny : null;
+function payLeft(item) {
+  if (!paySale(item) || !item.sale_until) return paySale(item) ? '限时优惠' : '';
+  const h = Math.max(0, (new Date(item.sale_until).getTime() - Date.now()) / 36e5);
+  return '限时优惠 · 剩 ' + (h >= 48 ? Math.floor(h / 24) + ' 天' : h >= 1 ? Math.floor(h) + ' 小时' : Math.max(1, Math.ceil(h * 60)) + ' 分钟');
+}
+const payPriceHTML = item => paySale(item) && item.price_cny != null && +item.price_cny !== payPrice(item) ? '<s class="qold">' + payMoney(item.price_cny) + '</s> ' + payMoney(payPrice(item)) : payMoney(payPrice(item));
 async function payLoad() {
   if (!ACC.sb) return;
   try {
@@ -8376,15 +8399,17 @@ async function payLoad() {
     } else PAY.orders = [];
   } catch { PAY.ok = false; PAY.codes = []; PAY.orders = []; }
 }
-const payChannels = item => PAY.codes.filter(c => item && +c.amount === +item.price_cny).map(c => c.channel);
+/* 能用的渠道：有这个金额的固定码，或这个渠道的通用码（amount 为空，玩家扫码后自己输金额） */
+const payChannels = item => { const p = payPrice(item); return p == null ? [] : [...new Set(PAY.codes.filter(c => c.amount == null || +c.amount === p).map(c => c.channel))]; };
 const payOpenOrder = id => PAY.orders.find(o => o.item_id === id && o.status === 'open');
 /* 商品卡上的按钮：已拥有不显示；有对应金额的收款码才显示 */
 function payButton(item) {
   if (!PAY.ok || !item || SHOP.owned.has(item.id) || !payChannels(item).length) return '';
-  if (ACC.state !== 'in') return '<button class="btn" data-go="PG_ACCOUNT">登录后扫码购买 ' + payMoney(item.price_cny) + '</button>';
+  const tag = paySale(item) ? '<small class="qsale">' + payLeft(item) + '</small>' : '';
+  if (ACC.state !== 'in') return tag + '<button class="btn" data-go="PG_ACCOUNT">登录后扫码购买 ' + payPriceHTML(item) + '</button>';
   const o = payOpenOrder(item.id);
-  if (o) return '<button class="btn primary" data-qropen="' + o.id + '">' + (o.claimed_at ? '等待确认 · 订单 ' + o.code : '继续付款 · 订单 ' + o.code) + '</button>';
-  return '<button class="btn primary" data-qrbuy="' + esc(item.id) + '">扫码购买 ' + payMoney(item.price_cny) + '</button>';
+  if (o) return tag + '<button class="btn primary" data-qropen="' + o.id + '">' + (o.claimed_at ? '等待确认 · 订单 ' + o.code : '继续付款 · 订单 ' + o.code) + '</button>';
+  return tag + '<button class="btn primary" data-qrbuy="' + esc(item.id) + '">扫码购买 ' + payPriceHTML(item) + '</button>';
 }
 function payOrdersHTML() {
   if (!PAY.ok || ACC.state !== 'in' || !PAY.orders.length) return '';
@@ -8401,7 +8426,7 @@ async function payStart(id) {
   const item = SHOP.items.find(i => i.id === id); if (!item || PAY.busy) return;
   const chs = payChannels(item); if (!chs.length) return toast('这个价格还没有可用的收款码');
   if (chs.length === 1) return payCreate(item, chs[0]);
-  modal('<div class="qrpay"><b>扫码购买 · ' + esc(item.name) + '</b><p>' + payMoney(item.price_cny) + '　选一种付款方式：</p></div><div class="ibtn">' +
+  modal('<div class="qrpay"><b>扫码购买 · ' + esc(item.name) + '</b><p>' + payPriceHTML(item) + '　选一种付款方式：</p></div><div class="ibtn">' +
     chs.map(c => '<button class="btn primary" data-qrch="' + c + '" data-qritem="' + esc(item.id) + '">' + PAY_CH[c] + '</button>').join('') + '<button class="btn" data-qrlater>取消</button></div>');
 }
 async function payCreate(item, ch) {
@@ -8416,14 +8441,16 @@ async function payCreate(item, ch) {
 async function payShow(id) {
   const o = PAY.orders.find(x => x.id === +id); if (!o) return;
   const item = SHOP.items.find(i => i.id === o.item_id) || { name: o.item_id }, ch = PAY_CH[o.channel];
-  const { data } = await ACC.sb.from('pay_codes').select('image').eq('channel', o.channel).eq('amount', o.amount).maybeSingle();
+  let { data } = await ACC.sb.from('pay_codes').select('image').eq('channel', o.channel).eq('amount', o.amount).maybeSingle();
+  const any = !(data && data.image);
+  if (any) ({ data } = await ACC.sb.from('pay_codes').select('image').eq('channel', o.channel).is('amount', null).maybeSingle());
   PAY.cur = o.id;
   const img = data && data.image;
   modal('<div class="qrpay"><b>扫码购买 · ' + esc(item.name) + '</b>' +
     (img ? '<img class="qrimg" alt="' + ch + '收款码 ' + payMoney(o.amount) + '" src="' + img + '">' : '<p class="err">收款码暂时不可用，请稍后再来。</p>') +
     '<p class="qamt">' + payMoney(o.amount) + ' · ' + ch + '　订单号 <b class="qcode">' + o.code + '</b></p>' +
     (o.claimed_at ? '<p class="hint">你已经提交了「我已付款」，管理员核对账单后会发货，并给你发一封到账邮件（一般 24 小时内）。</p>' :
-      '<ol><li>用' + ch + '扫上面的码付款，金额 ' + payMoney(o.amount) + '。手机上先点「保存收款码」，再到' + ch + '「扫一扫」里从相册识别。</li><li>付款时点「添加备注」，填订单号 <b>' + o.code + '</b>，管理员靠它对账。</li><li>付完回来点「我已付款」。管理员核对后到账，会给你发邮件。</li></ol>' +
+      '<ol><li>用' + ch + '扫上面的码付款，' + (any ? '<b>金额填 ' + payMoney(o.amount) + '</b>（一分不差，管理员按金额对账）' : '金额 ' + payMoney(o.amount)) + '。手机上先点「保存收款码」，再到' + ch + '「扫一扫」里从相册识别。</li><li>付款时点「添加备注」，填订单号 <b>' + o.code + '</b>，管理员靠它对账。</li><li>付完回来点「我已付款」。管理员核对后到账，会给你发邮件。</li></ol>' +
       '<label class="qnote">付款人昵称（选填，方便对账）<input id="qrNote" maxlength="40" placeholder="' + ch + '里显示的名字"></label>') +
     '</div><div class="ibtn">' + (img ? '<a class="btn" download="断链收款码-' + o.code + '.png" href="' + img + '">保存收款码</a>' : '') +
     '<button class="btn" data-qrlater>' + (o.claimed_at ? '关闭' : '稍后再付') + '</button>' + (o.claimed_at ? '' : '<button class="btn primary" data-qrclaim="' + o.id + '">我已付款</button>') + '</div>');
@@ -8692,7 +8719,7 @@ document.addEventListener('click', e => {
    ============================================================ */
 const NET = { lobby: null, members: [], status: 'idle', invite: null, invitePoll: 0, readingInvites: false, queue: null, leaving: null };
 const ROOM = { ch: null, code: '', host: false, peer: null, ready: [false, false], rtt: [], pulse: 0, joinedAt: 0, spar: false, rounds: 2 };
-const ONLINE_PROTOCOL = 24;   // 24：傀、澜、弦调数值（双方要同一套数值）。23：傀缠丝（换手、傀儡、缠丝引爆）。22：隼踏风（跳跃、空中招、对空）。21：专属键与磐举盾。20（v4.0）：移动加减速、闪避键、大决斗场、新角色；开局带后台配置快照
+const ONLINE_PROTOCOL = 25;   // 25：岳的专属键 = 崩山投；装填 / 散热按住方向不取消。24：傀、澜、弦调数值（双方要同一套数值）。23：傀缠丝（换手、傀儡、缠丝引爆）。22：隼踏风（跳跃、空中招、对空）。21：专属键与磐举盾。20（v4.0）：移动加减速、闪避键、大决斗场、新角色；开局带后台配置快照
 // 位 4 在协议 20 起是闪避键（旧版的跳跃位）；位 5 在协议 21 起是专属键（旧版的防御位）。
 const KEYS12 = ['left', 'right', 'up', 'down', 'ev', 'sig', 'l', 'h', 's', 'brk', 'fin', 'ast'];
 const encIn = r => { let b = 0; KEYS12.forEach((k, i) => { if (!k) return; if (r.held[k]) b |= 1 << i; if (r.pressed[k]) b |= 1 << (i + 12); }); return b; };
@@ -10343,6 +10370,14 @@ function goMail(tab) { MAILNET.tab = tab || 'in'; MAILNET.open = null; go('PG_MA
 
 /* ---------- 公告：每个版本的更新要点 + 后台发布的公告 ---------- */
 const PATCH_NOTES = [
+  { v: 'v4.7', d: '2026-12-02', title: '专属键修好了 · 商城限时优惠', items: [
+    '弦「装填」、烬「散热」按住时碰到方向不再被打断（手机上拇指搭在摇杆上也能用），装填 / 散热时原地不动。',
+    '岳有了专属键：贴身按专属键 = 崩山投（远了会提示），触屏多了「崩山投」按钮。',
+    '专属键用不了时会说明原因：箭袋已满、没有热量可散、收刀 / 换潮冷却中；铃没有专属键，按了会提示踩拍。',
+    '商城支持限时优惠：原价划掉、显示优惠价和剩余时间，下单按优惠价算。',
+    '扫码购买支持通用收款码：扫码后按订单金额自己输入（一分不差），备注照旧填订单号。',
+    '对战规则有改动（联机协议 25），联机双方都要更新到 v4.7。',
+  ] },
   { v: 'v4.6', d: '2026-12-02', title: '商城开放扫码购买', items: [
     '商品卡上有「扫码购买」时，可以用微信 / 支付宝付款：付款备注里填游戏给的订单号，付完点「我已付款」。',
     '管理员核对账单后到账（一般 24 小时内），东西直接进背包，同时会收到一封到账邮件；商城里能看到「我的订单」。',

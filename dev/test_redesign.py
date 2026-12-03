@@ -58,7 +58,7 @@ CASES["CH_XIAN"] = r"""
   let [X, J] = fight('CH_XIAN'); J.x = X.x + 600; const a0 = X.arrows; run(1, P('s')); run(12); const e = G.ents.find(e => e.id === 'SK' && e.owner === X); out.shot = { a0, a1: X.arrows, proj: !!e && e.sk === 'proj' };
   [X, J] = fight('CH_XIAN'); J.x = X.x + 600; X.arrows = 1; run(1, P('s')); run(10); const m = G.ents.find(e => e.id === 'SK' && e.owner === X); out.last = { moon: !!(m && m.hm.moon), dmg: m && m.hm.dmg, arrows: X.arrows };
   run(40); run(1, P('s')); out.empty = { move: X.move && X.move.id, arrows: X.arrows };
-  until(() => !X.chain && X.state === 'ST_IDLE', 200); run(1, SIG); const st = X.state; run(45, SIG); const two = X.arrows; run(1, {held:{sig:true, right:true}, pressed:{}}); out.reload = { st, two, stopped: X.state !== 'ST_STANCE' };
+  until(() => !X.chain && X.state === 'ST_IDLE', 200); run(1, SIG); const st = X.state; run(45, SIG); const two = X.arrows, x0 = X.x; run(3, {held:{sig:true, right:true}, pressed:{}}); out.reload = { st, two, stopped: X.state !== 'ST_STANCE', moved: Math.abs(X.x - x0) > .5 };   // v4.7：按住方向不打断装填，也不走
   X.arrows = 0; run(1, {held:{}, pressed:{}}); run(20); run(130, SIG); out.full = { arrows: X.arrows, state: X.state };
   [X, J] = fight('CH_XIAN'); X.arrows = 2; J.x = X.x + 110; run(4, SIG); run(1, SIG, P('l')); run(12, SIG); out.interrupt = { arrows: X.arrows, chained: !!X.chainedBy };
   [X, J] = fight('CH_XIAN'); J.x = X.x + 600; X.zyT = 300; run(1, P('s')); run(3); out.zy = X.arrows;
@@ -71,7 +71,7 @@ def check_xian(r):
     assert r["shot"] == {"a0": 6, "a1": 5, "proj": True}, r["shot"]
     assert r["last"] == {"moon": True, "dmg": 72, "arrows": 0}, r["last"]
     assert r["empty"]["move"] is None and r["empty"]["arrows"] == 0, r["empty"]
-    assert r["reload"]["st"] == "ST_STANCE" and r["reload"]["two"] == 3 and r["reload"]["stopped"], r["reload"]
+    assert r["reload"]["st"] == "ST_STANCE" and r["reload"]["two"] == 3 and not r["reload"]["stopped"] and not r["reload"]["moved"], r["reload"]
     assert r["full"]["arrows"] == 6 and r["full"]["state"] == "ST_IDLE", r["full"]
     assert r["interrupt"] == {"arrows": 2, "chained": True}, r["interrupt"]
     assert r["zy"] == 6, r["zy"]

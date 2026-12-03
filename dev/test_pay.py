@@ -104,6 +104,28 @@ async def main():
             await page.locator(".qorders li", has_text=code2).locator("[data-qrcancel]").click()
             await expect(page.locator(".qorders li", has_text=code2)).to_contain_text("已取消")
             await expect(page.locator("[data-qrbuy=SHOP_PATRON]")).to_be_visible()
+
+            # v4.7：只有一张微信通用码（不定金额）+ 终焉行者限时优惠 ¥9.6（剩两天多）→ 所有价格都能买，按优惠价下单，提示自己输金额
+            await page.evaluate("""png => { localStorage.setItem('mock.t.pay_codes', JSON.stringify([{ channel: 'wechat', amount: null, image: png, active: true }]));
+              localStorage.setItem('mock.t.shop_items_patch', JSON.stringify({ SHOP_ZHONGYAN: { sale_cny: 9.6, sale_until: new Date(Date.now() + 50 * 3600e3).toISOString() } })); }""", png)
+            await page.evaluate("DUANLIAN.go('PG_TITLE')"); await page.evaluate("DUANLIAN.go('PG_SHOP')")
+            zy = page.locator("[data-qrbuy=SHOP_ZHONGYAN]")
+            await expect(zy).to_contain_text("¥9.6"); await expect(zy.locator("s.qold")).to_have_text("¥12")
+            await expect(page.locator(".sitem", has=zy).locator(".qsale")).to_contain_text("剩 2 天")
+            await expect(page.locator("[data-qrbuy=SHOP_PATRON]")).to_have_text("扫码购买 ¥30")   # 通用码：没有固定码的价格也能买
+            await zy.click()
+            await expect(page.locator("#modal .qamt")).to_contain_text("¥9.6 · 微信")
+            await expect(page.locator("#modal ol")).to_contain_text("金额填 ¥9.6")
+            await expect(page.locator("#modal .qrimg")).to_be_visible()
+            o = await page.evaluate("JSON.parse(localStorage.getItem('mock.t.pay_orders')).find(r => r.item_id === 'SHOP_ZHONGYAN')")
+            assert o["amount"] == 9.6 and o["channel"] == "wechat", o
+            await page.locator("#modal [data-qrlater]").click()
+            # 优惠过期：按原价，没有划线价
+            await page.evaluate("localStorage.setItem('mock.t.shop_items_patch', JSON.stringify({ SHOP_PATRON: { sale_cny: 1, sale_until: new Date(Date.now() - 1000).toISOString() } }))")
+            await page.evaluate("DUANLIAN.go('PG_TITLE')"); await page.evaluate("DUANLIAN.go('PG_SHOP')")
+            await expect(page.locator("[data-qrbuy=SHOP_PATRON]")).to_have_text("扫码购买 ¥30")
+            await expect(page.locator(".qsale")).to_have_count(0)
+            await page.evaluate("localStorage.removeItem('mock.t.shop_items_patch')")
             if SHOTS:
                 await page.screenshot(path=str(Path(SHOTS) / f"pay_shop_{vp['width']}.png"))
             assert not errors, errors
