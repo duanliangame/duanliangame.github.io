@@ -1,6 +1,6 @@
 # 《断链》管理后台（GM）
 
-入口：<https://lianyingxue37-coder.github.io/yingxuelian/admin/>（不在游戏里显示链接，`noindex`）。
+入口：<https://duanliangame.github.io/admin/>（不在游戏里显示链接，`noindex`）。
 
 ## 登录与权限
 

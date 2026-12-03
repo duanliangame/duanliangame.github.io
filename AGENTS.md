@@ -3,9 +3,16 @@
 一个单文件的 HTML5 Canvas 1v1 格斗游戏：无限连段、「破链」、按阶段「掉落」结算伤害。
 网页版走 GitHub Pages，安卓安装包由 GitHub Actions 用 Capacitor 打包，账户和联机用 Supabase。
 
-- 网页：https://lianyingxue37-coder.github.io/yingxuelian/
-- 安装包：https://github.com/lianyingxue37-coder/yingxuelian/releases/latest/download/duanlian.apk
+- 网页：https://duanliangame.github.io/
+- 安装包：https://github.com/duanliangame/duanliangame.github.io/releases/latest/download/duanlian.apk
 - 后端设计、部署和流量估算见 **docs/BACKEND.md**；上一轮任务记录在 CODEX_TASK.md（后端 v2，已在 v1.2 合并）。
+
+## 网址搬家（v4.8）
+
+- 仓库在 GitHub 组织 `duanliangame` 下，名字是 `duanliangame.github.io`，网页就是 https://duanliangame.github.io/（组织站点，放在根路径）。以前是 `lianyingxue37-coder/yingxuelian`（网址 `lianyingxue37-coder.github.io/yingxuelian/`），GitHub 会把旧仓库地址（代码、Releases、API）转到新仓库。
+- GitHub Pages **不会**转旧网址：作者账号下另有用户站点仓库 `lianyingxue37-coder/lianyingxue37-coder.github.io`，只放 `dev/old-url/404.html`（改名为 404.html）。旧网址 `/yingxuelian/…` 打开这一页，跳到新网址的同一路径；打开游戏时顺便把旧网址的本机存档（`duanlian.*`、`dl-ann-seen` 等，不含 `duanlian.auth`）放在 `#dl-import=` 里带过去，`index.html` 开头的小脚本只补新网址上还没有的项，然后清掉地址栏里的这段。
+- 网页的本机存档按网址（域名）分开存，换网址就看不到了，所以才要搬；安装包的网址是 `https://localhost`，不受影响。热更新源 `HOT_SRC` 先查新网址，最后保留旧仓库名的 jsDelivr 兜底。
+- 测试：`python3 dev/test_url_move.py`（不联网：两个网址都用本地文件模拟）。
 
 ## 仓库结构
 
@@ -249,6 +256,7 @@ python3 dev/test_skin_revoke.py          # 立绘演武包：装备后开局画�
 python3 dev/test_story.py                # 剧情「断链纪」、本机信件、更新公告（SHOTS=目录 时保存截图）
 python3 dev/test_mail.py                 # 联网邮箱：好友互寄、已读、回信、删除、官方群发、限流
 python3 dev/test_pay.py                  # 扫码购买：下单、收款码、订单号、我已付款、确认后到账 + 到账信、取消、通用码、限时优惠（SHOTS=目录 时截图）
+python3 dev/test_url_move.py             # 网址搬家：旧网址跳转、带本机存档（不带登录信息、不覆盖）
 python3 dev/test_sig_keys.py             # 专属键：十一人键盘 + 触屏都有反应、按住方向装填 / 散热、岳崩山投、用不了时的原因
 python3 dev/test_online_skin.py 60 30    # 两边都装备立绘的联机：只看得到自己的立绘、两端结果一致（C1 / C2 选角色，reload 测重连）
 python3 dev/test_hot_update.py           # 安装包热更新：新版接管、坏版本退回、旧缓存清理
