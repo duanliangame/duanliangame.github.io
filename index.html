@@ -8074,22 +8074,60 @@ function editionURL() {
   const path = 'shop/portrait-edition.html';
   return new URL(path, window.__HOT?.on ? HOT_SRC[0] : document.baseURI);
 }
+/* v4.8 立绘数据（shop/portrait-edition.html 里约 7 MB）：下载一次后存在本机 Cache Storage，以后秒开；安装包先读包里自带的那份。
+   Codex 更新立绘时把 PORTRAIT_REV 加一，本机旧缓存就作废、重新下载。下载中 portraitGot 记已下载的字节，英雄页显示进度。 */
+const PORTRAIT_REV = 1, PORTRAIT_CACHE = 'duanlian-portraits';
+let portraitGot = 0;
+const portraitIds = () => CHARS.filter(ch => !ch.noSkin).map(ch => ch.id);   // 有立绘的英雄（新英雄在 Codex 画好之前标 noSkin）
+async function portraitCacheGet(key) { try { const r = await (await caches.open(PORTRAIT_CACHE)).match(key); return r ? await r.text() : null; } catch (e) { return null; } }
+async function portraitCachePut(key, text) {
+  try { const c = await caches.open(PORTRAIT_CACHE); await c.put(key, new Response(text, { headers: { 'content-type': 'application/json' } })); for (const k of await c.keys()) if (k.url !== key) c.delete(k); } catch (e) { /* 存不了就下次再下 */ }
+}
+async function portraitFetch(url, ms) {
+  const controller = new AbortController(), timer = setTimeout(() => controller.abort(), ms);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw Error('portrait resources');
+    if (!response.body) return await response.text();
+    const reader = response.body.getReader(), parts = [];
+    for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); portraitGot += value.length; portraitTick(); }
+    return await new Blob(parts).text();
+  } finally { clearTimeout(timer); }
+}
+function portraitParse(html) {
+  const start = html.indexOf('id="portraitAssets">');
+  const data = start + 'id="portraitAssets">'.length;
+  const end = html.indexOf('</scr' + 'ipt>', data);
+  if (start < 0 || end < data) throw Error('portrait assets');
+  return html.slice(data, end);
+}
+function portraitValid(json) { const assets = JSON.parse(json); if (!portraitIds().every(id => assets[id]?.portrait && assets[id]?.sheet)) throw Error('portrait roster'); return assets; }
+function portraitTick() {
+  const el = G.page === 'PG_HEROES' && $('#heroDl');
+  if (el) el.textContent = portraitRequest && !portraitAssets ? `立绘下载中… ${(portraitGot / 1048576).toFixed(1)} MB（只需下载一次）` : '';
+}
 function loadPortraitAssets() {
   if (portraitAssets) return Promise.resolve(portraitAssets);
   if (!portraitRequest) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 18000);
-    portraitRequest = fetch(editionURL(), { signal: controller.signal }).then(async response => {
-      if (!response.ok) throw Error('portrait resources');
-      const html = await response.text();
-      const start = html.indexOf('id="portraitAssets">');
-      const data = start + 'id="portraitAssets">'.length;
-      const end = html.indexOf('</scr' + 'ipt>', data);
-      if (start < 0 || end < data) throw Error('portrait assets');
-      const assets = JSON.parse(html.slice(data, end));
-      if (!CHARS.every(ch => assets[ch.id]?.portrait && assets[ch.id]?.sheet)) throw Error('portrait roster');
-      return portraitAssets = assets;
-    }).finally(() => { clearTimeout(timer); portraitRequest = null; });
+    portraitGot = 0;
+    portraitRequest = (async () => {
+      const key = new URL('portrait-assets-r' + PORTRAIT_REV + '.json', document.baseURI).href;
+      const cached = await portraitCacheGet(key);
+      if (cached) { try { return portraitAssets = portraitValid(cached); } catch (e) { /* 缓存坏了：重新下载 */ } }
+      // 安装包（https://localhost）先读包里自带的一份，不用联网；网页版就是网站上这份
+      const urls = [...new Set([new URL('shop/portrait-edition.html', document.baseURI).href, editionURL().href])];
+      let err = null;
+      for (const u of urls) {
+        try {
+          const json = portraitParse(await portraitFetch(u, u.startsWith('https://localhost') ? 15000 : 120000));
+          const assets = portraitValid(json);
+          portraitCachePut(key, json);
+          return portraitAssets = assets;
+        } catch (e) { err = e; portraitGot = 0; }
+      }
+      throw err || Error('portrait resources');
+    })().finally(() => { portraitRequest = null; portraitTick(); });
+    portraitTick();
   }
   return portraitRequest;
 }
@@ -8165,17 +8203,18 @@ function buildHeroes() {
   $('#heroDetails').innerHTML = '<div class="hero-plate"><canvas aria-label="' + esc(ch.name) + '默认造型"></canvas></div>' +
     '<div><h3>' + esc(ch.name) + ' · ' + esc(ch.title) + '</h3><p class="hero-role">' + esc(ch.role) + '</p>' +
     '<p><b>立绘皮肤</b> <small class="mute">' + (equipped ? '已装备' : owned ? '已解锁' : '待解锁') + '</small></p>' +
-    (state || (owned
+    (state || (ch.noSkin ? '<p class="hint">这名英雄的立绘还在绘制中，敬请期待。</p>' : owned
       ? '<button class="btn ' + (equipped ? '' : 'primary') + '" data-wardrobe-equip="' + ch.id + '"' +
         (wardrobeSaving ? ' disabled' : '') + '>' + (equipped ? '卸下立绘' : '装备立绘') + '</button>'
       : '<p class="hint">获得「十一人立绘演武包」后可装备。<button class="btn" data-go="PG_SHOP">查看商城</button></p>')) +
-    '<p id="heroStatus" class="hint" role="status"></p></div>';
+    '<p id="heroStatus" class="hint" role="status"></p><small id="heroDl" class="mute"></small></div>';
   paintHero(ch, owned);
+  portraitTick();   // 下载可能早就开始了（重画页面时接着显示进度）
 }
 function paintHero(ch, owned) {
   const panel = $('#heroDetails .hero-plate'), cv = panel.querySelector('canvas');
   portrait(cv, ch, false);
-  if (!owned) return;
+  if (!owned || ch.noSkin) return;
   loadPortraitAssets().then(() => {
     if (!panel.isConnected || !skinOwned()) return;
     const image = portraitPlate(ch.id).cloneNode();
@@ -8187,37 +8226,43 @@ function refreshGearPanels() {
   if (G.page === 'PG_BAG') buildBag();
   if (G.page === 'PG_HEROES') buildHeroes();
 }
+/* v4.8：点了马上有反应——先把装备存进账号（只等这一次联网），立绘在后台下载并显示进度；两分钟内同步过背包就不再重查 */
 async function updateWardrobe(id) {
-  if (wardrobeSaving || !CHAR[id] || !skinOwned()) return;
+  if (wardrobeSaving || !CHAR[id] || CHAR[id].noSkin || !skinOwned()) return;
   const uid = ACC.user.id, pending = wardrobeSaving = {};
   const equip = !skinEquipped(id);
+  const status = text => { const el = G.page === 'PG_HEROES' && $('#heroStatus'); if (el) el.textContent = text; };
   const button = $('#heroDetails [data-wardrobe-equip]');
-  if (button) button.disabled = true;
-  let message = '';
+  if (button) { button.disabled = true; button.textContent = equip ? '装备中…' : '卸下中…'; }
+  status('正在保存到账号…');
+  let message = '', saved = false;
   try {
-    const owned = await syncInventory();
+    const fresh = SHOP.inventoryUid === uid && Date.now() - (SHOP.inventoryAt || 0) < 120000;
+    const owned = fresh ? SHOP.owned : await syncInventory();
     if (ACC.user?.id !== uid) return;
     if (!owned?.has(EDITION_SKU)) {
       message = owned ? '立绘包已从背包回收。' : '无法确认立绘包，请重试。';
       return;
     }
-    if (equip) await warmPortrait(id);
-    if (ACC.user?.id !== uid) return;
     const { data, error } = await ACC.sb.auth.updateUser({ data: { [skinKey(id)]: equip } });
     if (ACC.user?.id !== uid) return;
     if (error || data?.user?.id !== uid) throw error || Error('user');
-    ACC.user = data.user;
-    message = equip ? '已装备。选这名英雄开战即可使用。' : '已卸下，恢复默认外观。';
+    ACC.user = data.user; saved = true;
+    message = !equip ? '已卸下，恢复默认外观。' : portraitAssets ? '已装备。选这名英雄开战即可使用。' : '已装备，立绘在后台下载（只需下载一次），下载完开战就能看到。';
   } catch {
     message = '装备保存失败，请检查网络后重试。';
   } finally {
     if (wardrobeSaving === pending) wardrobeSaving = null;
     if (ACC.user?.id === uid && G.page === 'PG_HEROES') {
       buildHeroes();
-      $('#heroStatus').textContent = message;
+      status(message);
       const control = $('#heroDetails [data-wardrobe-equip]') || $('#heroList [aria-pressed=true]');
       control?.focus({ preventScroll: true });
     }
+  }
+  if (saved && equip && ACC.user?.id === uid) {
+    warmPortrait(id).then(() => { if (!message.startsWith('已装备。')) status('已装备，立绘已就绪。选这名英雄开战即可使用。'); })
+      .catch(() => status('已装备，但立绘这次没下载下来；开战前会再试一次，也可以稍后回到这里看看。'));
   }
 }
 function refreshWardrobeProfile() {
@@ -8322,7 +8367,7 @@ function syncInventory() {
       if (SHOP.inventoryRequest !== request || ACC.user?.id !== uid) return null;
       if (error) throw error;
       SHOP.owned = new Set((data || []).map(row => row.item_id));
-      SHOP.inventoryUid = uid;
+      SHOP.inventoryUid = uid; SHOP.inventoryAt = Date.now();
       SHOP.inventoryError = false;
       return SHOP.owned;
     } catch {
