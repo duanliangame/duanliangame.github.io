@@ -966,6 +966,7 @@ const CHARS = [
     } },
 ];
 for (const c of CHARS) c.moves.S.lift = c.moves.S.lift || 30;   // 特技默认带浮空
+const chName = c => c ? c.name + (c.tag || '') : '';   // 名字 + 联动标记（衍：王也·联），用在有地方写全名的界面
 const CH_FX = { CH_JIN: 'fire', CH_LAN: 'water', CH_YUE: 'rock', CH_YING: 'shadow', CH_LING: 'sound', CH_SHUANG: 'frost', CH_LEI: 'thunder' };
 const COMMON = {
   DASH:  MV('MV_DASH',  '冲刺', 1, 0, 13, 0, 0, 0, 0, 0, 0, 0, 'dash', { dash: 1, dist: 130 }),
@@ -2176,7 +2177,7 @@ function ko(d, a) {
   G.koFx = { x: d.x, y: d.y - 110 * d.ch.scale };
   for (let i = 0; i < 28; i++) G.parts.push({ k: 'drop', x: d.x, y: d.y - 110 * d.ch.scale, vx: rand(-10, 10), vy: rand(-12, 2), g: .5, life: 50, max: 50, col: i % 3 ? INK : RED, sz: rand(3, 8) });
   ring(d.x, d.y - 110, RED, 10, 520, 40);
-  const koB = () => banner('击破', `${a.ch.name} · ${a.ch.title}`, BONE, 120, true); if (G.cine) G.cine.ko = koB; else koB(); SFX.play('ko'); buzz([80, 50, 200]); emit('EV_KO', { who: a.idx });
+  const koB = () => banner('击破', `${chName(a.ch)} · ${a.ch.title}`, BONE, 120, true); if (G.cine) G.cine.ko = koB; else koB(); SFX.play('ko'); buzz([80, 50, 200]); emit('EV_KO', { who: a.idx });
 }
 function timeUp() {
   for (const f of G.f) if (f.chain) endChain(f, 'time');
@@ -4038,7 +4039,7 @@ function njCineScreen(c) {
   c.fillStyle = RED; c.fillRect(px, by - 27, 54, 54); c.strokeStyle = 'rgba(239,233,223,.85)'; c.lineWidth = 2; c.strokeRect(px + 4, by - 23, 46, 46);
   njText(c, el.k || '奥', px + 27, by + 13, 38, BONE);
   txt(c, q.m.jn || q.m.name, px + 72, by + 15, 44, FB, BONE, 'left', 8);
-  txt(c, `${q.a.ch.name} · ${q.a.ch.title} · 奥义`, W - 46 + (1 - ain) * 360, bh / 2 + 8, 22, FU, 'rgba(239,233,223,.88)', 'right', 4);
+  txt(c, `${chName(q.a.ch)} · ${q.a.ch.title} · 奥义`, W - 46 + (1 - ain) * 360, bh / 2 + 8, 22, FU, 'rgba(239,233,223,.88)', 'right', 4);
   c.restore();
 }
 /* 霜「冰棱突」：出手时沿地面刺出一排冰棱；岳「山崩」冲撞时扬起碎石 */
@@ -4529,7 +4530,7 @@ const NEW_DEFS = [
     draw: [], el: { k: '魂', c1: '#f3dcef', c2: '#9c4f8c', glow: 'rgba(220,150,210,' },
     pal: { c: '#d58fc6', d: '#24101f', e: '#f8e6f4' }, frame: 'M24 3L30 17L45 18L33 28L37 44L24 35L11 44L15 28L3 18L18 17Z' },
   { key: 'YAN', base: 'CH_JIN', mob: 'mid',
-    ch: { id: 'CH_YAN', name: '衍', title: '问局道人', role: '时空型：布下九宫局挪人换位，回溯时间，乱金拆接招', noSkin: true,
+    ch: { id: 'CH_YAN', name: '衍', tag: '（王也·联）', title: '问局道人', role: '时空型：布下九宫局挪人换位，回溯时间，乱金拆接招', noSkin: true,
       mech: { id: 'MECH_JU', name: '九宫局', desc: '按专属键在脚下布下九宫局（8 秒）：局里对手走得慢，衍站在局里技能冷却更快。局还在时再按专属键「挪移」：把局里的对手挪到身前、愣一下，局随之收起。局收起后要过 6 秒才能再布。' },
       sigAct: 'ju',
       color: '#6f7f96', dark: '#2f3846', alt: '#8a6f4e', altDark: '#3e2f1e', skin: '#e2c4a4', hair: '#1c1a1a', sash: '#e3cf8f',
@@ -7019,7 +7020,7 @@ function hpBar(c, f, x, y, w, side) {
   c.textBaseline = 'alphabetic';
   txt(c, f.ch.name, side > 0 ? x : x + w, y + h + 46, 30, FB, f.col, side > 0 ? 'left' : 'right', 5);
   c.font = `500 14px ${FU}`; c.fillStyle = MUTE; c.textAlign = side > 0 ? 'left' : 'right';
-  otxt(c, G.mode === 'online' ? (f.idx === LS.me ? `${(ACC.profile || {}).nickname || '你'}（你）` : (ROOM.peer ? ROOM.peer.nick : '对手')) : f.ch.title, side > 0 ? x + 40 : x + w - 40, y + h + 42);
+  otxt(c, G.mode === 'online' ? (f.idx === LS.me ? `${(ACC.profile || {}).nickname || '你'}（你）` : (ROOM.peer ? ROOM.peer.nick : '对手')) : (f.ch.tag || '') + f.ch.title, side > 0 ? x + 40 : x + w - 40, y + h + 42);
   c.font = `600 15px ${FN}`; c.textAlign = side > 0 ? 'right' : 'left'; c.fillStyle = BONE; otxt(c, Math.ceil(f.hp), side > 0 ? x + w : x, y + h + 30);
   for (let i = 0; i < G.roundsToWin; i++) {
     const cx = side > 0 ? x + w - 52 - i * 18 : x + 52 + i * 18, cy = y + h + 40;
@@ -7558,7 +7559,7 @@ function sideHTML(n) {
   let who = n === 1 ? '1P' : (G.mode === 'cpu' ? 'CPU' : G.mode === 'pvp' ? '2P' : '木桩');
   if (G.mode === 'online') { const mine = (n === 1) === ROOM.host, info = mine ? myInfo() : ROOM.peer; who = `${avHTML(info ? info.avatar : 'CH_JIN', 'sm')}${esc(info ? info.nick : '?')}${mine ? '（你）' : ''}${ROOM.ready[n - 1] ? '<em class="rdy">已准备</em>' : ''}`; }
   const g = G.sel['g' + n], a = G.sel['a' + n];
-  return `<h3><b>${who}</b><span>${ch.name} · ${ch.title}　${Object.entries(ch.stats).map(([k, v]) => `${k}${'■'.repeat(v)}${'□'.repeat(5 - v)}`).join(' ')}</span></h3>
+  return `<h3><b>${who}</b><span>${chName(ch)} · ${ch.title}　${Object.entries(ch.stats).map(([k, v]) => `${k}${'■'.repeat(v)}${'□'.repeat(5 - v)}`).join(' ')}</span></h3>
   <div class="roster">${list.map(c => `<button class="pc" data-slot="${slot}" data-id="${c.id}" aria-pressed="${c.id === ch.id}" aria-label="${c.name}"><canvas></canvas><b>${c.name}</b></button>`).join('')}</div>
   <p class="detail">${ch.role}　机动「${(MOB[ch.mob] || MOB.mid).name}」<br>兵器「${ch.weapon.name}」${ch.weapon.style}<br><span class="mech">${icSVG(ch.mech.id)}特性「${ch.mech.name}」</span>${ch.mech.desc}</p>
   <div class="mvrow">${Object.entries(ch.moves).map(([k, m]) => `<span title="${MOVE_INPUT[k]} · ${m.name}">${icSVG(m.id)}</span>`).join('')}</div>
@@ -7621,7 +7622,7 @@ function buildMoves() {
     <p><b>携带道具</b>：备战时选一件，整场生效。${GEAR.slice(1).map(g => `「${g.name}」${g.desc}`).join('；')}。</p>
     <h3>角色特性</h3>
     ${CHARS.map(c => `<p>${icSVG(c.mech.id)}<b>${c.name}「${c.mech.name}」</b>：${c.mech.desc}</p>`).join('')}`;
-  $('#mvTabs').innerHTML = CHARS.map(ch => `<button data-mvtab="${ch.id}" aria-selected="${G.mvTab === ch.id}">${ch.name} · ${ch.title}</button>`).join('');
+  $('#mvTabs').innerHTML = CHARS.map(ch => `<button data-mvtab="${ch.id}" aria-selected="${G.mvTab === ch.id}">${chName(ch)} · ${ch.title}</button>`).join('');
   const ch = CHAR[G.mvTab];
   $('#mvTable').innerHTML = `<tr><th>输入</th><th>招式</th><th>效果</th><th class="num">冷却</th><th class="num">发生</th><th class="num">伤害</th><th class="num">势</th></tr>` +
     Object.entries(ch.moves).map(([k, m]) => `<tr><td>${MOVE_INPUT[k]}</td><td class="mvn">${icSVG(m.id)}${m.name}</td><td class="mvd">${m.desc || ''}</td><td class="num">${m.cd ? (m.cd / 60).toFixed(1) + ' 秒' : '—'}</td><td class="num">${m.startup}</td><td class="num">${m.dmg || (m.hit ? m.hit.dmg : 0)}</td><td class="num">${m.mom || (m.hit ? m.hit.mom : 0)}</td></tr>`).join('');
@@ -8400,7 +8401,7 @@ function buildHeroes() {
     '<button class="chip" data-wardrobe-hero="' + hero.id + '" aria-pressed="' + (hero === ch) + '">' +
     esc(hero.name) + (skinEquipped(hero.id) ? ' <small>已装备</small>' : '') + '</button>').join('');
   $('#heroDetails').innerHTML = '<div class="hero-plate"><canvas aria-label="' + esc(ch.name) + '默认造型"></canvas></div>' +
-    '<div><h3>' + esc(ch.name) + ' · ' + esc(ch.title) + '</h3><p class="hero-role">' + esc(ch.role) + '</p>' +
+    '<div><h3>' + esc(chName(ch)) + ' · ' + esc(ch.title) + '</h3><p class="hero-role">' + esc(ch.role) + '</p>' +
     '<p><b>立绘皮肤</b> <small class="mute">' + (equipped ? '已装备' : owned ? '已解锁' : '待解锁') + '</small></p>' +
     (state || (ch.noSkin ? '<p class="hint">这名英雄的立绘还在绘制中，敬请期待。</p>' : owned
       ? '<button class="btn ' + (equipped ? '' : 'primary') + '" data-wardrobe-equip="' + ch.id + '"' +
@@ -10147,7 +10148,7 @@ function titleLore(text) {
 }
 function titleSpot() {
   const ch = CHARS[TT.spot], lw = WORLD.chars[ch.id], [pose, mk] = SPOT_POSES[TT.pose % SPOT_POSES.length], mv = mk && ch.moves[mk];
-  $('#tSpot').innerHTML = `<canvas id="tSpotCv" title="点一下换个架势"></canvas><div class="sp-i"><b style="color:${ch.color}">${ch.name}</b><span>${ch.title} · ${NJ_EL[ch.id].k}相 · ${lw.side}</span><q>${lw.quote}</q><small>${mv ? `${icSVG(mv.id)}${MOVE_INPUT[mk]} · ${mv.name}` : pose === 'win' ? '胜姿' : `${ch.role.split('：')[0]} · 点人物换架势`}</small></div><div class="sp-b"><button type="button" data-spot="-1" aria-label="上一位">◀</button><button type="button" data-spot="1" aria-label="下一位">▶</button><button type="button" data-spotgo="dossier">档案</button><button type="button" class="hot" data-spotgo="fight">出战</button></div>`;
+  $('#tSpot').innerHTML = `<canvas id="tSpotCv" title="点一下换个架势"></canvas><div class="sp-i"><b style="color:${ch.color}">${chName(ch)}</b><span>${ch.title} · ${NJ_EL[ch.id].k}相 · ${lw.side}</span><q>${lw.quote}</q><small>${mv ? `${icSVG(mv.id)}${MOVE_INPUT[mk]} · ${mv.name}` : pose === 'win' ? '胜姿' : `${ch.role.split('：')[0]} · 点人物换架势`}</small></div><div class="sp-b"><button type="button" data-spot="-1" aria-label="上一位">◀</button><button type="button" data-spot="1" aria-label="下一位">▶</button><button type="button" data-spotgo="dossier">档案</button><button type="button" class="hot" data-spotgo="fight">出战</button></div>`;
   requestAnimationFrame(() => spotDraw($('#tSpotCv'), ch, pose));
 }
 function titleDaily() {
@@ -10246,12 +10247,12 @@ function buildWorld() {
 function wIntro() {
   return `<div class="wintro">${WORLD.intro.map(p => `<p>${p}</p>`).join('')}</div>
   <h3>势力</h3><div class="wfac">${WORLD.factions.map(f => `<div style="--fc:${f.c}"><b>${f.name}</b><small>标记：${f.mark}</small>${f.desc}</div>`).join('')}</div>
-  <h3>七相与链外</h3><div class="welems">${CHARS.map(c => `<button type="button" data-wchar="${c.id}" style="--c:${c.color}"><i>${NJ_EL[c.id].k}</i>${c.name} · ${c.title}</button>`).join('')}</div>`;
+  <h3>七相与链外</h3><div class="welems">${CHARS.map(c => `<button type="button" data-wchar="${c.id}" style="--c:${c.color}"><i>${NJ_EL[c.id].k}</i>${chName(c)} · ${c.title}</button>`).join('')}</div>`;
 }
 function wChars() {
   const ch = CHAR[W8.char], lw = WORLD.chars[ch.id];
   return `<div class="wchars"><div class="wroster">${CHARS.map(c => `<button type="button" class="pc" data-wchar="${c.id}" aria-pressed="${c.id === ch.id}" aria-label="${c.name}"><canvas></canvas><b>${c.name}</b></button>`).join('')}</div>
-  <div class="wdos" style="--cc:${ch.color}"><canvas id="wDosCv"></canvas><div><h3>${ch.name}<small>${ch.title} · ${NJ_EL[ch.id].k}相</small></h3><q>${lw.quote}</q>
+  <div class="wdos" style="--cc:${ch.color}"><canvas id="wDosCv"></canvas><div><h3>${chName(ch)}<small>${ch.title} · ${NJ_EL[ch.id].k}相</small></h3><q>${lw.quote}</q>
   <dl><dt>阵营</dt><dd>${lw.side}</dd><dt>出身</dt><dd>${lw.from}</dd><dt>为何而战</dt><dd>${lw.why}</dd><dt>关系</dt><dd>${lw.ties}</dd><dt>兵器</dt><dd>「${ch.weapon.name}」${ch.weapon.style}</dd><dt>特性</dt><dd>「${ch.mech.name}」${ch.role}</dd></dl>
   <div class="actions" style="justify-content:flex-start;margin-top:.3em"><button type="button" class="btn primary" data-wfight="${ch.id}">以${ch.name}出战</button><button type="button" class="btn" data-wmoves="${ch.id}">招式表</button></div></div></div></div>`;
 }
@@ -10289,7 +10290,7 @@ function buildEvent() {
   <div class="evgrid"><div class="evpath">${EVT_NODES.map((x, j) => { const stars = evNode(j).goals.filter(Boolean).length; return `<button type="button" class="evn${evCleared(j) ? ' clear' : ''}${j === next ? ' next' : ''}" data-evnode="${j}" aria-pressed="${j === i}"${evOpen(j) ? '' : ' aria-disabled="true"'}><b>${CN_NUM[j]}</b><span>${x.name.split(' · ')[1]}</span><em aria-label="${stars} 星">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</em></button>`; }).join('')}</div>
   <div class="evdet"><header><h3>${n.name}</h3><span>${st.name} · ${AI_LEVELS[n.ai].name}难度${evCleared(i) ? ' · 已通关' : ''}</span></header>
    <div class="evvs"><canvas id="evOppCv"></canvas><div><p class="story">${open ? n.story : '这道链锁还没松开：先通关上一链。'}</p><ul class="goals">${n.goals.map((g, j) => `<li class="${s.goals[j] ? 'ok' : ''}">${goalText(g)}</li>`).join('')}</ul>
-   <p class="mute" style="margin:.4em 0 0">对手：${open ? `${opp.name} · ${opp.title}` : '？？？'}　道具「${GEAR_BY[n.og].name}」　外援「${AS_BY[n.oa].name}」${evCleared(i) ? `　残卷「${WORLD.frags[i].name}」已解锁` : ''}</p></div></div>
+   <p class="mute" style="margin:.4em 0 0">对手：${open ? `${chName(opp)} · ${opp.title}` : '？？？'}　道具「${GEAR_BY[n.og].name}」　外援「${AS_BY[n.oa].name}」${evCleared(i) ? `　残卷「${WORLD.frags[i].name}」已解锁` : ''}</p></div></div>
    <div class="evpick"><span>出战角色</span>${CHARS.map(c => `<button type="button" class="chip" data-evpick="${c.id}" aria-pressed="${pick === c.id}">${c.name}</button>`).join('')}</div>
    <div class="actions"><button type="button" class="btn primary" id="evGo"${open ? '' : ' disabled'}>${open ? `出战：${CHAR[pick].name} 对 ${opp.name}` : '先通关上一链'}</button></div></div></div>
   <div class="evlow"><div><h3>今日试炼 <span class="mute">${done ? '✓ 今天已完成' : k ? `已连续 ${k} 天` : '每天零点刷新'}</span></h3><p>用 <b style="color:${CHAR[d.p1].color}">${CHAR[d.p1].name}</b> 在「${STAGES.find(x => x.id === d.stage).name}」击败${AI_LEVELS[d.ai].name}难度的 <b style="color:${CHAR[d.opp].color}">${CHAR[d.opp].name}</b>，同时达成「${goalText(d.goals[1])}」。完成得 2 枚链印，每天一次；累计完成 ${EVT.daily.total} 次。</p><div class="actions" style="justify-content:flex-start;margin-top:.5em"><button type="button" class="btn" data-evdaily>${done ? '再打一次' : '挑战今日试炼'}</button></div></div>
@@ -10439,7 +10440,7 @@ function stSay(lines, after, dark) {
 function stSayShow() {
   const [who, text] = ST.lines[ST.line], ch = STORY_BY_NAME[who], S = stL('#stSay'), cv = stL('#stFace');
   S.classList.toggle('narr', !ch); S.style.setProperty('--c', ch ? ch.color : 'var(--bone)');
-  stL('#stWho').textContent = ch ? `${ch.name} · ${ch.title}` : '';
+  stL('#stWho').textContent = ch ? `${chName(ch)} · ${ch.title}` : '';
   stL('#stTxt').textContent = text;
   cv.hidden = !ch; if (ch) { const w = cv.clientWidth || 96, h = cv.clientHeight || 120; cv.width = w * DPR; cv.height = h * DPR; portrait(cv, ch); }
   S.classList.remove('in'); void S.offsetWidth; S.classList.add('in');

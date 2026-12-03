@@ -44,7 +44,7 @@ def main():
         expect(edition.locator("[data-edition=cpu]")).to_have_count(0)
         edition.get_by_role("button", name="进入试招").click()
         arena = page.frame_locator("#editionTrial iframe")
-        expect(arena.locator("#sideP1 .pc")).to_have_count(11)
+        expect(arena.locator("#sideP1 .pc")).to_have_count(11)   # 试招窗口是立绘包自带的十一人版本
         arena.get_by_role("button", name="演示奥义").click()
         expect(arena.locator("#PG_BATTLE")).to_have_class("page on")
         page.locator("#trialClose").click()
@@ -69,7 +69,7 @@ def main():
         edition.get_by_role("button", name="前往背包").click()
         page.locator("#PG_BAG").get_by_role("button", name="去装备").click()
         heroes = page.locator("#PG_HEROES")
-        expect(heroes.locator("#heroList button")).to_have_count(11)
+        expect(heroes.locator("#heroList button")).to_have_count(page.evaluate("DUANLIAN.CHARS.length"))
         heroes.get_by_role("button", name="装备立绘", exact=True).click()
         expect(heroes.get_by_role("button", name="卸下立绘")).to_be_enabled()
         expect(heroes.locator(".hero-plate img")).to_be_visible()
@@ -96,7 +96,7 @@ def main():
         page.evaluate("DUANLIAN.go('PG_SHOP')")
         for mode in ("cpu", "pvp"):
             edition.locator(f"[data-edition={mode}]").click()
-            expect(arena.locator("#sideP1 .pc")).to_have_count(11)
+            expect(arena.locator("#sideP1 .pc")).to_have_count(11)   # 试招窗口是立绘包自带的十一人版本
             frame = page.locator("#editionTrial iframe").element_handle().content_frame()
             assert frame.evaluate("DUANLIAN.G.mode") == mode
             arena.locator("#btnSelBack").click()

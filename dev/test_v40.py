@@ -114,9 +114,10 @@ async def game(b, errors):
     await pg.click('#tShards [data-mode=cpu]')
     await pg.wait_for_selector("#PG_SELECT.on #sideP1 .pc")
     assert await pg.is_hidden("#arenaRow") and await pg.locator('#sideP1 [data-id=CH_KUI]').count() == 0
-    assert await pg.locator("#sideP1 .pc").count() == 10
+    N = await pg.evaluate("DUANLIAN.CHARS.length")   # 角色总数（v4.8 起 12 人）
+    assert await pg.locator("#sideP1 .pc").count() == N - 1
     await pg.evaluate("DUANLIAN.CONF.data = null; DUANLIAN.applyRules(null); DUANLIAN.go('PG_SELECT')")
-    assert await pg.locator("#sideP1 .pc").count() == 11 and await pg.is_visible("#arenaRow") and await pg.is_visible("#aiRow")
+    assert await pg.locator("#sideP1 .pc").count() == N and await pg.is_visible("#arenaRow") and await pg.is_visible("#aiRow")
     await pg.click('#pickAi [data-id="2"]'); await pg.click('#pickArena [data-id=AR_GRAND]'); await pg.click('#sideP1 [data-id=CH_XIAN]')
     assert "大决斗场" in await pg.text_content("#pickArena [aria-pressed=true]")
     await pg.click("#btnFight")
