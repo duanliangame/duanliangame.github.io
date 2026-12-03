@@ -1,6 +1,6 @@
 # 断链 · 自动打包安卓 APK
 # 每次更新游戏（index.html / 图标 / 本文件）推送到 main，都会自动打包一次，并发布到仓库的 Releases。
-# 固定下载地址：https://github.com/lianyingxue37-coder/yingxuelian/releases/latest/download/duanlian.apk
+# 固定下载地址：https://github.com/duanliangame/duanliangame.github.io/releases/latest/download/duanlian.apk
 # 正式签名（可选）：在 Settings → Secrets and variables → Actions 里添加
 #   ANDROID_KEYSTORE_BASE64（keystore 文件的 base64）、ANDROID_KEYSTORE_PASSWORD、ANDROID_KEY_ALIAS
 # 没有这三个密钥时用调试签名打包，也能正常安装。
@@ -152,10 +152,10 @@ jobs:
           body: |
             《断链》1V1 无限连段格斗 · 安卓安装包（构建 #${{ github.run_number }}，${{ env.SIGN }}）
 
-            **下载**：下面的 `duanlian.apk`，或扫码打开下载页 https://lianyingxue37-coder.github.io/yingxuelian/download.html
+            **下载**：下面的 `duanlian.apk`，或扫码打开下载页 https://duanliangame.github.io/download.html
 
             **安装**：下载后点开安装包；第一次安装时手机会提示「允许安装未知来源应用」，同意即可。微信里打不开下载的话，点右上角「···」选「在浏览器打开」。
 
-            **iPhone**：用 Safari 打开 https://lianyingxue37-coder.github.io/yingxuelian/ ，点分享按钮 →「添加到主屏幕」。
+            **iPhone**：用 Safari 打开 https://duanliangame.github.io/ ，点分享按钮 →「添加到主屏幕」。
 
             赞助作者：VX18530993088

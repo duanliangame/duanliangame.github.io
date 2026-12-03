@@ -218,7 +218,48 @@ def check_ling(r):
     assert r["ai"].get("节拍 · 踩拍", 0) > 20, r["ai"]
 
 
-CHECKS = {"CH_LEI": check_lei, "CH_XIAN": check_xian, "CH_JIN": check_jin, "CH_YUE": check_yue, "CH_SHUANG": check_shuang, "CH_YING": check_ying, "CH_LAN": check_lan, "CH_LING": check_ling}
+CASES["CH_YAN"] = r"""
+  const ER = {held:{right:true}, pressed:{s:true}}, EL = {held:{left:true}, pressed:{s:true}}, SG = P('sig');
+  let [X, J] = fight('CH_YAN'); J.x = X.x + 200; run(2);
+  run(1, SG); const ju = G.ents.find(e => e.sk === 'ju' && e.owner === X); run(2);
+  out.ju = { placed: !!ju, cd: X.cd.J > 0, slow: J.juSlow };
+  run(1, SG); run(1);
+  out.pull = { dx: Math.round(J.x - X.x), st: J.state, off: !!(ju && ju.off) };
+  [X, J] = fight('CH_YAN'); J.x = X.x + 200; run(2); run(1, SG); run(2); J.x = X.x + 430; run(2); const before = J.x; run(1, SG); run(1);
+  out.far = { moved: Math.abs(J.x - before) > 1, on: !!G.ents.find(e => e.sk === 'ju' && e.owner === X && !e.off) };
+  [X, J] = fight('CH_YAN'); J.x = X.x + 700; run(2); const x0 = X.x; run(1, P('s')); run(14);
+  out.blink = Math.round(X.x - x0);
+  [X, J] = fight('CH_YAN'); J.x = X.x + 200; run(2); run(1, SG); run(2); run(1, P('s')); run(14);
+  out.behind = X.x > J.x;
+  [X, J] = fight('CH_YAN'); J.x = X.x + 600; run(2); const mx = X.x, hp0 = X.hp;
+  run(1, ER); run(12); X.x += 150; X.hp -= 100; until(() => !X.trace, 160);
+  out.rewind = { back: Math.round(Math.abs(X.x - mx)), heal: Math.round(X.hp - (hp0 - 100)), trace: !!X.trace };
+  [X, J] = fight('CH_YAN'); J.x = X.x + 110; run(2); run(1, ER); run(12); X.hp = 3; const ox = X.x; run(1, n0, P('h')); until(() => X.state === 'ST_KO' || !X.trace, 60); run(3);   // 时痕在时挨致命一击：不倒，立刻回溯
+  out.save = { alive: X.state !== 'ST_KO' && X.hp > 0, st: X.state, hp: Math.round(X.hp), back: Math.round(Math.abs(X.x - ox)) };
+  [X, J] = fight('CH_YAN'); J.x = X.x + 120; run(2); run(1, EL); run(2); run(1, n0, P('l'));
+  until(() => J.chainedBy === X, 60); run(4);
+  out.counter = { jSt: J.state, chained: J.chainedBy === X, dmg: Math.round(J.maxHp - J.hp), lj: X.stats.parries };
+  [X, J] = fight('CH_YAN'); J.x = X.x + 70; run(2); run(1, EL); run(2); run(1, n0, {held:{left:true}, pressed:{h:true}}); run(40);
+  out.throw = { thrown: X.hp < X.maxHp };
+  out.det = det('CH_YAN', 'CH_YAN');
+  out.ai = ai('CH_YAN', ['CH_JIN', 'CH_YUE', 'CH_LAN'], []);"""
+
+def check_yan(r):
+    assert r["ju"]["placed"] and r["ju"]["cd"] and abs(r["ju"]["slow"] - .82) < 1e-6, r["ju"]
+    assert 80 <= r["pull"]["dx"] <= 110 and r["pull"]["st"] == "ST_STAGGER" and r["pull"]["off"], r["pull"]
+    assert not r["far"]["moved"] and r["far"]["on"], r["far"]
+    assert 190 <= r["blink"] <= 215, r["blink"]
+    assert r["behind"], r["behind"]
+    assert r["rewind"]["back"] <= 2 and r["rewind"]["heal"] == 60 and not r["rewind"]["trace"], r["rewind"]
+    assert r["save"]["alive"] and r["save"]["st"] != "ST_KO" and r["save"]["hp"] >= 1, r["save"]
+    assert r["counter"]["chained"] and r["counter"]["dmg"] > 0 and r["counter"]["lj"] >= 1, r["counter"]
+    assert r["throw"]["thrown"], r["throw"]
+    assert r["det"][0] == r["det"][1], r["det"]
+    for k in ("九宫局 · 布局", "太极 · 乱金拆", "宙术 · 时痕"):
+        assert r["ai"].get(k, 0) > 0, (k, r["ai"])
+
+
+CHECKS = {"CH_LEI": check_lei, "CH_XIAN": check_xian, "CH_JIN": check_jin, "CH_YUE": check_yue, "CH_SHUANG": check_shuang, "CH_YING": check_ying, "CH_LAN": check_lan, "CH_LING": check_ling, "CH_YAN": check_yan}
 
 
 async def local_only(route):

@@ -1,4 +1,4 @@
-"""专属键（v4.7）：在真实游戏循环里按键盘 H / 触屏「专」键，十一个角色都要有反应——用得了就生效，用不了就说明原因。
+"""专属键（v4.7）：在真实游戏循环里按键盘 H / 触屏「专」键，十二个角色都要有反应——用得了就生效，用不了就说明原因。
 
 重点回归：弦「装填」、烬「散热」按住方向时不能被取消（手机上拇指常搭在摇杆上）；岳的专属键 = 崩山投；铃没有专属键时给提示。
 先在仓库根目录启动 python -m http.server 8765，然后运行：python dev/test_sig_keys.py
@@ -61,6 +61,8 @@ def run(p, touch):
     setup(page, "CH_KUI"); assert hold(page, touch, ms=300)[-1]["ctl"] == "pup", (tag, "傀换手")
     setup(page, "CH_YING"); assert hold(page, touch, ms=300)[-1]["mark"], (tag, "影印")
     setup(page, "CH_LAN"); assert hold(page, touch, ms=300)[-1]["tide"], (tag, "澜涨潮")
+    setup(page, "CH_YAN"); hold(page, touch, ms=300); assert page.evaluate("!!DUANLIAN.G.ents.find(e => e.sk === 'ju' && e.owner === DUANLIAN.G.f[0])"), (tag, "衍布局")
+    if touch: assert "挪移" in page.locator("#touch .b-sig").text_content() or "布局" in page.locator("#touch .b-sig").text_content()
     # 弦少箭、烬有热量：按住方向也要装填 / 散热（v4.6 以前会被方向取消）
     setup(page, "CH_XIAN", extra="f.arrows = 2;"); s = hold(page, touch, ms=1600, dirk="KeyA" if not touch else None)
     assert s[-1]["arrows"] > 2, (tag, "弦装填", s[0]["arrows"], s[-1]["arrows"])
@@ -106,4 +108,4 @@ with sync_playwright() as p:
     run(p, False)
     run(p, True)
     determinism(p)
-print("sig keys passed: 11 chars respond on keyboard + touch, reload/vent hold with direction, reasons when unusable, 岳 sig = 崩山投, 铃 hint, determinism")
+print("sig keys passed: 12 chars respond on keyboard + touch, reload/vent hold with direction, reasons when unusable, 岳 sig = 崩山投, 铃 hint, determinism")
