@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="4.8">
+<meta name="dl-ver" content="4.9">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -623,7 +623,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v4.8 · 背景为电脑自动对战演示</div>
+  <div class="ver">v4.9 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="mailChip" type="button" aria-label="邮箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.8"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>邮箱</span><b class="badge" id="mailBadge" hidden></b></button><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://duanliangame.github.io/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -1664,6 +1664,7 @@ class Fighter {
     if (a) this.buf = { act: a, t: CFG.BUFFER };
   }
   update(op) {
+    if (this.chronoT > 0) { this.chronoT--; if ((this.chronoT & 1) && !this.chainedBy && this.state !== 'ST_KO') return; }   // 衍·乱金柝：时间慢一半
     this.t++; this.landed = false; skCdTick(this); v4Tick(this, op); if (this.ch.guard) guardTick(this);
     if (this.inv > 0) this.inv--; if (this.flash > 0) this.flash--; if (this.squash > 0) this.squash--;
     if (this.iceT > 0) this.iceT--; if (this.frozenT > 0) this.frozenT--;
@@ -1792,6 +1793,7 @@ class Fighter {
     if (a === 'S' && this.ch.moves.GRAB && grabReady(this)) a = 'GRAB';   // 岳：贴身特技 = 指令投
     if (a === 'L' && this.state === 'ST_ATTACK' && this.move && this.move.next && this.grounded) a = this.move.next;   // 轻击三段
     if (this.tide && this.ch.sigAct === 'tide' && TIDE_MAP[a]) a = TIDE_MAP[a];   // 澜：涨潮换一套
+    else if (this.pan && this.ch.dual && PAN_MAP[a]) a = PAN_MAP[a];   // 衍：逆盘换一套（太极阴手、八门搬运、地龙游、乱金柝）
     if (a === 'BS' && this.planted) return wallPickup(this);   // 盾插在外面：再按一次 = 收盾
     if (this.pup && (a === 'FS' && !pupAlive(this) || a === 'BS' && (pupAlive(this) || this.cutT > 0))) {
       pupHint(this, a === 'FS' ? '没有傀儡可收' : this.cutT > 0 ? `断线中 · ${(this.cutT / 60).toFixed(1)} 秒` : '傀儡还在'); return false;
@@ -1990,7 +1992,7 @@ function chainHit(a, d, m) {
   if (m.finisher) return finisherHit(a, d, m);
   if (m.push) return shovePush(a, d, m);   // 连段中的盾推：先结束连段（暂存照常结算），再顶开
   const silk = !!m.pup, src = silk ? a.pup : a; c.byPup = silk;   // 傀儡打的：方向、拖拽按傀儡算，伤害缠在丝上
-  c.reach = a.ch.sigAct === 'tide' ? (m.cpush > 6 ? CFG.CHAIN_DIST + m.cpush * 3 : m.cpush < 0 ? 72 : null) : null;   // 澜：涨潮招把人推远，退潮招拉近
+  c.reach = m.reach != null ? m.reach : a.ch.sigAct === 'tide' ? (m.cpush > 6 ? CFG.CHAIN_DIST + m.cpush * 3 : m.cpush < 0 ? 72 : null) : null;   // 澜：涨潮招把人推远，退潮招拉近
   c.rep = c.last === m.id ? c.rep + 1 : 1; c.last = m.id;
   const DL = DROP_LEVELS[c.lv], rp = c.rep >= 2;
   (c.route = c.route || []).push({ id: m.id, rp, t: G.frame }); if (c.route.length > 16) c.route.shift();
@@ -2359,7 +2361,7 @@ class AI {
       if (me.ch.jumper && me.state === 'ST_ATTACK' && me.hitDone && me.move.lift && me.serial !== this.jcSer && me.wind >= CFG.JUMP_COST + 10) { this.jcSer = me.serial; if (Math.random() < .3 * P.smart) { o.pressed.sig = true; return o; } }   // 把对手挑起后跳上去接空中招
       if (Math.random() < P.drop) { this.dropAt = c; return o; }
       let k;
-      const room = c.target.stun - 2, mv = x => me.ch.moves[(me.tide && TIDE_MAP[x]) || x], fits = x => mv(x).startup < room || (mv(x).dmg === 0 && room > 14);   // v3.0：挑赶得上对手挣脱的招（澜按当前潮位的招算）
+      const room = c.target.stun - 2, mv = x => me.ch.moves[altKey(me, x)], fits = x => mv(x).startup < room || (mv(x).dmg === 0 && room > 14);   // v3.0：挑赶得上对手挣脱的招（澜按当前潮位的招算）
       if (c.lv >= CFG.FIN_MIN_LV && fits('FIN') && (c.lv >= DROP_LEVELS.length - 1 || Math.random() < P.fin * (c.lv >= 3 ? 1 : .5))) k = 'FIN';
       else { const wallX = me.face > 0 ? CFG.WALL_R : CFG.WALL_L, opts = ['L', 'H', 'S', 'FS'].filter(x => mv(x).id !== c.last && !(me.cd && me.cd[x] > 0) && (fits(x) || Math.random() < .15 * (1 - P.smart)) && !(mv(x).push && Math.abs(wallX - c.target.x) > 300) && !mv(x).leap && !(me.pup && x === 'FS')); k = opts.length ? pick(opts) : 'L'; }   // 盾推会断连段：只在贴墙时用
       if (k === 'FS') o.held[tw] = true;
@@ -2399,7 +2401,7 @@ class AI {
     if (me.grounded) { const sk = aiSkill(this, me, op, dist, dz, tw, aw); if (sk) return sk; }
     if (op.y < gy(op.z) - 60 && dist < 180 && this.cd <= 0 && Math.random() < P.agg * .5) { o.pressed.s = true; this.cd = 24; return o; }
     if (Math.abs(dz) > 20) { if (dist > 150) o.held[tw] = true; return o; }
-    const sc = me.ch.scale, now = x => me.ch.moves[(me.tide && TIDE_MAP[x]) || x], reachL = now('L').range * sc, reachH = now('H').range * sc, reachFS = now('FS').range * sc + now('FS').advance;
+    const sc = me.ch.scale, now = x => me.ch.moves[altKey(me, x)], reachL = now('L').range * sc, reachH = now('H').range * sc, reachFS = now('FS').range * sc + now('FS').advance;
     if (dist > reachH + 5) {
       if (this.cd <= 0 && dist > 320 && Math.random() < .012 * P.agg) { o.dash = 'DASH'; this.cd = 20; return o; }
       if (!me.ch.moves.FS.push && this.cd <= 0 && dist < reachFS && Math.random() < .04 * P.agg) { o.held[tw] = true; o.pressed.s = true; this.cd = randi(30, 60); return o; }
@@ -3343,8 +3345,6 @@ function skSpawn(f, m) {
   else if (s.type === 'pup') pupSummon(f);
   else if (s.type === 'reel') pupReelStart(f);   // 傀·收线
   else if (s.type === 'wall') wallPlant(f);   // 磐·立盾
-  else if (s.type === 'blink') yanBlink(f);   // 衍·移步
-  else if (s.type === 'rewind') yanMark(f);   // 衍·回溯
 }
 /* 技能打到人：起手 / 接续连段 / 被霸体吃下 */
 function skHitE(f, op, hm, e) {
@@ -3927,8 +3927,8 @@ function njCineTick(q) {
     for (let i = 0; i < 6; i++) if (t === 18 + i * 5) { skSlash(X + rand(-50, 50), cy + rand(-50, 40), rand(-1.4, 1.4), 210, 'rgba(248,230,244,.95)', 14, 0, 3); spark(X, cy, '#f3dcef', 8, 8); shake(6); SFX.play('swing', 50); }
     at(52, () => { for (let i = 0; i < 24; i++) P_ADD({ k: 'chip', x: X + rand(-90, 90), y: G0 - rand(20, 260), vx: rand(-9, 9), vy: -rand(2, 10), g: .45, life: 40, max: 40, col: i % 3 ? '#9a6a44' : '#f3dcef', sz: rand(4, 8), rot: rand(0, 6), vr: rand(-.3, .3) }); spark(X, cy, BONE, 26, 13); shake(28); G.flash = .55; SFX.play('crush'); });
   } else if (q.cid === 'CH_YAN') {
-    for (let i = 0; i < 6; i++) if (t === 16 + i * 5) { spark(X + rand(-40, 40), cy + rand(-30, 30), '#f6eccb', 10, 9); skRing(X, cy, 'rgba(246,236,203,.85)', 20, 120 + i * 20, 12); shake(6); SFX.play('swing', 50); }
-    at(50, () => { for (let i = 0; i < 3; i++) skRing(X, cy, 'rgba(246,236,203,.9)', 10, 220 + i * 90, 22, i * 3); spark(X, cy, BONE, 26, 13); shake(26); G.flash = .5; SFX.play('ember'); });
+    for (let i = 0; i < 8; i++) if (t === 14 + i * 4) { const a = i * Math.PI / 4; spark(X + Math.cos(a) * 60, cy + Math.sin(a) * 30, i % 2 ? '#9fc4ff' : '#f2cf78', 12, 9); skRing(X, cy, i % 2 ? 'rgba(159,196,255,.85)' : 'rgba(242,207,120,.85)', 20, 110 + i * 14, 12); shake(6); SFX.play('swing', 50); }
+    at(50, () => { for (let i = 0; i < 4; i++) skRing(X, cy, i % 2 ? 'rgba(159,196,255,.9)' : 'rgba(246,236,203,.9)', 10, 200 + i * 80, 22, i * 3); spark(X, cy, BONE, 26, 13); shake(26); G.flash = .5; SFX.play('chime'); });
   } else if (q.cid === 'CH_PAN') {
     at(12, () => { dust(X - 150, 10, G0); dust(X + 150, 10, G0); shake(10); SFX.play('crush'); });
     at(50, () => { skChips(X, cy, 30, 0); spark(X, cy, '#e6f2f8', 30, 14); dust(X, 18, G0); shake(32); G.flash = .55; SFX.play('crush'); SFX.play('block'); });
@@ -4543,23 +4543,34 @@ const NEW_DEFS = [
     draw: [], el: { k: '魂', c1: '#f3dcef', c2: '#9c4f8c', glow: 'rgba(220,150,210,' },
     pal: { c: '#d58fc6', d: '#24101f', e: '#f8e6f4' }, frame: 'M24 3L30 17L45 18L33 28L37 44L24 35L11 44L15 28L3 18L18 17Z' },
   { key: 'YAN', base: 'CH_JIN', mob: 'mid',
-    ch: { id: 'CH_YAN', name: '衍', tag: '（王也·联）', title: '问局道人', role: '时空型：布下九宫局挪人换位，回溯时间，乱金拆接招', noSkin: true,
-      mech: { id: 'MECH_JU', name: '九宫局', desc: '按专属键在脚下布下九宫局（8 秒）：局里对手走得慢，衍站在局里技能冷却更快。局还在时再按专属键「挪移」：把局里的对手挪到身前、愣一下，局随之收起。局收起后要过 6 秒才能再布。' },
+    ch: { id: 'CH_YAN', name: '衍', tag: '（王也·联）', title: '问局道人', role: '奇门型：起局定中宫，顺盘阳手挑、逆盘阴手拉；乱金柝让局里的时间慢下来、自己的时间倒回去', noSkin: true, dual: true,
+      mech: { id: 'MECH_JU', name: '风后奇门', desc: '专属键「起局」：以自身为中宫布下九宫局（10 秒），局里对手走得慢，衍站在局里技能冷却更快；局在时再按「收局」，把局里的对手挪到身前。招式分顺盘（太极阳手，第三下挑飞）和逆盘（太极阴手，第三下拉回身边），后 + 特技切换：顺盘「天机变」入逆盘，逆盘「乱金柝」回顺盘。每回合一次：在自己局里挨了致命一击，时间倒回两秒前（伤势找回两成五）。' },
       sigAct: 'ju',
-      color: '#6f7f96', dark: '#2f3846', alt: '#8a6f4e', altDark: '#3e2f1e', skin: '#e2c4a4', hair: '#1c1a1a', sash: '#e3cf8f',
-      scarf: { at: 'hip', n: 5, len: 14 }, build: 24, scale: 1.0,
-      walk: 4.6, atk: 1.14, def: 0.95, brkGain: 1.05, chainWin: 1.12, grd: 95, stats: { 攻: 3, 速: 3, 守: 3 },   // v4.8 平衡：技能不直接打伤害，基础攻击和连段窗口补上（见 docs/CHARACTER_CARDS.md）
+      color: '#5f6f86', dark: '#262f3c', alt: '#8a6f4e', altDark: '#3e2f1e', skin: '#e2c4a4', hair: '#15130f', sash: '#8a7a5a',
+      scarf: { at: 'head', n: 4, len: 9 }, build: 23, scale: 1.0,
+      walk: 4.5, atk: 0.92, def: 0.97, brkGain: 1.05, chainWin: 1.0, grd: 95, stats: { 攻: 3, 速: 3, 守: 3 },   // v4.9 平衡：AI 对 AI 普通 48% / 困难 54%（机制强，基础攻击压低）
       moves: {
-        LJ: MV('MV_YAN_LJ', '乱金拆', 3, 5, 18, 80, 30, 12, 150, 130, 80, 10, 'palm', { cpush: 8, lift: 18, advance: 80, desc: '乱金拆接住攻击后自动打出：一串金色连掌，打中直接起手' }),
-        FIN: MV('MV_YAN_FIN', '九宫归一', 13, 12, 30, 165, 0, 0, 160, 120, 130, 18, 'palm', { finisher: true, cpush: 0 }) } },
+        YL: MV('MV_YAN_YL', '采', 5, 3, 11, 26, 13, 6, 126, 112, 50, 5, 'yCai', { cpush: 2, next: 'L2', gap: 3, desc: '逆盘 · 太极阴手：手掌往下一采，出手快' }),
+        YL2: MV('MV_YAN_YL2', '挒', 6, 3, 12, 28, 14, 6, 134, 128, 56, 5, 'yLie', { cpush: 2, next: 'L3', gap: 4, desc: '逆盘 · 两手一分，横着撕开' }),
+        YL3: MV('MV_YAN_YL3', '肘', 8, 4, 17, 38, 18, 8, 118, 130, 60, 7, 'yZhou', { reach: 70, cpush: -6, desc: '逆盘 · 回肘一带，把对手拉回身边' }),
+        YH: MV('MV_YAN_YH', '搬拦捶', 11, 4, 18, 56, 23, 14, 142, 120, 70, 9, 'yChui', { cpush: 6, desc: '逆盘 · 搬、拦、捶三合一，收在一记直捶' }),
+        YS: CASTM('MV_YAN_YS', '八门搬运', 5, 1, 10, 'yGate', { cd: 150, cdSlot: 'S', sk: { type: 'blink' }, jn: '奇门 · 八门搬运', desc: '逆盘 · 从局里的一道门钻进、另一道门出来：局里两人都在时直接出现在对手身后，局外往前挪一大步（瞬间无敌）' }),
+        YFS: CASTM('MV_YAN_YFS', '地龙游', 6, 1, 34, 'yDive', { cd: 240, cdSlot: 'FS', sk: { type: 'burrow', dist: 300, dur: 22 }, hit: HITM('MV_YAN_YFS', '地龙游', 50, 22, 14, 8, { lift: 26, cpush: 4 }), jn: '艮字 · 地龙游', desc: '逆盘 · 钻进地下往前游 300（这段时间打不到），出土时地刺把对手挑飞' }),
+        YBS: CASTM('MV_YAN_YBS', '乱金柝', 8, 2, 16, 'yChrono', { cd: 600, cdSlot: 'BS', sk: { type: 'chrono' }, panTo: 0, jn: '风后奇门 · 乱金柝', desc: '逆盘 · 拨动时间：把局里（局外 300 以内）的对手拉到身前，对手的时间慢一半（不到 1 秒）；在自己局里时，自己的时间倒回两秒前（这两秒掉的血找回三成）。用完回到顺盘' }),
+        FIN: MV('MV_YAN_FIN', '拨转四盘', 13, 12, 30, 168, 0, 0, 160, 120, 130, 18, 'yFin', { finisher: true, cpush: 0 }) } },
     kit: {
-      S: CASTM('MV_YAN_S', '移步', 6, 1, 10, 'win', { cd: 120, sk: { type: 'blink' }, ai: [300, 760], desc: '原地一闪，往前挪出一大步（瞬间无敌）；自己和对手都在九宫局里时，直接闪到对手身后' }),
-      FS: CASTM('MV_YAN_FS', '回溯', 8, 1, 12, 'win', { cd: 720, sk: { type: 'rewind' }, desc: '留下一道时痕，约 1.7 秒后回到时痕：位置复原，这段时间掉的血回来六成（最多 140），被连着也能脱身；时痕在时挨了致命一击不会倒下，立刻回溯。对手在九宫局里时，对手的位置一起倒回去' }),
-      BS: MV('MV_YAN_BS', '乱金拆', 2, 0, 40, 0, 0, 0, 0, 0, 0, 0, 'win', { counter: true, cpush: 0, cd: 300, desc: '架起太极手：约 0.4 秒内正面挨的近身招和飞行物被拆掉（投技、指令投、奥义拆不了），近身就顺势打出一串金掌直接起手，远处飞来的飞行物原路弹回去；没接到要收招' }),
+      S: CASTM('MV_YAN_S', '萤火流光', 7, 2, 12, 'yFlick', { cd: 90, sk: { type: 'proj', spd: 22, hy: 118, w: 34, life: 14 }, hit: HITM('MV_YAN_S', '萤火流光', 46, 20, 10, 7, { cpush: 6 }), ai: [140, 320], desc: '顺盘 · 离字：指尖弹出一把火星，射程短、温度极高' }),
+      FS: CASTM('MV_YAN_FS', '土河车', 10, 2, 16, 'yEarth', { cd: 240, sk: { type: 'proj', spd: 13, hy: 30, w: 44, life: 34, ground: true }, hit: HITM('MV_YAN_FS', '土河车', 44, 22, 14, 8, { lift: 22, reach: 110, pullIn: 115 }), ai: [160, 440], desc: '顺盘 · 坤字：大地像河水一样往前涌，打中把对手卷回身边挑起来' }),
+      BS: CASTM('MV_YAN_BS', '天机变', 6, 3, 14, 'ySeal', { cd: 120, sk: { type: 'ring', r0: 30, r1: 130, dur: 10 }, hit: HITM('MV_YAN_BS', '天机变', 22, 12, 8, 5, { cpush: 12 }), panTo: 1, ai: [0, 140], desc: '顺盘 · 双手一合拨转阵盘：身周震开一圈炁，转入逆盘' }),
     },
-    nj: { S: ['移步', '奇门 · 移步'], FS: ['回溯', '宙术 · 回溯'], BS: ['乱金拆', '太极 · 乱金拆'], FIN: ['九宫归一', '奇门奥义 · 九宫归一'] },
-    wp: { name: '太极掌 · 卦钱', style: '道术 · 掌法', kind: 'magic', sfx: 'chime', tip: 0 },
-    wpm: { L: ['推掌', {}], L2: ['揽雀', {}], L3: ['云手', {}], H: ['双推掌', {}] },
+    nj: { S: ['萤火流光', '离字 · 萤火流光'], FS: ['土河车', '坤字 · 土河车'], BS: ['天机变', '奇门 · 天机变'], FIN: ['拨转四盘', '风后奇门 · 拨转四盘'] },
+    wp: { name: '太极双手 · 炁', style: '武当 · 太极', kind: 'magic', sfx: 'chime', tip: 0 },
+    own: {   // 顺盘 · 太极阳手：掤、捋、挤、按（第三下挑飞）
+      L: MV('MV_YAN_L', '掤', 6, 3, 11, 28, 13, 6, 128, 130, 48, 5, 'yPeng', { cpush: 4, desc: '顺盘 · 太极阳手：前臂往外一掤' }),
+      L2: MV('MV_YAN_L2', '捋', 6, 3, 12, 28, 13, 6, 132, 124, 52, 5, 'yLu', { cpush: 3, desc: '顺盘 · 顺着来势往下一捋' }),
+      L3: MV('MV_YAN_L3', '挤', 8, 4, 18, 40, 18, 10, 124, 140, 70, 7, 'yJi', { cpush: 6, lift: 20, desc: '顺盘 · 双手合力往前上一挤，把对手挑飞' }),
+      H: MV('MV_YAN_H', '按', 12, 4, 19, 58, 24, 14, 150, 118, 80, 9, 'yAn', { cpush: 14, desc: '顺盘 · 双掌按出，把人推开一大截' }),
+    },
     draw: [], el: { k: '宙', c1: '#f6eccb', c2: '#b89a52', glow: 'rgba(230,205,140,' },
     pal: { c: '#e3cf8f', d: '#1c1a14', e: '#f6eccb' }, frame: 'M17 3H31L45 17V31L31 45H17L3 31V17Z' },
 ];
@@ -4579,7 +4590,7 @@ for (const def of NEW_DEFS) {
   }
   Wm.L.next = 'L2'; Wm.L2.next = 'L3'; for (const k of ['L', 'L2']) Wm[k].gap = Math.floor(Wm[k].recovery * .35);
   WP_MOVES[c.id] = Wm;
-  const extra = Object.fromEntries(['GB', 'AL', 'AH', 'AS', 'PL', 'PL2', 'PH', 'LJ'].filter(k => c.moves[k]).map(k => [k, c.moves[k]]));   // 专属招式（盾击、空中招、傀儡招）
+  const extra = Object.fromEntries(['GB', 'AL', 'AH', 'AS', 'PL', 'PL2', 'PH', 'YL', 'YL2', 'YL3', 'YH', 'YS', 'YFS', 'YBS'].filter(k => c.moves[k]).map(k => [k, c.moves[k]]));   // 专属招式（盾击、空中招、傀儡招）
   c.moves = { L: Wm.L, L2: Wm.L2, L3: Wm.L3, H: Wm.H, ...extra, S: c.moves.S, FS: c.moves.FS, BS: c.moves.BS, FIN: c.moves.FIN };
   for (const k in c.moves) Object.assign(c.moves[k], { slot: k, cid: c.id });
   if (c.moves.AS && c.moves.AS.hit) Object.assign(c.moves.AS.hit, { slot: 'AS', cid: c.id });
@@ -4591,7 +4602,7 @@ for (const def of NEW_DEFS) {
   for (const k in c.moves) icon(c.moves[k].id, (B.moves[k] || (k[0] === 'A' && B.moves[k.slice(1)]) || B.moves.L).id);
   icon(c.mech.id, B.mech.id);
 }
-Object.assign(MOVE_INPUT, { LJ: '乱金拆接住攻击后自动', GB: '举盾中按轻', AL: '空中 · 轻击', AH: '空中 · 重击', AS: '空中 · 特技', PL: '换手后 · 轻击', PL2: '换手后 · 轻击第二段', PH: '换手后 · 重击' });
+Object.assign(MOVE_INPUT, { YL: '逆盘 · 轻击', YL2: '逆盘 · 轻击第二段', YL3: '逆盘 · 轻击第三段', YH: '逆盘 · 重击', YS: '逆盘 · 特技', YFS: '逆盘 · 前 + 特技', YBS: '逆盘 · 后 + 特技', GB: '举盾中按轻', AL: '空中 · 轻击', AH: '空中 · 重击', AS: '空中 · 特技', PL: '换手后 · 轻击', PL2: '换手后 · 轻击第二段', PH: '换手后 · 重击' });
 
 /* ---------- 磐自己的画面：姿势、盾和短锤、特效、奥义（不再借岳 / 铃） ---------- */
 Object.assign(POSES, {
@@ -4966,29 +4977,30 @@ NJ_ULT.CH_KUI = (c, q, t, X, cy, G0) => {
 };
 CH_FX.CH_KUI = 'thread';
 
-/* ---------- v4.8 新英雄 · 衍（问局道人）：九宫局（专属键）、移步、回溯、乱金拆 ----------
-   专属键「布局」在脚下布九宫局（G.ents 里 sk 'ju'，8 秒）：局里的对手走得慢（juSlow，算进 spdMul），衍站在局里技能冷却快（每 4 帧多减一次）。
-   局在时再按专属键「挪移」：局里、着地、没被连的对手被挪到衍身前、愣 20 帧，局随之收起（之后 6 秒才能再布）。
-   特技「移步」：往前瞬移 210（瞬间无敌）；自己和对手都在局里时直接闪到对手身后。
-   前 + 特技「回溯」：留时痕（f.trace），100 帧后回到时痕——位置复原、这段时间掉的血回来六成（最多 140），被连着也能脱身（暂存照常结算）；
-   时痕在时挨了致命一击不倒（checkKO 里留 1 血），下一帧立刻回溯；布了局、对手当时也在局里，对手的位置一起倒回去并愣一下。
-   后 + 特技「乱金拆」：架手 26 帧，这段时间正面来的近身招 / 飞行物被拆掉（tryGuard 前面拦，投技、指令投、奥义拆不了），近身就自动打出「乱金拆」金掌（LJ）起手。
-   全部只读写对战状态（G.ents、fighter 字段），确定性；画面在 NJ_DRAW / WP_FX / NJ_ULT / njCineTick。 */
-Object.assign(CFG, { YAN_JU_R: 270, YAN_JU_ZR: 150, YAN_JU_LIFE: 480, YAN_JU_CD: 360, YAN_JU_SLOW: .82, YAN_PULL_DX: 96, YAN_PULL_STUN: 20,
-  YAN_BLINK: 210, YAN_REWIND_T: 100, YAN_REWIND_HEAL: .6, YAN_REWIND_MAX: 140, YAN_CNT_WIN: 26, YAN_CNT_STUN: 20 });
+/* ---------- v4.9 衍（王也·联）：风后奇门（按原作王也的技能来做；画面全部自己的） ----------
+   专属键「起局」：以自身为中宫布九宫局（G.ents 里 sk 'ju'，10 秒），局里对手走得慢（juSlow），衍站在局里技能冷却快；局在时「收局」把局里的对手挪到身前。
+   顺盘 / 逆盘（f.pan，PAN_MAP / altKey）：顺盘太极阳手 掤捋挤按（挤挑飞）+ 萤火流光（离字，短程火星）/ 土河车（坤字，地面涌浪卷回身边）/ 天机变（转逆盘）；
+   逆盘太极阴手 采挒肘 + 搬拦捶（肘拉回身边）+ 八门搬运（局里闪到对手身后）/ 地龙游（艮字，钻地前游、出土地刺）/ 乱金柝（拉到身前、对手时间减半、局里自己时间倒回两秒，回顺盘）。
+   每回合一次「时痕」：在自己局里挨了致命一击，留 1 血，下一帧时间倒回两秒前（伤势找回两成五）。时间倒回靠 f.hist（每帧记位置和血量，留 YAN_HIST 帧）。
+   全部只读写对战状态（G.ents、fighter 字段），确定性；画面在 POSES.y* / SK_PROP / WP_FX / NJ_DRAW / NJ_CAST / NJ_ULT / njCineTick。 */
+Object.assign(CFG, { YAN_JU_R: 300, YAN_JU_ZR: 150, YAN_JU_LIFE: 600, YAN_JU_CD: 300, YAN_JU_SLOW: .92, YAN_PULL_DX: 100, YAN_PULL_STUN: 18,
+  YAN_BLINK: 210, YAN_HIST: 120, YAN_CHRONO_T: 50, YAN_CHRONO_RANGE: 300, YAN_REW_HEAL: .3, YAN_REW_MAX: 70, YAN_SAVE_HEAL: .25, YAN_SAVE_MAX: 80 });
 const yanJu = f => G.ents.find(e => e.id === 'SK' && e.sk === 'ju' && e.owner === f && !e.off);
 const yanIn = (ju, p) => !!ju && !!p && Math.abs(p.x - ju.x) <= CFG.YAN_JU_R && Math.abs(p.z - ju.z) <= CFG.YAN_JU_ZR;
+const yanCol = f => f && f.pan ? ['#9fc4ff', '#e9f2ff', 'rgba(150,190,255,'] : ['#f2cf78', '#fff3cf', 'rgba(240,205,120,'];   // 逆盘阴（银蓝）/ 顺盘阳（金）
 function yanHint(f, text) { if (isHuman(f) && f.denyT < G.frame) { f.denyT = G.frame + 30; pop(text, f.x, f.y - 240, MUTE, 19); } }
-function yanStreak(x0, x1, y, col) { if (G.demo) return; const n = 10; for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); P_ADD({ k: 'spark', x, y: y + rand(-30, 30), vx: (x1 - x0) / 60, vy: rand(-1, 1), g: 0, life: 14 + i, max: 14 + i, col, sz: rand(2, 4) }); } }
-function yanSig(f) {   // 专属键（SIGACT.ju，在 SIGACT 声明处登记）
+function yanStreak(x0, x1, y, col) { if (G.demo) return; for (let i = 0; i <= 10; i++) { const x = lerp(x0, x1, i / 10); P_ADD({ k: 'spark', x, y: y + rand(-30, 30), vx: (x1 - x0) / 60, vy: rand(-1, 1), g: 0, life: 14 + i, max: 14 + i, col, sz: rand(2, 4) }); } }
+function yanGate(f, x, z) { G.ents.push({ id: 'SK', sk: 'gate', owner: f, cast: f.serial, cid: f.ch.id, face: f.face, x, z, y: gy(z), t: 0, life: 22, alpha: 1 }); }
+/* 专属键：起局 / 收局（SIGACT.ju，在 SIGACT 声明处登记） */
+function yanSig(f) {
   const op = G.f[1 - f.idx], ju = yanJu(f);
   if (!ju) {
-    if (f.cd.J > 0) { yanHint(f, `布局冷却 ${(f.cd.J / 60).toFixed(1)} 秒`); return false; }
+    if (f.cd.J > 0) { yanHint(f, `起局冷却 ${(f.cd.J / 60).toFixed(1)} 秒`); return false; }
     if (!f.grounded || !['ST_IDLE', 'ST_WALK', 'ST_ATTACK'].includes(f.state)) return false;
     G.ents.push({ id: 'SK', sk: 'ju', owner: f, cast: f.serial, cid: f.ch.id, face: f.face, x: f.x, z: f.z, y: gy(f.z), t: 0, life: CFG.YAN_JU_LIFE, alpha: 1, under: true });
     f.cd.J = CFG.YAN_JU_LIFE + CFG.YAN_JU_CD;
-    if (!G.demo) { ring(f.x, gy(f.z) - 10, '#f6eccb', 10, CFG.YAN_JU_R, 20); SFX.play('ui'); pop('九宫局', f.x, f.y - 250, '#f6eccb', 28, FB, 40); }
-    emit('EV_MECH', { who: f.idx, text: '九宫局 · 布局' });
+    if (!G.demo) { ring(f.x, gy(f.z) - 10, '#f6eccb', 10, CFG.YAN_JU_R, 22); SFX.play('chime'); pop('起局', f.x, f.y - 250, '#f6eccb', 30, FB, 40); }
+    emit('EV_MECH', { who: f.idx, text: '风后奇门 · 起局' });
     return true;
   }
   if (!f.grounded || !['ST_IDLE', 'ST_WALK'].includes(f.state)) return false;
@@ -4997,155 +5009,248 @@ function yanSig(f) {   // 专属键（SIGACT.ju，在 SIGACT 声明处登记）
   if (op.chain) endChain(op, 'drop');
   op.move = null; op.buf = null; op.vx = 0; op.x = tx; setZ(op, f.z); op.face = f.x >= op.x ? 1 : -1;
   op.setState('ST_STAGGER'); op.stun = CFG.YAN_PULL_STUN;
-  ju.off = true; ju.life = ju.t + 12; f.cd.J = CFG.YAN_JU_CD;
-  if (!G.demo) { yanStreak(from, tx, op.y - 110, '#f6eccb'); ring(tx, op.y - 110, '#f6eccb', 8, 120, 14); SFX.play('swing', 60); pop('挪移', op.x, op.y - 250, '#f6eccb', 30, FB, 36); }
-  emit('EV_MECH', { who: f.idx, text: '九宫局 · 挪移' });
+  ju.off = true; ju.life = ju.t + 14; f.cd.J = CFG.YAN_JU_CD;
+  if (!G.demo) { yanGate(f, from, op.z); yanGate(f, tx, op.z); yanStreak(from, tx, op.y - 110, '#f6eccb'); SFX.play('swing', 60); pop('收局', op.x, op.y - 250, '#f6eccb', 30, FB, 36); }
+  emit('EV_MECH', { who: f.idx, text: '风后奇门 · 收局' });
   return true;
 }
+function yanPan(f, to) {
+  if (!!f.pan === !!to) return;
+  f.pan = to ? 1 : 0;
+  if (!G.demo) { const [c1, c2] = yanCol(f), y = f.y - 115 * f.ch.scale; ring(f.x, y, c1, 8, 120, 16); ring(f.x, y, c2, 4, 60, 12); pop(f.pan ? '逆盘' : '顺盘', f.x, f.y - 180 * f.ch.scale, c1, 22, FB, 36); }
+  emit('EV_MECH', { who: f.idx, text: f.pan ? '风后奇门 · 逆盘' : '风后奇门 · 顺盘' });
+}
+/* 八门搬运：局里两人都在时从对手身后那道门出来；局外往前挪 */
 function yanBlink(f) {
-  const op = G.f[1 - f.idx], ju = yanJu(f), from = f.x;
+  const op = G.f[1 - f.idx], ju = yanJu(f), from = f.x, fz = f.z;
   let tx = f.x + f.face * CFG.YAN_BLINK;
   if (ju && yanIn(ju, f) && yanIn(ju, op) && op.state !== 'ST_KO') { const side = Math.sign(op.x - f.x) || f.face; tx = op.x + side * 92 * op.ch.scale; setZ(f, op.z); }
   f.x = clamp(tx, CFG.WALL_L + 20, CFG.WALL_R - 20); f.vx = 0; f.inv = Math.max(f.inv, 8);
-  if (!G.demo) { yanStreak(from, f.x, f.y - 110, '#e3cf8f'); ring(from, f.y - 110, 'rgba(246,236,203,.8)', 6, 70, 10); ring(f.x, f.y - 110, '#f6eccb', 6, 90, 12); }
+  if (!G.demo) { yanGate(f, from, fz); yanGate(f, f.x, f.z); yanStreak(from, f.x, f.y - 110, yanCol(f)[0]); SFX.play('swing', 40); }
+  emit('EV_MECH', { who: f.idx, text: '奇门 · 八门搬运' });
 }
-function yanMark(f) {
-  const op = G.f[1 - f.idx], ju = yanJu(f), opIn = !!(ju && yanIn(ju, op));
-  for (const e of G.ents) if (e.id === 'SK' && e.sk === 'trace' && e.owner === f) e.life = Math.min(e.life, e.t + 4);
-  f.trace = { x: f.x, z: f.z, hp: f.hp, t: 0, ox: op.x, oz: op.z, opIn };
-  G.ents.push({ id: 'SK', sk: 'trace', owner: f, cast: f.serial, cid: f.ch.id, face: f.face, x: f.x, z: f.z, y: gy(f.z), t: 0, life: CFG.YAN_REWIND_T + 40, alpha: 1, opIn, ox: op.x, oz: op.z });
-  if (!G.demo) { ring(f.x, f.y - 110, '#f6eccb', 8, 110, 14); pop('时痕', f.x, f.y - 250, '#f6eccb', 24, FB, 34); }
-  emit('EV_MECH', { who: f.idx, text: '宙术 · 时痕' });
+/* 地龙游：钻地前游（无敌），出土时地刺（技能实体 ring，带 m.hit） */
+function yanBurrow(f, m) {
+  const s = m.sk; f.burrow = { t: 0, dur: s.dur, vx: f.face * s.dist / s.dur, hm: m.hit }; f.inv = Math.max(f.inv, s.dur + 4);
+  if (!G.demo) { dust(f.x, 14, gy(f.z)); SFX.play('crush'); }
 }
-function yanRewind(f) {
-  const tr = f.trace; f.trace = null; if (!tr) return;
-  for (const e of G.ents) if (e.id === 'SK' && e.sk === 'trace' && e.owner === f) { e.fired = true; e.life = Math.min(e.life, e.t + 12); }
+function yanBurrowTick(f) {
+  const b = f.burrow; f.x = clamp(f.x + b.vx, CFG.WALL_L + 20, CFG.WALL_R - 20); f.inv = Math.max(f.inv, 2);
+  if (!G.demo && b.t % 3 === 0) dust(f.x, 3, gy(f.z));
+  if (++b.t < b.dur) return;
+  f.burrow = null;
+  G.ents.push({ id: 'SK', sk: 'ring', owner: f, cast: f.serial, cid: f.ch.id, face: f.face, z: f.z, t: 0, alpha: 1, hm: b.hm, x: f.x + f.face * 30, y: gy(f.z), r: 20, r0: 20, r1: 105, dur: 8, life: 20, under: true, spike: true });
+  if (!G.demo) { skChips(f.x, gy(f.z) - 20, 18, 0); dust(f.x, 16, gy(f.z)); shake(8); }
+  emit('EV_MECH', { who: f.idx, text: '艮字 · 地龙游' });
+}
+/* 时间倒回：回到 f.hist 里最早那一帧（约两秒前）的位置，找回这段时间掉血的 ratio（最多 cap） */
+function yanRewind(f, ratio, cap, text) {
+  const h = f.hist && f.hist[0]; if (!h) return 0;
   if (f.chainedBy) endChain(f.chainedBy, 'recover');   // 被连着：挣脱（暂存照常结算）
-  if (f.state === 'ST_KO' || f.hp <= 0) return;
-  const op = G.f[1 - f.idx], from = f.x, lost = Math.max(0, tr.hp - f.hp), heal = Math.round(Math.min(lost * CFG.YAN_REWIND_HEAL, CFG.YAN_REWIND_MAX));
+  if (f.state === 'ST_KO' || f.hp <= 0) return 0;
+  const from = f.x, heal = Math.round(Math.min(Math.max(0, h.hp - f.hp) * ratio, cap));
   f.hp = Math.min(f.maxHp, f.hp + heal);
-  f.move = null; f.buf = null; f.vx = 0; f.vy = 0; f.x = tr.x; setZ(f, tr.z); f.y = gy(f.z); f.setState('ST_IDLE'); f.inv = Math.max(f.inv, 18);
-  if (tr.opIn && op.state !== 'ST_KO' && !op.chainedBy && op.grounded) {
-    if (op.chain) endChain(op, 'drop');
-    op.move = null; op.buf = null; op.vx = 0; op.x = tr.ox; setZ(op, tr.oz); op.setState('ST_STAGGER'); op.stun = 12;
-  }
-  if (!G.demo) { yanStreak(from, f.x, f.y - 110, '#f6eccb'); for (let i = 0; i < 3; i++) ring(f.x, f.y - 110, i % 2 ? '#e3cf8f' : '#f6eccb', 8, 90 + i * 60, 16, i * 3); shake(8); SFX.play('parry'); pop(heal ? `回溯 +${heal}` : '回溯', f.x, f.y - 255, '#f6eccb', 30, FB, 40); }
-  emit('EV_MECH', { who: f.idx, text: '宙术 · 回溯' });
+  const keep = f.state === 'ST_ATTACK' && f.move && f.move.sk && f.move.sk.type === 'chrono';
+  if (!keep) { f.move = null; f.buf = null; f.setState('ST_IDLE'); }
+  f.burrow = null; f.vx = 0; f.vy = 0; f.x = h.x; setZ(f, h.z); f.y = gy(f.z); f.inv = Math.max(f.inv, 18);
+  f.hist = [];
+  G.ents.push({ id: 'SK', sk: 'rewind', owner: f, cast: f.serial, cid: f.ch.id, face: f.face, x: from, z: f.z, y: gy(f.z), t: 0, life: 24, alpha: 1, tx: f.x });
+  if (!G.demo) { yanStreak(from, f.x, f.y - 110, '#e9f2ff'); for (let i = 0; i < 3; i++) ring(f.x, f.y - 110, i % 2 ? '#9fc4ff' : '#e9f2ff', 8, 90 + i * 60, 16, i * 3); shake(8); SFX.play('parry'); pop(heal ? `${text} +${heal}` : text, f.x, f.y - 255, '#e9f2ff', 30, FB, 40); }
+  emit('EV_MECH', { who: f.idx, text: '风后奇门 · ' + text });
+  return heal;
 }
+/* 乱金柝：把局里（局外 300 以内）的对手拉到身前、时间减半；在自己局里时自己的时间倒回两秒 */
+function yanChrono(f) {
+  const op = G.f[1 - f.idx], ju = yanJu(f), inJu = ju && yanIn(ju, op), near = Math.abs(op.x - f.x) <= CFG.YAN_CHRONO_RANGE && Math.abs(op.z - f.z) <= 60;
+  if (yanIn(ju, f) && f.hist && f.hist.length && f.hist[0].hp > f.hp) yanRewind(f, CFG.YAN_REW_HEAL, CFG.YAN_REW_MAX, '时间倒回');   // 先倒回自己
+  if ((inJu || near) && op.state !== 'ST_KO' && op.inv <= 0 && !op.chainedBy) {
+    const from = op.x, tx = clamp(f.x + f.face * 105 * f.ch.scale, CFG.WALL_L + 30, CFG.WALL_R - 30);
+    if (op.chain) endChain(op, 'drop');
+    if (op.grounded) { op.move = null; op.buf = null; op.vx = 0; op.x = tx; setZ(op, f.z); op.setState('ST_STAGGER'); op.stun = 10; }
+    op.chronoT = CFG.YAN_CHRONO_T;
+    G.ents.push({ id: 'SK', sk: 'chrono', owner: f, cast: f.serial, cid: f.ch.id, face: f.face, x: op.x, z: op.z, y: gy(op.z), t: 0, life: CFG.YAN_CHRONO_T, alpha: 1, tgt: op });
+    if (!G.demo) { yanStreak(from, op.x, op.y - 110, '#9fc4ff'); SFX.play('chime'); pop('乱金柝', op.x, op.y - 250, '#e9f2ff', 32, FB, 40); }
+    emit('EV_MECH', { who: f.idx, text: '风后奇门 · 乱金柝' });
+  } else if (!G.demo) pop('乱金柝 · 落空', f.x, f.y - 240, MUTE, 20);
+}
+{ const H = skHitE; skHitE = function (f, op, hm, e) {   // 土河车：打中把对手卷回身边
+  const r = H(f, op, hm, e);
+  if (r && hm && hm.pullIn && r !== 'parry' && r !== 'block' && op.state !== 'ST_KO') { const from = op.x; op.x = clamp(f.x + f.face * hm.pullIn * f.ch.scale, CFG.WALL_L + 30, CFG.WALL_R - 30); if (!G.demo) yanStreak(from, op.x, op.y - 60, '#d8c49a'); }
+  return r;
+}; }
+{ const SS = skSpawn; skSpawn = function (f, m) {
+  const t = m.sk && m.sk.type;
+  if (t === 'blink') yanBlink(f); else if (t === 'burrow') yanBurrow(f, m); else if (t === 'chrono') yanChrono(f); else SS(f, m);
+  if (m.panTo != null && f.ch.dual) yanPan(f, m.panTo);
+}; }
 function yanTick(f, op) {
   if (f.ch.sigAct !== 'ju') return;
-  if (G.rs !== 'RS_FIGHT') { f.trace = null; if (op) op.juSlow = 1; return; }
-  if (f.trace && (f.trace.fire || ++f.trace.t >= CFG.YAN_REWIND_T)) yanRewind(f);
+  if (G.rs !== 'RS_FIGHT') { f.hist = []; f.burrow = null; f.saveUsed = G.rs === 'RS_KO' ? f.saveUsed : false; if (op) { op.juSlow = 1; op.chronoT = 0; } return; }
+  if (f.saveNow) { f.saveNow = false; yanRewind(f, CFG.YAN_SAVE_HEAL, CFG.YAN_SAVE_MAX, '时痕'); }
+  (f.hist = f.hist || []).push({ x: f.x, z: f.z, hp: f.hp }); if (f.hist.length > CFG.YAN_HIST) f.hist.shift();
+  if (f.burrow) yanBurrowTick(f);
   const ju = yanJu(f);
   if (op) op.juSlow = ju && op.grounded && yanIn(ju, op) ? CFG.YAN_JU_SLOW : 1;
   if (ju && yanIn(ju, f) && G.frame % 4 === 0) for (const k in f.cd) if (k !== 'J' && f.cd[k] > 0) f.cd[k]--;
+  for (const e of G.ents) if (e.id === 'SK' && e.sk === 'chrono' && e.owner === f && e.tgt) { e.x = e.tgt.x; e.z = e.tgt.z; e.y = gy(e.z); if (!(e.tgt.chronoT > 0)) e.life = Math.min(e.life, e.t + 6); }
 }
 { const V = v4Tick; v4Tick = function (f, op) { V(f, op); yanTick(f, op); }; }
-/* 时痕在时挨了致命一击：留 1 血，下一帧回溯（训练模式照旧不会倒） */
+/* 时痕：每回合一次，在自己局里挨了致命一击——留 1 血，下一帧时间倒回（训练模式照旧不会倒） */
 { const K = checkKO; checkKO = function (d, a) {
-  if (d.hp <= 0 && d.trace && G.rs === 'RS_FIGHT' && !(G.mode === 'train' && !G.demo)) {
-    d.hp = 1; if (!d.trace.fire) { d.trace.fire = true; if (!G.demo) pop('时痕护身', d.x, d.y - 262, '#f6eccb', 34, FB, 40); emit('EV_MECH', { who: d.idx, text: '宙术 · 时痕护身' }); }
+  if (d.hp <= 0 && d.ch.sigAct === 'ju' && G.rs === 'RS_FIGHT' && !(G.mode === 'train' && !G.demo) && (d.saveNow || (!d.saveUsed && yanIn(yanJu(d), d)))) {
+    d.hp = 1; if (!d.saveNow) { d.saveNow = true; d.saveUsed = true; if (!G.demo) pop('时痕护身', d.x, d.y - 262, '#e9f2ff', 34, FB, 40); }
     return false;
   }
   return K(d, a);
 }; }
-/* 乱金拆：架手的 26 帧里，tryGuard 先问这里 */
-const yanCounterOn = d => d.state === 'ST_ATTACK' && !!d.move && !!d.move.counter && d.mt >= d.move.startup && d.mt < d.move.startup + CFG.YAN_CNT_WIN && !d.chainedBy;
-function yanCatch(a, d, m, fromX, melee) {
-  if (!m || m.throw || m.grab || m.finisher || d.inv > 0 || (fromX - d.x) * d.face < -8) return false;   // 投技、指令投、奥义、背后来的拆不了
-  a.blockHit = false; d.stats.parries++; tugPush(d, CFG.TUG_CHAI);
-  const near = Math.abs(a.x - d.x) < 300 && Math.abs(a.z - d.z) < 60 && a.state !== 'ST_KO';
-  if (melee && near && !a.chainedBy) { if (a.chain) endChain(a, 'drop'); a.move = null; a.buf = null; a.vx = 0; a.setState('ST_STAGGER'); a.stun = CFG.YAN_CNT_STUN; }
-  d.move = null; d.setState('ST_IDLE'); d.face = a.x >= d.x ? 1 : -1; d.inv = Math.max(d.inv, 8);
-  if (near) d.startMove('LJ');
-  else if (yanEnt && yanEnt.sk === 'proj' && !yanEnt.done) {   // 借力打力：远处飞来的飞行物原路弹回去（八成伤害）
-    const e = yanEnt; e.done = true; e.life = e.t + 6;
-    G.ents.push({ ...e, owner: d, cast: d.serial, t: 0, life: 44, done: false, hitDone: false, ret: false, back: 0, vh: 0, x: d.x + d.face * 50, vx: d.face * Math.max(12, Math.abs(e.vx) * 1.1), hm: e.hm && { ...e.hm, dmg: Math.round(e.hm.dmg * .8) } });
-    if (!G.demo) pop('借力', d.x, d.y - 220, '#f6eccb', 24, FB, 30);
-  }
-  if (!G.demo) {
-    const y = d.y - 118 * d.ch.scale, fx = d.x + d.face * 40;
-    G.hitstop = Math.max(G.hitstop, 8); G.slow = Math.max(G.slow, 10); shake(8); SFX.play('parry'); buzz([15, 20, 30]);
-    ring(fx, y, '#f6eccb', 10, 150, 18); ring(fx, y, '#e3cf8f', 4, 80, 12); spark(fx, y, '#fff6d6', 18, 9);
-    pop('拆', d.x, d.y - 262, '#f6eccb', 46, FB);
-  }
-  emit('EV_MECH', { who: d.idx, text: '太极 · 乱金拆' });
-  return true;
-}
-{ const T = tryGuard; tryGuard = function (a, d, m, fromX, melee) { return yanCounterOn(d) ? yanCatch(a, d, m, fromX, melee) : T(a, d, m, fromX, melee); }; }
-let yanEnt = null;   // 正在结算的技能实体（skHitE 里），乱金拆用它把飞行物弹回去
-{ const H = skHitE; skHitE = function (f, op, hm, e) { yanEnt = e; try { return H(f, op, hm, e); } finally { yanEnt = null; } }; }
-/* 电脑：看到近身出招就乱金拆；要打起来前留时痕；对手靠近布局，局里离得远就挪移 */
+/* 地龙游时人在地下：只画地面的起伏 */
+{ const F2 = drawFighterAt; drawFighterAt = function (c, f) {
+  if (!f.burrow) return F2(c, f);
+  const y = gy(f.z), t = f.burrow.t; c.save(); c.globalAlpha = .9;
+  c.fillStyle = 'rgba(120,96,64,.85)'; c.beginPath(); c.ellipse(f.x, y - 4, 46, 12, 0, Math.PI, 0); c.fill();
+  c.strokeStyle = '#d8c49a'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(f.x - f.face * (18 + i * 22), y, 26 + i * 10, 6 + i * 2, 0, 0, 7); c.globalAlpha = .5 - i * .14; c.stroke(); }
+  c.globalAlpha = .7; c.fillStyle = '#9fc4ff'; c.beginPath(); c.arc(f.x + f.face * 30, y - 14 - Math.abs(Math.sin(t * .6)) * 8, 4, 0, 7); c.fill(); c.restore();
+}; }
+/* 电脑：起局、收局；顺盘多用萤火 / 土河车，局里转逆盘接乱金柝；逆盘远了八门搬运、中距离地龙游 */
 function aiYan(ai, me, op, dist, tw, aw) {
   const P = ai.P;
-  if (G.rs !== 'RS_FIGHT' || me.chain) return null;
-  const free = ['ST_IDLE', 'ST_WALK'].includes(me.state), ju = yanJu(me);
-  if (free && !(me.cd.BS > 0) && op.state === 'ST_ATTACK' && op.move && !op.move.throw && !op.move.grab && !op.move.finisher && op.mt <= Math.max(1, op.move.startup - 3) &&
-      dist < (op.move.range || 120) * op.ch.scale + 70 && ai.cntSer !== op.serial) {
-    ai.cntSer = op.serial; if (Math.random() < .35 + .25 * P.smart) return { held: { [aw]: true }, pressed: { s: true } };
+  if (G.rs !== 'RS_FIGHT' || me.chain || !['ST_IDLE', 'ST_WALK'].includes(me.state)) return null;
+  const ju = yanJu(me), inJu = !!ju && yanIn(ju, op), R = Math.random(), press = (h, k) => ({ held: h ? { [h]: true } : {}, pressed: { [k]: true } });
+  if (!ju && !(me.cd.J > 0) && dist < 420 && R < .03 + .03 * P.smart) return press(null, 'sig');
+  if (inJu && dist > 190 && op.grounded && !op.chainedBy && op.inv <= 0 && op.state !== 'ST_KO' && R < .03 + .04 * P.smart) return press(null, 'sig');
+  if (!me.pan) {
+    if (!(me.cd.BS > 0) && (inJu || dist < 260) && R < .02 + .03 * P.smart) return press(aw, 's');   // 天机变 → 逆盘
+    return null;
   }
-  if (free && !(me.cd.BS > 0)) {   // 迎面飞来的飞行物：架手拆掉
-    const inc = G.ents.find(e => e.id === 'SK' && e.owner === op && !e.done && e.sk === 'proj' && Math.sign(me.x - e.x) === Math.sign(e.vx) && Math.abs(me.x - e.x) < 150 + Math.abs(e.vx) * 4 && Math.abs(me.z - e.z) < 40);
-    if (inc && ai.cntEnt !== inc) { ai.cntEnt = inc; if (Math.random() < .45 + .3 * P.smart) return { held: { [aw]: true }, pressed: { s: true } }; }
-  }
-  if (!free) return null;
-  if (dist > 330 && !(me.cd.S > 0) && Math.abs(op.z - me.z) < 60 && Math.random() < .04 + .04 * P.smart) return { held: {}, pressed: { s: true } };   // 离远了：移步贴上去
-  if (!(me.cd.FS > 0) && !me.trace && dist < 300 && Math.random() < .008 + .02 * P.smart) return { held: { [tw]: true }, pressed: { s: true } };
-  if (!ju && !(me.cd.J > 0) && dist < 380 && Math.random() < .025 + .02 * P.smart) return { held: {}, pressed: { sig: true } };
-  if (ju && yanIn(ju, op) && dist > 170 && op.grounded && !op.chainedBy && op.state !== 'ST_KO' && op.inv <= 0 && Math.random() < .04 + .03 * P.smart) return { held: {}, pressed: { sig: true } };
+  if (!(me.cd.BS > 0) && (inJu || dist < CFG.YAN_CHRONO_RANGE - 20) && Math.abs(op.z - me.z) < 50 && R < .05 + .06 * P.smart) return press(aw, 's');   // 乱金柝
+  if (!(me.cd.S > 0) && dist > 300 && R < .03 + .03 * P.smart) return press(null, 's');   // 八门搬运
+  if (!(me.cd.FS > 0) && dist > 180 && dist < 420 && Math.abs(op.z - me.z) < 40 && R < .02 + .03 * P.smart) return press(tw, 's');   // 地龙游
   return null;
 }
-/* ---- 衍的画面：九宫局、时痕、金掌拖尾、施术、奥义 ---- */
-function yanTrigram(c, px, py, bits, w) { for (let j = 0; j < 3; j++) { const y = py - 6 + j * 6; if ((bits >> j) & 1) line(c, [px - w, y], [px + w, y]); else { line(c, [px - w, y], [px - w * .3, y]); line(c, [px + w * .3, y], [px + w, y]); } } }
-NJ_DRAW.CH_YAN.ju = (c, e, A, t) => {
-  const k = Math.min(1, t / 10) * Math.min(1, Math.max(0, e.life - t) / 12), R = CFG.YAN_JU_R;
-  const y0 = gy(clamp(e.z - CFG.YAN_JU_ZR, 0, CFG.Z_MAX)), y1 = gy(clamp(e.z + CFG.YAN_JU_ZR, 0, CFG.Z_MAX)), x0 = e.x - R, x1 = e.x + R, h = y1 - y0;
-  c.globalAlpha = A * k;
-  c.fillStyle = 'rgba(230,205,140,.08)'; c.fillRect(x0, y0, 2 * R, h);
-  c.strokeStyle = 'rgba(246,236,203,.8)'; c.lineWidth = 2.5; c.strokeRect(x0, y0, 2 * R, h);
-  c.strokeStyle = 'rgba(227,207,143,.45)'; c.lineWidth = 1.5;
-  for (let i = 1; i < 3; i++) { line(c, [x0 + 2 * R * i / 3, y0], [x0 + 2 * R * i / 3, y1]); line(c, [x0, y0 + h * i / 3], [x1, y0 + h * i / 3]); }
-  const cy = y0 + h / 2;
-  njEll(c, e.x, cy, 30, Math.max(6, h / 7), 'rgba(246,236,203,.12)', 'rgba(246,236,203,.85)', 1.5);
-  c.strokeStyle = 'rgba(246,236,203,.75)'; c.lineWidth = 2;
-  for (let i = 0; i < 8; i++) { const a = t * .015 + i * Math.PI / 4; yanTrigram(c, e.x + Math.cos(a) * R * .8, cy + Math.sin(a) * h * .38, i, 12); }
-  if (!e.off) { const u = 1 - t / e.life; c.strokeStyle = 'rgba(246,236,203,.9)'; c.lineWidth = 3; line(c, [x0, y1 + 6], [x0 + 2 * R * u, y1 + 6]); }   // 剩余时间
-  c.globalAlpha = A;
-};
-NJ_DRAW.CH_YAN.trace = (c, e, A, t) => {
-  const f = e.owner, s = f.ch.scale, u = clamp(t / CFG.YAN_REWIND_T, 0, 1), fade = Math.min(1, Math.max(0, e.life - t) / 10), G0 = gy(e.z);
-  c.globalAlpha = A * fade * .85;
-  const g = c.createLinearGradient(0, G0 - 200 * s, 0, G0); g.addColorStop(0, 'rgba(246,236,203,0)'); g.addColorStop(.35, 'rgba(246,236,203,.32)'); g.addColorStop(1, 'rgba(227,207,143,.06)');
-  c.fillStyle = g; c.beginPath(); c.ellipse(e.x, G0 - 96 * s, 24 * s, 96 * s, 0, 0, 7); c.fill();
-  njEll(c, e.x, G0 - 184 * s, 13 * s, 13 * s, 'rgba(246,236,203,.22)', 'rgba(246,236,203,.6)', 1.2);
-  if (!e.fired) {
-    c.strokeStyle = 'rgba(246,236,203,.95)'; c.lineWidth = 3; c.beginPath(); c.ellipse(e.x, G0, 46 * s, 14 * s, 0, -Math.PI / 2, -Math.PI / 2 + u * Math.PI * 2); c.stroke();
-    if (e.opIn) { c.globalAlpha = A * fade * .55; njEll(c, e.ox, gy(e.oz), 40, 12, null, 'rgba(246,236,203,.75)', 1.5); }
+/* ---- 衍的姿势（太极：起势、阳手 掤捋挤按、阴手 采挒肘捶、各术的手势） ---- */
+Object.assign(POSES, {
+  yIdle: P_(0, -.02, .52, .02, -.5, -.12, 1.15, 2.0, .7, 1.55),
+  yPengW: P_(-.08, 0, .5, 0, -.47, -.12, .7, 2.2, .5, 1.6), yPeng: P_(.22, -.05, .62, .1, -.52, -.18, 1.45, 2.35, .45, 1.2),
+  yLuW: P_(.08, 0, .55, .05, -.47, -.15, 1.9, 2.3, 1.3, 1.7), yLu: P_(.3, -.05, .6, .1, -.52, -.2, 1.2, .9, .6, 1.4),
+  yJiW: P_(-.1, 0, .45, 0, -.5, -.15, .8, 2.4, .8, 2.3), yJi: P_(.35, -.12, .7, .12, -.56, -.25, 1.85, 2.1, 1.75, 2.05),
+  yAnW: P_(-.18, 0, .42, -.05, -.47, -.15, .6, 2.5, .5, 2.4), yAn: P_(.5, -.1, .85, .2, -.66, -.3, 1.55, 1.55, 1.5, 1.5),
+  yCaiW: P_(-.05, 0, .5, 0, -.47, -.12, 1.9, 2.6, .5, 1.5), yCai: P_(.35, .05, .65, .1, -.56, -.2, 1.2, .55, .4, 1.3),
+  yLieW: P_(-.1, 0, .5, 0, -.47, -.15, 1.0, 2.2, 1.0, 2.2), yLie: P_(.25, -.05, .62, .08, -.52, -.18, 1.75, 1.6, -.5, -.2),
+  yZhouW: P_(.18, 0, .58, .06, -.5, -.16, 1.6, 1.6, .5, 1.4), yZhou: P_(-.25, .05, .45, -.05, -.62, -.1, .7, 2.7, .3, 1.2),
+  yChuiW: P_(-.15, 0, .5, 0, -.5, -.15, .5, 2.2, 1.2, 2.4), yChui: P_(.45, -.08, .8, .18, -.64, -.28, 1.6, 1.6, .6, 2.2),
+  yFlickW: P_(-.05, 0, .5, 0, -.47, -.12, 1.1, 2.6, .5, 1.5), yFlick: P_(.18, -.05, .58, .06, -.5, -.15, 1.62, 1.75, .45, 1.3),
+  yEarthW: P_(-.2, -.1, .55, -.1, -.47, -.15, 2.5, 3.0, 2.4, 2.9), yEarth: P_(.6, .15, 1.0, -.3, -.7, -.35, .75, .35, .7, .3),
+  ySealW: P_(0, -.05, .5, 0, -.47, -.12, 1.0, 2.5, 1.0, 2.5), ySeal: P_(.05, -.1, .5, .02, -.5, -.12, 1.3, 2.9, 1.2, 2.9),
+  yGateW: P_(-.05, 0, .5, 0, -.47, -.12, 2.4, 2.8, .6, 1.6), yGate: P_(.2, -.05, .6, .08, -.52, -.15, 1.6, 1.6, 2.6, 3.0),
+  yDiveW: P_(.3, .1, 1.0, -.4, -.5, -.6, .9, .6, .8, .5), yDive: P_(.9, .3, 1.35, -.6, -.4, -.9, .6, .3, .5, .2),
+  yChronoW: P_(-.1, -.1, .5, 0, -.47, -.12, 2.6, 3.2, .4, 1.0), yChrono: P_(.1, -.15, .55, .05, -.52, -.15, .4, 1.0, 2.6, 3.2),
+  yFinW: P_(-.2, -.15, .55, -.05, -.52, -.15, 2.8, 3.1, 2.8, 3.1), yFin: P_(.55, .05, .95, .15, -.72, -.3, 1.55, 1.5, 1.5, 1.45),
+});
+{ const c = CHAR.CH_YAN, m = c.moves;
+  c.poseSet = { ...POSES, idle: POSES.yIdle, guard: POSES.yIdle };
+  Object.assign(m.S, { wpose: 'yFlickW' }); Object.assign(m.FS, { wpose: 'yEarthW' }); Object.assign(m.BS, { wpose: 'ySealW' });
+  Object.assign(m.YS, { wpose: 'yGateW' }); Object.assign(m.YFS, { wpose: 'yDiveW' }); Object.assign(m.YBS, { wpose: 'yChronoW' }); m.FIN.wpose = 'yFinW';
+  m.L.gap = 3; m.L2.gap = 4; }
+/* ---- 衍的画面 ---- */
+SK_PROP.CH_YAN = (c, f, k, s, front, white) => {   // 两手的炁：顺盘金、逆盘银蓝；施术时更亮
+  if (white) return;
+  const [c1, c2, g] = yanCol(f), cast = f.state === 'ST_ATTACK' && f.move && (f.move.sk || f.move.finisher), r = (cast ? 9 : 6) * s;
+  for (const h of front ? [k.fh] : [k.bh]) {
+    const gr = c.createRadialGradient(h[0], h[1], 0, h[0], h[1], r * 2.6); gr.addColorStop(0, g + '.55)'); gr.addColorStop(1, g + '0)');
+    c.fillStyle = gr; c.beginPath(); c.arc(h[0], h[1], r * 2.6, 0, 7); c.fill();
+    c.fillStyle = c2; c.beginPath(); c.arc(h[0], h[1], r * .55, 0, 7); c.fill(); c.strokeStyle = c1; c.lineWidth = 1.4 * s; c.beginPath(); c.arc(h[0], h[1], r, 0, 7); c.stroke();
   }
+};
+SK.CH_YAN = { ghost: '#e3cf8f',
+  tick(f, m, sl, t, act, first) {   // 太极手：出手时手上的炁拖成弧，阳手往外放、阴手往回收
+    const [hx, hy] = skAt(f), F = f.face, [c1, c2, g] = yanCol(f);
+    if (!first) { if (act && t % 2 === 0) skGlow(hx, hy, g, 24, 6); return; }
+    skRing(hx, hy, g + '.85)', 4, sl === 'H' || sl === 'YH' ? 70 : 44, 10);
+    if (sl === 'YL3') for (let i = 0; i < 8; i++) P_ADD({ k: 'spark', x: hx + F * rand(20, 70), y: hy + rand(-14, 14), vx: -F * rand(3, 6), vy: 0, g: 0, life: 12, max: 12, col: c2, sz: 2 });
+    else if (sl === 'L3' || sl === 'H' || sl === 'YH') { skGlow(hx, hy, g, 70, 12); spark(hx, hy, c2, 8, 7); }
+  } };
+NJ_CAST.CH_YAN = (f, hx, hy) => { const [c1, c2, g] = yanCol(f); skRing(hx, hy, g + '.85)', 6, 64, 12); skGlow(hx, hy, g, 50, 10); };
+CH_FX.CH_YAN = 'sound';
+function yanTrigram(c, px, py, bits, w) { for (let j = 0; j < 3; j++) { const y = py - 6 + j * 6; if ((bits >> j) & 1) line(c, [px - w, y], [px + w, y]); else { line(c, [px - w, y], [px - w * .3, y]); line(c, [px + w * .3, y], [px + w, y]); } } }
+function yanTaiji(c, x, y, r, a, c1, c2) {   // 太极图：两色鱼
+  c.save(); c.translate(x, y); c.rotate(a);
+  c.fillStyle = c1; c.beginPath(); c.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); c.arc(0, r / 2, r / 2, Math.PI / 2, -Math.PI / 2, true); c.arc(0, -r / 2, r / 2, Math.PI / 2, -Math.PI / 2); c.fill();
+  c.fillStyle = c2; c.beginPath(); c.arc(0, 0, r, Math.PI / 2, -Math.PI / 2); c.arc(0, -r / 2, r / 2, -Math.PI / 2, Math.PI / 2, true); c.arc(0, r / 2, r / 2, -Math.PI / 2, Math.PI / 2); c.fill();
+  c.fillStyle = c2; c.beginPath(); c.arc(0, -r / 2, r / 7, 0, 7); c.fill(); c.fillStyle = c1; c.beginPath(); c.arc(0, r / 2, r / 7, 0, 7); c.fill();
+  c.restore();
+}
+const YAN_GATES = ['休', '生', '伤', '杜', '景', '死', '惊', '开'];
+NJ_DRAW.CH_YAN.ju = (c, e, A, t) => {   // 九宫局：八门 + 中宫太极，顺盘金、逆盘银蓝
+  const k = Math.min(1, t / 10) * Math.min(1, Math.max(0, e.life - t) / 14), R = CFG.YAN_JU_R, [c1, c2, g] = yanCol(e.owner);
+  const y0 = gy(clamp(e.z - CFG.YAN_JU_ZR, 0, CFG.Z_MAX)), y1 = gy(clamp(e.z + CFG.YAN_JU_ZR, 0, CFG.Z_MAX)), x0 = e.x - R, x1 = e.x + R, h = y1 - y0, cy = y0 + h / 2;
+  c.globalAlpha = A * k;
+  c.fillStyle = g + '.07)'; c.fillRect(x0, y0, 2 * R, h);
+  c.strokeStyle = g + '.85)'; c.lineWidth = 2.5; c.strokeRect(x0, y0, 2 * R, h);
+  c.strokeStyle = g + '.4)'; c.lineWidth = 1.5;
+  for (let i = 1; i < 3; i++) { line(c, [x0 + 2 * R * i / 3, y0], [x0 + 2 * R * i / 3, y1]); line(c, [x0, y0 + h * i / 3], [x1, y0 + h * i / 3]); }
+  const cells = [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [1, 2], [0, 2], [0, 1]];
+  for (let i = 0; i < 8; i++) { const [cx, cz] = cells[i]; const px = x0 + 2 * R * (cx + .5) / 3, py = y0 + h * (cz + .5) / 3; c.globalAlpha = A * k * .75; njText(c, YAN_GATES[i], px, py + 5, 15, c2); }
+  c.globalAlpha = A * k; yanTaiji(c, e.x, cy, Math.max(8, h / 7), t * .03 * (e.owner.pan ? -1 : 1), c1, 'rgba(20,24,32,.85)');
+  c.strokeStyle = c2; c.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = t * .012 + i * Math.PI / 4; yanTrigram(c, e.x + Math.cos(a) * R * .92, cy + Math.sin(a) * h * .45, i, 10); }
+  if (!e.off) { c.strokeStyle = g + '.9)'; c.lineWidth = 3; line(c, [x0, y1 + 6], [x0 + 2 * R * (1 - t / e.life), y1 + 6]); }
   c.globalAlpha = A;
 };
-WP_FX.CH_YAN = (f, m, sl, t, act, first, q) => {
-  const { hx, hy } = q;
-  if (!first) { if (act && t % 3 === 0) skGlow(hx, hy, 'rgba(230,205,140,', 26, 6); return; }
-  skRing(hx, hy, 'rgba(246,236,203,.85)', 4, sl === 'H' ? 70 : 44, 10);
-  if (sl === 'H' || sl === 'L3') { skGlow(hx, hy, 'rgba(230,205,140,', 70, 12); spark(hx, hy, '#f6eccb', 8, 7); }
+NJ_DRAW.CH_YAN.proj = (c, e, A, t) => {
+  if (e.hm && e.hm.slot === 'FS') {   // 土河车：贴地涌过去的土浪
+    const G0 = gy(e.z), w = 86, F = Math.sign(e.vx) || e.face;
+    c.fillStyle = 'rgba(156,125,82,.95)'; c.beginPath(); c.moveTo(e.x - F * w, G0); c.quadraticCurveTo(e.x - F * w * .2, G0 - 84 - Math.sin(t * .5) * 8, e.x + F * w * .5, G0 - 14); c.lineTo(e.x + F * w * .7, G0); c.closePath(); c.fill();
+    c.strokeStyle = '#e6d3a4'; c.lineWidth = 3; c.beginPath(); c.moveTo(e.x - F * w * .8, G0 - 8); c.quadraticCurveTo(e.x - F * w * .1, G0 - 76, e.x + F * w * .45, G0 - 16); c.stroke();
+    c.fillStyle = '#a88a5c'; for (let i = 0; i < 5; i++) { const u = (t * 3 + i * 17) % 40; c.fillRect(e.x - F * (w * .9 - u), G0 - 30 - Math.sin(u * .2) * 22, 5, 5); }
+    return;
+  }
+  const F = Math.sign(e.vx) || e.face;   // 萤火流光：一把火星
+  for (let i = 0; i < 9; i++) { const dx = -F * (i * 9 + Math.sin(t + i) * 4), dy = Math.sin(i * 1.7 + t * .8) * 16; c.fillStyle = i % 3 ? '#ffb347' : '#fff3c4'; c.globalAlpha = A * (1 - i / 11); c.beginPath(); c.arc(e.x + dx, e.y + dy, 4.5 - i * .35, 0, 7); c.fill(); }
+  c.globalAlpha = A; skGlowDraw(c, e.x, e.y, 'rgba(255,190,90,', 30);
 };
-NJ_CAST.CH_YAN = (f, hx, hy) => { skRing(hx, hy, 'rgba(246,236,203,.85)', 6, 64, 12); skGlow(hx, hy, 'rgba(230,205,140,', 50, 10); };
-NJ_ULT.CH_YAN = (c, q, t, X, cy, G0) => {
+function skGlowDraw(c, x, y, g, r) { const gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, g + '.6)'); gr.addColorStop(1, g + '0)'); c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+NJ_DRAW.CH_YAN.ring = (c, e, A, t) => {
+  const u = clamp(t / e.dur, 0, 1), fade = Math.max(0, 1 - Math.max(0, t - e.dur) / 10), G0 = gy(e.z);
+  if (e.spike) {   // 地龙游出土：一圈地刺
+    c.globalAlpha = A * fade; c.fillStyle = '#8a7b63'; c.strokeStyle = '#d8c49a'; c.lineWidth = 2;
+    for (let i = 0; i < 7; i++) { const x = e.x + (i - 3) * 30, hgt = (60 + (i % 3) * 26) * Math.min(1, t / 4); c.beginPath(); c.moveTo(x - 12, G0); c.lineTo(x + (i - 3) * 2, G0 - hgt); c.lineTo(x + 12, G0); c.closePath(); c.fill(); c.stroke(); }
+    c.globalAlpha = A; return;
+  }
+  const [c1, c2] = yanCol(e.owner), r = lerp(e.r0, e.r1, u);   // 天机变：一圈炁，中间太极翻转
+  c.globalAlpha = A * fade; c.strokeStyle = c1; c.lineWidth = 4 * (1 - u) + 1.5; c.beginPath(); c.ellipse(e.x, G0 - 100, r, r * .55, 0, 0, 7); c.stroke();
+  yanTaiji(c, e.x, G0 - 100, 26, u * Math.PI, c1, '#1a1f2a'); c.globalAlpha = A;
+};
+NJ_DRAW.CH_YAN.chrono = (c, e, A, t) => {   // 乱金柝：罩在对手身上的时盘，指针慢慢走
+  const fade = Math.min(1, t / 6) * Math.min(1, Math.max(0, e.life - t) / 10), G0 = gy(e.z), cy = G0 - 105, r = 72;
+  c.globalAlpha = A * fade * .9; c.strokeStyle = '#9fc4ff'; c.lineWidth = 2.5; c.beginPath(); c.arc(e.x, cy, r, 0, 7); c.stroke();
+  c.lineWidth = 1.5; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; line(c, [e.x + Math.cos(a) * r * .86, cy + Math.sin(a) * r * .86], [e.x + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+  const a = -Math.PI / 2 + t * .02; c.strokeStyle = '#e9f2ff'; c.lineWidth = 3; line(c, [e.x, cy], [e.x + Math.cos(a) * r * .7, cy + Math.sin(a) * r * .7]);
+  c.globalAlpha = A * fade * .18; c.fillStyle = '#9fc4ff'; c.beginPath(); c.arc(e.x, cy, r, 0, 7); c.fill(); c.globalAlpha = A;
+};
+NJ_DRAW.CH_YAN.gate = (c, e, A, t) => {   // 八门：一道门框
+  const k = Math.max(0, 1 - t / e.life), G0 = gy(e.z), [c1, c2] = yanCol(e.owner);
+  c.globalAlpha = A * k; c.strokeStyle = c1; c.lineWidth = 3; c.strokeRect(e.x - 26, G0 - 190, 52, 190); line(c, [e.x - 36, G0 - 190], [e.x + 36, G0 - 190]);
+  njText(c, '门', e.x, G0 - 92, 26, c2); c.globalAlpha = A;
+};
+NJ_DRAW.CH_YAN.rewind = (c, e, A, t) => {   // 时间倒回：原地一道往回收的虚影
+  const k = Math.max(0, 1 - t / e.life), G0 = gy(e.z);
+  c.globalAlpha = A * k * .7; const gr = c.createLinearGradient(0, G0 - 200, 0, G0); gr.addColorStop(0, 'rgba(233,242,255,0)'); gr.addColorStop(.4, 'rgba(159,196,255,.45)'); gr.addColorStop(1, 'rgba(159,196,255,.05)');
+  c.fillStyle = gr; c.beginPath(); c.ellipse(e.x, G0 - 96, 24, 96, 0, 0, 7); c.fill(); c.globalAlpha = A;
+};
+NJ_ULT.CH_YAN = (c, q, t, X, cy, G0) => {   // 拨转四盘：天、地、人、神四个盘一圈圈转开，八门围住
   if (t < 6) return;
-  const out = clamp((q.dur - t) / 10, 0, 1), u = clamp((t - 6) / 30, 0, 1), R = 120 + 260 * (1 - Math.pow(1 - u, 2)), y0 = G0 - R * .3, y1 = G0 + R * .12;
-  c.globalAlpha = out * .9; c.strokeStyle = 'rgba(246,236,203,.8)'; c.lineWidth = 2;
-  c.strokeRect(X - R, y0, 2 * R, y1 - y0);
-  for (let i = 1; i < 3; i++) { line(c, [X - R + 2 * R * i / 3, y0], [X - R + 2 * R * i / 3, y1]); line(c, [X - R, y0 + (y1 - y0) * i / 3], [X + R, y0 + (y1 - y0) * i / 3]); }
-  c.lineWidth = 3;
-  for (let i = 0; i < 8; i++) { const a = t * .05 + i * Math.PI / 4; yanTrigram(c, X + Math.cos(a) * R * .9, cy + Math.sin(a) * R * .35, i, 14); }
+  const out = clamp((q.dur - t) / 10, 0, 1), u = clamp((t - 6) / 26, 0, 1), cols = ['#f2cf78', '#d8c49a', '#9fc4ff', '#e9f2ff'], names = ['天', '地', '人', '神'];
+  for (let i = 0; i < 4; i++) {
+    const R = (70 + i * 62) * (1 - Math.pow(1 - u, 2)), a = (i % 2 ? -1 : 1) * t * (.03 + i * .01);
+    c.globalAlpha = out * .85; c.strokeStyle = cols[i]; c.lineWidth = 2.5; c.beginPath(); c.ellipse(X, cy, R, R * .45, 0, 0, 7); c.stroke();
+    for (let j = 0; j < 8; j++) { const b = a + j * Math.PI / 4; line(c, [X + Math.cos(b) * R * .92, cy + Math.sin(b) * R * .41], [X + Math.cos(b) * R, cy + Math.sin(b) * R * .45]); }
+    njText(c, names[i], X + Math.cos(a) * R, cy + Math.sin(a) * R * .45, 20, cols[i]);
+  }
+  c.globalAlpha = out; for (let j = 0; j < 8; j++) { const b = j * Math.PI / 4 + t * .01; njText(c, YAN_GATES[j], X + Math.cos(b) * 330, cy + Math.sin(b) * 150, 22, '#f6eccb'); }
+  yanTaiji(c, X, cy, 40 * u, t * .08, '#f2cf78', '#9fc4ff');
   if (t >= 48) { const v = Math.min(1, (t - 48) / 8); njEll(c, X, cy, 50 + 160 * v, 30 + 90 * v, null, '#f6eccb', 8 * (1 - v) + 2); njText(c, '衍', X, cy - 40, 130, BONE); }
   c.globalAlpha = 1;
 };
-SK.CH_YAN = { ...SK.CH_JIN, ghost: '#e3cf8f' };
-delete SK_PROP.CH_YAN;   // 空手打太极，不拿烬的拳套
-CH_FX.CH_YAN = 'sound';
-for (const [id, from] of [['MECH_JU', 'MECH_SHADOW'], ['MV_YAN_S', 'MECH_SHADOW'], ['MV_YAN_FS', 'MECH_FLOW'], ['MV_YAN_BS', 'MECH_PARRY'], ['MV_YAN_LJ', 'MECH_PARRY']]) if (ICONS[from]) ICONS[id] = { ...ICONS[from], fam: 'CH_YAN' };
+for (const [id, from] of [['MECH_JU', 'MECH_SHADOW'], ['MV_YAN_S', 'MV_JIN_S'], ['MV_YAN_FS', 'MV_YUE_S'], ['MV_YAN_BS', 'MECH_FLOW'], ['MV_YAN_YS', 'MV_YING_SWAP'], ['MV_YAN_YFS', 'MV_YUE_FS'], ['MV_YAN_YBS', 'MECH_BELL']]) if (ICONS[from]) ICONS[id] = { ...ICONS[from], fam: 'CH_YAN' };
 
 /* ---------- 新机制（每帧 / 命中 / 出招时的钩子） ---------- */
 function v4Tick(f, op) {
@@ -5559,6 +5664,8 @@ function beatHit(f, m) {
 }
 /* 澜：潮汐。专属键换潮，换的是一整套招；连段中换潮清掉「重复」衰减 */
 const TIDE_MAP = { L: 'WL', L2: 'WL2', L3: 'WL3', H: 'WH', S: 'WS', FS: 'WFS', BS: 'WBS' };
+const PAN_MAP = { L: 'YL', L2: 'YL2', L3: 'YL3', H: 'YH', S: 'YS', FS: 'YFS', BS: 'YBS' };   // 衍逆盘
+const altKey = (f, k) => (f.tide && f.ch.sigAct === 'tide' && TIDE_MAP[k]) || (f.pan && f.ch.dual && PAN_MAP[k]) || k;
 /* 影：影印。专属键放下 / 换位；挨一下就碎 */
 const SIGACT = { ju: f => yanSig(f) };   // 衍：九宫局（布局 / 挪移），见「新英雄 · 衍」
 function tideFlip(f, manual) {
@@ -6032,7 +6139,7 @@ function v4HUD(c) {
   }
   if (!TOUCH && ruleFlag('keyHints') && CFG.KEY_HINTS && (G.mode === 'train' || (G.round === 1 && G.timer > (CFG.ROUND_TIME - 10) * 60))) {
     const k = (pid, a) => KEYMAP[pid][a].map(keyName)[0];
-    const line = pid => { const f = G.f[pid === 'P1' ? 0 : 1], guard = f && f.ch.guard; return `移动 ${k(pid, 'up')}${k(pid, 'left')}${k(pid, 'down')}${k(pid, 'right')} · 轻 ${k(pid, 'l')} · 重 ${k(pid, 'h')} · 特 ${k(pid, 's')}（+前 / +后 换技能）· ${guard ? `按住 ${k(pid, 'sig')} 举盾` : f && f.ch.jumper ? `跳 ${k(pid, 'sig')} · 闪避 ${k(pid, 'ev')}` : f && f.ch.puppeteer ? `换手 ${k(pid, 'sig')} · 闪避 ${k(pid, 'ev')}` : f && f.ch.stance ? `按住 ${k(pid, 'sig')} ${STANCE[f.ch.stance].label} · 闪避 ${k(pid, 'ev')}` : f && f.ch.sigAct ? `${f.ch.sigAct === 'mark' ? '影印 / 换位' : f.ch.sigAct === 'ju' ? '布局 / 挪移' : '换潮'} ${k(pid, 'sig')} · 闪避 ${k(pid, 'ev')}` : f && f.ch.moves.GRAB ? `贴身 ${k(pid, 'sig')} 崩山投 · 闪避 ${k(pid, 'ev')}` : `闪避 ${k(pid, 'ev')}`} · 破链 ${k(pid, 'brk')} · 奥义 ${k(pid, 'fin')} · 外援 ${k(pid, 'ast')}`; };
+    const line = pid => { const f = G.f[pid === 'P1' ? 0 : 1], guard = f && f.ch.guard; return `移动 ${k(pid, 'up')}${k(pid, 'left')}${k(pid, 'down')}${k(pid, 'right')} · 轻 ${k(pid, 'l')} · 重 ${k(pid, 'h')} · 特 ${k(pid, 's')}（+前 / +后 换技能）· ${guard ? `按住 ${k(pid, 'sig')} 举盾` : f && f.ch.jumper ? `跳 ${k(pid, 'sig')} · 闪避 ${k(pid, 'ev')}` : f && f.ch.puppeteer ? `换手 ${k(pid, 'sig')} · 闪避 ${k(pid, 'ev')}` : f && f.ch.stance ? `按住 ${k(pid, 'sig')} ${STANCE[f.ch.stance].label} · 闪避 ${k(pid, 'ev')}` : f && f.ch.sigAct ? `${f.ch.sigAct === 'mark' ? '影印 / 换位' : f.ch.sigAct === 'ju' ? '起局 / 收局' : '换潮'} ${k(pid, 'sig')} · 闪避 ${k(pid, 'ev')}` : f && f.ch.moves.GRAB ? `贴身 ${k(pid, 'sig')} 崩山投 · 闪避 ${k(pid, 'ev')}` : `闪避 ${k(pid, 'ev')}`} · 破链 ${k(pid, 'brk')} · 奥义 ${k(pid, 'fin')} · 外援 ${k(pid, 'ast')}`; };
     c.font = `500 14px ${FU}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(239,233,223,.85)';
     otxt(c, (G.mode === 'pvp' ? '1P ' : '') + line('P1'), 640, 640);
     if (G.mode === 'pvp') otxt(c, '2P ' + line('P2'), 640, 660);
@@ -6233,7 +6340,7 @@ function skillRow(c, f, x, s) {   // 和外援 / 特性同一行，放在血条�
   const y = 119, x0 = s > 0 ? 302 : W - 302;
   c.save(); c.globalAlpha = hudA('sk' + f.idx, s > 0 ? x0 - 18 : x0 - 82, 100, s > 0 ? x0 + 82 : x0 + 18, 150);
   SK_SLOTS.forEach(([k, lab], i) => {
-    const m = f.ch.moves[(f.tide && TIDE_MAP[k]) || k]; if (!m) return; const cd = (f.cd && f.cd[k]) || 0, cx = x0 + s * i * 32;
+    const m = f.ch.moves[altKey(f, k)]; if (!m) return; const cd = (f.cd && f.cd[k]) || 0, cx = x0 + s * i * 32;
     c.fillStyle = 'rgba(13,10,9,.8)'; c.beginPath(); c.arc(cx, y, 14.5, 0, 7); c.fill();
     drawIc(c, m.id, cx, y, 25, true, cd > 0);
     if (cd > 0) {
@@ -6966,6 +7073,7 @@ function mechText(f) {
   switch (f.ch.mech.id) {
     case 'MECH_EMBER': return f.berserk > 0 ? `暴走 ${(f.berserk / 60).toFixed(1)} 秒` : `热量 ${Math.round(f.heat)}`;
     case 'MECH_FLOW': return `潮汐 · ${f.tide ? '涨潮' : '退潮'}`;
+    case 'MECH_JU': return `风后奇门 · ${f.pan ? '逆盘' : '顺盘'}`;
     case 'MECH_ARMOR': return '不动 · 贴身特技 = 崩山投';
     case 'MECH_SHADOW': return f.mark ? '影印 · 专属键换位' : '影印 · 专属键放下';
     case 'MECH_BELL': return '节拍 · 踩拍出招';
@@ -6976,6 +7084,7 @@ function mechShort(f) {
   const op = G.f[1 - f.idx];
   switch (f.ch.mech.id) {
     case 'MECH_EMBER': return f.berserk > 0 ? { t: `暴走 ${(f.berserk / 60).toFixed(1)}s`, on: true } : { t: `热量 ${Math.round(f.heat)}${f.heat >= 50 ? ' · 增伤' : ''}`, on: f.heat >= 50 };
+    case 'MECH_JU': { const ju = yanJu(f); return { t: `${f.pan ? '逆' : '顺'}盘 · ${ju ? '局 ' + Math.ceil((ju.life - ju.t) / 60) + 's' : f.cd.J > 0 ? '起局 ' + Math.ceil(f.cd.J / 60) + 's' : '可起局'}`, on: !!ju }; }
     case 'MECH_FLOW': return { t: `${f.tide ? '涨潮' : '退潮'} ${Math.max(0, Math.ceil((CFG.TIDE_AUTO - f.tideT) / 60))}s`, on: !!f.tide };
     case 'MECH_ARMOR': return f.cd.G > 0 ? { t: `投 ${Math.ceil(f.cd.G / 60)}s`, on: false } : { t: grabReady(f) ? '可以投！' : '贴身特 = 投', on: grabReady(f) };
     case 'MECH_SHADOW': return f.mark ? { t: '可换位', on: true } : f.cd.M > 0 ? { t: `影印 ${Math.ceil(f.cd.M / 60)}s`, on: false } : { t: '可放影印', on: false };
@@ -7881,7 +7990,7 @@ function padSet(k, id, label, extra = '') {
 function padUI(f) {
   const mv = f.ch.moves, inp = f.inp || EMPTY, fwd = f.face > 0 ? inp.held.right : inp.held.left, back = f.face > 0 ? inp.held.left : inp.held.right;
   const up = !!f.ch.jumper && !f.grounded;   // 隼在空中：按钮换成空中招
-  const tm = k => mv[(f.tide && TIDE_MAP[k]) || k];   // 澜涨潮：按钮换图标和名字
+  const tm = k => mv[altKey(f, k)];   // 澜涨潮 / 衍逆盘：按钮换图标和名字
   const pupCtl = f.ctl === 'pup';   // 傀换手后：按钮换成傀儡招
   if (up) { padSet('l', mv.AL.id, '啄'); padSet('h', mv.AH.id, '下踢'); padSet('s', mv.AS.id, '坠风'); }
   else if (pupCtl) { padSet('l', mv.PL.id, '爪'); padSet('h', mv.PH.id, '扑'); padSet('s', mv.S.id, '特'); }
@@ -7913,7 +8022,7 @@ function padUI(f) {
   }
   if (sigAct === 'ju') {
     const ju = yanJu(f), op = G.f[1 - f.idx], can = !!ju && yanIn(ju, op);
-    padSet('sig', f.ch.mech.id, ju ? '挪移' : '布局'); sig.style.setProperty('--rc', '#e3cf8f');
+    padSet('sig', f.ch.mech.id, ju ? '收局' : '起局'); sig.style.setProperty('--rc', f.pan ? '#9fc4ff' : '#e3cf8f');
     sig.classList.toggle('off', ju ? !can : f.cd.J > 0); sig.classList.toggle('rdy', can);
   }
   if (sigAct === 'mark') {
@@ -8992,7 +9101,7 @@ document.addEventListener('click', e => {
    ============================================================ */
 const NET = { lobby: null, members: [], status: 'idle', invite: null, invitePoll: 0, readingInvites: false, queue: null, leaving: null };
 const ROOM = { ch: null, code: '', host: false, peer: null, ready: [false, false], rtt: [], pulse: 0, joinedAt: 0, spar: false, rounds: 2 };
-const ONLINE_PROTOCOL = 26;   // 26：新英雄衍（九宫局、移步、回溯、乱金拆）。25：岳的专属键 = 崩山投；装填 / 散热按住方向不取消。24：傀、澜、弦调数值（双方要同一套数值）。23：傀缠丝（换手、傀儡、缠丝引爆）。22：隼踏风（跳跃、空中招、对空）。21：专属键与磐举盾。20（v4.0）：移动加减速、闪避键、大决斗场、新角色；开局带后台配置快照
+const ONLINE_PROTOCOL = 27;   // 27：衍重做（顺 / 逆盘、萤火流光、土河车、天机变、八门搬运、地龙游、乱金柝、时痕）。26：新英雄衍（九宫局、移步、回溯、乱金拆）。25：岳的专属键 = 崩山投；装填 / 散热按住方向不取消。24：傀、澜、弦调数值（双方要同一套数值）。23：傀缠丝（换手、傀儡、缠丝引爆）。22：隼踏风（跳跃、空中招、对空）。21：专属键与磐举盾。20（v4.0）：移动加减速、闪避键、大决斗场、新角色；开局带后台配置快照
 // 位 4 在协议 20 起是闪避键（旧版的跳跃位）；位 5 在协议 21 起是专属键（旧版的防御位）。
 const KEYS12 = ['left', 'right', 'up', 'down', 'ev', 'sig', 'l', 'h', 's', 'brk', 'fin', 'ast'];
 const encIn = r => { let b = 0; KEYS12.forEach((k, i) => { if (!k) return; if (r.held[k]) b |= 1 << i; if (r.pressed[k]) b |= 1 << (i + 12); }); return b; };
@@ -10644,6 +10753,13 @@ function goMail(tab) { MAILNET.tab = tab || 'in'; MAILNET.open = null; go('PG_MA
 
 /* ---------- 公告：每个版本的更新要点 + 后台发布的公告 ---------- */
 const PATCH_NOTES = [
+  { v: 'v4.9', d: '2026-12-03', title: '衍（王也·联）重做', items: [
+    '衍按原作王也的风后奇门重做：自己的太极招式、姿势、手上的炁、特效和奥义，不再借别的角色。',
+    '顺盘「太极阳手」掤捋挤按，第三下挑飞；逆盘「太极阴手」采挒肘，第三下把人拉回身边。后 + 特技切换：顺盘「天机变」入逆盘，逆盘「乱金柝」回顺盘。',
+    '顺盘技能：萤火流光（短程火星）、土河车（地面涌浪，把对手卷回身边）；逆盘技能：八门搬运（局里闪到对手身后）、地龙游（钻地前游，出土地刺）。',
+    '乱金柝：把对手拉到身前、让对手的时间慢一半；在自己的九宫局里还会把自己的时间倒回两秒。专属键起局 / 收局；每回合一次，在局里挨了致命一击会时间倒回。',
+    '对战规则有改动（联机协议 27），联机双方都要更新到 v4.9。',
+  ] },
   { v: 'v4.8', d: '2026-12-03', title: '新英雄「衍」· 装立绘不再卡 · 网址变短', items: [
     '网页版搬到新网址 duanliangame.github.io（原来的太长）。旧网址、旧书签会自动跳过来，并带上本机存档；账号要重新登录一次，云端的战绩、背包、好友都在。安卓安装包不受影响。',
     '新英雄「衍（王也·联）· 问局道人」：专属键布下九宫局，局里对手走得慢；局在时再按一次「挪移」，把对手挪到身前。',

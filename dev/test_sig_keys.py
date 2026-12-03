@@ -62,7 +62,7 @@ def run(p, touch):
     setup(page, "CH_YING"); assert hold(page, touch, ms=300)[-1]["mark"], (tag, "影印")
     setup(page, "CH_LAN"); assert hold(page, touch, ms=300)[-1]["tide"], (tag, "澜涨潮")
     setup(page, "CH_YAN"); hold(page, touch, ms=300); assert page.evaluate("!!DUANLIAN.G.ents.find(e => e.sk === 'ju' && e.owner === DUANLIAN.G.f[0])"), (tag, "衍布局")
-    if touch: assert "挪移" in page.locator("#touch .b-sig").text_content() or "布局" in page.locator("#touch .b-sig").text_content()
+    if touch: assert "收局" in page.locator("#touch .b-sig").text_content() or "起局" in page.locator("#touch .b-sig").text_content()
     # 弦少箭、烬有热量：按住方向也要装填 / 散热（v4.6 以前会被方向取消）
     setup(page, "CH_XIAN", extra="f.arrows = 2;"); s = hold(page, touch, ms=1600, dirk="KeyA" if not touch else None)
     assert s[-1]["arrows"] > 2, (tag, "弦装填", s[0]["arrows"], s[-1]["arrows"])

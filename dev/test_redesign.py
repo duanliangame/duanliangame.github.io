@@ -219,43 +219,57 @@ def check_ling(r):
 
 
 CASES["CH_YAN"] = r"""
-  const ER = {held:{right:true}, pressed:{s:true}}, EL = {held:{left:true}, pressed:{s:true}}, SG = P('sig');
-  let [X, J] = fight('CH_YAN'); J.x = X.x + 200; run(2);
+  const ER = {held:{right:true}, pressed:{s:true}}, EL = {held:{left:true}, pressed:{s:true}}, SG = P('sig'), gyz = f => D.G && f.y;
+  let [X, J] = fight('CH_YAN'); J.x = X.x + 220; run(2);
   run(1, SG); const ju = G.ents.find(e => e.sk === 'ju' && e.owner === X); run(2);
-  out.ju = { placed: !!ju, cd: X.cd.J > 0, slow: J.juSlow };
-  run(1, SG); run(1);
-  out.pull = { dx: Math.round(J.x - X.x), st: J.state, off: !!(ju && ju.off) };
-  [X, J] = fight('CH_YAN'); J.x = X.x + 200; run(2); run(1, SG); run(2); J.x = X.x + 430; run(2); const before = J.x; run(1, SG); run(1);
-  out.far = { moved: Math.abs(J.x - before) > 1, on: !!G.ents.find(e => e.sk === 'ju' && e.owner === X && !e.off) };
-  [X, J] = fight('CH_YAN'); J.x = X.x + 700; run(2); const x0 = X.x; run(1, P('s')); run(14);
-  out.blink = Math.round(X.x - x0);
-  [X, J] = fight('CH_YAN'); J.x = X.x + 200; run(2); run(1, SG); run(2); run(1, P('s')); run(14);
-  out.behind = X.x > J.x;
-  [X, J] = fight('CH_YAN'); J.x = X.x + 600; run(2); const mx = X.x, hp0 = X.hp;
-  run(1, ER); run(12); X.x += 150; X.hp -= 100; until(() => !X.trace, 160);
-  out.rewind = { back: Math.round(Math.abs(X.x - mx)), heal: Math.round(X.hp - (hp0 - 100)), trace: !!X.trace };
-  [X, J] = fight('CH_YAN'); J.x = X.x + 110; run(2); run(1, ER); run(12); X.hp = 3; const ox = X.x; run(1, n0, P('h')); until(() => X.state === 'ST_KO' || !X.trace, 60); run(3);   // 时痕在时挨致命一击：不倒，立刻回溯
-  out.save = { alive: X.state !== 'ST_KO' && X.hp > 0, st: X.state, hp: Math.round(X.hp), back: Math.round(Math.abs(X.x - ox)) };
-  [X, J] = fight('CH_YAN'); J.x = X.x + 120; run(2); run(1, EL); run(2); run(1, n0, P('l'));
-  until(() => J.chainedBy === X, 60); run(4);
-  out.counter = { jSt: J.state, chained: J.chainedBy === X, dmg: Math.round(J.maxHp - J.hp), lj: X.stats.parries };
-  [X, J] = fight('CH_YAN'); J.x = X.x + 70; run(2); run(1, EL); run(2); run(1, n0, {held:{left:true}, pressed:{h:true}}); run(40);
-  out.throw = { thrown: X.hp < X.maxHp };
+  out.ju = { placed: !!ju, slow: J.juSlow };
+  run(1, SG); run(1); out.pull = { dx: Math.round(J.x - X.x), st: J.state };
+  // 顺盘：阳手三下，第三下「挤」挑飞
+  [X, J] = fight('CH_YAN'); J.x = X.x + 110; run(2); const g0 = J.y; let minY = J.y;
+  const seen = new Set(); let vyMin = 0;
+  for (const k of [0, 1, 2]) { run(1, P('l')); for (let q = 0; q < 14; q++) { run(1); minY = Math.min(minY, J.y); vyMin = Math.min(vyMin, J.vy); if (X.move) seen.add(X.move.id); } }
+  out.yang = { l3: seen.has('MV_YAN_L3'), lift: vyMin < -2 || g0 - minY > 3, pan: X.pan || 0 };
+  // 萤火流光：射程短
+  [X, J] = fight('CH_YAN'); J.x = X.x + 270; run(2); let hp = J.hp; run(1, P('s')); run(24); out.flick = Math.round(hp - J.hp);
+  [X, J] = fight('CH_YAN'); J.x = X.x + 480; run(2); hp = J.hp; run(1, P('s')); run(30); out.flickFar = Math.round(hp - J.hp);
+  // 土河车：卷回身边、挑起
+  [X, J] = fight('CH_YAN'); J.x = X.x + 360; run(2); hp = J.hp; run(1, ER); until(() => J.hp < hp, 60); run(20);
+  out.earth = { hit: J.hp < hp, dist: Math.round(Math.abs(J.x - X.x)) };
+  // 天机变 → 逆盘；逆盘阴手第三下「肘」把人拉回
+  [X, J] = fight('CH_YAN'); J.x = X.x + 400; run(2); run(1, EL); run(30); out.toYin = X.pan;
+  J.x = X.x + 120; run(2); for (const k of [0, 1, 2]) { run(1, P('l')); run(15); } run(20);
+  out.yin = { dist: Math.round(Math.abs(J.x - X.x)), move: (X.move && X.move.id) || '' };
+  // 八门搬运：局里两人都在时出现在对手身后
+  [X, J] = fight('CH_YAN'); J.x = X.x + 220; run(2); run(1, SG); run(2); X.pan = 1; run(1, P('s')); run(12);
+  out.gate = X.x > J.x;
+  // 地龙游：钻地（无敌）往前游，出土地刺挑起对手
+  [X, J] = fight('CH_YAN'); J.x = X.x + 330; run(2); X.pan = 1; const dx0 = X.x; hp = J.hp; run(1, ER); let invMin = 99; for (let q = 0; q < 30; q++) { run(1); if (X.burrow) invMin = Math.min(invMin, X.inv); } run(20);
+  out.dive = { moved: Math.round(X.x - dx0), inv: invMin, hit: J.hp < hp };
+  // 乱金柝：拉到身前、对手时间减半、回到顺盘；在自己局里时自己的时间倒回
+  [X, J] = fight('CH_YAN'); J.x = X.x + 240; run(2); run(1, SG); run(3); X.pan = 1; const mx = X.x, xhp = X.hp; run(30); X.x += 90; X.hp -= 100; run(5);
+  run(1, EL); run(9); let stag = 0; while (J.state === 'ST_STAGGER' && stag < 80) { run(1); stag++; }
+  out.chrono = { dx: Math.round(Math.abs(J.x - X.x)), stag, slow: J.chronoT > 0 || stag > 12, pan: X.pan, rewound: Math.round(Math.abs(X.x - mx)), healed: Math.round(X.hp - (xhp - 100)) };
+  // 时痕：局里挨致命一击不倒（每回合一次），第二次照倒
+  [X, J] = fight('CH_YAN'); J.x = X.x + 110; run(2); run(1, SG); run(40); X.hp = 3; run(1, n0, P('h')); until(() => X.state === 'ST_KO' || X.hp > 3, 60); run(3);
+  const first = { st: X.state, hp: Math.round(X.hp) }; run(60); J.x = X.x + 110; X.hp = 3; run(1, n0, P('h')); until(() => X.state === 'ST_KO' || X.hp > 3, 60);
+  out.save = { first, second: X.state };
   out.det = det('CH_YAN', 'CH_YAN');
   out.ai = ai('CH_YAN', ['CH_JIN', 'CH_YUE', 'CH_LAN'], []);"""
 
 def check_yan(r):
-    assert r["ju"]["placed"] and r["ju"]["cd"] and abs(r["ju"]["slow"] - .82) < 1e-6, r["ju"]
-    assert 80 <= r["pull"]["dx"] <= 110 and r["pull"]["st"] == "ST_STAGGER" and r["pull"]["off"], r["pull"]
-    assert not r["far"]["moved"] and r["far"]["on"], r["far"]
-    assert 190 <= r["blink"] <= 215, r["blink"]
-    assert r["behind"], r["behind"]
-    assert r["rewind"]["back"] <= 2 and r["rewind"]["heal"] == 60 and not r["rewind"]["trace"], r["rewind"]
-    assert r["save"]["alive"] and r["save"]["st"] != "ST_KO" and r["save"]["hp"] >= 1, r["save"]
-    assert r["counter"]["chained"] and r["counter"]["dmg"] > 0 and r["counter"]["lj"] >= 1, r["counter"]
-    assert r["throw"]["thrown"], r["throw"]
+    assert r["ju"]["placed"] and abs(r["ju"]["slow"] - .92) < 1e-6, r["ju"]
+    assert 85 <= r["pull"]["dx"] <= 115 and r["pull"]["st"] == "ST_STAGGER", r["pull"]
+    assert r["yang"]["l3"] and r["yang"]["lift"] and r["yang"]["pan"] == 0, r["yang"]
+    assert r["flick"] > 0 and r["flickFar"] == 0, (r["flick"], r["flickFar"])
+    assert r["earth"]["hit"] and r["earth"]["dist"] < 200, r["earth"]
+    assert r["toYin"] == 1 and r["yin"]["dist"] < 110, (r["toYin"], r["yin"])
+    assert r["gate"], r["gate"]
+    assert 250 <= r["dive"]["moved"] <= 320 and r["dive"]["inv"] > 0 and r["dive"]["hit"], r["dive"]
+    assert r["chrono"]["dx"] < 140 and r["chrono"]["stag"] >= 13 and r["chrono"]["pan"] == 0, r["chrono"]
+    assert r["chrono"]["rewound"] <= 2 and r["chrono"]["healed"] >= 25, r["chrono"]
+    assert r["save"]["first"]["st"] != "ST_KO" and r["save"]["first"]["hp"] > 3 and r["save"]["second"] == "ST_KO", r["save"]
     assert r["det"][0] == r["det"][1], r["det"]
-    for k in ("九宫局 · 布局", "太极 · 乱金拆", "宙术 · 时痕"):
+    for k in ("风后奇门 · 起局", "风后奇门 · 逆盘", "风后奇门 · 乱金柝"):
         assert r["ai"].get(k, 0) > 0, (k, r["ai"])
 
 
