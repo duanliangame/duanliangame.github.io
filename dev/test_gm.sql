@@ -188,5 +188,106 @@ begin
   assert public.online_game(game)->'setup' = opened, 'guest/reconnect received the pinned snapshot';
 end $$;
 reset role;
+-- ---------- 订单提醒（20261206000000_pay_notify.sql）----------
+-- 玩家第一次点「我已付款」才推送；只限站长改设置；地址打码（返回值和日志都不含密钥）；暂停 / 每小时上限；推送出错不影响玩家。
+-- pg_net 的请求在事务提交后才发出，这里整段回滚，不会真的推送。
+update duanlian_private.pay_notify set url = null, enabled = false, win_start = now(), win_count = 0, skipped = 0 where id = 1;
+delete from duanlian_private.pay_notify_log;
+insert into public.pay_orders (code, uid, item_id, amount, channel) values
+  ('900001', '6a000003-0000-0000-0000-000000000003', 'SHOP_PATRON', 30, 'wechat'),
+  ('900002', '6a000003-0000-0000-0000-000000000003', 'SHOP_DUANLIAN', 6, 'alipay'),
+  ('900003', '6a000004-0000-0000-0000-000000000004', 'SHOP_PATRON', 30, 'wechat'),
+  ('900004', '6a000004-0000-0000-0000-000000000004', 'SHOP_DUANLIAN', 6, 'wechat');
+set local role anon;
+do $$ begin
+  begin perform public.gm_pay_pending(); raise exception 'anon read pending orders'; exception when insufficient_privilege then null; end;
+  begin perform public.gm_notify_set('', false); raise exception 'anon changed notify'; exception when insufficient_privilege then null; end;
+end $$;
+reset role; set local role authenticated;
+select set_config('request.jwt.claim.sub', '6a000003-0000-0000-0000-000000000003', true);
+do $$ begin
+  perform public.pay_order_claim((select id from public.pay_orders where code = '900001'), '阿甲');   -- 还没设地址：照常成功，不推
+  begin perform * from duanlian_private.pay_notify; raise exception 'player read notify settings'; exception when insufficient_privilege then null; end;
+  begin perform public.gm_pay_pending(); raise exception 'player read pending orders'; exception when insufficient_privilege then null; end;
+  begin perform public.gm_notify_get(); raise exception 'player read notify'; exception when insufficient_privilege then null; end;
+  begin perform public.gm_notify_test(); raise exception 'player sent push'; exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+do $$ begin assert not exists (select 1 from duanlian_private.pay_notify_log), 'no push without url'; end $$;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '6a000001-0000-0000-0000-000000000001', true);
+do $$ declare r jsonb; u text; req bigint; begin
+  foreach u in array array['http://example.com/x', 'https://127.0.0.1/x', 'https://localhost/hook', 'https://abc.supabase.co/x', 'https://exa mple.com/x', 'https://' || repeat('a', 400) || '.com/x'] loop
+    begin perform public.gm_notify_set(u, true); raise exception 'bad url accepted: %', u; exception when invalid_parameter_value then null; end;
+  end loop;
+  r := public.gm_notify_set('https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=gmtest-secret-k9z', true);
+  assert r @> '{"set":true,"enabled":true,"kind":"wecom"}' and r->>'url' = 'https://qyapi.weixin.qq.com/…-k9z', 'masked url ' || r::text;
+  assert r::text not like '%secret%', 'url leaked in gm_notify_get';
+  r := public.gm_log(null, 0)->0;
+  assert r @> '{"action":"notify_set","reason":"开启订单提醒"}' and r::text not like '%secret%', 'notify audit masked ' || r::text;
+  r := public.gm_notify_test(); req := (r->>'id')::bigint;
+  assert public.gm_notify_result(req)->>'state' in ('pending', 'done'), 'test push queued';
+  assert exists (select 1 from net.http_request_queue where id = req) or exists (select 1 from net._http_response where id = req), 'pg_net request';
+  begin perform public.gm_notify_result(-1); raise exception 'read a foreign pg_net request'; exception when others then if sqlerrm <> 'not_found' then raise; end if; end;
+end $$;
+-- 普通管理员：看得到（打码的）设置，不能改、不能发测试
+select set_config('request.jwt.claim.sub', '6a000002-0000-0000-0000-000000000002', true);
+do $$ declare r jsonb; begin
+  r := public.gm_notify_get(); assert r @> '{"set":true,"enabled":true}' and r::text not like '%secret%', 'admin sees masked settings';
+  begin perform public.gm_notify_set('', false); raise exception 'admin changed notify'; exception when insufficient_privilege then null; end;
+  begin perform public.gm_notify_test(); raise exception 'admin sent test'; exception when insufficient_privilege then null; end;
+end $$;
+-- 玩家点「我已付款」：第一次推送，再点不重复；点过的旧单（设地址之前点的）再点也不推
+select set_config('request.jwt.claim.sub', '6a000003-0000-0000-0000-000000000003', true);
+do $$ begin
+  perform public.pay_order_claim((select id from public.pay_orders where code = '900002'), '[点我](http://x) 阿甲');
+  perform public.pay_order_claim((select id from public.pay_orders where code = '900002'), '再点一次');
+  perform public.pay_order_claim((select id from public.pay_orders where code = '900001'), '旧单再点');
+end $$;
+reset role;
+do $$ declare q record; v_body text; begin
+  assert (select count(*) from duanlian_private.pay_notify_log where kind = 'order') = 1, 'one push per first claim';
+  assert (select order_code from duanlian_private.pay_notify_log where kind = 'order') = '900002', 'pushed the right order';
+  select * into q from net.http_request_queue where id = (select req from duanlian_private.pay_notify_log where kind = 'order');
+  if found then   -- 还在队列里（没被 pg_net 取走）时核对内容
+    v_body := convert_from(q.body, 'UTF8');
+    assert q.url like 'https://qyapi.weixin.qq.com/%' and v_body::jsonb #>> '{text,content}' like '断链 · 新订单待确认 ¥6%订单号：900002%', 'wecom body ' || v_body;
+    assert v_body not like '%](http%', 'player text sanitized ' || v_body;
+  end if;
+end $$;
+-- 站长 / 管理员看待确认订单
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '6a000002-0000-0000-0000-000000000002', true);
+do $$ declare r jsonb; begin
+  r := public.gm_pay_pending();
+  assert (r->>'claimed')::int >= 2 and r->'latest' @> '[{"code":"900002"}]' and r->'latest' @> '[{"code":"900001"}]', 'pending ' || r::text;
+end $$;
+-- 暂停：不推；每小时上限：只计数
+select set_config('request.jwt.claim.sub', '6a000001-0000-0000-0000-000000000001', true);
+do $$ begin assert public.gm_notify_set(null, false) @> '{"enabled":false,"set":true}', 'paused'; end $$;
+select set_config('request.jwt.claim.sub', '6a000004-0000-0000-0000-000000000004', true);
+do $$ begin perform public.pay_order_claim((select id from public.pay_orders where code = '900003'), ''); end $$;
+reset role;
+update duanlian_private.pay_notify set enabled = true, win_count = 30, win_start = now() where id = 1;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '6a000004-0000-0000-0000-000000000004', true);
+do $$ begin perform public.pay_order_claim((select id from public.pay_orders where code = '900004'), ''); end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from duanlian_private.pay_notify_log where kind = 'order') = 1, 'paused / capped orders were pushed';
+  assert (select skipped from duanlian_private.pay_notify where id = 1) = 1, 'cap counts skipped pushes';
+end $$;
+-- 推送出错（这里把发送函数换成直接报错）也不能让玩家「我已付款」失败
+update duanlian_private.pay_notify set win_count = 0 where id = 1;
+create or replace function duanlian_private.pay_notify_send(p_title text, p_text text, p_kind text, p_order text, p_data jsonb)
+returns bigint language plpgsql as $$ begin raise exception 'boom'; end $$;
+insert into public.pay_orders (code, uid, item_id, amount, channel) values ('900005', '6a000003-0000-0000-0000-000000000003', 'SHOP_GMTEST', 1, 'wechat');
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '6a000003-0000-0000-0000-000000000003', true);
+do $$ begin
+  perform public.pay_order_claim((select id from public.pay_orders where code = '900005'), '');
+  assert (select claimed_at from public.pay_orders where code = '900005') is not null, 'claim survived a push error';
+end $$;
+reset role;
 select 'gm tests passed' as result;
 rollback;

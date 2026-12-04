@@ -241,6 +241,11 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - 测试：`dev/test_pay.py`（游戏端全流程，电脑 + 手机横屏）、`dev/test_gm.py`（订单页确认 / 驳回、上传 / 停用收款码、改价）。
 - **v4.7 通用码 + 限时优惠**（迁移 `supabase/migrations/20261204000000_pay_sale.sql`）：`pay_codes.amount` 为空 = 通用码（微信「收款码」/ 支付宝「收钱码」本身，玩家扫码后自己输金额），每个渠道一张；同价有固定金额码时优先用固定码。`shop_items.sale_cny / sale_until` 是优惠价和截止时间（为空 = 不限时），现价规则 `duanlian_private.pay_price` 和客户端 `payPrice` / 后台 `nowPrice` 一致；`pay_order_create` 按现价下单，点过「我已付款」的订单金额不再变。后台「订单」页「价格与优惠」：单件优惠（优惠价或折扣）、全场优惠、取消优惠，走 `gm_item_sale(p_ids, p_sale, p_pct, p_until, p_reason)`。客户端在 `shop_items` 还没有优惠列时自动退回老查询。
 - **内置收款码**（v4.9，作者要求内置）：作者的微信 / 支付宝通用收款码（不定金额）放在 `pay/wechat.jpg`、`pay/alipay.jpg`，已写进正式库 `pay_codes`（金额为空 = 通用码）。换码时可以在后台「订单」页重新上传（会覆盖库里那张），也可以替换这两个文件后照 v4.9 的做法在 SQL 编辑器里从仓库原始地址读图写库。游戏只从库里读码，安装包不需要这两个文件。
+- **订单提醒**（迁移 `supabase/migrations/20261206000000_pay_notify.sql`，只动后台和数据库，游戏不用发版）：玩家**第一次**点「我已付款」时，`pay_orders` 上的触发器 `pay_orders_notify` → `duanlian_private.pay_notify_send` 用 pg_net（`net.http_post`，事务提交后才发出）推到作者手机；推送出错只记警告，玩家的「我已付款」照常成功。推送地址按网址认格式：企业微信 / 钉钉 / 飞书群机器人、Server酱、PushPlus（token 从网址里取出放进 JSON）、Bark，其他网址发通用 JSON `{title, text, data}`；钉钉机器人的安全设置要选「自定义关键词：断链」。每小时最多 30 条，超出的只计数（`skipped`）。玩家自己填的昵称、付款人昵称进推送前去掉换行和 `[]()<>` 等符号（`pay_notify_plain`）。
+  - 推送地址带密钥：存在 `duanlian_private.pay_notify`（单行；玩家和 API 都读不到），返回值和操作日志里只有打码后的样子（`pay_notify_mask`：域名 + 末 4 位）。**由站长在后台「订单」页的「订单提醒」卡片里自己填，不进仓库、不发聊天**。推送记录 `duanlian_private.pay_notify_log`（pg_net 请求号，留 7 天），结果从 `net._http_response` 读。
+  - 函数：`gm_pay_pending()`（待确认数量 + 最近 5 单，后台每 30 秒查一次）、`gm_notify_get()`（打码的设置 + 最近 5 次推送结果）、`gm_notify_set(p_url, p_enabled)`（只限站长；`p_url` 为 null 不改地址、'' 清除；只收 https 域名地址，不收 IP / localhost / supabase 自己的域名）、`gm_notify_test()`（只限站长，返回请求号）、`gm_notify_result(p_id)`（只能查 `pay_notify_log` 里有的）。日志动作 `notify_set`。
+  - 后台（`PEND` / `pollPending` / `notifyCard` / `pushResult`）：「订单」页签数字角标、标题带 (N)、来新单时提示条 + WebAudio 提示音（可关）+ 桌面通知（要点「开启」；被拒绝或本地文件打开时退回响铃和标题）；正在看订单页、没在填东西时自动刷新列表。服务器还没跑迁移时只在卡片里提示，订单页照常，也不再轮询。
+  - 测试：`dev/test_pay_notify.py`（后台，假后端；`__GM_CLAIM(id)` 模拟玩家点「我已付款」）、`dev/test_gm.sql` 末尾（触发器、只推一次、暂停、上限、打码、权限、推送出错不影响玩家）。
 
 ## 待办（给 Codex）
 
@@ -277,6 +282,7 @@ python3 dev/test_skin_revoke.py          # 立绘演武包：装备后开局画�
 python3 dev/test_story.py                # 剧情「断链纪」、本机信件、更新公告（SHOTS=目录 时保存截图）
 python3 dev/test_mail.py                 # 联网邮箱：好友互寄、已读、回信、删除、官方群发、限流
 python3 dev/test_pay.py                  # 扫码购买：下单、收款码、订单号、我已付款、确认后到账 + 到账信、取消、通用码、限时优惠（SHOTS=目录 时截图）
+python3 dev/test_pay_notify.py           # 订单提醒（后台）：待确认角标 / 标题 / 新单响铃和提示 / 推送地址保存、打码、测试、暂停、清除 / 只限站长
 python3 dev/test_url_move.py             # 网址搬家：旧网址跳转、带本机存档（不带登录信息、不覆盖）
 python3 dev/test_skin_speed.py           # 装立绘提速：先存装备、后台下载立绘、本机缓存
 python3 dev/test_sig_keys.py             # 专属键：十二人键盘 + 触屏都有反应、按住方向装填 / 散热、岳崩山投、用不了时的原因

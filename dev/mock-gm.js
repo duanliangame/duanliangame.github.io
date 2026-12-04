@@ -14,6 +14,8 @@
     inv: [{ uid: 'u2', item_id: 'SHOP_DUANLIAN', source: 'coins', at: iso(now - 86400e3) }],
     matches: [{ id: 1, user_id: 'u2', mode: 'online', my_char: 'CH_JIN', opp_char: 'CH_LAN', opp_name: '阿乙', result: 'win', max_hits: 14, created_at: iso(now - 7200e3), verified: true }],
     news: [], log: [], me: null, seq: 1, config: [], cfgSeq: 1,
+    // 订单提醒（同 20261206000000_pay_notify.sql）：reply = 推送服务的回复，sent = 发出去的推送
+    notify: { url: null, enabled: false, hour: 0, skipped: 0, log: [], req: 100, reply: { status: 200, body: '{"errcode":0,"errmsg":"ok"}' }, sent: [] },
     codes: [{ channel: 'wechat', amount: 6, image: 'data:image/png;base64,' + 'A'.repeat(200), active: true, created_at: iso(now - 3600e3) }],
     orders: [{ id: 1, code: '204817', uid: 'u3', item_id: 'SHOP_PATRON', amount: 30, channel: 'wechat', status: 'open', payer_note: '阿乙', claimed_at: iso(now - 600e3), decided_at: null, reason: null, created_at: iso(now - 900e3) },
       { id: 2, code: '551203', uid: 'u4', item_id: 'SHOP_DUANLIAN', amount: 6, channel: 'alipay', status: 'open', payer_note: '', claimed_at: null, decided_at: null, reason: null, created_at: iso(now - 300e3) }],
@@ -25,6 +27,12 @@
   const target = id => { const p = pl(id); if (db.admins[id] && db.admins[db.me] !== 'owner') fail('protected_admin'); return p; };
   const reason = r => { if (!r || !String(r).trim()) fail('reason_required'); return String(r).trim(); };
   const write = (action, t, r, detail) => db.log.unshift({ id: db.seq++, at: iso(Date.now()), actor_name: pl(db.me).username, action, target: t, target_name: t ? pl(t).username : null, reason: r, detail: detail || {} });
+  const N = () => db.notify;
+  const nKind = u => !u ? null : /^https:\/\/qyapi\.weixin\.qq\.com\//i.test(u) ? 'wecom' : /^https:\/\/oapi\.dingtalk\.com\//i.test(u) ? 'dingtalk' : /^https:\/\/open\.(feishu\.cn|larksuite\.com)\//i.test(u) ? 'feishu'
+    : /^https:\/\/(sctapi\.ftqq\.com|[a-z0-9-]+\.push\.ft07\.com)\//i.test(u) ? 'serverchan' : /^https:\/\/(www\.)?pushplus\.plus\//i.test(u) ? 'pushplus' : /^https:\/\/api\.day\.app\//i.test(u) ? 'bark' : 'webhook';
+  const nMask = u => u ? (u.match(/^https:\/\/[^/?#]+/) || ['https://?'])[0] + '/…' + u.slice(-4) : null;
+  const nSend = (kind, order, title) => { const n = N(); if (!n.url || (kind === 'order' && !n.enabled)) return null; if (n.hour >= 30) { n.skipped++; return null; }
+    n.hour++; const req = n.req++; n.sent.push({ kind, order, title, url: n.url }); n.log.unshift({ req, kind, order, at: iso(Date.now()), result: { id: req, state: 'done', ...n.reply } }); return req; };
   const banned = p => p.banned_until && (p.banned_until === 'infinity' || new Date(p.banned_until) > Date.now());
   const F = {
     gm_me: () => { need(); return { uid: db.me, username: pl(db.me).username, role: db.admins[db.me] }; },
@@ -75,6 +83,18 @@
       if (a.p_ok && !db.inv.some(i => i.uid === o.uid && i.item_id === o.item_id)) db.inv.push({ uid: o.uid, item_id: o.item_id, source: 'qr', at: iso(Date.now()) });
       (db.mail = db.mail || []).push({ to: o.uid, subject: a.p_ok ? '到账通知' : '订单未确认', body: o.code });
       write(a.p_ok ? 'pay_confirm' : 'pay_reject', o.uid, r, { order: o.code, item: o.item_id, amount: o.amount }); return { id: o.id, status: o.status }; },
+    gm_pay_pending: () => { need(); const c = db.orders.filter(o => o.status === 'open' && o.claimed_at).sort((x, y) => new Date(y.claimed_at) - new Date(x.claimed_at));
+      return { claimed: c.length, open: db.orders.filter(o => o.status === 'open').length, latest: c.slice(0, 5).map(o => ({ id: o.id, code: o.code, amount: o.amount, channel: o.channel, claimed_at: o.claimed_at,
+        item_name: (db.items.find(i => i.id === o.item_id) || {}).name, nickname: (db.players.find(p => p.id === o.uid) || {}).nickname })) }; },
+    gm_notify_get: () => { need(); const n = N(); return { set: !!n.url, url: nMask(n.url), kind: nKind(n.url), enabled: n.enabled, limit: 30, hour_count: n.hour, skipped: n.skipped,
+      recent: n.log.slice(0, 5).map(l => ({ kind: l.kind, order: l.order, at: l.at, result: l.result })) }; },
+    gm_notify_set: a => { need(); if (db.admins[db.me] !== 'owner') fail('not_admin'); const n = N(), u = String(a.p_url ?? '').trim();
+      if (a.p_url != null && u) { const host = ((u.match(/^https:\/\/([^/?#:]+)/) || [])[1] || '').toLowerCase();
+        if (u.length > 400 || /\s/.test(u) || !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(host) || /(^|\.)(localhost|local|internal|supabase\.co|supabase\.in)$/.test(host)) fail('bad_url'); }
+      if (a.p_url != null) n.url = u || null; n.enabled = !!n.url && (a.p_enabled ?? n.enabled);
+      write('notify_set', null, !n.url ? '清除推送地址' : n.enabled ? '开启订单提醒' : '关闭订单提醒', { url: nMask(n.url), kind: nKind(n.url), enabled: n.enabled }); return F.gm_notify_get(); },
+    gm_notify_test: () => { need(); if (db.admins[db.me] !== 'owner') fail('not_admin'); if (!N().url) fail('notify_not_set'); const id = nSend('test', null, '断链 · 订单提醒测试'); if (id == null) fail('notify_limited'); return { id }; },
+    gm_notify_result: a => { need(); const l = N().log.find(x => x.req === a.p_id) || fail('not_found'); return l.result; },
     gm_pay_codes: () => { need(); return db.codes.slice().sort((x, y) => x.channel.localeCompare(y.channel) || (x.amount ?? -1) - (y.amount ?? -1)); },
     gm_pay_code_save: a => { need(); let c = db.codes.find(x => x.channel === a.p_channel && (x.amount == null ? a.p_amount == null : a.p_amount != null && +x.amount === +a.p_amount));
       if (a.p_image == null) { if (!c) fail('not_found'); c.active = a.p_active ?? c.active; }
@@ -102,6 +122,8 @@
       if (p.id === db.me) fail('cannot_change_self'); if (a.p_role) db.admins[p.id] = a.p_role; else delete db.admins[p.id]; write('admin_set', p.id, r, { role: a.p_role || null }); },
   };
   window.__GM_DB = db;
+  // 模拟玩家点「我已付款」（服务器触发器会推送）
+  window.__GM_CLAIM = id => { const o = db.orders.find(x => x.id === id); if (!o || o.status !== 'open' || o.claimed_at) return null; o.claimed_at = iso(Date.now()); return nSend('order', o.code, '断链 · 新订单待确认 ¥' + o.amount); };
   window.__GM_MOCK = {
     rpc: async (fn, args) => { await new Promise(r => setTimeout(r, 20)); if (!F[fn]) throw new Error('no rpc ' + fn); return JSON.parse(JSON.stringify(F[fn](args) ?? null)); },
     byUsernames: async list => db.players.filter(p => list.includes(p.username)).map(p => ({ id: p.id, username: p.username })),

@@ -55,6 +55,8 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--ink3)}
 .form{display:grid;grid-template-columns:auto 1fr;gap:.5em .8em;align-items:center}
 #toast{position:fixed;left:50%;bottom:1.2em;transform:translateX(-50%);z-index:30;background:var(--ink3);border:1px solid var(--line);padding:.5em 1em;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}#toast.bad{border-color:var(--red);color:var(--red)}
+nav button .badge{display:inline-block;min-width:1.5em;margin-left:.35em;padding:0 .4em;border-radius:1em;background:var(--red);color:#fff;font-size:.78em;font-weight:700;line-height:1.5;text-align:center}
+.ntips{margin:.5em 0 0;padding-left:1.2em}.ntips li{margin:.25em 0}code{background:var(--ink);padding:0 .3em;border-radius:3px;word-break:break-all}
 .codes{display:flex;gap:1em;flex-wrap:wrap;margin-top:.7em}.codes figure{margin:0;width:12em}.codes figure img{width:100%;background:#fff;padding:.3em;border-radius:.3em}.codes figure.off{opacity:.5}.codes figcaption{display:flex;gap:.4em;align-items:center;flex-wrap:wrap;margin-top:.3em}
 </style>
 </head>
@@ -92,11 +94,13 @@ const ACHS = [['ACH_FIRST','初出茅庐','完成第一场对战'],['ACH_WIN1','
 const ACH_NAME = Object.fromEntries(ACHS.map(a => [a[0], a[1]]));
 const ACTIONS = { edit_profile: '修改资料', grant_item: '发放物品', revoke_item: '回收物品', grant_achievement: '发放成就', revoke_achievement: '回收成就',
   reset_record: '清空战绩', ban: '封号', unban: '解封', kick: '踢下线', create_item: '新建商品', edit_item: '修改商品', announce: '发布公告',
-  announce_toggle: '公告上下线', mail: '发信件', pay_confirm: '确认到账', pay_reject: '驳回订单', pay_code: '收款码', item_price: '改价', item_sale: '优惠', admin_set: '管理员变更', config_save: '游戏配置' };
+  announce_toggle: '公告上下线', mail: '发信件', pay_confirm: '确认到账', pay_reject: '驳回订单', pay_code: '收款码', item_price: '改价', item_sale: '优惠', admin_set: '管理员变更', config_save: '游戏配置', notify_set: '订单提醒设置' };
 const ERRS = { not_admin: '这个账号不是管理员', reason_required: '请填写原因', player_not_found: '找不到这个玩家', protected_admin: '不能操作其他管理员（只有站长可以）',
   cannot_ban_self: '不能封自己', cannot_change_self: '不能修改自己的管理员身份', item_not_found: '商品不存在', bad_rating: '段位分要在 0～5000 之间',
   bad_achievement: '成就不存在', bad_hours: '封禁时长不对', bad_targets: '一次最多发给 500 人', 'rate limit exceeded': '操作太频繁，稍后再试',
   'Invalid login credentials': '账号或密码不对', invalid_config: '配置格式不对或太大（最多 6000 字节）',
+  bad_url: '推送地址不对：要 https:// 开头的完整网址（不能是 IP、内网地址）', notify_not_set: '还没填推送地址', notify_limited: '这个小时推送到上限了（30 条），过一会儿再试',
+  'gm_notify_get': '服务器还没有订单提醒功能：先在 Supabase 的 SQL Editor 运行 supabase/migrations/20261206000000_pay_notify.sql',
   'gm_config_list': '服务器还没有游戏配置表：先在 Supabase 的 SQL Editor 运行 supabase/migrations/20261129000000_game_config.sql' };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -109,7 +113,7 @@ function errText(e) {
   if (/title|not owned|42501/.test(m)) return '这个玩家没有该称号对应的物品或成就';
   return '操作失败：' + m.slice(0, 120);
 }
-let toastT; function toast(t, bad) { const e = $('#toast'); e.textContent = t; e.className = 'on' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => e.className = '', 2600); }
+let toastT; function toast(t, bad, ms = 2600) { const e = $('#toast'); e.textContent = t; e.className = 'on' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => e.className = '', ms); }
 
 /* ---------- 数据层：真实 Supabase，或本地测试时的假数据（window.__GM_MOCK） ---------- */
 let sb = null;
@@ -156,8 +160,105 @@ async function act(fn, args, okText) {
 
 /* ---------- 页面 ---------- */
 const S = { me: null, tab: 'overview', q: '', sort: 'new', off: 0, catalog: null };
+
+/* ---------- 订单提醒：页面开着时每 30 秒查一次待确认订单（玩家点了「我已付款」、还没处理的）。
+   来新单：「订单」页签角标、标题 (N)、响一声、提示条，开了桌面通知还会弹通知。手机推送由服务器发（20261206000000_pay_notify.sql）。 ---------- */
+const PEND = { n: 0, seen: null, busy: false, timer: 0, off: false, ac: null, beeps: 0, alerts: 0 };
+const BASE_TITLE = document.title;
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 无痕模式等 */ } };
+function audioUnlock() { try { PEND.ac = PEND.ac || new (window.AudioContext || window.webkitAudioContext)(); if (PEND.ac.state === 'suspended') PEND.ac.resume(); } catch (e) { /* 没有声音 */ } }
+document.addEventListener('pointerdown', audioUnlock, { capture: true });   // 浏览器要求先点过页面才能出声
+function beep(force) {
+  if (!force && lsGet('gm.notify.beep') === '0') return;
+  try {
+    audioUnlock(); const ac = PEND.ac, t = ac.currentTime + .02;
+    [[880, 0], [1320, .18]].forEach(([f, d]) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.0001, t + d);
+      g.gain.exponentialRampToValueAtTime(.3, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + .32); o.connect(g); g.connect(ac.destination); o.start(t + d); o.stop(t + d + .35); });
+    PEND.beeps++;
+  } catch (e) { /* 没有声音也没关系 */ }
+}
+const deskOn = () => 'Notification' in window && Notification.permission === 'granted' && lsGet('gm.notify.desk') === '1';
+async function pollPending() {
+  if (!S.me || PEND.busy || PEND.off) return;
+  PEND.busy = true;
+  try {
+    const r = await API.rpc('gm_pay_pending'), latest = r.latest || [], first = PEND.seen == null, n = +r.claimed || 0;
+    const at = o => +new Date(o.claimed_at) || 0, fresh = first ? [] : latest.filter(o => at(o) > PEND.seen);
+    PEND.seen = Math.max(PEND.seen || 0, ...latest.map(at));
+    if (n !== PEND.n) { PEND.n = n; renderTabs(); }
+    document.title = (n ? `(${n}) ` : '') + BASE_TITLE;
+    if (first && n) toast(`有 ${n} 笔订单等你确认`, false, 4000);
+    if (fresh.length) {
+      PEND.alerts++;
+      const o = fresh[0], CH = { wechat: '微信', alipay: '支付宝' };
+      const text = `订单 ${o.code} · ${o.item_name || ''} · ¥${o.amount}${CH[o.channel] ? ' · ' + CH[o.channel] : ''}${fresh.length > 1 ? `（还有 ${fresh.length - 1} 笔）` : ''}`;
+      toast('新订单待确认：' + text, false, 6000); beep();
+      if (deskOn()) try { const m = new Notification('断链 · 新订单待确认', { body: text + '\n点这里去后台核对', tag: 'duanlian-pay' }); m.onclick = () => { window.focus(); show('pay'); m.close(); }; } catch (e) { /* 有的浏览器不让在页面里弹 */ }
+      const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('#view input,#view textarea,#view select');
+      if (S.tab === 'pay' && !document.querySelector('.modal') && !typing) show('pay');   // 正在看订单页、没在填东西：直接刷新列表
+    }
+  } catch (e) {
+    if (/gm_pay_pending|PGRST202|Could not find the function/.test(String(e && (e.message || e.code) || e))) PEND.off = true;   // 服务器还没跑迁移：不再查
+  } finally { PEND.busy = false; }
+}
+function startPending() { clearInterval(PEND.timer); PEND.timer = setInterval(pollPending, window.__GM_POLL_MS || 30000); pollPending(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pollPending(); });
+document.addEventListener('change', e => { if (e.target.id === 'nbeepon') lsSet('gm.notify.beep', e.target.checked ? '1' : '0'); });
+const PUSH_KIND = { wecom: '企业微信群机器人', dingtalk: '钉钉群机器人', feishu: '飞书群机器人', serverchan: 'Server酱（微信）', pushplus: 'PushPlus（微信）', bark: 'Bark（苹果手机）', webhook: '通用网址（JSON）' };
+/* 推送结果：看 HTTP 状态，再看各家回复里的 errcode / code（0 或 200 算成功） */
+function pushResult(r) {
+  if (!r) return ['—', ''];
+  if (r.state === 'pending') return ['发送中…', 'warn'];
+  if (r.state === 'gone') return ['太久了，查不到结果', ''];
+  if (r.timed_out) return ['超时，对方没回应', 'red'];
+  if (!r.status) return ['发不出去' + (r.error ? '：' + r.error : ''), 'red'];
+  let j = null; try { j = JSON.parse(r.body || ''); } catch (e) { /* 不是 JSON */ }
+  const o = j && typeof j === 'object' ? j : {}, code = o.errcode ?? o.code ?? o.StatusCode, msg = o.errmsg || o.msg || o.message || o.StatusMessage || '';
+  const ok = r.status >= 200 && r.status < 300 && (code == null || +code === 0 || +code === 200);
+  return ok ? ['成功', 'ok'] : [`失败：HTTP ${r.status}${code != null ? ' · ' + code : ''}${msg ? ' · ' + String(msg).slice(0, 80) : ''}`, 'red'];
+}
+function notifyCard(nt) {
+  const owner = S.me && S.me.role === 'owner', has = 'Notification' in window;
+  const desk = !has ? '这个浏览器不支持' : Notification.permission === 'denied' ? '被浏览器拒绝了（在地址栏左边的网站设置里改成「允许」）' : deskOn() ? '已开启' : '未开启';
+  let push;
+  if (nt.error) push = `<p class="err">${esc(nt.error)}</p>`;
+  else {
+    const st = !nt.set ? '<span class="tag">未设置</span>' : nt.enabled ? '<span class="tag ok">已开启</span>' : '<span class="tag warn">已暂停</span>';
+    push = `<p style="margin:.3em 0" id="nstate">${st} ${nt.set ? `${esc(PUSH_KIND[nt.kind] || nt.kind)} <code>${esc(nt.url)}</code> <span class="mute">· 这个小时推了 ${nt.hour_count} / ${nt.limit} 条${nt.skipped ? `，${nt.skipped} 条超出上限没推` : ''}</span>` : '<span class="mute">还没填推送地址</span>'}</p>
+      ${owner ? `<div class="row"><input id="nurl" type="password" autocomplete="new-password" spellcheck="false" maxlength="400" placeholder="${nt.set ? '换地址：粘贴新的推送地址' : '粘贴推送地址（https://…）'}" style="flex:1;min-width:16em"><button class="btn pri" id="nsave">保存并开启</button></div>
+      ${nt.set ? `<div class="row" style="margin-top:.5em"><button class="btn" id="ntest">发送测试</button><button class="btn" id="nflip" data-on="${nt.enabled ? 0 : 1}">${nt.enabled ? '暂停推送' : '恢复推送'}</button><button class="btn danger" id="nclear">清除地址</button></div>` : ''}`
+      : '<p class="mute">只有站长能改推送设置。</p>'}
+      ${(nt.recent || []).length ? `<table style="margin-top:.6em"><tr><th>时间</th><th>推送</th><th>结果</th></tr>${nt.recent.map(x => { const [t, c] = pushResult(x.result); return `<tr><td>${dt(x.at)}</td><td>${x.kind === 'test' ? '测试' : '订单 ' + esc(x.order || '')}</td><td><span class="tag ${c}">${esc(t)}</span></td></tr>`; }).join('')}</table>` : ''}`;
+  }
+  return `<div class="card" style="margin-top:1em" id="notifyCard"><h3>订单提醒</h3>
+    <p class="mute" style="margin-top:0">玩家点「我已付款」后马上告诉你。<b>这个页面开着时</b>：每 30 秒查一次，「订单」页签显示待确认数量、浏览器标题带 (N)、响一声，开了桌面通知还会弹通知。<b>页面关着也想知道</b>：填一个手机推送地址，服务器直接推到你手机上。</p>
+    <div class="row"><span>这台电脑的桌面通知：<b>${esc(desk)}</b></span>${has && Notification.permission !== 'denied' ? `<button class="btn sm" id="ndesk">${deskOn() ? '关闭' : '开启'}</button>` : ''}
+      <label class="chk"><input type="checkbox" id="nbeepon" ${lsGet('gm.notify.beep') !== '0' ? 'checked' : ''}>提示音</label><button class="btn sm" id="nbeep">试听</button></div>
+    <h3 style="margin:1em 0 .2em">手机推送</h3>${push}
+    <details style="margin-top:.6em"><summary class="mute">推送地址怎么拿</summary><ul class="ntips">
+      <li><b>Server酱</b>（推到微信，最省事）：打开 sct.ftqq.com 用微信扫码登录，复制 SendKey，地址填 <code>https://sctapi.ftqq.com/你的SendKey.send</code>。免费版每天能推的条数有限。</li>
+      <li><b>PushPlus</b>（推到微信）：打开 pushplus.plus 用微信扫码登录，复制 token，地址填 <code>https://www.pushplus.plus/send?token=你的token</code>。</li>
+      <li><b>企业微信 / 钉钉 / 飞书</b>（条数不限）：在群里添加「群机器人」（钉钉、飞书选「自定义机器人」），复制它的 Webhook 地址。钉钉的安全设置选「自定义关键词」，填 <b>断链</b>；飞书不要开「签名校验」。</li>
+      <li><b>Bark</b>（苹果手机）：在 Bark App 里复制地址，形如 <code>https://api.day.app/你的key/</code>。</li>
+      <li>其他：任意接收 JSON 的 https 地址，会收到 <code>{title, text, data}</code>。</li>
+    </ul><p class="mute" style="margin:.4em 0 0">地址里带着密钥：只填在这里，不要发到聊天里，也别截图给别人。保存后页面上只显示打码后的样子。填好后点「发送测试」，看手机收没收到。</p></details></div>`;
+}
+async function notifyTest(btn) {
+  btn.disabled = true; btn.textContent = '发送中…';
+  try {
+    const { id } = await act('gm_notify_test', {});
+    let r = null;
+    for (let i = 0; i < 10; i++) { await new Promise(z => setTimeout(z, window.__GM_MOCK ? 60 : 1500)); r = await API.rpc('gm_notify_result', { p_id: id }); if (r && r.state !== 'pending') break; }
+    const [txt, c] = pushResult(r);
+    if (c === 'ok') toast('测试推送发出去了，看看手机收到没有', false, 5000);
+    else if (r && r.state === 'pending') toast('测试推送还在排队，过一会儿看下面的推送记录', false, 5000);
+    else toast('测试推送' + txt, true, 8000);
+  } catch (e) { /* act 已提示 */ }
+  if (S.tab === 'pay') show('pay');
+}
 const TABS = [['overview', '总览'], ['players', '玩家'], ['items', '商品'], ['games', '对局'], ['pay', '订单'], ['news', '公告'], ['config', '游戏配置'], ['log', '操作日志'], ['admins', '管理员']];
-function renderTabs() { $('#tabs').innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" aria-selected="${S.tab === k}">${n}</button>`).join(''); }
+function renderTabs() { $('#tabs').innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" aria-selected="${S.tab === k}">${n}${k === 'pay' && PEND.n ? `<span class="badge" title="玩家已付款、等你确认的订单">${PEND.n}</span>` : ''}</button>`).join(''); }
 /* 现价：优惠中（sale_cny 有值且没过 sale_until）按优惠价，和服务器 duanlian_private.pay_price 一致 */
 const saleOn = i => i.sale_cny != null && (!i.sale_until || new Date(i.sale_until) > new Date());
 const nowPrice = i => saleOn(i) ? +i.sale_cny : i.price_cny != null ? +i.price_cny : null;
@@ -215,7 +316,8 @@ const VIEWS = {
   },
   async pay(V) {
     const st = S.pst || 'open';
-    const [orders, codes, items] = await Promise.all([API.rpc('gm_pay_orders', { p_status: st, p_offset: 0 }), API.rpc('gm_pay_codes'), API.rpc('gm_catalog')]);
+    const [orders, codes, items, nt] = await Promise.all([API.rpc('gm_pay_orders', { p_status: st, p_offset: 0 }), API.rpc('gm_pay_codes'), API.rpc('gm_catalog'),
+      API.rpc('gm_notify_get').catch(e => ({ error: errText(e) }))]);
     S.catalog = items;
     const CH = { wechat: '微信', alipay: '支付宝' }, ST = { open: '待处理', paid: '已到账', rejected: '已驳回', cancelled: '玩家取消' };
     const priced = new Set(codes.filter(c => c.active && c.amount != null).map(c => c.channel + ':' + (+c.amount))), anyCode = new Set(codes.filter(c => c.active && c.amount == null).map(c => c.channel));
@@ -232,7 +334,7 @@ const VIEWS = {
       <div class="card" style="margin-top:1em"><h3>价格与优惠</h3><p class="mute" style="margin-top:0">改价、优惠都是实时的：玩家下次打开商城就看到，下单按服务器上的现价算。已经点了「我已付款」的订单金额不变。</p>
       <div class="row" style="margin-bottom:.5em"><button class="btn pri" id="saleall">全场优惠…</button><button class="btn" id="unsaleall">取消全部优惠</button></div>
       <table><tr><th>商品</th><th>原价</th><th>优惠</th><th>现价</th><th>微信</th><th>支付宝</th><th></th></tr>
-      ${items.filter(i => i.active).map(i => { const p = nowPrice(i); return `<tr><td>${esc(i.name)} <small class="mute">${esc(i.id)}</small></td><td>${i.price_cny != null ? '¥' + i.price_cny : '—'}</td><td>${saleText(i) || '<span class="mute">—</span>'}</td><td><b>${p != null ? '¥' + p : '—'}</b></td>${['wechat', 'alipay'].map(c => `<td>${p == null ? '<span class="mute">没定价</span>' : priced.has(c + ':' + p) ? '<span class="tag ok">固定码</span>' : anyCode.has(c) ? '<span class="tag ok">通用码</span>' : '<span class="mute">缺码</span>'}</td>`).join('')}<td class="row"><button class="btn sm" data-price="${esc(i.id)}" data-now="${i.price_cny ?? ''}">改价</button><button class="btn sm" data-sale="${esc(i.id)}" data-now="${i.price_cny ?? ''}">优惠</button>${i.sale_cny != null ? `<button class="btn sm" data-unsale="${esc(i.id)}">取消优惠</button>` : ''}</td></tr>`; }).join('')}</table></div>`;
+      ${items.filter(i => i.active).map(i => { const p = nowPrice(i); return `<tr><td>${esc(i.name)} <small class="mute">${esc(i.id)}</small></td><td>${i.price_cny != null ? '¥' + i.price_cny : '—'}</td><td>${saleText(i) || '<span class="mute">—</span>'}</td><td><b>${p != null ? '¥' + p : '—'}</b></td>${['wechat', 'alipay'].map(c => `<td>${p == null ? '<span class="mute">没定价</span>' : priced.has(c + ':' + p) ? '<span class="tag ok">固定码</span>' : anyCode.has(c) ? '<span class="tag ok">通用码</span>' : '<span class="mute">缺码</span>'}</td>`).join('')}<td class="row"><button class="btn sm" data-price="${esc(i.id)}" data-now="${i.price_cny ?? ''}">改价</button><button class="btn sm" data-sale="${esc(i.id)}" data-now="${i.price_cny ?? ''}">优惠</button>${i.sale_cny != null ? `<button class="btn sm" data-unsale="${esc(i.id)}">取消优惠</button>` : ''}</td></tr>`; }).join('')}</table></div>${notifyCard(nt)}`;
   },
   async news(V) {
     const list = await API.rpc('gm_announcements');
@@ -367,7 +469,7 @@ async function playerAct(kind, arg) {
 
 /* ---------- 事件 ---------- */
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-tab],[data-open],[data-close],[data-pact],[data-revoke],[data-ach],[data-page],[data-edititem],[data-newitem],[data-bulk],[data-news],[data-deladmin],[data-payok],[data-payno],[data-pcode],[data-price],[data-sale],[data-unsale],#saleall,#unsaleall,#pgo,#npost,#mpost,#pup,#adadd,#logout,#lgGo');
+  const t = e.target.closest('[data-tab],[data-open],[data-close],[data-pact],[data-revoke],[data-ach],[data-page],[data-edititem],[data-newitem],[data-bulk],[data-news],[data-deladmin],[data-payok],[data-payno],[data-pcode],[data-price],[data-sale],[data-unsale],#saleall,#unsaleall,#ndesk,#nbeep,#nsave,#ntest,#nflip,#nclear,#pgo,#npost,#mpost,#pup,#adadd,#logout,#lgGo');
   if (!t) return;
   const d = t.dataset;
   try {
@@ -397,10 +499,28 @@ document.addEventListener('click', async e => {
       if (r) { const n = await act('gm_mail', { p_targets: ids, p_subject: subj, p_body: body }); toast(`已寄出 ${n} 封`); $('#msubj').value = $('#mbody').value = $('#mto').value = ''; }
     } else if (d.payok) {
       const r = await ask({ title: `确认订单 ${d.code} 已到账（¥${d.amt}）`, body: '<p class="mute">请先在微信 / 支付宝账单里核对金额和备注里的订单号。确认后立即发货，并给玩家寄到账信。</p>', reason: false, ok: '确认到账' });
-      if (r) { await act('gm_pay_decide', { p_id: +d.payok, p_ok: true, p_reason: null }, '已确认，已发货'); show('pay'); }
+      if (r) { await act('gm_pay_decide', { p_id: +d.payok, p_ok: true, p_reason: null }, '已确认，已发货'); show('pay'); pollPending(); }
     } else if (d.payno) {
       const r = await ask({ title: `驳回订单 ${d.code}`, danger: true, ok: '驳回' });
-      if (r) { await act('gm_pay_decide', { p_id: +d.payno, p_ok: false, p_reason: r.reason }, '已驳回'); show('pay'); }
+      if (r) { await act('gm_pay_decide', { p_id: +d.payno, p_ok: false, p_reason: r.reason }, '已驳回'); show('pay'); pollPending(); }
+    } else if (t.id === 'ndesk') {
+      if (deskOn()) { lsSet('gm.notify.desk', '0'); toast('已关闭桌面通知'); }
+      else {
+        let perm = Notification.permission; if (perm !== 'granted') { try { perm = await Notification.requestPermission(); } catch (x) { perm = 'denied'; } }
+        if (perm === 'granted') { lsSet('gm.notify.desk', '1'); toast('已开启桌面通知'); } else toast('浏览器没让弹通知：页面开着时照样响铃、标题显示待确认数', true, 5000);
+      }
+      show('pay');
+    } else if (t.id === 'nbeep') beep(true);
+    else if (t.id === 'nsave') {
+      const url = $('#nurl').value.trim(); if (!url) return toast('先粘贴推送地址', true);
+      if (!/^https:\/\/\S+$/.test(url)) return toast('推送地址要以 https:// 开头', true);
+      await act('gm_notify_set', { p_url: url, p_enabled: true }, '推送地址已保存，提醒已开启。点「发送测试」试一下'); show('pay');
+    } else if (t.id === 'nflip') { await act('gm_notify_set', { p_url: null, p_enabled: d.on === '1' }, d.on === '1' ? '已恢复推送' : '已暂停推送'); show('pay'); }
+    else if (t.id === 'nclear') {
+      const r = await ask({ title: '清除推送地址', body: '清除后不再往手机推送；页面里的角标和响铃不受影响。', reason: false, danger: true, ok: '清除' });
+      if (r) { await act('gm_notify_set', { p_url: '', p_enabled: false }, '已清除推送地址'); show('pay'); }
+    } else if (t.id === 'ntest') {
+      await notifyTest(t);
     } else if (d.pcode) {
       await act('gm_pay_code_save', { p_channel: d.pcode, p_amount: d.amt === '' ? null : +d.amt, p_image: null, p_active: d.on === '1' }, '已更新'); show('pay');
     } else if (d.sale || t.id === 'saleall') {
@@ -566,6 +686,7 @@ async function enter() {
   $('#login').classList.add('hide'); $('#app').classList.remove('hide');
   $('#who').textContent = `${S.me.username} · ${S.me.role === 'owner' ? '站长' : '管理员'}`;
   show(location.hash.slice(1) in VIEWS ? location.hash.slice(1) : 'overview');
+  startPending();
 }
 (async () => {
   try { await loadLib(); } catch (e) { document.body.innerHTML = `<p class="err" style="padding:2em">${esc(e.message)}</p>`; return; }
