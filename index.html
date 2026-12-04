@@ -585,6 +585,160 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .qorders li.q-paid em{color:#7fe0a8}.qorders li.q-rejected em{color:#ff8f7a}.qorders li.q-cancelled{opacity:.55}
 .qorders li small{grid-column:2 / -1;color:var(--mute)}.qorders .qact{display:flex;gap:.4em;justify-content:flex-end}
 @media(max-width:700px){.qorders li{grid-template-columns:4.5em minmax(0,1fr) auto}.qorders li>span:nth-of-type(2){display:none}}
+/* ---------- v5.1 分步选择（备战 / 商城）· 界面过渡（推进 / 刀光 / 断链）----------
+   一次只摆当前要选的东西；选好的缩成上面的链节摘要，点链节回去改。过渡动画见 fxSwap / fxEnter（设置 → 画面 → 界面过渡） */
+.sf-panel{position:relative;display:flex;flex-direction:column;height:92%}
+.sf-panel>.sf-stage{flex:1 0 auto;align-content:start}
+.sf-panel>.actions{margin-top:auto}
+.sf-top{display:flex;align-items:center;gap:.6em 1.4em;flex-wrap:wrap;margin-bottom:.8em}
+.sf-top h2{margin:0;white-space:nowrap}
+.sf-chain{display:flex;align-items:center;flex:1 1 auto;justify-content:flex-end;min-width:0}
+.sf-link{display:grid;grid-template-columns:auto minmax(0,auto);grid-template-rows:auto auto;column-gap:.5em;align-items:center;text-align:left;background:rgba(13,10,9,.5);border:1px solid var(--line);border-radius:99em;padding:.22em 1em .26em .28em;min-height:2.75em;max-width:13.5em;color:var(--mute);flex:0 1 auto;transition:color .2s,border-color .2s,background .2s}
+.sf-link i{grid-row:1/3;width:2.05em;height:2.05em;border-radius:50%;display:grid;place-items:center;font:400 1.15em/1 "Ma Shan Zheng",serif;font-style:normal;border:1px solid currentColor;transition:inherit}
+.sf-link span{font-size:.7em;line-height:1.15;letter-spacing:.06em}
+.sf-link b{font-weight:500;font-size:.9em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit}
+.sf-link:hover,.sf-link:focus-visible{border-color:var(--bone);color:var(--bone)}
+.sf-link.done{color:var(--bone)}
+.sf-link.done i{background:var(--bone);border-color:var(--bone);color:var(--ink)}
+.sf-link[aria-current]{color:#fff;border-color:var(--red);background:rgba(232,67,43,.18)}
+.sf-link[aria-current] i{background:var(--red);border-color:var(--red);color:#fff}
+.sf-joint{flex:none;width:1.35em;height:.62em;margin:0 -.18em;border:2px solid rgba(239,233,223,.22);border-radius:99em;position:relative;z-index:1}
+.sf-link.done+.sf-joint{border-color:var(--bone)}
+.sf-link[aria-current]+.sf-joint{border-style:dashed}
+.sf-link.hit{animation:sfHit .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes sfHit{0%{transform:scale(.92)}45%{transform:scale(1.07);box-shadow:0 0 0 .28em rgba(232,67,43,.28)}100%{transform:none}}
+.sf-joint.hit{animation:sfClink .46s ease-out}
+@keyframes sfClink{0%{transform:scaleX(.5);border-color:var(--red)}40%{transform:rotate(-16deg) scaleX(1.18);border-color:#fff}100%{transform:none}}
+[data-fx=chain] .sf-joint.hit{animation:sfSnap .54s ease-out}
+@keyframes sfSnap{0%{transform:scaleX(.35);border-color:#fff;box-shadow:0 0 .6em var(--red)}30%{transform:scaleX(1.3) rotate(10deg)}60%{transform:scaleX(.9) rotate(-6deg)}100%{transform:none}}
+.sf-stage{display:grid;gap:.75em;min-height:0}
+.sf-stage>:not(.sf-on){display:none!important}
+.sf-stage .selrow{margin:0}
+.sf-stage .side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:1.1em;border:0;background:none;padding:0;align-items:stretch}
+.sf-show{display:grid;grid-template-columns:minmax(7em,38%) minmax(0,1fr);gap:.3em 1em;align-items:end;padding:.5em .9em .7em .4em;background:radial-gradient(ellipse 55% 80% at 20% 82%,color-mix(in srgb,var(--hc) 38%,transparent),transparent 72%),linear-gradient(180deg,rgba(239,233,223,.04),rgba(239,233,223,0) 60%);border:1px solid var(--line);border-top:2px solid var(--hc);min-width:0}
+.sf-big{width:100%;height:clamp(9em,40cqh,18.5em);display:block}
+.sf-flip{transform:scaleX(-1)}
+.sf-info{min-width:0;padding-bottom:.2em}
+.sf-info h3{margin:0;font-size:.82em;font-weight:500;color:var(--red);letter-spacing:.12em;display:flex;align-items:center;gap:.2em}
+.sf-name{font:400 3.1em/1 "Ma Shan Zheng",serif;color:var(--bone);margin:.08em 0 .14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf-name small{font:500 .3em "Noto Sans SC",sans-serif;color:var(--mute);margin-left:.7em;vertical-align:middle;letter-spacing:.05em}
+.sf-stats{display:flex;flex-wrap:wrap;gap:.2em 1em;font-size:.8em;color:var(--mute)}
+.sf-stats i{display:inline-block;width:3.4em;height:.38em;margin-left:.4em;border-radius:99em;vertical-align:.12em;background:linear-gradient(90deg,var(--hc) calc(var(--v) * 20%),rgba(239,233,223,.14) 0)}
+.sf-show .detail{min-height:0;margin:.5em 0 .35em;font-size:.82em}
+.sf-show .mvrow{margin:0}
+.sf-stage .roster{grid-template-columns:repeat(4,minmax(0,1fr));gap:.4em;align-content:start}
+.sf-stage .roster .pc canvas{height:4.6em}
+.sf-stage .roster .pc{transition:transform .15s,border-color .15s,background .15s}
+.sf-stage .roster .pc:hover:not(:disabled){transform:translateY(-.12em);border-color:var(--bone)}
+.sf-for{margin:0 0 .6em;color:var(--mute)}
+.sf-for b{font:400 1.5em/1 "Ma Shan Zheng",serif;margin-right:.2em}
+.sf-kitrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4em}
+.sf-kitcol h4{margin:0 0 .5em;font:400 1.55em/1 "Ma Shan Zheng",serif;color:var(--red)}
+.sf-kitcol h4 small{font:500 .46em "Noto Sans SC",sans-serif;color:var(--mute);margin-left:.8em;vertical-align:middle}
+.sf-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.4em,1fr));gap:.4em}
+.sf-opt{display:flex;align-items:center;gap:.5em;padding:.45em .7em .45em .55em;border:1px solid var(--line);background:rgba(239,233,223,.035);border-radius:.25em;min-height:3.3em;text-align:left;transition:border-color .15s,background .15s}
+.sf-opt .ic{width:1.9em;height:1.9em}
+.sf-opt b{font-weight:500;font-size:.95em;color:inherit}
+.sf-opt:hover:not(:disabled){border-color:var(--bone)}
+.sf-opt[aria-pressed=true]{border-color:var(--red);background:rgba(232,67,43,.17);box-shadow:inset .22em 0 0 var(--red)}
+.sf-desc{min-height:2.7em;margin:.55em 0 0;font-size:.86em;color:#d9d1c6;border-left:2px solid var(--red);padding:.1em 0 .1em .7em}
+.sf-more{border:1px solid var(--line);background:rgba(239,233,223,.025)}
+.sf-more summary{cursor:pointer;padding:.5em .9em;color:var(--mute);font-size:.88em;list-style:none;display:flex;gap:.7em;align-items:center}
+.sf-more summary::-webkit-details-marker{display:none}
+.sf-more summary::before{content:'+';font:700 1.2em/1 "Oswald",sans-serif;color:var(--red);width:.8em}
+.sf-more[open] summary::before{content:'−'}
+.sf-more summary small{color:var(--bone);font-size:1em}
+.sf-more .sf-kitrow{padding:.2em .9em .8em}
+.sf-stage .cards#pickStage{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.5em}
+.sf-stage .card.stage{display:grid;grid-template-columns:1fr;gap:.2em;padding:.35em .35em .55em;align-content:start}
+.sf-stage .card.stage canvas{width:100%;height:auto;aspect-ratio:16/9;grid-row:auto}
+.sf-stage .card.stage b{font-size:1.45em;padding:.1em .15em 0}
+.sf-stage .card.stage .t{padding:0 .2em;line-height:1.35}
+.sf-stage .card.stage .t+.t{display:none}
+.sf-stage .card.stage:hover:not(:disabled){border-color:var(--bone)}
+.sf-vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.4em 1.2em;border-top:1px solid var(--line);padding-top:.7em}
+.sf-vs1,.sf-vs2{display:flex;align-items:center;gap:.7em;min-width:0}
+.sf-vs2{flex-direction:row-reverse;text-align:right}
+.sf-vs1 div,.sf-vs2 div{display:grid;min-width:0}
+.sf-vs canvas{width:3.3em;height:4.1em;flex:none}
+.sf-vs b{font:400 1.7em/1.05 "Ma Shan Zheng",serif}
+.sf-vs small{color:var(--mute);font-size:.78em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf-vsx{font:700 2em/1 "Oswald",sans-serif;font-style:italic;color:var(--red);letter-spacing:.04em;text-shadow:0 0 .5em rgba(232,67,43,.45)}
+.sf-vsf{grid-column:1/-1;text-align:center;margin:0;color:var(--mute);font-size:.8em}
+.sf-foe{display:flex;align-items:center;gap:.4em .65em;flex-wrap:wrap;padding:.45em .85em;margin:-.15em 0 .75em;border:1px dashed rgba(239,233,223,.22);background:rgba(239,233,223,.03);font-size:.92em}
+.sf-foe-l{color:var(--red);font-weight:700;letter-spacing:.12em;margin-right:.2em}
+.sf-foe>span:not(.av):not(.sf-foe-l){color:var(--mute)}
+.sf-nrdy{font-style:normal;font-size:.75em;color:var(--mute);border:1px solid var(--line);padding:.05em .5em;border-radius:99em}
+.sf-wait{display:grid;gap:.25em}.sf-wait span{color:#d9d1c6}.sf-wait .btn{min-height:2em;padding:.15em .8em;margin:0 .3em}
+.sf-foe #frInvList{flex-basis:100%}.sf-foe #frInvList h4{margin:.3em 0}
+#PG_SELECT .actions #btnSelBack{margin-right:auto}
+@media (max-height:520px){
+  .sf-top{margin-bottom:.5em;gap:.4em 1em}
+  .sf-top h2{font-size:2.1em}
+  .sf-link{min-height:2.45em;padding-right:.8em;max-width:11.5em}
+  .sf-link i{width:1.8em;height:1.8em;font-size:1.05em}
+  .sf-big{height:clamp(8em,46cqh,13em)}
+  .sf-name{font-size:2.6em}
+  .sf-stage .roster{grid-template-columns:repeat(6,minmax(0,1fr));gap:.3em}
+  .sf-stage .roster .pc canvas{height:3.6em}
+  .sf-show .detail{font-size:.78em;line-height:1.42;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
+  .sf-show .mvrow{max-height:2.05em;overflow:hidden}
+  .sf-show .mvrow .ic{width:1.75em;height:1.75em}
+  .sf-stage .card.stage .t{display:none}
+  .sf-vs canvas{width:2.6em;height:3.2em}
+}
+@media (max-width:700px){.sf-stage .side,.sf-kitrow{grid-template-columns:1fr}.sf-stage .cards#pickStage{grid-template-columns:repeat(3,minmax(0,1fr))}.sf-chain{justify-content:flex-start}}
+/* 过渡：旧副本（.fx-ghost，静态、不能点）退场，新内容（.fx-in 的子元素）进场；整块面板换页时 .fx-enter */
+html:not([data-uifx=off]) .page.on:has(>.panel){animation:none}
+.fx-ghost{position:absolute;z-index:1;pointer-events:none;overflow:clip}
+.fx-ghost>.fx-snap{position:absolute;left:0;top:0}
+.fx-in{overflow:clip;overflow-clip-margin:.5em}
+.fx-back{--d:-1}
+.fx-layer{position:absolute;z-index:6;pointer-events:none}
+.fx-fly>.fx-snap{position:absolute;left:0;top:0;box-shadow:0 0 1.2em rgba(232,67,43,.6);outline:1px solid var(--red)}
+.fx-over{overflow:clip}
+/* 推进：旧的一步往后退、新的一步从前面推上来 */
+@keyframes fxPushOut{to{opacity:0;transform:translateX(calc(-7% * var(--d,1))) scale(.95)}}
+@keyframes fxPushIn{from{opacity:0;transform:translateX(calc(9% * var(--d,1))) scale(1.02)}}
+@keyframes fxPanelPush{from{opacity:0;transform:translateX(calc(4% * var(--d,1))) scale(.985)}}
+.fx-out.fx-push>.fx-snap{animation:fxPushOut .26s cubic-bezier(.55,0,.8,.3) forwards}
+.fx-in.fx-push>*{animation:fxPushIn .38s .05s cubic-bezier(.16,.84,.3,1) backwards}
+.fx-enter.fx-push{animation:fxPanelPush .36s cubic-bezier(.16,.84,.3,1) backwards}
+/* 刀光：一道斜刀光扫过，旧的被切走，露出下面的新内容 */
+@keyframes fxBladeOut{from{clip-path:polygon(-5% 0,101% 0,101% 100%,-30% 100%)}to{clip-path:polygon(130% 0,101% 0,101% 100%,105% 100%)}}
+@keyframes fxBladeOutB{from{clip-path:polygon(-1% 0,130% 0,105% 100%,-1% 100%)}to{clip-path:polygon(-1% 0,-5% 0,-30% 100%,-1% 100%)}}
+@keyframes fxBladeIn{from{opacity:.3;transform:translateX(calc(1.6% * var(--d,1)))}}
+@keyframes fxBladeEnter{from{clip-path:polygon(-10% -10%,-5% -10%,-30% 110%,-10% 110%)}to{clip-path:polygon(-10% -10%,140% -10%,115% 110%,-10% 110%)}}
+@keyframes fxBladeEnterB{from{clip-path:polygon(140% -10%,110% -10%,110% 110%,115% 110%)}to{clip-path:polygon(-5% -10%,110% -10%,110% 110%,-30% 110%)}}
+@keyframes fxStreak{from{left:-5%;opacity:1}85%{opacity:1}to{left:130%;opacity:0}}
+@keyframes fxStreakB{from{left:130%;opacity:1}85%{opacity:1}to{left:-5%;opacity:0}}
+.fx-out.fx-blade>.fx-snap{animation:fxBladeOut .42s cubic-bezier(.7,0,.3,1) forwards}
+.fx-out.fx-blade.fx-back>.fx-snap{animation-name:fxBladeOutB}
+.fx-in.fx-blade>*{animation:fxBladeIn .42s cubic-bezier(.3,.6,.3,1) backwards}
+.fx-enter.fx-blade{animation:fxBladeEnter .42s cubic-bezier(.7,0,.3,1) backwards}
+.fx-enter.fx-blade.fx-back{animation-name:fxBladeEnterB}
+.fx-streak{position:absolute;top:0;bottom:0;left:-5%;width:7%;margin-left:-3.5%;transform-origin:0 0;transform:skewX(calc(-1 * var(--sk,30deg)));background:linear-gradient(90deg,transparent,rgba(255,232,206,.55) 38%,#fffaf2 50%,rgba(232,67,43,.95) 58%,transparent);filter:drop-shadow(0 0 .35em rgba(232,67,43,.85));animation:fxStreak .42s cubic-bezier(.7,0,.3,1) forwards}
+.fx-back .fx-streak{animation-name:fxStreakB}
+/* 断链：旧的一步沿裂口断成两截飞开，新的一步像挂上链子一样落下来、弹一下 */
+@keyframes fxCrackA{0%{transform:none}12%{transform:translate(-3px,1px)}22%{transform:translate(2px,-1px);opacity:1}100%{transform:translate(calc(-3% * var(--d,1)),-8%) rotate(calc(-2.4deg * var(--d,1)));opacity:0}}
+@keyframes fxCrackB{0%{transform:none}12%{transform:translate(3px,-1px)}22%{transform:translate(-2px,1px);opacity:1}100%{transform:translate(calc(3% * var(--d,1)),9%) rotate(calc(2deg * var(--d,1)));opacity:0}}
+@keyframes fxCrackLine{0%{stroke-dashoffset:1;opacity:1}22%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes fxChainIn{0%{opacity:0;transform:translateY(-1.1em) scale(.985)}55%{opacity:1;transform:translateY(.2em)}78%{transform:translateY(-.07em)}100%{transform:none}}
+@keyframes fxPanelChain{0%{opacity:0;transform:translateY(-3.5%)}55%{opacity:1;transform:translateY(.6%)}78%{transform:translateY(-.2%)}100%{transform:none}}
+@keyframes fxLinks{0%{transform:scaleX(.12);opacity:0}40%{transform:scaleX(1.02);opacity:1}62%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+.fx-out.fx-chain>.fx-a{animation:fxCrackA .46s cubic-bezier(.5,0,.75,.2) forwards}
+.fx-out.fx-chain>.fx-b{animation:fxCrackB .46s cubic-bezier(.5,0,.75,.2) forwards}
+.fx-crack{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.fx-crack polyline{fill:none;stroke:#fff3e6;stroke-width:3;stroke-linejoin:bevel;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 3px #e8432b) drop-shadow(0 0 8px rgba(232,67,43,.8));animation:fxCrackLine .46s ease-out forwards}
+.fx-in.fx-chain>*{animation:fxChainIn .46s .14s cubic-bezier(.3,.7,.4,1) backwards}
+.fx-enter.fx-chain{animation:fxPanelChain .5s cubic-bezier(.3,.7,.4,1) backwards}
+.fx-over.fx-chain .fx-links{position:absolute;left:0;right:0;top:-.05em;height:.5em;border-radius:99em;background:repeating-linear-gradient(90deg,#efe9df 0 1.1em,transparent 1.1em 1.5em);box-shadow:0 0 .6em rgba(232,67,43,.75);animation:fxLinks .52s cubic-bezier(.2,.8,.2,1) forwards}
+/* 系统「减少动画」：只淡入淡出 */
+@keyframes fxFadeOut{to{opacity:0}}
+@keyframes fxFadeIn{from{opacity:0}}
+.fx-out.fx-fade>.fx-snap{animation:fxFadeOut .14s linear forwards}
+.fx-in.fx-fade>*,.fx-enter.fx-fade{animation:fxFadeIn .16s linear backwards}
+@media (prefers-reduced-motion:reduce){.sf-link.hit,.sf-joint.hit,.sf-stage .roster .pc{animation:none;transition:none}}
 </style>
 </head>
 <body>
@@ -628,15 +782,23 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
 
-<section class="page" id="PG_SELECT"><div class="panel wide">
-  <h2>备战 <small id="selMode"></small></h2>
-  <div class="sides"><div class="side" id="sideP1"></div><div class="side" id="sideP2"></div></div>
-  <div class="selrow"><div class="who">场景</div><div class="cards" id="pickStage"></div></div>
-  <div class="selrow" id="dummyRow"><div class="who">木桩</div><div class="cards" id="pickDummy"></div></div>
-  <div class="selrow" id="roundRow" hidden><div class="who">切磋</div><div class="chips" id="pickRounds"></div></div>
-  <div class="selrow" id="arenaRow"><div class="who">擂台</div><div><div class="chips" id="pickArena"></div><p class="hint" id="arenaHint" style="margin-left:0"></p></div></div>
-  <div class="selrow" id="aiRow"><div class="who">难度</div><div class="chips" id="pickAi"></div></div>
-  <div class="actions"><button class="btn" id="selectOutfit">立绘装备</button><button class="btn" id="btnSelBack">返回</button><button class="btn primary" id="btnFight">开战</button></div>
+<section class="page" id="PG_SELECT"><div class="panel wide sf-panel">
+  <div class="sf-top"><h2>备战 <small id="selMode"></small></h2><nav class="sf-chain" id="selSteps" aria-label="备战步骤"></nav></div>
+  <div class="sf-foe" id="foeCard" hidden></div>
+  <!-- v5.1 分步备战：一次只显示一步，选好的缩进上面的链节摘要（点链节可以回去改）。每一步显示哪些块见 selSteps() -->
+  <div class="sf-stage" id="selStage">
+    <div class="selrow" id="aiRow"><div class="who">难度</div><div class="chips" id="pickAi"></div></div>
+    <div class="selrow" id="dummyRow"><div class="who">木桩</div><div class="cards" id="pickDummy"></div></div>
+    <div class="side" id="sideP1"></div>
+    <div class="side" id="sideP2"></div>
+    <div class="sf-kit" id="kitP1"></div>
+    <div class="sf-kit" id="kitP2"></div>
+    <div class="selrow" id="stageRow"><div class="who">场景</div><div class="cards" id="pickStage"></div></div>
+    <div class="selrow" id="arenaRow"><div class="who">擂台</div><div><div class="chips" id="pickArena"></div><p class="hint" id="arenaHint" style="margin-left:0"></p></div></div>
+    <div class="selrow" id="roundRow" hidden><div class="who">切磋</div><div class="chips" id="pickRounds"></div></div>
+    <div class="sf-vs" id="selVs"></div>
+  </div>
+  <div class="actions"><button class="btn" id="btnSelBack">返回</button><button class="btn" id="selectOutfit">立绘装备</button><button class="btn" id="btnFight">开战</button><button class="btn primary" id="selNext">下一步</button></div>
 </div></section>
 
 <section class="page" id="PG_BATTLE">
@@ -802,7 +964,7 @@ const CFG = {
   BURN_TIME: 360, BURN_MOM: 1.25, BURN_WIN: 1.25, BURN_DMG: 1.1, WALL_MOM: 25, THROW_RANGE: 112,
   FROST_MAX: 5, FROST_BRK: 0.12, FROST_SPD: 0.06, FREEZE_MOM: 40, ARMOR_DMG: 0.8, CHARGE_TIME: 72, CHARGE_KEEP: 120, ZAP_DMG: 1.9, ZAP_MOM: 30, MONK_FREEZE: 50,
   AI_LEVEL: 1, SHAKE: !REDUCED, SOUND: true, SFX_VOLUME: 100, VIBRATE: true, STICK_MODE: 'float', CAMERA: true, TOUCH_LIFT: 96, SKETCH: true, KEY_HINTS: true,
-  GRAPHICS: 'auto', FPS_LIMIT: 60,
+  GRAPHICS: 'auto', FPS_LIMIT: 60, UI_FX: 'push',
   Z_MAX: 100, Z_Y0: 600, Z_Y1: 690, Z_SCALE0: 0.88, Z_SCALE1: 1.06, Z_SPEED: 2.3, Z_HIT: 30, Z_BODY: 18, Z_TRACK: 10, SIDE_DIST: 46,
   // v4.0：手感、决斗场、新角色
   EVADE_CD: 30, ZOOM_MIN: 0.72,
@@ -1460,6 +1622,7 @@ const SETTINGS = [
   { group: 'video', id: 'SET_SKETCH', label: '画风', key: 'SKETCH', opts: [[true, '手绘'], [false, '简洁']] },
   { group: 'video', id: 'SET_SHAKE', label: '屏幕震动', key: 'SHAKE', opts: [[true, '开'], [false, '关']] },
   { group: 'video', id: 'SET_CAMERA', label: '动态镜头', key: 'CAMERA', note: '连段时镜头推近', opts: [[true, '开'], [false, '关']] },
+  { group: 'video', id: 'SET_UIFX', label: '界面过渡', key: 'UI_FX', note: '分步选择和换页时的动画；系统开了「减少动画」时只淡入淡出', opts: [['push', '推进'], ['blade', '刀光'], ['chain', '断链'], ['off', '关']] },
   { group: 'audio', id: 'SET_SOUND', label: '音效', key: 'SOUND', opts: [[true, '开'], [false, '关']] },
   { group: 'audio', id: 'SET_VOLUME', label: '音效音量', key: 'SFX_VOLUME', range: true },
   { group: 'controls', id: 'SET_STICK', label: '触屏摇杆', key: 'STICK_MODE', opts: [['float', '跟随手指'], ['fixed', '固定位置']] },
@@ -7314,7 +7477,7 @@ function drawHUD(c) {
     c.font = `500 14px ${FU}`; c.textAlign = 'center'; c.fillStyle = MUTE;
     const dm = DUMMY.find(d => d.key === G.dummy);
     otxt(c, `训练模式 · 木桩：${dm ? dm.name : ''}${TOUCH ? '' : ' · Esc 暂停'}`, 640, TOUCH ? 610 : 668);
-    if (G.lastMove) { const m = G.lastMove.m; c.fillStyle = BONE; otxt(c, `${m.id} ${m.name}　发生 ${m.startup} · 持续 ${m.active} · 收招 ${m.recovery} · 伤害 ${m.dmg || (m.hit ? m.hit.dmg : 0)} · 势 ${m.mom || (m.hit ? m.hit.mom : 0)}${m.cd ? ` · 冷却 ${(m.cd / 60).toFixed(1)} 秒` : ''}`, 640, TOUCH ? 632 : 692); }
+    // v5.1：每出一招在最下方显示的招式数据（发生 / 持续 / 收招 / 伤害 / 势）已删掉（作者要求）；帧数据在「招式与系统」和「设定 ID 表」里查
     c.textAlign = 'right'; c.font = `500 12px ${FU}`;
     if (!B.chain) { c.save(); c.globalAlpha = hudA('log', W - 420, 140, W - 30, 290); G.log.forEach((l, i) => { c.fillStyle = `rgba(239,233,223,${.9 - i * .1})`; otxt(c, l, W - 40, 156 + i * 18); }); c.restore(); }
   }
@@ -7681,6 +7844,118 @@ const AIR_TRAIL = new WeakMap();
 { const A0 = PDRAW.arc; PDRAW.arc = function (c, p, a) { if (FXHI()) A0(c, { ...p, w: p.w * 1.9, r: p.r + p.w * .45 }, a * .22); A0(c, p, a); }; }
 
 /* ============================================================
+   v5.1 界面过渡：推进 / 刀光 / 断链（设置 → 画面 → 界面过渡）
+   只是界面，不进 simStep、不碰对战状态。系统开了「减少动画」时只淡入淡出。
+   换步：先把旧内容拍一份静态副本（canvas 的画面也抄过去）叠在原位，真内容马上换成新的，
+   再让副本退场、新内容进场。副本去掉所有 id、不能点（inert），脚本和测试只看得到真内容。
+   ============================================================ */
+const FX_DUR = { push: 380, blade: 460, chain: 540, fade: 160 };
+const fxReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fxKind = () => CFG.UI_FX === 'off' ? 'off' : fxReduced() ? 'fade' : FX_DUR[CFG.UI_FX] ? CFG.UI_FX : 'push';
+const fxMark = () => { document.documentElement.dataset.uifx = fxKind(); };
+fxMark();
+try { matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', fxMark); } catch (e) {}
+const FX_CLS = ['fx-in', 'fx-enter', 'fx-push', 'fx-blade', 'fx-chain', 'fx-fade', 'fx-back'];
+function fxBox(el) { const a = $('#app').getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - a.left, y: r.top - a.top, w: r.width, h: r.height }; }
+function fxLayer(b, cls) {
+  const d = document.createElement('div');
+  d.className = 'fx-layer ' + cls; d.setAttribute('aria-hidden', 'true'); d.inert = true;
+  Object.assign(d.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px' });
+  $('#app').appendChild(d); return d;
+}
+function fxSnap(el, clip) {   // 静态副本
+  const c = el.cloneNode(true);
+  c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+  const a = el.querySelectorAll('canvas'), b = c.querySelectorAll('canvas');
+  a.forEach((cv, i) => { const d = b[i]; if (!d || !cv.width || !cv.height) return; d.width = cv.width; d.height = cv.height; try { d.getContext('2d').drawImage(cv, 0, 0); } catch (e) {} });
+  c.classList.remove(...FX_CLS); c.classList.add('fx-snap');
+  Object.assign(c.style, { width: el.offsetWidth + 'px', height: el.offsetHeight + 'px', margin: '0', transition: 'none' });
+  if (clip) c.style.clipPath = clip;
+  return c;
+}
+const FX_CRACK = [[0, 64], [16, 71], [31, 49], [46, 56], [60, 31], [75, 39], [100, 20]];   // 断链：旧内容沿这道裂口断成两截
+const fxCrackClip = top => 'polygon(' + (top ? ['0% 0%', '100% 0%', ...FX_CRACK.slice().reverse().map(([x, y]) => `${x}% ${y}%`)] : [...FX_CRACK.map(([x, y]) => `${x}% ${y}%`), '100% 100%', '0% 100%']).join(',') + ')';
+const FX_CRACK_SVG = `<svg class="fx-crack" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline pathLength="1" vector-effect="non-scaling-stroke" points="${FX_CRACK.map(p => p.join(',')).join(' ')}"/></svg>`;
+const FX_LIVE = new WeakMap();   // host → 收尾函数（连点时先把上一个收掉）
+/* host 里的内容要换（mutate 里换），dir = 1 往前、-1 往回。
+   旧副本放在 host 的父元素里（同一个滚动区里，跟着滚，底栏 sticky 的按钮照样盖在上面），只占 host 原来那块地方 */
+function fxSwap(host, mutate, dir = 1) {
+  const kind = fxKind();
+  if (host) FX_LIVE.get(host)?.();
+  const par = host && host.parentElement;
+  if (kind === 'off' || !par || !host.getClientRects().length) { mutate(); return; }
+  if (getComputedStyle(par).position === 'static') par.style.position = 'relative';
+  const h0 = host.offsetHeight, w0 = host.offsetWidth;
+  const ghost = document.createElement('div');
+  ghost.className = `fx-ghost fx-out fx-${kind}${dir < 0 ? ' fx-back' : ''}`; ghost.setAttribute('aria-hidden', 'true'); ghost.inert = true;
+  Object.assign(ghost.style, { left: host.offsetLeft + 'px', top: host.offsetTop + 'px', width: w0 + 'px', height: h0 + 'px' });
+  ghost.style.setProperty('--sk', Math.atan(.25 * w0 / Math.max(1, h0)) + 'rad');
+  if (kind === 'chain') { const a = fxSnap(host, fxCrackClip(true)), b = fxSnap(host, fxCrackClip(false)); a.classList.add('fx-a'); b.classList.add('fx-b'); ghost.append(a, b); ghost.insertAdjacentHTML('beforeend', FX_CRACK_SVG); }
+  else ghost.append(fxSnap(host));
+  if (kind === 'blade') ghost.insertAdjacentHTML('beforeend', '<i class="fx-streak"></i>');
+  mutate();
+  par.appendChild(ghost);
+  const h1 = host.offsetHeight, ease = 'height .34s cubic-bezier(.2,.8,.2,1)';
+  host.classList.remove(...FX_CLS); void host.offsetWidth;
+  host.classList.add('fx-in', 'fx-' + kind); if (dir < 0) host.classList.add('fx-back');
+  if (Math.abs(h1 - h0) > 2 && kind !== 'fade') {   // 高度平滑过渡，旧副本跟着收，不会盖到下面
+    host.style.height = h0 + 'px'; void host.offsetWidth;
+    host.style.transition = ease; host.style.height = h1 + 'px';
+    ghost.style.transition = ease; ghost.style.height = Math.min(h0, h1) + 'px';
+  }
+  let t = 0;
+  const done = () => { clearTimeout(t); ghost.remove(); host.classList.remove(...FX_CLS); host.style.height = host.style.transition = ''; if (FX_LIVE.get(host) === done) FX_LIVE.delete(host); };
+  t = setTimeout(done, FX_DUR[kind] + 80); FX_LIVE.set(host, done);
+}
+/* 整块面板进场（换页时） */
+function fxEnter(el, dir = 1) {
+  const kind = fxKind(); if (kind === 'off' || !el) return;
+  FX_LIVE.get(el)?.();
+  const box = fxBox(el);
+  el.classList.remove(...FX_CLS); void el.offsetWidth;
+  el.classList.add('fx-enter', 'fx-' + kind); if (dir < 0) el.classList.add('fx-back');
+  let over = null;
+  if (kind === 'blade' || kind === 'chain') {
+    over = fxLayer(box, `fx-over fx-${kind}${dir < 0 ? ' fx-back' : ''}`);
+    over.style.setProperty('--sk', Math.atan(.25 * box.w / Math.max(1, box.h)) + 'rad');
+    over.innerHTML = kind === 'blade' ? '<i class="fx-streak"></i>' : '<i class="fx-links"></i>';
+  }
+  let t = 0;
+  const done = () => { clearTimeout(t); over?.remove(); el.classList.remove(...FX_CLS); if (FX_LIVE.get(el) === done) FX_LIVE.delete(el); };
+  t = setTimeout(done, FX_DUR[kind] + 80); FX_LIVE.set(el, done);
+}
+const FX_PATH = [];   // 走过的面板页：回到其中一页算「往回」
+function fxPage(id, from) {
+  if (id === from) return;
+  let dir = 1;
+  if (id === 'PG_TITLE' || id === 'PG_BATTLE') FX_PATH.length = 0;
+  else { const k = FX_PATH.indexOf(id); if (k >= 0) { FX_PATH.length = k + 1; dir = -1; } else FX_PATH.push(id); }
+  if (id !== 'PG_PAUSE') fxEnter($('#' + id + ' > .panel'), dir);
+}
+/* 选中的那一项缩小飞进链节摘要（先后关系：上一步的选择收在上面） */
+function fxFlyer(el) {
+  const kind = fxKind(); if (kind === 'off' || kind === 'fade' || !el) return null;
+  const b = fxBox(el); if (!b.w || !b.h) return null;
+  const n = fxLayer(b, 'fx-fly'); n.append(fxSnap(el)); return { n, b };
+}
+function fxChainHit(nav, from, to, fly) {
+  const kind = fxKind(), knock = el => { if (!el) return; el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); };
+  if (kind === 'off') { fly?.n.remove(); return; }
+  nav.dataset.fx = kind;
+  const target = nav.querySelector(`[data-selstep="${from}"]`), cur = nav.querySelector(`[data-selstep="${to}"]`), joint = nav.querySelectorAll('.sf-joint')[Math.min(from, to)];
+  if (!fly || !target || !target.getClientRects().length) { fly?.n.remove(); knock(cur); knock(joint); return; }
+  const t = fxBox(target), b = fly.b, k = Math.max(.12, Math.min(t.h / b.h, t.w / b.w, 1));
+  const dx = t.x + t.w / 2 - (b.x + b.w / 2), dy = t.y + t.h / 2 - (b.y + b.h / 2);
+  let landed = false;
+  const land = () => { if (landed) return; landed = true; fly.n.remove(); knock(target); knock(joint); };
+  try {
+    const a = fly.n.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx * .5}px,${dy * .5 - 24}px) scale(${(1 + k) / 2})`, opacity: .95, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(${k})`, opacity: .15 }], { duration: 440, easing: 'cubic-bezier(.45,0,.2,1)' });
+    a.onfinish = land; a.oncancel = land;
+  } catch (e) { land(); }
+  setTimeout(land, 700);
+}
+
+/* ============================================================
    页面
    ============================================================ */
 const SUB = ['PG_MOVES', 'PG_CODEX', 'PG_SETTINGS', 'PG_RANK'];
@@ -7694,16 +7969,20 @@ function go(id) {
     $('#heroesBack').dataset.go = ['PG_BAG', 'PG_SELECT'].includes(G.page) ? G.page : 'PG_TITLE';
   }
   if (SUB.includes(id) && !SUB.includes(G.page) && !(id === 'PG_SETTINGS' && G.page === 'PG_ACCOUNT')) G.prev = G.page;
+  const from = G.page;
+  if (id === 'PG_SELECT' && from !== id) SEL.step = 0;   // v5.1：每次进备战都从第一步（英雄）开始，之前的选择都还在
+  if (id === 'PG_SHOP' && from !== id && from !== 'PG_ACCOUNT') SHOP.cat = '';   // v5.1：商城先看货架
   G.page = id;
   nextPaint = 0;
   $$('.page').forEach(p => p.classList.toggle('on', p.id === id));
   if (id === 'PG_TITLE' || id === 'PG_SELECT') confLoad();
   ({ PG_TITLE: buildTitle, PG_WORLD: buildWorld, PG_EVENT: buildEvent, PG_SELECT: buildSelect, PG_MOVES: buildMoves, PG_CODEX: buildCodex, PG_SETTINGS: buildSettings, PG_ACCOUNT: buildAccount, PG_ONLINE: buildOnline, PG_RANK: buildRank, PG_SHOP: buildShop, PG_BAG: buildBag, PG_HEROES: buildHeroes, PG_STORY: buildStory, PG_MAIL: () => { buildMail(); mailFetch(); notesFetch(); } })[id]?.();
+  fxPage(id, from);   // v5.1：面板按设置里的过渡进场（内容画好以后再量尺寸）
   Input.clear();
   $('#wrap').classList.toggle('battle', id === 'PG_BATTLE' && TOUCH);
   if (id === 'PG_BATTLE') requestAnimationFrame(() => { try { stickReset(); calcLift(); } catch (e) {} });
   if (id !== 'PG_BATTLE') {
-    const f = id === 'PG_SETTINGS' ? $('#setTabs [aria-pressed=true]') : $(`#${id} .menu button, #${id} [aria-pressed=true], #${id} button`);
+    const f = id === 'PG_SETTINGS' ? $('#setTabs [aria-pressed=true]') : id === 'PG_SELECT' ? $('#selStage .sf-on [aria-pressed=true]:not(:disabled)') || $('#selNext') : $(`#${id} .menu button, #${id} [aria-pressed=true], #${id} button`);
     f?.focus({ preventScroll: true });
   }
   else document.activeElement && document.activeElement.blur && document.activeElement.blur();
@@ -7734,23 +8013,67 @@ function sideHTML(n) {
   const slot = 'p' + n, list = rosterNow();
   if (!list.some(c => c.id === G.sel[slot]) && (G.mode !== 'online' || mySlots().includes(slot))) G.sel[slot] = list[n === 1 ? 0 : Math.min(1, list.length - 1)].id;   // 联机时不改对方的选择
   const ch = CHAR[G.sel[slot]];
-  let who = n === 1 ? '1P' : (G.mode === 'cpu' ? 'CPU' : G.mode === 'pvp' ? '2P' : '木桩');
+  let who = n === 1 ? (G.mode === 'pvp' ? '1P' : '你的英雄') : (G.mode === 'cpu' ? '电脑的英雄' : G.mode === 'pvp' ? '2P' : '木桩');
   if (G.mode === 'online') { const mine = (n === 1) === ROOM.host, info = mine ? myInfo() : ROOM.peer; who = `${avHTML(info ? info.avatar : 'CH_JIN', 'sm')}${esc(info ? info.nick : '?')}${mine ? '（你）' : ''}${ROOM.ready[n - 1] ? '<em class="rdy">已准备</em>' : ''}`; }
-  const g = G.sel['g' + n], a = G.sel['a' + n];
-  return `<h3><b>${who}</b><span>${chName(ch)} · ${ch.title}　${Object.entries(ch.stats).map(([k, v]) => `${k}${'■'.repeat(v)}${'□'.repeat(5 - v)}`).join(' ')}</span></h3>
-  <div class="roster">${list.map(c => `<button class="pc" data-slot="${slot}" data-id="${c.id}" aria-pressed="${c.id === ch.id}" aria-label="${c.name}"><canvas></canvas><b>${c.name}</b></button>`).join('')}</div>
-  <p class="detail">${ch.role}　机动「${(MOB[ch.mob] || MOB.mid).name}」<br>兵器「${ch.weapon.name}」${ch.weapon.style}<br><span class="mech">${icSVG(ch.mech.id)}特性「${ch.mech.name}」</span>${ch.mech.desc}</p>
-  <div class="mvrow">${Object.entries(ch.moves).map(([k, m]) => `<span title="${MOVE_INPUT[k]} · ${m.name}">${icSVG(m.id)}</span>`).join('')}</div>
-  <div class="chips"><span class="lab">道具</span>${GEAR.map(x => `<button class="chip" data-slot="g${n}" data-id="${x.id}" aria-pressed="${g === x.id}">${icSVG(x.id)}${x.name}</button>`).join('')}</div>
-  <p class="hint">${GEAR_BY[g].desc}</p>
-  <div class="chips"><span class="lab">外援</span>${ASSISTS.map(x => `<button class="chip" data-slot="a${n}" data-id="${x.id}" aria-pressed="${a === x.id}">${icSVG(x.id)}${x.name}</button>`).join('')}</div>
-  <p class="hint">${AS_BY[a].role}</p>`;
+  /* v5.1：左边是选中英雄的大展台，右边是名册；道具、外援挪到下一步「行装」（kitHTML） */
+  return `<div class="sf-show" style="--hc:${ch.color}"><canvas class="sf-big${n === 2 ? ' sf-flip' : ''}" aria-hidden="true"></canvas>
+    <div class="sf-info"><h3><b>${who}</b></h3>
+    <p class="sf-name">${esc(chName(ch))}<small>${ch.title}</small></p>
+    <div class="sf-stats">${Object.entries(ch.stats).map(([k, v]) => `<span>${k}<i style="--v:${v}" title="${v} / 5"></i></span>`).join('')}</div>
+    <p class="detail">${ch.role}　机动「${(MOB[ch.mob] || MOB.mid).name}」　兵器「${ch.weapon.name}」${ch.weapon.style}<br><span class="mech">${icSVG(ch.mech.id)}特性「${ch.mech.name}」</span>${ch.mech.desc}</p>
+    <div class="mvrow">${Object.entries(ch.moves).map(([k, m]) => `<span title="${MOVE_INPUT[k]} · ${m.name}">${icSVG(m.id)}</span>`).join('')}</div></div></div>
+  <div class="roster" role="group" aria-label="${n === 1 ? '选择英雄' : '选择对手'}">${list.map(c => `<button class="pc" data-slot="${slot}" data-id="${c.id}" aria-pressed="${c.id === ch.id}" aria-label="${c.name}"><canvas></canvas><b>${c.name}</b></button>`).join('')}</div>`;
+}
+/* v5.1 行装：道具和外援。对手那边（电脑 / 木桩）收在一个可展开的小条里，双人对战的 2P 单独一步 */
+function kitHTML(n, compact) {
+  const g = G.sel['g' + n], a = G.sel['a' + n], ch = CHAR[G.sel['p' + n]];
+  const opt = (slot, x, cur) => `<button class="sf-opt" data-slot="${slot}${n}" data-id="${x.id}" aria-pressed="${cur === x.id}">${icSVG(x.id)}<b>${x.name}</b></button>`;
+  const col = (slot, title, note, list, cur, desc) => `<section class="sf-kitcol"><h4>${title}<small>${note}</small></h4><div class="sf-opts">${list.map(x => opt(slot, x, cur)).join('')}</div><p class="sf-desc">${desc}</p></section>`;
+  const body = col('g', '道具', '整场生效', GEAR, g, GEAR_BY[g].desc) + col('a', '外援', '对战中按外援键呼叫', ASSISTS, a, AS_BY[a].role);
+  if (!compact) return `<p class="sf-for"><b>${esc(chName(ch))}</b> · ${ch.title}　带一件道具、叫一名外援</p><div class="sf-kitrow">${body}</div>`;
+  return `<details class="sf-more"${SEL.foeKit ? ' open' : ''}><summary>${G.mode === 'train' ? '木桩' : '电脑'}的道具和外援<small>${GEAR_BY[g].name} · ${AS_BY[a].name}</small></summary><div class="sf-kitrow">${body}</div></details>`;
+}
+/* v5.1 分步：每种模式要走哪几步、每步显示 #selStage 里的哪几块（els）、在链节上缩成什么摘要（sum） */
+const SEL = { step: 0, foeKit: false };
+const SEL_NUM = '壹贰叁肆伍陆';
+const selMe = () => G.mode === 'online' ? (ROOM.host ? 1 : 2) : 1;
+function selSteps() {
+  const m = G.mode, S = G.sel, kit = n => `${GEAR_BY[S['g' + n]]?.name || ''} · ${AS_BY[S['a' + n]]?.name || ''}`;
+  const field = { id: 'field', label: '场地', els: ['stageRow', 'arenaRow', 'roundRow', 'selVs'], sum: () => (STAGES.find(x => x.id === S.stage)?.name || '') + (ruleFlag('grand') ? ' · ' + (ARENAS[S.arena]?.name || '') : '') };
+  if (m === 'online') {
+    const me = selMe();
+    return [{ id: 'hero', label: '英雄', els: ['sideP' + me], sum: () => CHAR[S['p' + me]]?.name }, { id: 'kit', label: '行装', els: ['kitP' + me], sum: () => kit(me) }, field];
+  }
+  const rival = {
+    id: 'rival', label: m === 'train' ? '木桩' : m === 'pvp' ? '2P 英雄' : '对手',
+    els: m === 'train' ? ['dummyRow', 'sideP2', 'kitP2'] : m === 'pvp' ? ['sideP2'] : ['aiRow', 'sideP2', 'kitP2'],
+    sum: () => (CHAR[S.p2]?.name || '') + (m === 'cpu' ? ' · ' + (AI_LEVELS[+S.ai]?.name || '') : m === 'train' ? ' · ' + (DUMMY.find(d => d.key === S.dummy)?.name || '') : ''),
+  };
+  return [
+    { id: 'hero', label: m === 'pvp' ? '1P 英雄' : '英雄', els: ['sideP1'], sum: () => CHAR[S.p1]?.name },
+    { id: 'kit', label: m === 'pvp' ? '1P 行装' : '行装', els: ['kitP1'], sum: () => kit(1) },
+    rival,
+    ...(m === 'pvp' ? [{ id: 'kit2', label: '2P 行装', els: ['kitP2'], sum: () => kit(2) }] : []),
+    field,
+  ];
+}
+function foeHTML() {   // 联机：对手的状态一直挂在链节下面（对手的选择不归你改，不占一步）
+  const theirs = ROOM.host ? 2 : 1;
+  if (!ROOM.peer) return `<div class="sf-wait"><b>等待对手加入…</b><span>把房间号 <b class="code">${ROOM.code}</b> <button class="btn" id="copyRoom">复制房号</button> 发给好友，让对方在「联机对战 → 加入房间」里输入；也可以回大厅直接邀请在线玩家。</span></div><div id="frInvList">${frRoomInviteHTML()}</div>`;
+  const ch = CHAR[G.sel['p' + theirs]];
+  return `<span class="sf-foe-l">对手</span>${avHTML(ROOM.peer.avatar, 'sm')}<b>${esc(ROOM.peer.nick)}</b><span>${ch ? esc(chName(ch)) + ' · ' + ch.title : ''}　${esc(GEAR_BY[G.sel['g' + theirs]]?.name || '')} · ${esc(AS_BY[G.sel['a' + theirs]]?.name || '')}</span>${ROOM.ready[theirs - 1] ? '<em class="rdy">已准备</em>' : '<em class="sf-nrdy">挑选中</em>'}`;
+}
+function vsHTML() {   // 最后一步的对阵：两边是谁、带了什么
+  const S = G.sel, side = n => { const ch = CHAR[S['p' + n]]; return ch ? `<div class="sf-vs${n}"><canvas data-vs="${n}" aria-hidden="true"${n === 2 ? ' class="sf-flip"' : ''}></canvas><div><b>${esc(chName(ch))}</b><small>${GEAR_BY[S['g' + n]]?.name || ''} · ${AS_BY[S['a' + n]]?.name || ''}</small></div></div>` : ''; };
+  const foe = G.mode === 'cpu' ? `电脑 · ${AI_LEVELS[+S.ai]?.name || ''}` : G.mode === 'train' ? `木桩 · ${DUMMY.find(d => d.key === S.dummy)?.name || ''}` : G.mode === 'pvp' ? '2P' : ROOM.peer ? esc(ROOM.peer.nick) : '等待对手';
+  return `${side(1)}<i class="sf-vsx" aria-label="对">VS</i>${side(2)}<p class="sf-vsf">${G.mode === 'pvp' ? '1P' : G.mode === 'online' ? esc(myInfo().nick) : '你'} 对 ${foe}</p>`;
 }
 function buildSelect() {
   const onl = G.mode === 'online';
-  $('#selectOutfit').hidden = onl;
-  $('#selMode').textContent = onl ? roomTitle() : { cpu: '对战电脑', pvp: '双人对战', train: '训练模式' }[G.mode] + ' · 选角色、道具、外援和场景';
+  if (SEL.mode !== G.mode) { SEL.mode = G.mode; SEL.step = 0; }   // 换了模式（步骤不一样）就从头走
+  $('#selMode').textContent = onl ? roomTitle() : { cpu: '对战电脑', pvp: '双人对战', train: '训练模式' }[G.mode];
   $('#sideP1').innerHTML = sideHTML(1); $('#sideP2').innerHTML = sideHTML(2);
+  $('#kitP1').innerHTML = kitHTML(1, false); $('#kitP2').innerHTML = kitHTML(2, G.mode !== 'pvp' && !onl);
   $('#dummyRow').hidden = G.mode !== 'train';
   if (!ARENAS[G.sel.arena] || (G.sel.arena === 'AR_GRAND' && !ruleFlag('grand'))) G.sel.arena = 'AR_CLASSIC';
   $('#arenaRow').hidden = !ruleFlag('grand');
@@ -7762,18 +8085,58 @@ function buildSelect() {
   $('#pickStage').innerHTML = STAGES.map(st => `<button class="card stage" data-slot="stage" data-id="${st.id}" aria-pressed="${G.sel.stage === st.id}"><canvas></canvas><b>${st.name}</b><span class="t">${st.desc}</span><span class="t">${st.id}</span></button>`).join('');
   $('#pickDummy').innerHTML = DUMMY.map(d => `<button class="card small" data-slot="dummy" data-id="${d.key}" aria-pressed="${G.sel.dummy === d.key}"><span><b style="font-size:1.25em">${d.name}</b></span><span class="t">${d.desc}</span></button>`).join('');
   $('#btnFight').textContent = onl ? (ROOM.ready[ROOM.host ? 0 : 1] ? '取消准备' : '准备') : '开战';
+  $('#foeCard').hidden = !onl;
   if (onl) {
     const theirs = ROOM.host ? 2 : 1;
-    $$(`#sideP${theirs} button`).forEach(b => b.disabled = true);
+    $$(`#sideP${theirs} button, #kitP${theirs} button`).forEach(b => b.disabled = true);
     if (!ROOM.host) $$('#pickStage button, #pickArena button').forEach(b => b.disabled = true);
-    if (!ROOM.peer) $(`#sideP${theirs}`).innerHTML = `<h3><b>等待对手加入…</b></h3><p>把房间号 <b class="code">${ROOM.code}</b> <button class="btn" id="copyRoom">复制房号</button> 发给好友，让对方在「联机对战 → 加入房间」里输入。</p><p class="hint">也可以回大厅直接邀请在线玩家。</p><div id="frInvList">${frRoomInviteHTML()}</div>`;
+    $('#foeCard').innerHTML = foeHTML();
   }
+  $('#selVs').innerHTML = vsHTML();
   updateSelectOutfits();
-  requestAnimationFrame(() => {
-    for (const n of [1, 2]) $$(`#sideP${n} .pc`).forEach(b => portrait(b.querySelector('canvas'), CHAR[b.dataset.id], n === 2 && G.sel.p1 === b.dataset.id));
-    $$('#pickStage canvas').forEach((cv, i) => { const w = cv.clientWidth || 128, h = cv.clientHeight || 72; cv.width = w * DPR; cv.height = h * DPR; cv.getContext('2d').drawImage(stageThumb(STAGES[i].id), 0, 0, w * DPR, h * DPR); });
+  selApplyStep();
+}
+/* 只把当前这一步的块亮出来；链节（#selSteps）重画；底栏：第一步「返回」，之后「上一步」；没到最后一步时「下一步」是主按钮，「开战」随时能按 */
+function selApplyStep() {
+  const steps = selSteps(); SEL.step = clamp(SEL.step, 0, steps.length - 1);
+  const cur = steps[SEL.step], last = SEL.step === steps.length - 1, stage = $('#selStage');
+  stage.dataset.step = cur.id; stage.dataset.mode = G.mode;
+  for (const el of stage.children) if (el.id) el.classList.toggle('sf-on', cur.els.includes(el.id));
+  $('#selSteps').innerHTML = steps.map((s, i) => `<button type="button" class="sf-link${i < SEL.step ? ' done' : ''}" data-selstep="${i}"${i === SEL.step ? ' aria-current="step"' : ''}><i>${SEL_NUM[i]}</i><span>${s.label}</span><b>${esc(s.sum() || '')}</b></button>`).join('<span class="sf-joint" aria-hidden="true"></span>');
+  $('#btnSelBack').textContent = SEL.step ? '上一步' : '返回';
+  $('#selNext').hidden = last; if (!last) $('#selNext').textContent = `下一步 · ${steps[SEL.step + 1].label}`;
+  $('#btnFight').classList.toggle('primary', last);
+  $('#selectOutfit').hidden = G.mode === 'online' || cur.id !== 'hero';
+  selPaint();
+}
+let selPaintRaf = 0;
+function selPaint() {   // 名册、展台、场景缩略图、对阵只画看得见的那一步（藏起来的 canvas 量不到尺寸）
+  cancelAnimationFrame(selPaintRaf);
+  selPaintRaf = requestAnimationFrame(() => {
+    if (G.page !== 'PG_SELECT') return;
+    for (const n of [1, 2]) {
+      const side = $('#sideP' + n);
+      if (side.classList.contains('sf-on')) {
+        side.querySelectorAll('.pc').forEach(b => portrait(b.querySelector('canvas'), CHAR[b.dataset.id], n === 2 && G.sel.p1 === b.dataset.id));
+        const big = side.querySelector('.sf-big'); if (big) portrait(big, CHAR[G.sel['p' + n]], n === 2 && G.sel.p1 === G.sel.p2);
+      }
+    }
+    if ($('#stageRow').classList.contains('sf-on')) $$('#pickStage canvas').forEach((cv, i) => { const w = cv.clientWidth || 128, h = cv.clientHeight || 72; cv.width = w * DPR; cv.height = h * DPR; cv.getContext('2d').drawImage(stageThumb(STAGES[i].id), 0, 0, w * DPR, h * DPR); });
+    if ($('#selVs').classList.contains('sf-on')) $$('#selVs canvas').forEach(cv => { const n = +cv.dataset.vs; if (CHAR[G.sel['p' + n]]) portrait(cv, CHAR[G.sel['p' + n]], n === 2 && G.sel.p1 === G.sel.p2); });
     setTimeout(() => { if (G.page === 'PG_SELECT') bgWarm(G.sel.stage, G.sel.arena); }, 60);   // 先把场景背景画好，开打第一帧不卡
   });
+}
+/* 换一步：选中的那一项飞进链节，旧的一步按设置里的过渡退场，新的一步进场 */
+function selGo(i) {
+  const steps = selSteps(); i = clamp(i, 0, steps.length - 1);
+  if (i === SEL.step || G.page !== 'PG_SELECT') return;
+  const from = SEL.step, dir = i > from ? 1 : -1;
+  const picked = dir > 0 ? $('#selStage .sf-on .roster [aria-pressed=true], #selStage .sf-on .sf-opt[aria-pressed=true], #selStage .sf-on .card[aria-pressed=true], #selStage .sf-on .chip[aria-pressed=true]') : null;
+  const fly = picked && fxFlyer(picked);
+  fxSwap($('#selStage'), () => { SEL.step = i; selApplyStep(); }, dir);
+  fxChainHit($('#selSteps'), from, i, fly);
+  const panel = $('#PG_SELECT .panel'); if (panel.scrollTop) panel.scrollTo({ top: 0, behavior: fxKind() === 'off' ? 'auto' : 'smooth' });
+  requestAnimationFrame(() => ($('#selStage .sf-on [aria-pressed=true]:not(:disabled)') || $('#selNext:not([hidden])') || $('#btnFight'))?.focus({ preventScroll: true }));
 }
 function bgWarm(stage, arena) {
   const w0 = CFG.STAGE_W;
@@ -7861,7 +8224,7 @@ function buildSettings() {
   $('#PG_SETTINGS .settings-body').scrollTop = 0;
 }
 function applySettings() {
-  if (settingsTab === 'video') { renderDyn = 1; resizeBattleCanvas(); nextPaint = 0; }
+  if (settingsTab === 'video') { renderDyn = 1; resizeBattleCanvas(); nextPaint = 0; fxMark(); }
   if (settingsTab === 'audio') { SFX.init(); SFX.volume(); }
   saveSettings();
 }
@@ -7911,7 +8274,10 @@ function tryFullscreen() {
   FS.enter().catch(() => {});
 }
 $('#selectOutfit').onclick = () => { wardrobeHero = G.sel.p1; go('PG_HEROES'); };
-$('#btnSelBack').onclick = () => { if (G.mode === 'online') { roomLeave(); go('PG_ONLINE'); } else go('PG_TITLE'); };
+$('#btnSelBack').onclick = () => { if (SEL.step > 0) { selGo(SEL.step - 1); return; } if (G.mode === 'online') { roomLeave(); go('PG_ONLINE'); } else go('PG_TITLE'); };   // v5.1：不在第一步时是「上一步」
+$('#selNext').onclick = () => selGo(SEL.step + 1);
+$('#selSteps').addEventListener('click', e => { const b = e.target.closest('[data-selstep]'); if (b) selGo(+b.dataset.selstep); });
+$('#kitP2').addEventListener('toggle', e => { if (e.target.matches?.('details.sf-more')) SEL.foeKit = e.target.open; }, true);
 $('#btnFight').onclick = async () => {
   tryFullscreen();
   if (G.mode === 'online') { roomToggleReady(); return; }

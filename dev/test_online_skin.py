@@ -150,6 +150,7 @@ async def main():
             }""")
         print("room", await a.evaluate("DUANLIAN.ROOM.code"), flush=True)
         await a.click(f'#sideP1 .pc[data-id="{os.environ.get("C1", "CH_JIN")}"]')
+        await a.click('#selSteps [data-selstep="2"]')   # v5.1 分步备战：英雄 → 行装 → 场地
         await a.click('#pickStage [data-id="STG_05"]')
         await b.click(f'#sideP2 .pc[data-id="{os.environ.get("C2", "CH_YUE")}"]')
         # 房主缓存与开局时的服务器配置不同，双方仍应使用同一个服务器版本。
