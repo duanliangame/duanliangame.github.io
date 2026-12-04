@@ -7882,7 +7882,8 @@ function fxSnap(el, clip) {   // 静态副本
   const a = el.querySelectorAll('canvas'), b = c.querySelectorAll('canvas');
   a.forEach((cv, i) => { const d = b[i]; if (!d || !cv.width || !cv.height) return; d.width = cv.width; d.height = cv.height; try { d.getContext('2d').drawImage(cv, 0, 0); } catch (e) {} });
   c.classList.remove(...FX_CLS); c.classList.add('fx-snap');
-  Object.assign(c.style, { width: el.offsetWidth + 'px', height: el.offsetHeight + 'px', margin: '0', transition: 'none' });
+  const cs = getComputedStyle(el);   // 副本不在原来的父元素里，按父元素写的排版规则（如 .sf-panel>.sf-stage 顶端对齐）要抄过来，不然内容会被拉伸挪位
+  Object.assign(c.style, { width: el.offsetWidth + 'px', height: el.offsetHeight + 'px', margin: '0', transition: 'none', alignContent: cs.alignContent, justifyContent: cs.justifyContent, alignItems: cs.alignItems });
   if (clip) c.style.clipPath = clip;
   return c;
 }
