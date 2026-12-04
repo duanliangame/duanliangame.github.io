@@ -36,9 +36,23 @@ def main():
         page.locator("#PG_TITLE [data-go=PG_SHOP]").click()
         expect(page.get_by_role("button", name="支付宝 · 即将上线")).to_be_disabled()
         expect(page.get_by_role("button", name="微信支付 · 即将上线")).to_be_disabled()
+        # v5.1：商城先看货架，点进一类再看商品；「上一步」回货架
+        expect(page.locator("#shopBody [data-shopcat]")).to_have_count(3)   # 立绘演武包 / 全角色立绘 / 称号（没订单时不显示「我的订单」）
+        assert page.locator("#PG_SHOP .panel").evaluate("(p) => p.scrollWidth <= p.clientWidth + 1")
+        page.locator("#shopBody [data-shopcat=pack]").click()
         expect(page.get_by_role("heading", name="全角色立绘组合包")).to_be_visible()
         expect(page.locator(".portrait-pack .shopsoon")).to_have_text("即将上线")
         expect(page.locator("[data-shop-portrait]")).to_have_count(7)
+        expect(page.locator("#shopSteps [aria-current=step]")).to_contain_text("全角色立绘")
+        for button in page.locator("[data-shop-portrait]").all():
+            button.click()
+            expect(page.locator("#shopPreview")).to_be_visible()
+            page.wait_for_function("document.querySelector('#shopPreview img').naturalWidth > 0")
+            page.get_by_role("button", name="关闭预览").click()
+        assert page.locator("#PG_SHOP .panel").evaluate("(p) => p.scrollWidth <= p.clientWidth + 1")
+        page.locator("#shopBack").click()
+        expect(page.locator("#shopBody [data-shopcat=edition]")).to_be_visible()
+        page.locator("#shopBody [data-shopcat=edition]").click()
         edition = page.locator(".shop-edition")
         expect(edition.get_by_role("heading", name="十一人立绘演武包")).to_be_visible()
         expect(edition.locator("[data-edition=cpu]")).to_have_count(0)
@@ -49,12 +63,8 @@ def main():
         expect(arena.locator("#PG_BATTLE")).to_have_class("page on")
         page.locator("#trialClose").click()
         expect(page.locator("#editionTrial iframe")).to_have_count(0)
-        for button in page.locator("[data-shop-portrait]").all():
-            button.click()
-            expect(page.locator("#shopPreview")).to_be_visible()
-            page.wait_for_function("document.querySelector('#shopPreview img').naturalWidth > 0")
-            page.get_by_role("button", name="关闭预览").click()
-        assert page.locator("#PG_SHOP .panel").evaluate("(p) => p.scrollWidth <= p.clientWidth + 1")
+        page.keyboard.press("Escape")   # 分区里按 Esc 回货架
+        expect(page.locator("#shopBody [data-shopcat=titles]")).to_be_visible()
 
         page.evaluate("DUANLIAN.accSignUp('buyer_a', 'buyer-a-test', '测试买家', 'CH_JIN')")
         page.wait_for_function("DUANLIAN.ACC.state === 'in'")
@@ -64,7 +74,10 @@ def main():
             { uid: DUANLIAN.ACC.user.id, item_id: 'SHOP_PORTRAIT_EDITION' },
         ]))""")
         page.evaluate("DUANLIAN.go('PG_TITLE'); DUANLIAN.go('PG_SHOP')")
+        page.locator("#shopBody [data-shopcat=pack]").click()
         expect(page.locator(".portrait-pack").get_by_text("已拥有")).to_be_visible()
+        page.locator("#shopSteps [data-selstep='0']").click()   # 点链节回货架
+        page.locator("#shopBody [data-shopcat=edition]").click()
         expect(edition.get_by_text("已拥有")).to_be_visible()
         edition.get_by_role("button", name="前往背包").click()
         page.locator("#PG_BAG").get_by_role("button", name="去装备").click()
@@ -94,6 +107,7 @@ def main():
         heroes.get_by_role("button", name="装备立绘", exact=True).click()
         expect(heroes.get_by_role("button", name="卸下立绘")).to_be_enabled()
         page.evaluate("DUANLIAN.go('PG_SHOP')")
+        page.locator("#shopBody [data-shopcat=edition]").click()
         for mode in ("cpu", "pvp"):
             edition.locator(f"[data-edition={mode}]").click()
             expect(arena.locator("#sideP1 .pc")).to_have_count(11)   # 试招窗口是立绘包自带的十一人版本
@@ -106,7 +120,10 @@ def main():
           localStorage.setItem('mock.t.inventory', JSON.stringify(items.filter(i => i.item_id !== 'SHOP_PORTRAIT_EDITION')));
           DUANLIAN.go('PG_TITLE'); DUANLIAN.go('PG_SHOP');
         }""")
+        page.locator("#shopBody [data-shopcat=edition]").click()
         expect(edition.locator("[data-edition=cpu]")).to_have_count(0)
+        page.locator("#shopBack").click()
+        page.locator("#shopBody [data-shopcat=titles]").click()
         page.get_by_role("button", name="设为称号").click()
         expect(page.locator("#shopBody").get_by_text("使用中")).to_be_visible()
         expect(page.locator("[data-shopbuy],[data-shopunlock],.spay")).to_have_count(0)

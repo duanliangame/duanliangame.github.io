@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="5.0">
+<meta name="dl-ver" content="5.1">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -687,6 +687,19 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
   .sf-stage .card.stage .t{display:none}
   .sf-vs canvas{width:2.6em;height:3.2em}
 }
+.shop-panel{width:min(94%,66em)}
+.sf-panel>#shopBody{flex:1 0 auto}
+.shop-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:.7em;margin:.2em 0 .9em}
+.shop-cat{position:relative;display:grid;grid-template-rows:1fr auto auto;align-items:end;min-height:clamp(9em,40cqh,17em);padding:.8em 1em .85em;text-align:left;border:1px solid var(--line);border-top:2px solid var(--red);background:linear-gradient(180deg,rgba(239,233,223,.02),rgba(239,233,223,.06));overflow:hidden;transition:transform .18s,border-color .18s,background .18s}
+.shop-cat:hover,.shop-cat:focus-visible{transform:translateY(-.2em);border-color:var(--bone);background:linear-gradient(180deg,rgba(232,67,43,.06),rgba(232,67,43,.14))}
+.shop-cat b{font:400 1.75em/1.1 "Ma Shan Zheng",serif;position:relative;z-index:1}
+.shop-cat small{color:var(--mute);font-size:.82em;position:relative;z-index:1}
+.shop-art{position:absolute;inset:0 0 3.6em;display:flex;justify-content:center;align-items:flex-end;gap:.2em;padding:.6em .6em 0;pointer-events:none;flex-wrap:wrap;align-content:flex-end}
+.shop-art img{height:92%;max-height:12em;width:auto;object-fit:contain;margin:0 -1.1em;filter:drop-shadow(0 .3em .6em #000a);transform:translateY(calc(var(--k) * .3em))}
+.shop-cat-titles .shop-art,.shop-cat-orders .shop-art{align-items:center;align-content:center;gap:.4em;padding:1em}
+.shop-art .ptitle{margin:0;font-size:.9em}.shop-glyph{font:400 5.5em/1 "Ma Shan Zheng",serif;color:rgba(232,67,43,.16)}.shop-art .qcode{font:600 1.2em "Oswald",sans-serif;color:var(--red);letter-spacing:.1em}
+#shopSteps .sf-link:disabled{opacity:.55;cursor:default}
+@media (max-height:520px){.shop-cat{min-height:14em}.shop-art img{max-height:10em}.shop-glyph{font-size:4.5em}}
 @media (max-width:700px){.sf-stage .side,.sf-kitrow{grid-template-columns:1fr}.sf-stage .cards#pickStage{grid-template-columns:repeat(3,minmax(0,1fr))}.sf-chain{justify-content:flex-start}}
 /* 过渡：旧副本（.fx-ghost，静态、不能点）退场，新内容（.fx-in 的子元素）进场；整块面板换页时 .fx-enter */
 html:not([data-uifx=off]) .page.on:has(>.panel){animation:none}
@@ -777,7 +790,7 @@ html:not([data-uifx=off]) .page.on:has(>.panel){animation:none}
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v5.0 · 背景为电脑自动对战演示</div>
+  <div class="ver">v5.1 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="mailChip" type="button" aria-label="邮箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.8"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>邮箱</span><b class="badge" id="mailBadge" hidden></b></button><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://duanliangame.github.io/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -838,10 +851,10 @@ html:not([data-uifx=off]) .page.on:has(>.panel){animation:none}
   <div id="heroDetails" class="hero-details"></div>
   <div class="actions"><button class="btn" data-go="PG_BAG">背包</button><button class="btn" id="heroesBack">返回</button></div>
 </div></section>
-<section class="page" id="PG_SHOP"><div class="panel">
-  <h2>商城 <small>外观预览</small></h2>
+<section class="page" id="PG_SHOP"><div class="panel sf-panel shop-panel">
+  <div class="sf-top"><h2>商城 <small>外观预览</small></h2><nav class="sf-chain" id="shopSteps" aria-label="商城位置"></nav></div>
   <div id="shopBody"></div>
-  <div class="actions"><button class="btn" data-go="PG_TITLE">返回</button></div>
+  <div class="actions"><button class="btn" id="shopBack" data-go="PG_TITLE">返回</button></div>
 </div></section>
 <dialog id="editionTrial" aria-label="十一人立绘演武场"><header><strong>立绘演武场</strong><button type="button" class="btn" id="trialClose">返回商城</button></header><span class="trial-status" role="status"></span></dialog>
 <dialog id="shopPreview" aria-labelledby="shopPreviewName"><form method="dialog"><b id="shopPreviewName"></b><img alt=""><button class="btn">关闭预览</button></form></dialog>
@@ -7971,7 +7984,7 @@ function go(id) {
   if (SUB.includes(id) && !SUB.includes(G.page) && !(id === 'PG_SETTINGS' && G.page === 'PG_ACCOUNT')) G.prev = G.page;
   const from = G.page;
   if (id === 'PG_SELECT' && from !== id) SEL.step = 0;   // v5.1：每次进备战都从第一步（英雄）开始，之前的选择都还在
-  if (id === 'PG_SHOP' && from !== id && from !== 'PG_ACCOUNT') SHOP.cat = '';   // v5.1：商城先看货架
+  if (id === 'PG_SHOP' && from !== id && from !== 'PG_ACCOUNT') { SHOP.cat = SHOP.want || ''; SHOP.want = ''; }   // v5.1：商城先看货架（英雄页「查看商城」直接进立绘演武包）
   G.page = id;
   nextPaint = 0;
   $$('.page').forEach(p => p.classList.toggle('on', p.id === id));
@@ -8308,8 +8321,9 @@ $('#tPause').onclick = () => pause(true);
 $('#setTabs').addEventListener('click', e => {
   const b = e.target.closest('[data-settab]');
   if (!b) return;
-  settingsTab = b.dataset.settab;
-  buildSettings();
+  if (b.dataset.settab === settingsTab) return;
+  const order = SET_TABS.map(([t]) => t), dir = order.indexOf(b.dataset.settab) > order.indexOf(settingsTab) ? 1 : -1;
+  fxSwap($('#PG_SETTINGS .settings-body'), () => { settingsTab = b.dataset.settab; buildSettings(); }, dir);   // v5.1
   $('#setTabs [aria-pressed=true]').focus({ preventScroll: true });
 });
 $('#setReset').onclick = () => {
@@ -8329,6 +8343,7 @@ $('#setList').addEventListener('change', e => {
   if (!s) return;
   if (!s.range) CFG[s.key] = s.opts[+e.target.value][0];
   applySettings();
+  if (s.key === 'UI_FX') fxSwap($('#PG_SETTINGS .settings-body'), () => {}, 1);   // v5.1：换了过渡当场演示一遍
 });
 function pause(manual) { if (!G.running || G.paused) return; if (G.mode === 'online') { if (manual && LS.on) lsAskQuit(); return; } G.paused = true; go('PG_PAUSE'); render(); }   // 暂停时重画一帧：去掉中间的大横幅
 function resume() { G.paused = false; go('PG_BATTLE'); }
@@ -8352,7 +8367,7 @@ addEventListener('keydown', e => {
   if (/^(ArrowDown|ArrowRight)$/.test(e.code)) { e.preventDefault(); (items[i + 1] || items[0])?.focus(); }
   else if (/^(ArrowUp|ArrowLeft)$/.test(e.code)) { e.preventDefault(); (items[i - 1] || items[items.length - 1])?.focus(); }
   else if (e.code === 'KeyJ') document.activeElement?.click?.();
-  else if (e.code === 'Escape') (page.querySelector('[data-back]') || page.querySelector('[data-go="PG_TITLE"]') || page.querySelector('#btnSelBack, #onBack, #accBack'))?.click();
+  else if (e.code === 'Escape') (page.querySelector('[data-back]') || page.querySelector('[data-go="PG_TITLE"]') || page.querySelector('#btnSelBack, #onBack, #accBack, #shopBack'))?.click();
 });
 addEventListener('keyup', e => Input.held.delete(e.code));
 addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); });
@@ -8950,7 +8965,7 @@ function buildHeroes() {
     (state || (ch.noSkin ? '<p class="hint">这名英雄的立绘还在绘制中，敬请期待。</p>' : owned
       ? '<button class="btn ' + (equipped ? '' : 'primary') + '" data-wardrobe-equip="' + ch.id + '"' +
         (wardrobeSaving ? ' disabled' : '') + '>' + (equipped ? '卸下立绘' : '装备立绘') + '</button>'
-      : '<p class="hint">获得「十一人立绘演武包」后可装备。<button class="btn" data-go="PG_SHOP">查看商城</button></p>')) +
+      : '<p class="hint">获得「十一人立绘演武包」后可装备。<button class="btn" data-go="PG_SHOP" data-shopwant="edition">查看商城</button></p>')) +
     '<p id="heroStatus" class="hint" role="status"></p><small id="heroDl" class="mute"></small></div>';
   paintHero(ch, owned);
   portraitTick();   // 下载可能早就开始了（重画页面时接着显示进度）
@@ -9021,11 +9036,12 @@ function refreshWardrobeProfile() {
 }
 $('#heroList').addEventListener('click', event => {
   const id = event.target.closest('[data-wardrobe-hero]')?.dataset.wardrobeHero;
-  if (!CHAR[id]) return;
-  wardrobeHero = id;
-  buildHeroes();
+  if (!CHAR[id] || id === wardrobeHero) return;
+  const dir = CHARS.findIndex(c => c.id === id) > CHARS.findIndex(c => c.id === wardrobeHero) ? 1 : -1;
+  fxSwap($('#heroDetails'), () => { wardrobeHero = id; buildHeroes(); }, dir);   // v5.1：先选英雄，详情按过渡换上来
   $('#heroList [aria-pressed=true]').focus({ preventScroll: true });
 });
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-shopwant]'); if (b) SHOP.want = b.dataset.shopwant; }, true);
 $('#heroDetails').addEventListener('click', event => {
   const id = event.target.closest('[data-wardrobe-equip]')?.dataset.wardrobeEquip;
   if (id) updateWardrobe(id);
@@ -9148,8 +9164,35 @@ async function shopLoad(force = false) {
   if (G.page === 'PG_SHOP') buildShop();
   if (G.page === 'PG_ACCOUNT' && ACC.edit === 'profile') buildAccount();
 }
+/* v5.1 商城分两步：先看货架（立绘演武包 / 全角色立绘 / 称号 / 我的订单），点进一类再看里面的商品。
+   SHOP.cat 为空 = 货架；从标题页进来回到货架，去登录再回来停在原来那一类 */
+const SHOP_CATS = { edition: '立绘演武包', pack: '全角色立绘', titles: '称号', orders: '我的订单' };
+function shopCats() {
+  const edition = SHOP.items.find(row => row.id === EDITION_SKU && row.kind === 'bundle');
+  return Object.keys(SHOP_CATS).filter(k => k === 'edition' ? !!edition : k === 'orders' ? PAY.ok && ACC.state === 'in' && PAY.orders.length > 0 : true);
+}
+function shopPayHint() {
+  return PAY.ok && PAY.codes.length ? '<p class="hint qhint">扫码购买：用' + [...new Set(PAY.codes.map(c => PAY_CH[c.channel]))].join(' / ') + '付款，付款备注里填订单号；管理员核对账单后到账（一般 24 小时内），到账会发邮件通知。</p>' :
+    '<div class="shopchannels" aria-label="支付渠道"><button class="btn" disabled>支付宝 · 即将上线</button><button class="btn" disabled>微信支付 · 即将上线</button></div>';
+}
+function shopShelfHTML(cats) {
+  const pics = Object.keys(SHOP_PORTRAITS), img = (id, k) => '<img loading="lazy" alt="" style="--k:' + k + '" src="data:image/webp;base64,' + SHOP_PORTRAITS[id] + '">';
+  const titles = SHOP.items.filter(item => item.kind !== 'bundle'), ownT = titles.filter(item => SHOP.owned.has(item.id)).length;
+  const ed = SHOP.items.find(row => row.id === EDITION_SKU && row.kind === 'bundle');
+  const open = PAY.orders.filter(o => o.status === 'open').length;
+  const card = {
+    edition: () => ['十一人立绘演武包', ed ? (SHOP.owned.has(EDITION_SKU) ? '已拥有 · 去背包装备' : payButton(ed) ? '可扫码购买 · ' + payPriceHTML(ed) : '即将上线') : '', pics.slice(0, 3).map((id, k) => img(id, k)).join('')],
+    pack: () => ['全角色立绘组合包', SHOP.owned.has(SHOP_PACK) ? '已拥有' : '即将上线 · 可先预览 ' + pics.length + ' 张立绘', pics.slice(3, 7).map((id, k) => img(id, k)).join('')],
+    titles: () => ['称号', titles.length ? titles.length + ' 个称号' + (ownT ? ' · 已拥有 ' + ownT : '') : !SHOP.loaded && ACC.sb ? '正在加载…' : '暂时没有上架', titles.length ? titles.slice(0, 4).map(item => '<span class="ptitle">' + esc(item.name) + '</span>').join('') : '<span class="shop-glyph">号</span>'],
+    orders: () => ['我的订单', PAY.orders.length + ' 张' + (open ? ' · ' + open + ' 张未完成' : ''), PAY.orders.slice(0, 3).map(o => '<span class="qcode">' + o.code + '</span>').join('')],
+  };
+  return '<div class="shop-shelf">' + cats.map(k => { const [name, sub, art] = card[k](); return '<button type="button" class="shop-cat shop-cat-' + k + '" data-shopcat="' + k + '"><span class="shop-art" aria-hidden="true">' + art + '</span><b>' + name + '</b><small>' + sub + '</small></button>'; }).join('') + '</div>' + shopPayHint() +
+    (SHOP.msg ? '<p class="hint">' + esc(SHOP.msg) + ' <button class="btn" data-shop-refresh>重试</button></p>' : '');
+}
 function buildShop() {
-  const body = $('#shopBody');
+  const body = $('#shopBody'), cats = shopCats();
+  if (SHOP.cat && !cats.includes(SHOP.cat)) SHOP.cat = '';
+  const cat = SHOP.cat;
   const names = Object.keys(SHOP_PORTRAITS);
   const portraitCards = names.map(id => {
     const name = CHAR[id].name;
@@ -9166,15 +9209,34 @@ function buildShop() {
     return '<div class="sitem"><span class="ptitle">' + esc(item.name) + '</span><small class="mute">' +
       esc(item.descr) + '</small>' + button + '</div>';
   }).join('');
-  body.innerHTML = (PAY.ok && PAY.codes.length ? '<p class="hint qhint">扫码购买：用' + [...new Set(PAY.codes.map(c => PAY_CH[c.channel]))].join(' / ') + '付款，付款备注里填订单号；管理员核对账单后到账（一般 24 小时内），到账会发邮件通知。</p>' :
-    '<div class="shopchannels" aria-label="支付渠道"><button class="btn" disabled>支付宝 · 即将上线</button><button class="btn" disabled>微信支付 · 即将上线</button></div>') + payOrdersHTML() +
-    editionCard() + '<section class="portrait-pack" aria-label="全角色立绘组合包"><header><h3>全角色立绘组合包</h3><span class="shopsoon">即将上线</span></header>' +
-    (SHOP.owned.has(SHOP_PACK) ? '<small class="mute">已拥有</small>' : '') +
-    '<div class="shop-portraits">' + portraitCards + '</div></section>' +
-    '<h3>称号</h3>' + (cards ? '<div class="shopgrid">' + cards + '</div>' : '') +
-    (SHOP.msg ? '<p class="hint">' + esc(SHOP.msg) + ' <button class="btn" data-shop-refresh>重试</button></p>' :
-      !SHOP.loaded && ACC.sb ? '<p class="hint">正在加载称号…</p>' : '');
+  const steps = [['货架', cat ? SHOP_CATS[cat] : cats.length + ' 类'], [cat ? SHOP_CATS[cat] : '选一类', cat === 'titles' ? items.length + ' 个' : cat === 'pack' ? names.length + ' 张立绘' : cat === 'orders' ? PAY.orders.length + ' 张' : '']];
+  $('#shopSteps').innerHTML = steps.map(([label, sum], i) => '<button type="button" class="sf-link' + (i === 0 && cat ? ' done' : '') + '" data-selstep="' + i + '" data-shopcat="' + (i === 0 ? '' : cat) + '"' + ((i === 1) === !!cat ? ' aria-current="step"' : '') + (i === 1 && !cat ? ' disabled' : '') + '><i>' + SEL_NUM[i] + '</i><span>' + label + '</span><b>' + esc(sum) + '</b></button>').join('<span class="sf-joint" aria-hidden="true"></span>');
+  const back = $('#shopBack');
+  if (cat) { back.textContent = '上一步'; back.removeAttribute('data-go'); } else { back.textContent = '返回'; back.dataset.go = 'PG_TITLE'; }
+  body.dataset.cat = cat || 'shelf';
+  body.innerHTML = !cat ? shopShelfHTML(cats)
+    : cat === 'edition' ? editionCard()
+    : cat === 'pack' ? '<section class="portrait-pack" aria-label="全角色立绘组合包"><header><h3>全角色立绘组合包</h3><span class="shopsoon">即将上线</span></header>' +
+      (SHOP.owned.has(SHOP_PACK) ? '<small class="mute">已拥有</small>' : '') + '<div class="shop-portraits">' + portraitCards + '</div></section>'
+    : cat === 'orders' ? payOrdersHTML()
+    : shopPayHint() + '<h3>称号</h3>' + (cards ? '<div class="shopgrid">' + cards + '</div>' : '') +
+      (SHOP.msg ? '<p class="hint">' + esc(SHOP.msg) + ' <button class="btn" data-shop-refresh>重试</button></p>' :
+        !SHOP.loaded && ACC.sb ? '<p class="hint">正在加载称号…</p>' : cards ? '' : '<p class="hint">称号暂时没有上架，上架后会出现在这里。</p>');
 }
+function shopGo(cat, from) {   // 货架 ↔ 分区：点中的货架卡飞进链节，内容按设置里的过渡换
+  cat = cat || '';
+  if (cat === (SHOP.cat || '') || G.page !== 'PG_SHOP') return;
+  const fly = cat && from ? fxFlyer(from) : null;
+  fxSwap($('#shopBody'), () => { SHOP.cat = cat; buildShop(); }, cat ? 1 : -1);
+  fxChainHit($('#shopSteps'), cat ? 0 : 1, cat ? 1 : 0, fly);
+  const panel = $('#PG_SHOP .panel'); if (panel.scrollTop) panel.scrollTo({ top: 0, behavior: fxKind() === 'off' ? 'auto' : 'smooth' });
+  requestAnimationFrame(() => ($(cat ? '#shopBody button:not(:disabled)' : `#shopBody [data-shopcat="${SHOP.cat || from?.dataset?.shopcat || ''}"]`) || $('#shopBody [data-shopcat]'))?.focus({ preventScroll: true }));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('#PG_SHOP [data-shopcat], #shopBack:not([data-go])'); if (!b) return;
+  if (b.id === 'shopBack') { shopGo('', null); return; }
+  shopGo(b.dataset.shopcat, b.closest('#shopBody') ? b : null);
+});
 /* ---------- v4.6 扫码购买（半自动）：作者的固定金额收款码 + 订单号备注 + 管理员核对后发货 ----------
    个人收款码不会通知服务器，没有自动到账：玩家付款后点「我已付款」，管理员在后台「订单」页核对账单再确认，服务器发货并寄到账信。
    表和函数见 supabase/migrations/20261203000000_qrpay.sql；表还没建时这里全部不显示，商城照旧。 */
@@ -10465,7 +10527,7 @@ function roundsHTML() {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.ontab) { NET.tab = b.dataset.ontab; if (NET.tab === 'friends') frLoad(); buildOnline(); return; }
+  if (b.dataset.ontab) { if (b.dataset.ontab === NET.tab) return; const t = b.dataset.ontab; fxSwap($('#onBody'), () => { NET.tab = t; if (NET.tab === 'friends') frLoad(); buildOnline(); }, t === 'friends' ? 1 : -1); return; }
   if (b.id === 'frAddBtn') { frAdd(($('#frName') || {}).value); return; }
   if (b.dataset.frok) { frAccept(+b.dataset.frok); return; }
   if (b.dataset.frno) { frRemove(+b.dataset.frno, true); return; }
@@ -11174,6 +11236,14 @@ function goMail(tab) { MAILNET.tab = tab || 'in'; MAILNET.open = null; go('PG_MA
 
 /* ---------- 公告：每个版本的更新要点 + 后台发布的公告 ---------- */
 const PATCH_NOTES = [
+  { v: 'v5.1', d: '2026-12-04', title: '备战分步 · 界面过渡', items: [
+    '备战改成一步一步来：先挑英雄，再配行装，再挑对手，最后定场地；选好的收进顶上的链节里，点链节就能回到那一步改。想直接开打，哪一步都能按「开战」。',
+    '双人对战按 1P、2P 轮流挑；联机房间里只挑自己的，对手的英雄放在旁边一张卡上。',
+    '商城先看货架（立绘演武包、全角色立绘、称号、我的订单），点进一类再看里面的东西。',
+    '新的界面过渡：设置 → 画面 →「界面过渡」可以换推进、刀光、断链，也可以关掉；系统开了「减少动画」时只淡入淡出。',
+    '训练模式出招时，屏幕最下方那行招式数据去掉了；帧数据在「招式与系统」里查。',
+    '只改了界面，对战规则没变（联机协议还是 28）。',
+  ] },
   { v: 'v5.0', d: '2026-12-04', title: '衍的普通攻击：太极八法', items: [
     '衍的普通攻击按太极八法重做，和别的角色不再一个打法：轻击连按是四段（别人都是三段），每一招都有自己的手法弧光，打中留一枚太极印（顺盘金、逆盘银蓝）。',
     '顺盘四正手「掤、捋、挤、按」：捋把人带近，最后一按整劲发出，把人推出一大截，正好接萤火流光。重击「云手」：两手轮转，出手前能化掉正面打来的一招（近身招式和飞行物），化开后对手失衡、云手正好打上。',
@@ -11278,7 +11348,7 @@ document.addEventListener('click', e => {
   else if (d.daily !== undefined || d.evdaily !== undefined) { const x = dailyOf(); evStart(x, x.p1); }
   else if (d.theme) { setTheme(d.theme); refocus(`[data-theme="${d.theme}"]`); }
   else if (t.id === 'tWatch') titleWatch(true);
-  else if (d.wtab) { W8.tab = d.wtab; buildWorld(); refocus(`[data-wtab="${d.wtab}"]`); }
+  else if (d.wtab) { if (d.wtab !== W8.tab) { const ks = WTABS.map(([k]) => k), dir = ks.indexOf(d.wtab) > ks.indexOf(W8.tab) ? 1 : -1; fxSwap($('#wBody'), () => { W8.tab = d.wtab; buildWorld(); }, dir); } refocus(`[data-wtab="${d.wtab}"]`); }
   else if (d.wchar) { W8.tab = 'chars'; W8.char = d.wchar; buildWorld(); refocus(`[data-wchar="${d.wchar}"]`); }
   else if (d.wfight) { G.sel.p1 = d.wfight; G.mode = 'cpu'; go('PG_SELECT'); }
   else if (d.wmoves) { G.mvTab = d.wmoves; go('PG_MOVES'); }
