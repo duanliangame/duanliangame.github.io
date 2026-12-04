@@ -7876,11 +7876,13 @@ function fxLayer(b, cls) {
   Object.assign(d.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px' });
   $('#app').appendChild(d); return d;
 }
-function fxSnap(el, clip) {   // 静态副本
+function fxSnap(el, clip) {   // 静态副本：只留看得见的子元素（备战页一次只显示一步，藏着的几步不用抄），canvas 的画面也抄过去
   const c = el.cloneNode(true);
+  const cvs = n => n.tagName === 'CANVAS' ? [n] : n.querySelectorAll('canvas');
+  const copy = (a, b) => { const B = cvs(b); cvs(a).forEach((cv, i) => { const d = B[i]; if (!d || !cv.width || !cv.height) return; d.width = cv.width; d.height = cv.height; try { d.getContext('2d').drawImage(cv, 0, 0); } catch (e) {} }); };
+  const src = [...el.children], dst = [...c.children];
+  src.forEach((k, i) => { if (!dst[i]) return; if (!k.getClientRects().length) dst[i].remove(); else copy(k, dst[i]); });
   c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-  const a = el.querySelectorAll('canvas'), b = c.querySelectorAll('canvas');
-  a.forEach((cv, i) => { const d = b[i]; if (!d || !cv.width || !cv.height) return; d.width = cv.width; d.height = cv.height; try { d.getContext('2d').drawImage(cv, 0, 0); } catch (e) {} });
   c.classList.remove(...FX_CLS); c.classList.add('fx-snap');
   const cs = getComputedStyle(el);   // 副本不在原来的父元素里，按父元素写的排版规则（如 .sf-panel>.sf-stage 顶端对齐）要抄过来，不然内容会被拉伸挪位
   Object.assign(c.style, { width: el.offsetWidth + 'px', height: el.offsetHeight + 'px', margin: '0', transition: 'none', alignContent: cs.alignContent, justifyContent: cs.justifyContent, alignItems: cs.alignItems });
