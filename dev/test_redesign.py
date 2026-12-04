@@ -224,11 +224,22 @@ CASES["CH_YAN"] = r"""
   run(1, SG); const ju = G.ents.find(e => e.sk === 'ju' && e.owner === X); run(2);
   out.ju = { placed: !!ju, slow: J.juSlow };
   run(1, SG); run(1); out.pull = { dx: Math.round(J.x - X.x), st: J.state };
-  // 顺盘：阳手三下，第三下「挤」挑飞
-  [X, J] = fight('CH_YAN'); J.x = X.x + 110; run(2); const g0 = J.y; let minY = J.y;
-  const seen = new Set(); let vyMin = 0;
-  for (const k of [0, 1, 2]) { run(1, P('l')); for (let q = 0; q < 14; q++) { run(1); minY = Math.min(minY, J.y); vyMin = Math.min(vyMin, J.vy); if (X.move) seen.add(X.move.id); } }
-  out.yang = { l3: seen.has('MV_YAN_L3'), lift: vyMin < -2 || g0 - minY > 3, pan: X.pan || 0 };
+  // 顺盘：四正手 掤捋挤按 四段，最后一按把人推出去
+  [X, J] = fight('CH_YAN'); J.x = X.x + 110; run(2); const seen = []; let hits = 0;
+  for (const k of [0, 1, 2, 3]) { run(1, P('l')); for (let q = 0; q < 16; q++) { run(1); if (X.move && !seen.includes(X.move.id)) seen.push(X.move.id); if (X.chain) hits = Math.max(hits, X.chain.hits); } }
+  run(20); out.yang = { seen, hits, dist: Math.round(Math.abs(J.x - X.x)), pan: X.pan || 0 };
+  // 云手化劲：对手贴身出招时按重击——衍不掉血、对手失衡，云手正好打上
+  [X, J] = fight('CH_YAN', 'CH_JIN'); J.x = X.x + 120; run(2); let yhp = X.hp, jhp = J.hp, huaPop = false;
+  run(1, P('h'), P('l')); until(() => { huaPop = huaPop || G.pops.some(q => q.text === '化'); return J.state === 'ST_STAGGER' || X.hp < yhp || !!X.chainedBy; }, 20);
+  const huaSt = J.state; until(() => J.hp < jhp, 30);
+  out.hua = { lost: Math.round(yhp - X.hp), st: huaSt, pop: huaPop, hit: J.hp < jhp, chained: !!X.chainedBy };
+  // 云手也能化掉飞行物（弦的月矢）
+  [X, J] = fight('CH_YAN', 'CH_XIAN'); J.x = X.x + 320; J.face = -1; run(2); yhp = X.hp;
+  run(1, n0, P('s')); until(() => G.ents.some(e => e.sk === 'proj' && e.owner === J && Math.abs(e.x - X.x) < 150), 40); run(1, P('h')); run(25);
+  out.huaProj = { lost: Math.round(yhp - X.hp), chained: !!X.chainedBy };
+  // 云手打空（没人出招）就是一记普通的重击，化劲只在出手前
+  [X, J] = fight('CH_YAN', 'CH_JIN'); J.x = X.x + 320; run(2); yhp = X.hp; run(1, P('h')); run(18); J.x = X.x + 110; run(1, n0, P('l')); run(20);
+  out.huaLate = { lost: Math.round(yhp - X.hp) };
   // 萤火流光：射程短
   [X, J] = fight('CH_YAN'); J.x = X.x + 270; run(2); let hp = J.hp; run(1, P('s')); run(24); out.flick = Math.round(hp - J.hp);
   [X, J] = fight('CH_YAN'); J.x = X.x + 480; run(2); hp = J.hp; run(1, P('s')); run(30); out.flickFar = Math.round(hp - J.hp);
@@ -237,8 +248,14 @@ CASES["CH_YAN"] = r"""
   out.earth = { hit: J.hp < hp, dist: Math.round(Math.abs(J.x - X.x)) };
   // 天机变 → 逆盘；逆盘阴手第三下「肘」把人拉回
   [X, J] = fight('CH_YAN'); J.x = X.x + 400; run(2); run(1, EL); run(30); out.toYin = X.pan;
-  J.x = X.x + 120; run(2); for (const k of [0, 1, 2]) { run(1, P('l')); run(15); } run(20);
-  out.yin = { dist: Math.round(Math.abs(J.x - X.x)), move: (X.move && X.move.id) || '' };
+  // 逆盘：四隅手 采挒肘靠 四段，肘拉回身边、靠把人撞飞
+  [X, J] = fight('CH_YAN'); X.pan = 1; J.x = X.x + 120; run(2); const seenY = []; let vyMin = 0, near = 999;
+  for (const k of [0, 1, 2, 3]) { run(1, P('l')); for (let q = 0; q < 16; q++) { run(1); if (X.move && !seenY.includes(X.move.id)) seenY.push(X.move.id); vyMin = Math.min(vyMin, J.vy); if (X.move && X.move.id === 'MV_YAN_YL4') near = Math.min(near, Math.abs(J.x - X.x)); } }
+  out.yin = { seen: seenY, lift: vyMin < -2, near };
+  // 搬拦捶：出手前硬吃一下（拦），照样打出去
+  [X, J] = fight('CH_YAN', 'CH_JIN'); X.pan = 1; J.x = X.x + 120; run(2); yhp = X.hp; jhp = J.hp; let lanPop = false;
+  run(1, P('h'), P('l')); until(() => { lanPop = lanPop || G.pops.some(q => q.text === '拦'); return J.hp < jhp || !!X.chainedBy; }, 30);
+  out.lan = { lost: Math.round(yhp - X.hp), pop: lanPop, hit: J.hp < jhp, chained: !!X.chainedBy };
   // 八门搬运：局里两人都在时出现在对手身后
   [X, J] = fight('CH_YAN'); J.x = X.x + 220; run(2); run(1, SG); run(2); X.pan = 1; run(1, P('s')); run(12);
   out.gate = X.x > J.x;
@@ -259,10 +276,15 @@ CASES["CH_YAN"] = r"""
 def check_yan(r):
     assert r["ju"]["placed"] and abs(r["ju"]["slow"] - .92) < 1e-6, r["ju"]
     assert 85 <= r["pull"]["dx"] <= 115 and r["pull"]["st"] == "ST_STAGGER", r["pull"]
-    assert r["yang"]["l3"] and r["yang"]["lift"] and r["yang"]["pan"] == 0, r["yang"]
+    assert r["yang"]["seen"] == ["MV_YAN_L", "MV_YAN_L2", "MV_YAN_L3", "MV_YAN_L4"] and r["yang"]["hits"] >= 4 and r["yang"]["dist"] > 180 and r["yang"]["pan"] == 0, r["yang"]
+    assert r["hua"]["lost"] == 0 and r["hua"]["pop"] and r["hua"]["st"] == "ST_STAGGER" and r["hua"]["hit"] and not r["hua"]["chained"], r["hua"]
+    assert r["huaProj"]["lost"] == 0 and not r["huaProj"]["chained"], r["huaProj"]
+    assert r["huaLate"]["lost"] > 0, r["huaLate"]
     assert r["flick"] > 0 and r["flickFar"] == 0, (r["flick"], r["flickFar"])
     assert r["earth"]["hit"] and r["earth"]["dist"] < 200, r["earth"]
-    assert r["toYin"] == 1 and r["yin"]["dist"] < 110, (r["toYin"], r["yin"])
+    assert r["toYin"] == 1, r["toYin"]
+    assert r["yin"]["seen"] == ["MV_YAN_YL", "MV_YAN_YL2", "MV_YAN_YL3", "MV_YAN_YL4"] and r["yin"]["lift"] and r["yin"]["near"] < 120, r["yin"]
+    assert 0 < r["lan"]["lost"] < 30 and r["lan"]["pop"] and r["lan"]["hit"] and not r["lan"]["chained"], r["lan"]
     assert r["gate"], r["gate"]
     assert 250 <= r["dive"]["moved"] <= 320 and r["dive"]["inv"] > 0 and r["dive"]["hit"], r["dive"]
     assert r["chrono"]["dx"] < 140 and r["chrono"]["stag"] >= 13 and r["chrono"]["pan"] == 0, r["chrono"]
