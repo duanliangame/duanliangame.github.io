@@ -69,6 +69,19 @@
 8. **在分支上验证并通过 PR 发布，不要直接推 main**。以最新主线为基线，避免覆盖作者同时进行的玩法和画面改动。通过验收后直接发布正式版，作者指定保留草稿时再停在草稿。
 9. 联机战绩只能由数据库认定：客户端不写 `profiles.stats / achievements / rating`，也不直接插 `matches`（权限已收紧）。
 
+## 设计理念：按 apple-design skill（作者要求，所有代理都适用）
+
+做界面、视觉、交互、动效、界面文案时，部分设计理念按 apple-design skill 来：https://github.com/dickwu/apple-design-skill （MIT，基于苹果《人机界面指南》）。Claude 已装在作者电脑的 `~/.claude/skills/apple-design`；Codex 可以 `npx skills add dickwu/apple-design-skill -a codex`，或直接读仓库里的 `SKILL.md`，按需打开 `references/hig/*.md`。
+
+- **本文件和作者的话优先**：和上面的硬性规则、各节说明冲突时按本项目来。立绘 / 角色美术仍归 Codex，战斗画面和特效的分工不变。
+- **《断链》是网页游戏**：只用原则和基础部分（无障碍、颜色、字体、布局、文案、动效），不硬套 iOS / macOS 的控件惯例（标签栏、菜单栏、系统设置窗口等）。
+- **八条原则当第一道检查**：目的、自主、负责、熟悉、灵活、简洁、手艺、愉悦（愉悦不等于装饰）。
+- **无障碍是硬指标**（不达标算严重问题）：文字对比度 ≥ 4.5:1（18pt 以上或粗体 ≥ 3:1）；手机横屏（844×390）上正文尽量 ≥ 11pt、可点区域不小于 28×28（默认 44×44）；不只靠颜色传达信息（比如血条、冷却、阵营还要有形状 / 文字区别）；动画可关、不是唯一的信息来源——设置「界面过渡」可选「关」，系统「减少动画」时只淡入淡出（v5.1 已做，新界面照这个来）。
+- **手艺**：每个界面只把力气花在一个标志性元素上，其余收敛；不要套生成式界面常见的模板感；改完问一句「能删掉哪一件」。
+- **文案**：按钮写清会发生什么，同一个动作全程同名；报错说清哪里错了、怎么改；空状态引导下一步。和现有中文语气一致（硬性规则 6）。
+- 说数字不说形容词（「#AAAAAA 在 #FFFFFF 上 2.3:1」）；引用指引要先打开对应的页，引不到就说明是自己的判断。
+- 不要运行该 skill 里的 `scripts/pull-hig.mjs`。
+
 ## 联机网络（v1.8）
 
 - **直连优先**：开局后房主通过游戏频道的 `rtc` 广播（`{k: offer|answer|ice, n, d}`）发起 WebRTC，DataChannel `in` 设为无序、不重传（`ordered:false, maxRetransmits:0`），每 33ms 发一次完整输入包。STUN 在 `RTC_ICE`，没有 TURN；对称 NAT 打不通时最多重试 4 次（`rtcTick`），之后只走 Supabase。
@@ -186,9 +199,12 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - 铃没有专属键：键盘按了提示踩拍，触屏不显示按钮。
 - 测试：`python3 dev/test_sig_keys.py`（真实键盘 + 触屏按钮，十一人都要有反应；按住方向装填 / 散热；岳贴身崩山投；确定性）。
 
-## 新英雄 · 衍（王也·联）（v4.8 上线，v4.9 重做，v5.0 普通攻击改太极八法，协议 28）
+## 衍 · 观星台（协议 28）
 
-- **制作标准**（和磐 / 隼 / 傀一样）：`NEW_DEFS` 里用 `own` 自己的招式表，姿势 `POSES.y*`（`c.poseSet.idle = yIdle`），手上的炁 `SK_PROP.CH_YAN`，挥招特效 `SK.CH_YAN.tick`，技能画面 `NJ_DRAW.CH_YAN.*`，施术 `NJ_CAST`，奥义 `NJ_ULT` + `njCineTick`。**不要再借别的角色**（`base` 只给图标兜底）。名字后的「（王也·联）」是 `ch.tag`，`chName()` 负责显示。立绘归 Codex（`noSkin`）。
+- v5.2 的公开文案沿用《断链》观星台人物档案。角色 ID、输入、判定和联机协议沿用既有实现。招式显示名见当前 `index.html`，以下保留早期实现记录。
+- 独立服装 SKU `SHOP_YAN_OBSERVATORY` 的资产位于 `shop/yan-observatory/v1/`，通过独立背包权益装备。十一人组合包仍按其原有角色范围发放。商品默认下架，服务器按 ¥2.99 下单，使用现有固定码或通用码，核款后发放。
+
+- **制作标准**（和磐 / 隼 / 傀一样）：`NEW_DEFS` 里用 `own` 自己的招式表，姿势 `POSES.y*`（`c.poseSet.idle = yIdle`），手上的炁 `SK_PROP.CH_YAN`，挥招特效 `SK.CH_YAN.tick`，技能画面 `NJ_DRAW.CH_YAN.*`，施术 `NJ_CAST`，奥义 `NJ_ULT` + `njCineTick`。`base` 只给图标兜底。
 - **原作对照**：王也（《一人之下》）的风后奇门——以自身定中宫起局，局里的空间、时间、方位都能拨动；乱金柝是其中控制时间的术（暂停、减速、快进）；八门搬运在局里的门之间穿梭；土河车（坤字）让大地像河水一样流动；地龙游（艮字）钻地游走；萤火流光（离字）指尖弹出火星；太极阳手挑飞、阴手往回拉（手游）。浦式 / 团藏的时间倒回放在乱金柝和「时痕」里。
 - **顺盘 / 逆盘**（`f.pan`，`PAN_MAP` → `YL…YBS`，`altKey(f, k)` 给出招、电脑、HUD、触屏用）：顺盘 + 萤火流光（短程 proj）/ 土河车（地面 proj，`hm.pullIn` 打中卷回身边，`skHitE` 外包）/ 天机变（ring，`panTo: 1`）；逆盘 + 八门搬运（`blink`）/ 地龙游（`burrow`：`f.burrow` 前游、无敌，出土推一个带 `spike` 的 ring）/ 乱金柝（`chrono`，`panTo: 0`）。逆盘技能 `cdSlot` 和顺盘同格（S / FS / BS 共用冷却）。
 - **普通攻击 = 太极八法**（v5.0，作者要求「每个角色的攻击方式都要不同」）：轻击四段——`NEW_DEFS` 循环认 `own.L4`（`L3.next = 'L4'`，`PAN_MAP` 里 `L4 → YL4`），别的角色还是三段。顺盘四正手 掤 / 捋（`reach: 82` 带近）/ 挤 / 按（`reach: 210` 把人锁到远处，接萤火流光）；重击云手 `hua: 7`：出手前 7 帧里正面打来的一招（近身招式、飞行物，不含投 / 终结技）在 `tryGuard` 开头交给 `yanHua`——不掉血、近身的对手失衡 `YAN_HUA_STUN` 帧，飞行物散掉，每招一次（`huaSer`）。逆盘四隅手 采（`reach: 86`）/ 挒 / 肘（`reach: 70`）/ 靠（`lift`）；重击搬拦捶 `armor` + `armorText: '拦'`（`armorHit` 的字）。连段中守方被锁在攻方身前 `c.reach` 的距离（默认 `CHAIN_DIST` 100），所以推远 / 拉近靠 `reach`，光加 `cpush` 没用。画面：`SK.CH_YAN.tick` 每招一条弧光（`wpArc`）+ 手走过的炁痕，`hit` 留太极印（`PDRAW.yTaiji`），按的炁浪是 `PDRAW.yWave`。
@@ -229,7 +245,8 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 ## 剧情 · 邮箱 · 公告（v4.5）
 
 - **剧情「断链纪」**（`STORY`，页面 `PG_STORY`，播放层 `#storyLayer`）：卷一八章，节拍有影片 `{v, subs}`、旁白 `{n}`、剧情战 `{fight, pre, post}`、尾钩 `{eye}`。剧情战用 `startMatch({ ..., story })` 开局，开场白期间 `G.paused` 并收起「第 1 回合」横幅；`endMatch` 里 `storyAfterMatch` 接管：赢了直接说收尾（不进结算页），输了在结算页给「再战 / 返回剧情」，连输两场能跳过。进度存本机 `duanlian.story.v1`。
-- **影片**在 `story/`（720p，每段约 2.5 MB，六段来自作者用 Gemini / Muse 生成的视频，按分镜 1～6 编排）。安装包不带影片，`storySrc` 在安装包里改从网站加载；离线缓存（`sw.js`）不缓存 `story/*.mp4`；加载失败或卡住 9 秒就把字幕改成旁白继续。
+- **副本（v5.3，作者要求「剧情里影片只是辅助，要有副本等实际环节」）**：第一章起每章过场之后是一个 `{dun: {name, p1, rooms}}` 节拍，房间按顺序打：`foe` 链影（一回合，`roundsToWin: 1`；`elite` 显示「精英」，可带 `g2 / a2 / arena`）、`trial` 试炼（`goal` 用 `GOALS` 的 `[种类, 参数]`，对战中 `#stObj` 每 0.2 秒显示进度，达成当场结束这一间——`stTrialDone` 只停对战、不进结算、不记战绩；赢了没达成目标算没过）、`relic` 遗物（`pick` 两件行装选一件，记在 `ST.relic`，这一章后面的战斗当 `g1`）、`boss` 首领（原来的剧情战，带 `pre / post`）。地图是 `#stDun`（`stDunShow`），开局参数多带 `room`（房间序号），`storyAfterMatch` 按 `o.room` 判过没过；再战直接重打这一间，连输两场跳过这一间。进度 `STS.run`（一章一份：房间、遗物、有没有跳过），中途退出再进直接回副本。星 `STS.stars[章] = [通关, 一间不跳, 首领战一回合不丢]`，`stStars()` 计入 `evSeals`（每颗 1 枚链印）。全部是界面层，不进 `simStep`，`ONLINE_PROTOCOL` 不变。
+- **影片**在 `story/`。v5.3 起用 `v3-*.mp4`（作者的 duanlian-v3-full 水墨版按镜头切成十段：forge / snap / fall / bamboo / bell / ice / lantern / waste / tianshu / end，720p、24fps、crf 24，封面是同名 `.jpg`；`v3-fall`、`v3-end` 没有封面，影片节拍里的 `pic` 指定加载失败时用哪张）。旧的 forge / snap / fall-a / fall-b / bamboo / bell 留着给还没更新的旧版本用，别删。安装包不带影片，`storySrc` 在安装包里改从网站加载；离线缓存（`sw.js`）不缓存 `story/*.mp4`；加载失败或卡住 9 秒就把字幕改成旁白继续。
 - **邮箱**（页面 `PG_MAIL`，标题页右上角 `#mailChip` 带未读角标）：本机信件 `duanlian.mail.v1`（欢迎信、每章通关的来信，附链印，领了计入 `evSeals`）+ 联网信件（表 `public.mail`，迁移 `supabase/migrations/20261202000000_mail.sql`：只读删自己收到的；`mail_send` 只能寄给好友、限流；`mail_read`；`gm_mail` 官方发信）。联网表不存在或出错时只显示本机信件。
 - **公告**：`PATCH_NOTES` 写每个版本的要点；老玩家更新后回到标题页弹一次（`duanlian.notes.v1` 记看过的版本，全新安装直接记成看过、不弹）；邮箱「公告」页列出全部版本，加上后台发布的公告（`announcements` 表）。
 - 测试：`dev/test_story.py`（公告只弹一次、解锁顺序、影片 + 字幕、旁白、剧情战开场 / 收尾、再战、跳过、来信、链印、影片失败改文字、手机横屏）、`dev/test_mail.py`（好友互寄、已读、回信、删除、官方群发、限流、退出登录）。
@@ -296,7 +313,7 @@ python3 dev/test_accounts_rooms.py
 python3 dev/test_gm.py                   # 管理后台：登录权限、玩家、物品、成就、封号、公告、管理员；游戏标题页公告
 python3 dev/test_shop.py                 # 商城：通道未开通、充值付款码、余额不足、到账、解锁、设称号
 python3 dev/test_skin_revoke.py          # 立绘演武包：装备后开局画立绘，后台回收后进备战恢复默认外观
-python3 dev/test_story.py                # 剧情「断链纪」、本机信件、更新公告（SHOTS=目录 时保存截图）
+python3 dev/test_story.py                # 剧情「断链纪」：过场、副本（链影 / 试炼 / 遗物 / 首领、中途退出接着打、跳过、三颗星）、本机信件、更新公告（SHOTS=目录 时保存截图）
 python3 dev/test_mail.py                 # 联网邮箱：好友互寄、已读、回信、删除、官方群发、限流
 python3 dev/test_pay.py                  # 扫码购买：下单、收款码、订单号、我已付款、确认后到账 + 到账信、取消、通用码、限时优惠（SHOTS=目录 时截图）
 python3 dev/test_pay_notify.py           # 订单提醒（后台）：待确认角标 / 标题 / 新单响铃和提示 / 推送地址保存、打码、测试、暂停、清除 / 只限站长
