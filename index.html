@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="5.4">
+<meta name="dl-ver" content="5.5">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -981,7 +981,7 @@ h2 small{font-size:max(11px,.36em)}
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v5.4 · 背景为电脑自动对战演示</div>
+  <div class="ver">v5.5 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="mailChip" type="button" aria-label="邮箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.8"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>邮箱</span><b class="badge" id="mailBadge" hidden></b></button><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://duanliangame.github.io/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -2033,7 +2033,7 @@ class Fighter {
     if (a) this.buf = { act: a, t: CFG.BUFFER };
   }
   update(op) {
-    if (this.chronoT > 0) { this.chronoT--; if ((this.chronoT & 1) && !this.chainedBy && this.state !== 'ST_KO') return; }   // 衍·留辰回刻：时间慢一半
+    if (this.chronoT > 0) { this.chronoT--; if ((this.chronoT & 1) && !this.chainedBy && this.state !== 'ST_KO') return; }   // 衍·乱金柝：时间慢一半
     this.t++; this.landed = false; skCdTick(this); v4Tick(this, op); if (this.ch.guard) guardTick(this);
     if (this.inv > 0) this.inv--; if (this.flash > 0) this.flash--; if (this.squash > 0) this.squash--;
     if (this.iceT > 0) this.iceT--; if (this.frozenT > 0) this.frozenT--;
@@ -2162,7 +2162,7 @@ class Fighter {
     if (a === 'S' && this.ch.moves.GRAB && grabReady(this)) a = 'GRAB';   // 岳：贴身特技 = 指令投
     if (a === 'L' && this.state === 'ST_ATTACK' && this.move && this.move.next && this.grounded) a = this.move.next;   // 轻击三段
     if (this.tide && this.ch.sigAct === 'tide' && TIDE_MAP[a]) a = TIDE_MAP[a];   // 澜：涨潮换一套
-    else if (this.pan && this.ch.dual && PAN_MAP[a]) a = PAN_MAP[a];   // 衍：逆盘换一套（太极阴手、换辰折步、岩脊巡迹、留辰回刻）
+    else if (this.pan && this.ch.dual && PAN_MAP[a]) a = PAN_MAP[a];   // 衍：逆盘换一套（太极阴手、八门搬运、地龙游、乱金柝）
     if (a === 'BS' && this.planted) return wallPickup(this);   // 盾插在外面：再按一次 = 收盾
     if (this.pup && (a === 'FS' && !pupAlive(this) || a === 'BS' && (pupAlive(this) || this.cutT > 0))) {
       pupHint(this, a === 'FS' ? '没有傀儡可收' : this.cutT > 0 ? `断线中 · ${(this.cutT / 60).toFixed(1)} 秒` : '傀儡还在'); return false;
@@ -4912,8 +4912,8 @@ const NEW_DEFS = [
     draw: [], el: { k: '魂', c1: '#f3dcef', c2: '#9c4f8c', glow: 'rgba(220,150,210,' },
     pal: { c: '#d58fc6', d: '#24101f', e: '#f8e6f4' }, frame: 'M24 3L30 17L45 18L33 28L37 44L24 35L11 44L15 28L3 18L18 17Z' },
   { key: 'YAN', base: 'CH_JIN', mob: 'mid',
-    ch: { id: 'CH_YAN', name: '衍', title: '观星司历', role: '观星型：起局定中宫；太极八法分两盘——顺盘四正手推人、云手化劲，逆盘四隅手拉人、靠飞；留辰回刻让局里的时间慢下来、自己的时间倒回去', dual: true,
-      mech: { id: 'MECH_JU', name: '观星推历', desc: '专属键「起局」：以自身为中宫布下观星局（10 秒），局里对手走得慢，衍站在局里技能冷却更快；局在时再按「收局」，把局里的对手挪到身前。普通攻击是太极八法：顺盘四正手「掤捋挤按」轻击连按四段，最后一按把人推出去；重击「云手」出手前能化掉正面打来的一招。逆盘四隅手「采挒肘靠」也是四段，肘把人拉回身边、靠把人撞飞；重击「搬拦捶」出手前能硬吃一下。后 + 特技切换：顺盘「移星换盘」入逆盘，逆盘「留辰回刻」回顺盘。每回合一次：在自己局里挨了致命一击，时间倒回两秒前（伤势找回两成五）。' },
+    ch: { id: 'CH_YAN', name: '衍', title: '观星司历', role: '观星型：起局定中宫；太极八法分两盘——顺盘四正手推人、云手化劲，逆盘四隅手拉人、靠飞；乱金柝让局里的时间慢下来、自己的时间倒回去', dual: true,
+      mech: { id: 'MECH_JU', name: '风后奇门', desc: '专属键「起局」：以自身为中宫布下九宫局（10 秒），局里对手走得慢，衍站在局里技能冷却更快；局在时再按「收局」，把局里的对手挪到身前。普通攻击是太极八法：顺盘四正手「掤捋挤按」轻击连按四段，最后一按把人推出去；重击「云手」出手前能化掉正面打来的一招。逆盘四隅手「采挒肘靠」也是四段，肘把人拉回身边、靠把人撞飞；重击「搬拦捶」出手前能硬吃一下。后 + 特技切换：顺盘「天机变」入逆盘，逆盘「乱金柝」回顺盘。每回合一次：在自己局里挨了致命一击，时间倒回两秒前（伤势找回两成五）。' },
       sigAct: 'ju',
       color: '#5f6f86', dark: '#262f3c', alt: '#8a6f4e', altDark: '#3e2f1e', skin: '#e2c4a4', hair: '#15130f', sash: '#8a7a5a',
       scarf: { at: 'head', n: 4, len: 9 }, build: 23, scale: 1.0,
@@ -4924,16 +4924,16 @@ const NEW_DEFS = [
         YL3: MV('MV_YAN_YL3', '肘', 7, 3, 14, 28, 13, 8, 118, 130, 60, 6, 'yZhou', { reach: 70, cpush: -6, next: 'L4', gap: 4, desc: '逆盘 · 回肘一带，把对手拉回身边' }),
         YL4: MV('MV_YAN_YL4', '靠', 10, 4, 20, 40, 18, 10, 112, 122, 92, 8, 'yKao', { lift: 22, cpush: 6, advance: 26, desc: '逆盘 · 进步合身一靠，肩头把人撞飞' }),
         YH: MV('MV_YAN_YH', '搬拦捶', 13, 4, 21, 52, 22, 14, 142, 120, 70, 9, 'yChui', { armor: true, armorText: '拦', cpush: 8, desc: '逆盘 · 搬开、拦住、一捶：出手前能硬吃一下（拦），吃下也照样打出去' }),
-        YS: CASTM('MV_YAN_YS', '换辰折步', 5, 1, 10, 'yGate', { cd: 150, cdSlot: 'S', sk: { type: 'blink' }, jn: '换辰折步', desc: '逆盘 · 从局里的一道门钻进、另一道门出来：局里两人都在时直接出现在对手身后，局外往前挪一大步（瞬间无敌）' }),
-        YFS: CASTM('MV_YAN_YFS', '岩脊巡迹', 6, 1, 34, 'yDive', { cd: 240, cdSlot: 'FS', sk: { type: 'burrow', dist: 300, dur: 22 }, hit: HITM('MV_YAN_YFS', '岩脊巡迹', 50, 22, 14, 8, { lift: 26, cpush: 4 }), jn: '岩脊巡迹', desc: '逆盘 · 钻进地下往前游 300（这段时间打不到），出土时地刺把对手挑飞' }),
-        YBS: CASTM('MV_YAN_YBS', '留辰回刻', 8, 2, 16, 'yChrono', { cd: 600, cdSlot: 'BS', sk: { type: 'chrono' }, panTo: 0, jn: '观星推历 · 留辰回刻', desc: '逆盘 · 拨动时间：把局里（局外 300 以内）的对手拉到身前，对手的时间慢一半（不到 1 秒）；在自己局里时，自己的时间倒回两秒前（这两秒掉的血找回三成）。用完回到顺盘' }),
-        FIN: MV('MV_YAN_FIN', '四纬合盘', 13, 12, 30, 168, 0, 0, 160, 120, 130, 18, 'yFin', { finisher: true, cpush: 0 }) } },
+        YS: CASTM('MV_YAN_YS', '八门搬运', 5, 1, 10, 'yGate', { cd: 150, cdSlot: 'S', sk: { type: 'blink' }, jn: '奇门 · 八门搬运', desc: '逆盘 · 从局里的一道门钻进、另一道门出来：局里两人都在时直接出现在对手身后，局外往前挪一大步（瞬间无敌）' }),
+        YFS: CASTM('MV_YAN_YFS', '地龙游', 6, 1, 34, 'yDive', { cd: 240, cdSlot: 'FS', sk: { type: 'burrow', dist: 300, dur: 22 }, hit: HITM('MV_YAN_YFS', '地龙游', 50, 22, 14, 8, { lift: 26, cpush: 4 }), jn: '艮字 · 地龙游', desc: '逆盘 · 钻进地下往前游 300（这段时间打不到），出土时地刺把对手挑飞' }),
+        YBS: CASTM('MV_YAN_YBS', '乱金柝', 8, 2, 16, 'yChrono', { cd: 600, cdSlot: 'BS', sk: { type: 'chrono' }, panTo: 0, jn: '风后奇门 · 乱金柝', desc: '逆盘 · 拨动时间：把局里（局外 300 以内）的对手拉到身前，对手的时间慢一半（不到 1 秒）；在自己局里时，自己的时间倒回两秒前（这两秒掉的血找回三成）。用完回到顺盘' }),
+        FIN: MV('MV_YAN_FIN', '拨转四盘', 13, 12, 30, 168, 0, 0, 160, 120, 130, 18, 'yFin', { finisher: true, cpush: 0 }) } },
     kit: {
-      S: CASTM('MV_YAN_S', '散星点芒', 7, 2, 12, 'yFlick', { cd: 90, sk: { type: 'proj', spd: 22, hy: 118, w: 34, life: 14 }, hit: HITM('MV_YAN_S', '散星点芒', 46, 20, 10, 7, { cpush: 6 }), ai: [140, 320], desc: '顺盘 · 离字：指尖弹出一把火星，射程短、温度极高' }),
-      FS: CASTM('MV_YAN_FS', '地脉卷潮', 10, 2, 16, 'yEarth', { cd: 240, sk: { type: 'proj', spd: 13, hy: 30, w: 44, life: 34, ground: true }, hit: HITM('MV_YAN_FS', '地脉卷潮', 44, 22, 14, 8, { lift: 22, reach: 110, pullIn: 115 }), ai: [160, 440], desc: '顺盘 · 坤字：大地像河水一样往前涌，打中把对手卷回身边挑起来' }),
-      BS: CASTM('MV_YAN_BS', '移星换盘', 6, 3, 14, 'ySeal', { cd: 120, sk: { type: 'ring', r0: 30, r1: 130, dur: 10 }, hit: HITM('MV_YAN_BS', '移星换盘', 22, 12, 8, 5, { cpush: 12 }), panTo: 1, ai: [0, 140], desc: '顺盘 · 双手一合拨转阵盘：身周震开一圈炁，转入逆盘' }),
+      S: CASTM('MV_YAN_S', '萤火流光', 7, 2, 12, 'yFlick', { cd: 90, sk: { type: 'proj', spd: 22, hy: 118, w: 34, life: 14 }, hit: HITM('MV_YAN_S', '萤火流光', 46, 20, 10, 7, { cpush: 6 }), ai: [140, 320], desc: '顺盘 · 离字：指尖弹出一把火星，射程短、温度极高' }),
+      FS: CASTM('MV_YAN_FS', '土河车', 10, 2, 16, 'yEarth', { cd: 240, sk: { type: 'proj', spd: 13, hy: 30, w: 44, life: 34, ground: true }, hit: HITM('MV_YAN_FS', '土河车', 44, 22, 14, 8, { lift: 22, reach: 110, pullIn: 115 }), ai: [160, 440], desc: '顺盘 · 坤字：大地像河水一样往前涌，打中把对手卷回身边挑起来' }),
+      BS: CASTM('MV_YAN_BS', '天机变', 6, 3, 14, 'ySeal', { cd: 120, sk: { type: 'ring', r0: 30, r1: 130, dur: 10 }, hit: HITM('MV_YAN_BS', '天机变', 22, 12, 8, 5, { cpush: 12 }), panTo: 1, ai: [0, 140], desc: '顺盘 · 双手一合拨转阵盘：身周震开一圈炁，转入逆盘' }),
     },
-    nj: { S: ['散星点芒', '散星点芒'], FS: ['地脉卷潮', '地脉卷潮'], BS: ['移星换盘', '移星换盘'], FIN: ['四纬合盘', '观星推历 · 四纬合盘'] },
+    nj: { S: ['萤火流光', '离字 · 萤火流光'], FS: ['土河车', '坤字 · 土河车'], BS: ['天机变', '奇门 · 天机变'], FIN: ['拨转四盘', '风后奇门 · 拨转四盘'] },
     wp: { name: '太极双手 · 炁', style: '观星台 · 掌法', kind: 'magic', sfx: 'chime', tip: 0 },
     own: {   // 顺盘 · 四正手「揽雀尾」掤、捋、挤、按（轻击四段，按把人推出去）+ 重击云手（化劲）
       L: MV('MV_YAN_L', '掤', 5, 3, 10, 24, 11, 6, 124, 128, 50, 5, 'yPeng', { cpush: 3, desc: '顺盘 · 四正手：前臂圆撑往外一掤，出手快' }),
@@ -5350,11 +5350,11 @@ NJ_ULT.CH_KUI = (c, q, t, X, cy, G0) => {
 };
 CH_FX.CH_KUI = 'thread';
 
-/* ---------- 衍 · 观星台推历 ----------
-   专属键「起局」：以自身为中宫布观星局（G.ents 里 sk 'ju'，10 秒），局里对手走得慢（juSlow），衍站在局里技能冷却快；局在时「收局」把局里的对手挪到身前。
+/* ---------- 衍 · 风后奇门 ----------
+   专属键「起局」：以自身为中宫布九宫局（G.ents 里 sk 'ju'，10 秒），局里对手走得慢（juSlow），衍站在局里技能冷却快；局在时「收局」把局里的对手挪到身前。
    普通攻击是太极八法（v5.0）：顺盘四正手 掤捋挤按（轻击四段，按 reach 210 推出去）+ 重击云手（hua：出手前化劲，tryGuard 里 yanHua）；逆盘四隅手 采挒肘靠（肘拉近、靠挑飞）+ 重击搬拦捶（armor，armorText「拦」）。
-   顺盘 / 逆盘（f.pan，PAN_MAP / altKey）：顺盘 + 散星点芒（离字，短程火星）/ 地脉卷潮（坤字，地面涌浪卷回身边）/ 移星换盘（转逆盘）；
-   逆盘 + 换辰折步（局里闪到对手身后）/ 岩脊巡迹（艮字，钻地前游、出土地刺）/ 留辰回刻（拉到身前、对手时间减半、局里自己时间倒回两秒，回顺盘）。
+   顺盘 / 逆盘（f.pan，PAN_MAP / altKey）：顺盘 + 萤火流光（离字，短程火星）/ 土河车（坤字，地面涌浪卷回身边）/ 天机变（转逆盘）；
+   逆盘 + 八门搬运（局里闪到对手身后）/ 地龙游（艮字，钻地前游、出土地刺）/ 乱金柝（拉到身前、对手时间减半、局里自己时间倒回两秒，回顺盘）。
    每回合一次「时痕」：在自己局里挨了致命一击，留 1 血，下一帧时间倒回两秒前（伤势找回两成五）。时间倒回靠 f.hist（每帧记位置和血量，留 YAN_HIST 帧）。
    全部只读写对战状态（G.ents、fighter 字段），确定性；画面在 POSES.y* / SK_PROP / WP_FX / NJ_DRAW / NJ_CAST / NJ_ULT / njCineTick。 */
 Object.assign(CFG, { YAN_JU_R: 300, YAN_JU_ZR: 150, YAN_JU_LIFE: 600, YAN_JU_CD: 300, YAN_JU_SLOW: .92, YAN_PULL_DX: 100, YAN_PULL_STUN: 18,
@@ -5374,7 +5374,7 @@ function yanSig(f) {
     G.ents.push({ id: 'SK', sk: 'ju', owner: f, cast: f.serial, cid: f.ch.id, face: f.face, x: f.x, z: f.z, y: gy(f.z), t: 0, life: CFG.YAN_JU_LIFE, alpha: 1, under: true });
     f.cd.J = CFG.YAN_JU_LIFE + CFG.YAN_JU_CD;
     if (!G.demo) { ring(f.x, gy(f.z) - 10, '#f6eccb', 10, CFG.YAN_JU_R, 22); SFX.play('chime'); pop('起局', f.x, f.y - 250, '#f6eccb', 30, FB, 40); }
-    emit('EV_MECH', { who: f.idx, text: '观星推历 · 起局' });
+    emit('EV_MECH', { who: f.idx, text: '风后奇门 · 起局' });
     return true;
   }
   if (!f.grounded || !['ST_IDLE', 'ST_WALK'].includes(f.state)) return false;
@@ -5385,25 +5385,25 @@ function yanSig(f) {
   op.setState('ST_STAGGER'); op.stun = CFG.YAN_PULL_STUN;
   ju.off = true; ju.life = ju.t + 14; f.cd.J = CFG.YAN_JU_CD;
   if (!G.demo) { yanGate(f, from, op.z); yanGate(f, tx, op.z); yanStreak(from, tx, op.y - 110, '#f6eccb'); SFX.play('swing', 60); pop('收局', op.x, op.y - 250, '#f6eccb', 30, FB, 36); }
-  emit('EV_MECH', { who: f.idx, text: '观星推历 · 收局' });
+  emit('EV_MECH', { who: f.idx, text: '风后奇门 · 收局' });
   return true;
 }
 function yanPan(f, to) {
   if (!!f.pan === !!to) return;
   f.pan = to ? 1 : 0;
   if (!G.demo) { const [c1, c2] = yanCol(f), y = f.y - 115 * f.ch.scale; ring(f.x, y, c1, 8, 120, 16); ring(f.x, y, c2, 4, 60, 12); pop(f.pan ? '逆盘' : '顺盘', f.x, f.y - 180 * f.ch.scale, c1, 22, FB, 36); }
-  emit('EV_MECH', { who: f.idx, text: f.pan ? '观星推历 · 逆盘' : '观星推历 · 顺盘' });
+  emit('EV_MECH', { who: f.idx, text: f.pan ? '风后奇门 · 逆盘' : '风后奇门 · 顺盘' });
 }
-/* 换辰折步：局里两人都在时从对手身后那道门出来；局外往前挪 */
+/* 八门搬运：局里两人都在时从对手身后那道门出来；局外往前挪 */
 function yanBlink(f) {
   const op = G.f[1 - f.idx], ju = yanJu(f), from = f.x, fz = f.z;
   let tx = f.x + f.face * CFG.YAN_BLINK;
   if (ju && yanIn(ju, f) && yanIn(ju, op) && op.state !== 'ST_KO') { const side = Math.sign(op.x - f.x) || f.face; tx = op.x + side * 92 * op.ch.scale; setZ(f, op.z); }
   f.x = clamp(tx, CFG.WALL_L + 20, CFG.WALL_R - 20); f.vx = 0; f.inv = Math.max(f.inv, 8);
   if (!G.demo) { yanGate(f, from, fz); yanGate(f, f.x, f.z); yanStreak(from, f.x, f.y - 110, yanCol(f)[0]); SFX.play('swing', 40); }
-  emit('EV_MECH', { who: f.idx, text: '换辰折步' });
+  emit('EV_MECH', { who: f.idx, text: '奇门 · 八门搬运' });
 }
-/* 岩脊巡迹：钻地前游（无敌），出土时地刺（技能实体 ring，带 m.hit） */
+/* 地龙游：钻地前游（无敌），出土时地刺（技能实体 ring，带 m.hit） */
 function yanBurrow(f, m) {
   const s = m.sk; f.burrow = { t: 0, dur: s.dur, vx: f.face * s.dist / s.dur, hm: m.hit }; f.inv = Math.max(f.inv, s.dur + 4);
   if (!G.demo) { dust(f.x, 14, gy(f.z)); SFX.play('crush'); }
@@ -5415,7 +5415,7 @@ function yanBurrowTick(f) {
   f.burrow = null;
   G.ents.push({ id: 'SK', sk: 'ring', owner: f, cast: f.serial, cid: f.ch.id, face: f.face, z: f.z, t: 0, alpha: 1, hm: b.hm, x: f.x + f.face * 30, y: gy(f.z), r: 20, r0: 20, r1: 105, dur: 8, life: 20, under: true, spike: true });
   if (!G.demo) { skChips(f.x, gy(f.z) - 20, 18, 0); dust(f.x, 16, gy(f.z)); shake(8); }
-  emit('EV_MECH', { who: f.idx, text: '岩脊巡迹' });
+  emit('EV_MECH', { who: f.idx, text: '艮字 · 地龙游' });
 }
 /* 时间倒回：回到 f.hist 里最早那一帧（约两秒前）的位置，找回这段时间掉血的 ratio（最多 cap） */
 function yanRewind(f, ratio, cap, text) {
@@ -5430,10 +5430,10 @@ function yanRewind(f, ratio, cap, text) {
   f.hist = [];
   G.ents.push({ id: 'SK', sk: 'rewind', owner: f, cast: f.serial, cid: f.ch.id, face: f.face, x: from, z: f.z, y: gy(f.z), t: 0, life: 24, alpha: 1, tx: f.x });
   if (!G.demo) { yanStreak(from, f.x, f.y - 110, '#e9f2ff'); for (let i = 0; i < 3; i++) ring(f.x, f.y - 110, i % 2 ? '#9fc4ff' : '#e9f2ff', 8, 90 + i * 60, 16, i * 3); shake(8); SFX.play('parry'); pop(heal ? `${text} +${heal}` : text, f.x, f.y - 255, '#e9f2ff', 30, FB, 40); }
-  emit('EV_MECH', { who: f.idx, text: '观星推历 · ' + text });
+  emit('EV_MECH', { who: f.idx, text: '风后奇门 · ' + text });
   return heal;
 }
-/* 留辰回刻：把局里（局外 300 以内）的对手拉到身前、时间减半；在自己局里时自己的时间倒回两秒 */
+/* 乱金柝：把局里（局外 300 以内）的对手拉到身前、时间减半；在自己局里时自己的时间倒回两秒 */
 function yanChrono(f) {
   const op = G.f[1 - f.idx], ju = yanJu(f), inJu = ju && yanIn(ju, op), near = Math.abs(op.x - f.x) <= CFG.YAN_CHRONO_RANGE && Math.abs(op.z - f.z) <= 60;
   if (yanIn(ju, f) && f.hist && f.hist.length && f.hist[0].hp > f.hp) yanRewind(f, CFG.YAN_REW_HEAL, CFG.YAN_REW_MAX, '时间倒回');   // 先倒回自己
@@ -5443,11 +5443,11 @@ function yanChrono(f) {
     if (op.grounded) { op.move = null; op.buf = null; op.vx = 0; op.x = tx; setZ(op, f.z); op.setState('ST_STAGGER'); op.stun = 10; }
     op.chronoT = CFG.YAN_CHRONO_T;
     G.ents.push({ id: 'SK', sk: 'chrono', owner: f, cast: f.serial, cid: f.ch.id, face: f.face, x: op.x, z: op.z, y: gy(op.z), t: 0, life: CFG.YAN_CHRONO_T, alpha: 1, tgt: op });
-    if (!G.demo) { yanStreak(from, op.x, op.y - 110, '#9fc4ff'); SFX.play('chime'); pop('留辰回刻', op.x, op.y - 250, '#e9f2ff', 32, FB, 40); }
-    emit('EV_MECH', { who: f.idx, text: '观星推历 · 留辰回刻' });
-  } else if (!G.demo) pop('留辰回刻 · 落空', f.x, f.y - 240, MUTE, 20);
+    if (!G.demo) { yanStreak(from, op.x, op.y - 110, '#9fc4ff'); SFX.play('chime'); pop('乱金柝', op.x, op.y - 250, '#e9f2ff', 32, FB, 40); }
+    emit('EV_MECH', { who: f.idx, text: '风后奇门 · 乱金柝' });
+  } else if (!G.demo) pop('乱金柝 · 落空', f.x, f.y - 240, MUTE, 20);
 }
-{ const H = skHitE; skHitE = function (f, op, hm, e) {   // 地脉卷潮：打中把对手卷回身边
+{ const H = skHitE; skHitE = function (f, op, hm, e) {   // 土河车：打中把对手卷回身边
   const r = H(f, op, hm, e);
   if (r && hm && hm.pullIn && r !== 'parry' && r !== 'block' && op.state !== 'ST_KO') { const from = op.x; op.x = clamp(f.x + f.face * hm.pullIn * f.ch.scale, CFG.WALL_L + 30, CFG.WALL_R - 30); if (!G.demo) yanStreak(from, op.x, op.y - 60, '#d8c49a'); }
   return r;
@@ -5477,7 +5477,7 @@ function yanTick(f, op) {
   }
   return K(d, a);
 }; }
-/* 岩脊巡迹时人在地下：只画地面的起伏 */
+/* 地龙游时人在地下：只画地面的起伏 */
 { const F2 = drawFighterAt; drawFighterAt = function (c, f) {
   if (!f.burrow) return F2(c, f);
   if (yanProxyFor(f)) return drawYanBurrow(c,f);
@@ -5486,7 +5486,7 @@ function yanTick(f, op) {
   c.strokeStyle = '#d8c49a'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(f.x - f.face * (18 + i * 22), y, 26 + i * 10, 6 + i * 2, 0, 0, 7); c.globalAlpha = .5 - i * .14; c.stroke(); }
   c.globalAlpha = .7; c.fillStyle = '#9fc4ff'; c.beginPath(); c.arc(f.x + f.face * 30, y - 14 - Math.abs(Math.sin(t * .6)) * 8, 4, 0, 7); c.fill(); c.restore();
 }; }
-/* 电脑：起局、收局；顺盘多用萤火 / 地脉卷潮，局里转逆盘接留辰回刻；逆盘远了换辰折步、中距离岩脊巡迹 */
+/* 电脑：起局、收局；顺盘多用萤火 / 土河车，局里转逆盘接乱金柝；逆盘远了八门搬运、中距离地龙游 */
 function aiYan(ai, me, op, dist, tw, aw) {
   const P = ai.P;
   if (G.rs !== 'RS_FIGHT' || me.chain || !['ST_IDLE', 'ST_WALK'].includes(me.state)) return null;
@@ -5495,12 +5495,12 @@ function aiYan(ai, me, op, dist, tw, aw) {
   if (inJu && dist > 190 && op.grounded && !op.chainedBy && op.inv <= 0 && op.state !== 'ST_KO' && R < .03 + .04 * P.smart) return press(null, 'sig');
   if (!me.pan && op.state === 'ST_ATTACK' && op.move && !op.move.sk && !op.move.throw && op.mt < op.move.startup && dist < 210 && Math.abs(op.z - me.z) < 40 && R < .02 + .04 * P.smart) return press(null, 'h');   // 云手化劲（电脑不能每次都看穿）
   if (!me.pan) {
-    if (!(me.cd.BS > 0) && (inJu || dist < 260) && R < .02 + .03 * P.smart) return press(aw, 's');   // 移星换盘 → 逆盘
+    if (!(me.cd.BS > 0) && (inJu || dist < 260) && R < .02 + .03 * P.smart) return press(aw, 's');   // 天机变 → 逆盘
     return null;
   }
-  if (!(me.cd.BS > 0) && (inJu || dist < CFG.YAN_CHRONO_RANGE - 20) && Math.abs(op.z - me.z) < 50 && R < .05 + .06 * P.smart) return press(aw, 's');   // 留辰回刻
-  if (!(me.cd.S > 0) && dist > 300 && R < .03 + .03 * P.smart) return press(null, 's');   // 换辰折步
-  if (!(me.cd.FS > 0) && dist > 180 && dist < 420 && Math.abs(op.z - me.z) < 40 && R < .02 + .03 * P.smart) return press(tw, 's');   // 岩脊巡迹
+  if (!(me.cd.BS > 0) && (inJu || dist < CFG.YAN_CHRONO_RANGE - 20) && Math.abs(op.z - me.z) < 50 && R < .05 + .06 * P.smart) return press(aw, 's');   // 乱金柝
+  if (!(me.cd.S > 0) && dist > 300 && R < .03 + .03 * P.smart) return press(null, 's');   // 八门搬运
+  if (!(me.cd.FS > 0) && dist > 180 && dist < 420 && Math.abs(op.z - me.z) < 40 && R < .02 + .03 * P.smart) return press(tw, 's');   // 地龙游
   return null;
 }
 /* ---- 衍的姿势（太极：起势、阳手 掤捋挤按、阴手 采挒肘捶、各术的手势） ---- */
@@ -5589,7 +5589,7 @@ function yanHua(a, d, m, melee) {
   d.huaSer = d.serial; G.hitstop = Math.max(G.hitstop, 8); shake(6); SFX.play('parry'); buzz([15, 20, 30]);
   const fx = d.x + d.face * 50 * d.ch.scale, cy = d.y - 118 * d.ch.scale, [c1, c2, gl] = yanCol(d);
   if (!G.demo) { P_ADD({ k: 'yTaiji', x: fx, y: cy, r: 40, rot: 0, spin: .4 * d.face, life: 22, max: 22, c1: 'rgba(255,243,207,.95)', c2: 'rgba(60,48,24,.85)', grow: .9 }); ring(fx, cy, gl + '.9)', 10, 150, 16); spark(fx, cy, c2, 14, 9); }
-  pop('化', d.x, d.y - 262, c2, 46, FB); emit('EV_MECH', { who: d.idx, text: '观星推历 · 化劲' }); d.stats.parries = (d.stats.parries || 0) + 1;
+  pop('化', d.x, d.y - 262, c2, 46, FB); emit('EV_MECH', { who: d.idx, text: '风后奇门 · 化劲' }); d.stats.parries = (d.stats.parries || 0) + 1;
   if (melee && Math.abs(a.x - d.x) < 280 && a.state !== 'ST_KO' && !a.chainedBy && a !== d) { if (a.chain) endChain(a, 'drop'); a.move = null; a.buf = null; a.setState('ST_STAGGER'); a.stun = CFG.YAN_HUA_STUN; a.vx = (d.x >= a.x ? 1 : -1) * 2.5; }
   return true;
 }
@@ -5604,7 +5604,7 @@ function yanTaiji(c, x, y, r, a, c1, c2) {   // 太极图：两色鱼
   c.restore();
 }
 const YAN_GATES = ['休', '生', '伤', '杜', '景', '死', '惊', '开'];
-NJ_DRAW.CH_YAN.ju = (c, e, A, t) => {   // 观星局：八门 + 中宫太极，顺盘金、逆盘银蓝
+NJ_DRAW.CH_YAN.ju = (c, e, A, t) => {   // 九宫局：八门 + 中宫太极，顺盘金、逆盘银蓝
   const k = Math.min(1, t / 10) * Math.min(1, Math.max(0, e.life - t) / 14), R = CFG.YAN_JU_R, [c1, c2, g] = yanCol(e.owner);
   const y0 = gy(clamp(e.z - CFG.YAN_JU_ZR, 0, CFG.Z_MAX)), y1 = gy(clamp(e.z + CFG.YAN_JU_ZR, 0, CFG.Z_MAX)), x0 = e.x - R, x1 = e.x + R, h = y1 - y0, cy = y0 + h / 2;
   c.globalAlpha = A * k;
@@ -5620,30 +5620,30 @@ NJ_DRAW.CH_YAN.ju = (c, e, A, t) => {   // 观星局：八门 + 中宫太极，�
   c.globalAlpha = A;
 };
 NJ_DRAW.CH_YAN.proj = (c, e, A, t) => {
-  if (e.hm && e.hm.slot === 'FS') {   // 地脉卷潮：贴地涌过去的土浪
+  if (e.hm && e.hm.slot === 'FS') {   // 土河车：贴地涌过去的土浪
     const G0 = gy(e.z), w = 86, F = Math.sign(e.vx) || e.face;
     c.fillStyle = 'rgba(156,125,82,.95)'; c.beginPath(); c.moveTo(e.x - F * w, G0); c.quadraticCurveTo(e.x - F * w * .2, G0 - 84 - Math.sin(t * .5) * 8, e.x + F * w * .5, G0 - 14); c.lineTo(e.x + F * w * .7, G0); c.closePath(); c.fill();
     c.strokeStyle = '#e6d3a4'; c.lineWidth = 3; c.beginPath(); c.moveTo(e.x - F * w * .8, G0 - 8); c.quadraticCurveTo(e.x - F * w * .1, G0 - 76, e.x + F * w * .45, G0 - 16); c.stroke();
     c.fillStyle = '#a88a5c'; for (let i = 0; i < 5; i++) { const u = (t * 3 + i * 17) % 40; c.fillRect(e.x - F * (w * .9 - u), G0 - 30 - Math.sin(u * .2) * 22, 5, 5); }
     return;
   }
-  const F = Math.sign(e.vx) || e.face;   // 散星点芒：一把火星
+  const F = Math.sign(e.vx) || e.face;   // 萤火流光：一把火星
   for (let i = 0; i < 9; i++) { const dx = -F * (i * 9 + Math.sin(t + i) * 4), dy = Math.sin(i * 1.7 + t * .8) * 16; c.fillStyle = i % 3 ? '#ffb347' : '#fff3c4'; c.globalAlpha = A * (1 - i / 11); c.beginPath(); c.arc(e.x + dx, e.y + dy, 4.5 - i * .35, 0, 7); c.fill(); }
   c.globalAlpha = A; skGlowDraw(c, e.x, e.y, 'rgba(255,190,90,', 30);
 };
 function skGlowDraw(c, x, y, g, r) { const gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, g + '.6)'); gr.addColorStop(1, g + '0)'); c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
 NJ_DRAW.CH_YAN.ring = (c, e, A, t) => {
   const u = clamp(t / e.dur, 0, 1), fade = Math.max(0, 1 - Math.max(0, t - e.dur) / 10), G0 = gy(e.z);
-  if (e.spike) {   // 岩脊巡迹出土：一圈地刺
+  if (e.spike) {   // 地龙游出土：一圈地刺
     c.globalAlpha = A * fade; c.fillStyle = '#8a7b63'; c.strokeStyle = '#d8c49a'; c.lineWidth = 2;
     for (let i = 0; i < 7; i++) { const x = e.x + (i - 3) * 30, hgt = (60 + (i % 3) * 26) * Math.min(1, t / 4); c.beginPath(); c.moveTo(x - 12, G0); c.lineTo(x + (i - 3) * 2, G0 - hgt); c.lineTo(x + 12, G0); c.closePath(); c.fill(); c.stroke(); }
     c.globalAlpha = A; return;
   }
-  const [c1, c2] = yanCol(e.owner), r = lerp(e.r0, e.r1, u);   // 移星换盘：一圈炁，中间太极翻转
+  const [c1, c2] = yanCol(e.owner), r = lerp(e.r0, e.r1, u);   // 天机变：一圈炁，中间太极翻转
   c.globalAlpha = A * fade; c.strokeStyle = c1; c.lineWidth = 4 * (1 - u) + 1.5; c.beginPath(); c.ellipse(e.x, G0 - 100, r, r * .55, 0, 0, 7); c.stroke();
   yanTaiji(c, e.x, G0 - 100, 26, u * Math.PI, c1, '#1a1f2a'); c.globalAlpha = A;
 };
-NJ_DRAW.CH_YAN.chrono = (c, e, A, t) => {   // 留辰回刻：罩在对手身上的时盘，指针慢慢走
+NJ_DRAW.CH_YAN.chrono = (c, e, A, t) => {   // 乱金柝：罩在对手身上的时盘，指针慢慢走
   const fade = Math.min(1, t / 6) * Math.min(1, Math.max(0, e.life - t) / 10), G0 = gy(e.z), cy = G0 - 105, r = 72;
   c.globalAlpha = A * fade * .9; c.strokeStyle = '#9fc4ff'; c.lineWidth = 2.5; c.beginPath(); c.arc(e.x, cy, r, 0, 7); c.stroke();
   c.lineWidth = 1.5; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; line(c, [e.x + Math.cos(a) * r * .86, cy + Math.sin(a) * r * .86], [e.x + Math.cos(a) * r, cy + Math.sin(a) * r]); }
@@ -5660,7 +5660,7 @@ NJ_DRAW.CH_YAN.rewind = (c, e, A, t) => {   // 时间倒回：原地一道往回
   c.globalAlpha = A * k * .7; const gr = c.createLinearGradient(0, G0 - 200, 0, G0); gr.addColorStop(0, 'rgba(233,242,255,0)'); gr.addColorStop(.4, 'rgba(159,196,255,.45)'); gr.addColorStop(1, 'rgba(159,196,255,.05)');
   c.fillStyle = gr; c.beginPath(); c.ellipse(e.x, G0 - 96, 24, 96, 0, 0, 7); c.fill(); c.globalAlpha = A;
 };
-NJ_ULT.CH_YAN = (c, q, t, X, cy, G0) => {   // 四纬合盘：天、地、人、神四个盘一圈圈转开，八门围住
+NJ_ULT.CH_YAN = (c, q, t, X, cy, G0) => {   // 拨转四盘：天、地、人、神四个盘一圈圈转开，八门围住
   if (t < 6) return;
   const out = clamp((q.dur - t) / 10, 0, 1), u = clamp((t - 6) / 26, 0, 1), cols = ['#f2cf78', '#d8c49a', '#9fc4ff', '#e9f2ff'], names = ['天', '地', '人', '神'];
   for (let i = 0; i < 4; i++) {
@@ -6092,7 +6092,7 @@ const TIDE_MAP = { L: 'WL', L2: 'WL2', L3: 'WL3', H: 'WH', S: 'WS', FS: 'WFS', B
 const PAN_MAP = { L: 'YL', L2: 'YL2', L3: 'YL3', L4: 'YL4', H: 'YH', S: 'YS', FS: 'YFS', BS: 'YBS' };   // 衍逆盘
 const altKey = (f, k) => (f.tide && f.ch.sigAct === 'tide' && TIDE_MAP[k]) || (f.pan && f.ch.dual && PAN_MAP[k]) || k;
 /* 影：影印。专属键放下 / 换位；挨一下就碎 */
-const SIGACT = { ju: f => yanSig(f) };   // 衍：观星局（布局 / 挪移），见「新英雄 · 衍」
+const SIGACT = { ju: f => yanSig(f) };   // 衍：九宫局（布局 / 挪移），见「新英雄 · 衍」
 function tideFlip(f, manual) {
   f.tide = f.tide ? 0 : 1; f.tideT = 0; if (manual) f.cd.T = CFG.TIDE_CD;
   if (f.chain) { f.chain.last = null; f.chain.rep = 0; }
@@ -7498,7 +7498,7 @@ function mechText(f) {
   switch (f.ch.mech.id) {
     case 'MECH_EMBER': return f.berserk > 0 ? `暴走 ${(f.berserk / 60).toFixed(1)} 秒` : `热量 ${Math.round(f.heat)}`;
     case 'MECH_FLOW': return `潮汐 · ${f.tide ? '涨潮' : '退潮'}`;
-    case 'MECH_JU': return `观星推历 · ${f.pan ? '逆盘' : '顺盘'}`;
+    case 'MECH_JU': return `风后奇门 · ${f.pan ? '逆盘' : '顺盘'}`;
     case 'MECH_ARMOR': return '不动 · 贴身特技 = 崩山投';
     case 'MECH_SHADOW': return f.mark ? '影印 · 专属键换位' : '影印 · 专属键放下';
     case 'MECH_BELL': return '节拍 · 踩拍出招';
@@ -9808,7 +9808,7 @@ document.addEventListener('click', e => {
    ============================================================ */
 const NET = { lobby: null, members: [], status: 'idle', invite: null, invitePoll: 0, readingInvites: false, queue: null, leaving: null };
 const ROOM = { ch: null, code: '', host: false, peer: null, ready: [false, false], rtt: [], pulse: 0, joinedAt: 0, spar: false, rounds: 2 };
-const ONLINE_PROTOCOL = 28;   // 28：衍的普通攻击改成太极八法（四段轻击、云手化劲、搬拦捶拦）。27：衍重做（顺 / 逆盘、散星点芒、地脉卷潮、移星换盘、换辰折步、岩脊巡迹、留辰回刻、时痕）。26：新英雄衍（观星局、移步、回溯、乱金拆）。25：岳的专属键 = 崩山投；装填 / 散热按住方向不取消。24：傀、澜、弦调数值（双方要同一套数值）。23：傀缠丝（换手、傀儡、缠丝引爆）。22：隼踏风（跳跃、空中招、对空）。21：专属键与磐举盾。20（v4.0）：移动加减速、闪避键、大决斗场、新角色；开局带后台配置快照
+const ONLINE_PROTOCOL = 28;   // 28：衍的普通攻击改成太极八法（四段轻击、云手化劲、搬拦捶拦）。27：衍重做（顺 / 逆盘、萤火流光、土河车、天机变、八门搬运、地龙游、乱金柝、时痕）。26：新英雄衍（九宫局、移步、回溯、乱金拆）。25：岳的专属键 = 崩山投；装填 / 散热按住方向不取消。24：傀、澜、弦调数值（双方要同一套数值）。23：傀缠丝（换手、傀儡、缠丝引爆）。22：隼踏风（跳跃、空中招、对空）。21：专属键与磐举盾。20（v4.0）：移动加减速、闪避键、大决斗场、新角色；开局带后台配置快照
 // 位 4 在协议 20 起是闪避键（旧版的跳跃位）；位 5 在协议 21 起是专属键（旧版的防御位）。
 const KEYS12 = ['left', 'right', 'up', 'down', 'ev', 'sig', 'l', 'h', 's', 'brk', 'fin', 'ast'];
 const encIn = r => { let b = 0; KEYS12.forEach((k, i) => { if (!k) return; if (r.held[k]) b |= 1 << i; if (r.pressed[k]) b |= 1 << (i + 12); }); return b; };
@@ -11658,6 +11658,7 @@ function goMail(tab) { MAILNET.tab = tab || 'in'; MAILNET.open = null; go('PG_MA
 
 /* ---------- 公告：每个版本的更新要点 + 后台发布的公告 ---------- */
 const PATCH_NOTES = [
+  { v: 'v5.5', d: '2026-12-05', title: '衍的招式名', items: ['恢复衍的风后奇门、地龙游、乱金柝等原有招式名。'] },
   { v: 'v5.4', d: '2026-12-05', title: '标题页分组 · 看得更清楚', items: [
     '标题页的按钮分成四组：出战（联机、双人、训练）、江湖（剧情、裂链之夜、世界观）、行囊（商城、背包、英雄）、系统（设置、招式与系统、观战）。「对战电脑」还在最上面，一点就开打。',
     '点一组再展开组里的按钮，点顶上的「分组」或按 Esc 回来；去别的页再回来，还停在原来那一组。换的时候走设置里的「界面过渡」。',
@@ -11681,20 +11682,20 @@ const PATCH_NOTES = [
   ] },
   { v: 'v5.0', d: '2026-12-04', title: '衍的普通攻击：太极八法', items: [
     '衍的普通攻击按太极八法重做，和别的角色不再一个打法：轻击连按是四段（别人都是三段），每一招都有自己的手法弧光，打中留一枚太极印（顺盘金、逆盘银蓝）。',
-    '顺盘四正手「掤、捋、挤、按」：捋把人带近，最后一按整劲发出，把人推出一大截，正好接散星点芒。重击「云手」：两手轮转，出手前能化掉正面打来的一招（近身招式和飞行物），化开后对手失衡、云手正好打上。',
+    '顺盘四正手「掤、捋、挤、按」：捋把人带近，最后一按整劲发出，把人推出一大截，正好接萤火流光。重击「云手」：两手轮转，出手前能化掉正面打来的一招（近身招式和飞行物），化开后对手失衡、云手正好打上。',
     '逆盘四隅手「采、挒、肘、靠」：采往下带、肘拉回身边、靠把人撞飞。重击「搬拦捶」：出手前能硬吃一下（拦），吃下也照样打出去。',
     '对战规则有改动（联机协议 28），联机双方都要更新到 v5.0。',
   ] },
   { v: 'v4.9', d: '2026-12-03', title: '衍重做', items: [
     '衍重做了掌法、姿势、手上炁痕、特效和奥义。',
-    '顺盘「太极阳手」掤捋挤按，第三下挑飞；逆盘「太极阴手」采挒肘，第三下把人拉回身边。后 + 特技切换：顺盘「移星换盘」入逆盘，逆盘「留辰回刻」回顺盘。',
-    '顺盘技能：散星点芒（短程火星）、地脉卷潮（地面涌浪，把对手卷回身边）；逆盘技能：换辰折步（局里闪到对手身后）、岩脊巡迹（钻地前游，出土地刺）。',
-    '留辰回刻：把对手拉到身前、让对手的时间慢一半；在自己的观星局里还会把自己的时间倒回两秒。专属键起局 / 收局；每回合一次，在局里挨了致命一击会时间倒回。',
+    '顺盘「太极阳手」掤捋挤按，第三下挑飞；逆盘「太极阴手」采挒肘，第三下把人拉回身边。后 + 特技切换：顺盘「天机变」入逆盘，逆盘「乱金柝」回顺盘。',
+    '顺盘技能：萤火流光（短程火星）、土河车（地面涌浪，把对手卷回身边）；逆盘技能：八门搬运（局里闪到对手身后）、地龙游（钻地前游，出土地刺）。',
+    '乱金柝：把对手拉到身前、让对手的时间慢一半；在自己的九宫局里还会把自己的时间倒回两秒。专属键起局 / 收局；每回合一次，在局里挨了致命一击会时间倒回。',
     '对战规则有改动（联机协议 27），联机双方都要更新到 v4.9。',
   ] },
   { v: 'v4.8', d: '2026-12-03', title: '新英雄「衍」· 装立绘不再卡 · 网址变短', items: [
     '网页版搬到新网址 duanliangame.github.io（原来的太长）。旧网址、旧书签会自动跳过来，并带上本机存档；账号要重新登录一次，云端的战绩、背包、好友都在。安卓安装包不受影响。',
-    '新英雄「衍· 观星司历」：专属键布下观星局，局里对手走得慢；局在时再按一次「挪移」，把对手挪到身前。',
+    '新英雄「衍· 观星司历」：专属键布下九宫局，局里对手走得慢；局在时再按一次「挪移」，把对手挪到身前。',
     '衍的技能：「移步」瞬移（局里直接闪到对手身后）、「回溯」回到 1.7 秒前并找回六成掉血（时痕在时挨了致命一击也不倒）、「乱金拆」架手拆招，近身接住就打出一串金掌，远处的飞行物原路弹回去。',
     '装立绘点了马上有反应：先保存装备，立绘在后台下载并显示进度；下过一次以后存在本机，不用再下。',
     '对战规则有改动（联机协议 26），联机双方都要更新到 v4.8。',

@@ -34,7 +34,7 @@ async def main():
         mock = mock.replace("return SHOP_ITEMS.map(i =>", f"return [...SHOP_ITEMS, {fixture}].map(i =>")
         await context.add_init_script(mock)
         await context.add_init_script("""(() => {
-          localStorage.setItem('duanlian.notes.v1','v5.2');
+          localStorage.setItem('duanlian.notes.v1','v5.5');
           window.yanDraws = 0;
           const original = CanvasRenderingContext2D.prototype.drawImage;
           CanvasRenderingContext2D.prototype.drawImage = function(img, ...args) {
@@ -51,6 +51,13 @@ async def main():
         await page.evaluate("DUANLIAN.accSignUp('seller_fixture','local-check','测试用户','CH_JIN')")
         await page.wait_for_function("DUANLIAN.ACC.state === 'in'")
 
+        await page.evaluate("DUANLIAN.go('PG_MOVES')")
+        yan = page.locator("#mvTabs [data-mvtab=CH_YAN]")
+        await expect(yan).to_have_text("衍 · 观星司历")
+        await yan.click()
+        for name in ("萤火流光", "土河车", "天机变", "八门搬运", "地龙游", "乱金柝", "拨转四盘"):
+            await expect(page.locator("#mvTable").get_by_text(name, exact=True)).to_be_visible()
+
         async def open_shop():
             await page.evaluate("DUANLIAN.go('PG_TITLE'); DUANLIAN.go('PG_SHOP')")
             await shop_cat(page, "yan")
@@ -65,6 +72,7 @@ async def main():
         assert await page.locator(f"[data-qrbuy={SKU}]").count() == 0
         await page.get_by_role("button", name="预览立绘").click()
         await expect(page.locator("#shopPreview img")).to_be_visible()
+        await expect(page.locator("#shopPreviewName")).to_have_text("衍 · 角色立绘")
         assert all(url.endswith("/plate.webp") for url in loaded), loaded
         await page.get_by_role("button", name="关闭预览").click()
 
