@@ -291,7 +291,7 @@ def check_yan(r):
     assert r["chrono"]["rewound"] <= 2 and r["chrono"]["healed"] >= 25, r["chrono"]
     assert r["save"]["first"]["st"] != "ST_KO" and r["save"]["first"]["hp"] > 3 and r["save"]["second"] == "ST_KO", r["save"]
     assert r["det"][0] == r["det"][1], r["det"]
-    for k in ("观星推历 · 起局", "观星推历 · 逆盘", "观星推历 · 留辰回刻"):
+    for k in ("风后奇门 · 起局", "风后奇门 · 逆盘", "风后奇门 · 乱金柝"):
         assert r["ai"].get(k, 0) > 0, (k, r["ai"])
 
 
