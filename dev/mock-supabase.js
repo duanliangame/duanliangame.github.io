@@ -191,7 +191,13 @@
     if (name === 'pay_order_claim' || name === 'pay_order_cancel') {
       const orders = read('pay_orders'), o = orders.find(r => r.id === a.p_id && r.uid === uid && r.status === 'open');
       if (!o) return { data: null, error: { message: name === 'pay_order_claim' ? 'not_open' : 'not_cancellable' } };
-      if (name === 'pay_order_claim') { o.claimed_at = new Date().toISOString(); o.payer_note = String(a.p_note || '').trim().slice(0, 40); }
+      if (name === 'pay_order_claim') { const first = !o.claimed_at; o.claimed_at = new Date().toISOString(); o.payer_note = String(a.p_note || '').trim().slice(0, 40);
+        // v5.7 自动审批（同 20261208000000_pay_auto.sql）：测试写 localStorage 'mock.t.pay_auto' = true 时，第一次点就当场发货、寄到账信
+        if (first && LS_.get('t.pay_auto', false)) {
+          o.status = 'paid'; o.reason = '自动审批：订单对得上，自动发货';
+          const inv = read('inventory'); if (!inv.some(r => r.uid === uid && r.item_id === o.item_id)) inv.push({ uid, item_id: o.item_id }); save('inventory', inv);
+          const mail = read('mail'); mail.push({ id: mail.reduce((x, r) => Math.max(x, r.id), 0) + 1, recipient: uid, sender: null, sender_nick: '断链官方', kind: 'system', subject: '到账通知', body: '订单 ' + o.code + ' 已到账', created_at: new Date().toISOString(), read_at: null }); save('mail', mail);
+        } }
       else { if (o.claimed_at) return { data: null, error: { message: 'not_cancellable' } }; o.status = 'cancelled'; }
       save('pay_orders', orders); return { data: null, error: null };
     }

@@ -22,6 +22,8 @@
     codes: [{ channel: 'wechat', amount: 6, image: 'data:image/png;base64,' + 'A'.repeat(200), active: true, created_at: iso(now - 3600e3) }],
     orders: [{ id: 1, code: '204817', uid: 'u3', item_id: 'SHOP_PATRON', amount: 30, channel: 'wechat', status: 'open', payer_note: '阿乙', claimed_at: iso(now - 600e3), decided_at: null, reason: null, created_at: iso(now - 900e3) },
       { id: 2, code: '551203', uid: 'u4', item_id: 'SHOP_DUANLIAN', amount: 6, channel: 'alipay', status: 'open', payer_note: '', claimed_at: null, decided_at: null, reason: null, created_at: iso(now - 300e3) }],
+    // 自动审批（同 20261208000000_pay_auto.sql）：auto = 设置；autoLog[订单 id] = 审核结果
+    auto: { enabled: true, max_amount: 30, user_day: 3, day_total: 300, min_seconds: 15, need_note: false, min_age_hours: 0, updated_at: null }, autoLog: {},
   };
   const ACH = /^ACH_(FIRST|WIN1|WIN10|WIN50|G100|HIT10|HIT25|LV3|LV4|FIN10|BRK10|PARRY20|BURN|AIR|SIDE|THROW|PERFECT|ALL|CPU2|ON1|ON10)$/;
   const fail = m => { throw new Error(m); };
@@ -39,6 +41,38 @@
   const banned = p => p.banned_until && (p.banned_until === 'infinity' || new Date(p.banned_until) > Date.now());
   const isTest = p => p.id in db.testers ? db.testers[p.id] : /^qa[0-9a-f]{10}[a-z]$/.test(p.username);
   const OLD = () => !!window.__GM_OLD;   // 模拟服务器还没跑 20261207000000_gm_formal.sql
+  const NOAUTO = () => !!window.__GM_NOAUTO;   // 模拟服务器还没跑 20261208000000_pay_auto.sql
+  const noAuto = fn => { if (NOAUTO()) fail('Could not find the function public.' + fn + ' in the schema cache'); };
+  const priceNow = it => it.sale_cny != null && (!it.sale_until || new Date(it.sale_until) > Date.now()) ? +it.sale_cny : it.price_cny != null ? +it.price_cny : null;
+  const autoDay = () => { const d = new Date(Date.now() + 8 * 3600e3); d.setUTCHours(0, 0, 0, 0); return d.getTime() - 8 * 3600e3; };   // 北京时间今天零点
+  const autoToday = () => Object.values(db.autoLog).filter(l => l.ok && new Date(l.at) >= autoDay());
+  const autoTodo = () => db.orders.filter(o => o.status === 'paid' && db.autoLog[o.id] && db.autoLog[o.id].ok && !db.autoLog[o.id].checked_at).length;
+  // 审一张订单：同 duanlian_private.pay_auto_try
+  const autoTry = o => {
+    const c = db.auto; if (NOAUTO() || !c.enabled || db.autoLog[o.id]) return false;
+    const it = db.items.find(i => i.id === o.item_id), u = db.players.find(p => p.id === o.uid) || {}, f = [], add = (k, m) => f.push([k, m]), CHN = { wechat: '微信', alipay: '支付宝' };
+    if (!it || !it.active) add('item', '商品已下架');
+    else { const pr = priceNow(it); if (!(+o.amount === pr || +o.amount === +it.price_cny)) add('price', `金额 ¥${+o.amount} 和商品价格 ¥${pr ?? '?'} 对不上`); }
+    if (!db.codes.some(x => x.channel === o.channel && x.active && (x.amount == null || +x.amount === +o.amount))) add('code', `没有${CHN[o.channel]} ¥${+o.amount} 的收款码`);
+    if (db.inv.some(i => i.uid === o.uid && i.item_id === o.item_id)) add('owned', '玩家已经有这件商品');
+    if (+o.amount > c.max_amount) add('max', `金额 ¥${+o.amount} 超过自动发货上限 ¥${c.max_amount}`);
+    const secs = Math.floor((new Date(o.claimed_at) - new Date(o.created_at)) / 1000);
+    if (secs < c.min_seconds) add('fast', `下单 ${Math.max(secs, 0)} 秒后就点了「我已付款」（至少 ${c.min_seconds} 秒）`);
+    if (c.need_note && !String(o.payer_note || '').trim()) add('note', '没填付款人昵称');
+    if (banned(u)) add('banned', '账号封禁中');
+    if (c.min_age_hours > 0 && new Date(u.created_at) > Date.now() - c.min_age_hours * 3600e3) add('young', `账号注册不到 ${c.min_age_hours} 小时`);
+    if (db.orders.some(x => x.uid === o.uid && x.status === 'rejected')) add('history', '这个账号有过没核对上的订单（驳回或撤回）');
+    const today = autoToday(), n = today.filter(l => l.uid === o.uid).length, sum = today.reduce((a, l) => a + +l.amount, 0);
+    if (n >= c.user_day) add('user_day', `这个账号今天已经自动发了 ${n} 单（上限 ${c.user_day}）`);
+    if (sum + +o.amount > c.day_total) add('day_total', `今天已经自动发了 ¥${sum}，再发这单超过每天上限 ¥${c.day_total}`);
+    db.autoLog[o.id] = { ok: !f.length, codes: f.map(x => x[0]), fails: f.map(x => x[1]), at: iso(Date.now()), checked_at: null, uid: o.uid, amount: +o.amount };
+    if (f.length) return false;
+    o.status = 'paid'; o.decided_at = iso(Date.now()); o.reason = '自动审批：订单对得上，自动发货';
+    db.inv.push({ uid: o.uid, item_id: o.item_id, source: 'qr', at: iso(Date.now()), out_trade_no: 'QR' + o.code });
+    (db.mail = db.mail || []).push({ to: o.uid, subject: '到账通知', body: o.code });
+    db.log.unshift({ id: db.seq++, at: iso(Date.now()), actor_name: '自动审批', action: 'pay_auto', target: o.uid, target_name: u.username || null, reason: '订单对得上，自动发货', detail: { order: o.code, item: o.item_id, amount: o.amount, channel: o.channel } });
+    return true;
+  };
   const F = {
     gm_me: () => { need(); return { uid: db.me, username: pl(db.me).username, role: db.admins[db.me] }; },
     gm_overview: () => { need(); const f = db.players.filter(p => OLD() || !isTest(p)); return { ...(OLD() ? {} : { tests: db.players.length - f.length, cpu_1d: 4 }),
@@ -87,17 +121,18 @@
       if (!it) { it = { id: a.p_id }; db.items.push(it); } Object.assign(it, { kind: a.p_kind, name: a.p_name, descr: a.p_descr, price_coins: a.p_price_coins, sort: a.p_sort, active: a.p_active });
       write(isNew ? 'create_item' : 'edit_item', null, r, { item: a.p_id }); },
     gm_announcements: () => { need(); return db.news.slice().reverse(); },
-    gm_pay_orders: a => { need(); const st = a.p_status || 'open';
-      return db.orders.filter(o => st === 'all' || o.status === st).sort((x, y) => (!!y.claimed_at - !!x.claimed_at) || (y.id - x.id))
-        .map(o => { const p = db.players.find(x => x.id === o.uid) || {}, it = db.items.find(i => i.id === o.item_id) || {}; return { ...o, item_name: it.name, username: p.username, nickname: p.nickname }; }); },
+    gm_pay_orders: a => { need(); const st = a.p_status || 'open', L = o => db.autoLog[o.id];
+      return db.orders.filter(o => st === 'all' || o.status === st || (st === 'auto' && !NOAUTO() && o.status === 'paid' && L(o) && L(o).ok && !L(o).checked_at)).sort((x, y) => (!!y.claimed_at - !!x.claimed_at) || (y.id - x.id))
+        .map(o => { const p = db.players.find(x => x.id === o.uid) || {}, it = db.items.find(i => i.id === o.item_id) || {}, l = L(o);
+          return { ...o, item_name: it.name, username: p.username, nickname: p.nickname, ...(NOAUTO() ? {} : { auto: l ? { ok: l.ok, fails: l.fails, at: l.at, checked_at: l.checked_at } : null }) }; }); },
     gm_pay_decide: a => { need(); const o = db.orders.find(x => x.id === a.p_id) || fail('not_found'); if (o.status !== 'open') fail('already_decided');
       const r = a.p_ok ? (String(a.p_reason || '').trim() || '核对账单，确认到账') : reason(a.p_reason);
       o.status = a.p_ok ? 'paid' : 'rejected'; o.decided_at = iso(Date.now()); o.reason = r;
-      if (a.p_ok && !db.inv.some(i => i.uid === o.uid && i.item_id === o.item_id)) db.inv.push({ uid: o.uid, item_id: o.item_id, source: 'qr', at: iso(Date.now()) });
+      if (a.p_ok && !db.inv.some(i => i.uid === o.uid && i.item_id === o.item_id)) db.inv.push({ uid: o.uid, item_id: o.item_id, source: 'qr', at: iso(Date.now()), out_trade_no: 'QR' + o.code });
       (db.mail = db.mail || []).push({ to: o.uid, subject: a.p_ok ? '到账通知' : '订单未确认', body: o.code });
       write(a.p_ok ? 'pay_confirm' : 'pay_reject', o.uid, r, { order: o.code, item: o.item_id, amount: o.amount }); return { id: o.id, status: o.status }; },
     gm_pay_pending: () => { need(); const c = db.orders.filter(o => o.status === 'open' && o.claimed_at).sort((x, y) => new Date(y.claimed_at) - new Date(x.claimed_at));
-      return { claimed: c.length, open: db.orders.filter(o => o.status === 'open').length, latest: c.slice(0, 5).map(o => ({ id: o.id, code: o.code, amount: o.amount, channel: o.channel, claimed_at: o.claimed_at,
+      return { claimed: c.length, open: db.orders.filter(o => o.status === 'open').length, ...(NOAUTO() ? {} : { auto_todo: autoTodo(), auto_on: db.auto.enabled }), latest: c.slice(0, 5).map(o => ({ id: o.id, code: o.code, amount: o.amount, channel: o.channel, claimed_at: o.claimed_at,
         item_name: (db.items.find(i => i.id === o.item_id) || {}).name, nickname: (db.players.find(p => p.id === o.uid) || {}).nickname })) }; },
     gm_notify_get: () => { need(); const n = N(); return { set: !!n.url, url: nMask(n.url), kind: nKind(n.url), enabled: n.enabled, limit: 30, hour_count: n.hour, skipped: n.skipped,
       recent: n.log.slice(0, 5).map(l => ({ kind: l.kind, order: l.order, at: l.at, result: l.result })) }; },
@@ -108,6 +143,25 @@
       write('notify_set', null, !n.url ? '清除推送地址' : n.enabled ? '开启订单提醒' : '关闭订单提醒', { url: nMask(n.url), kind: nKind(n.url), enabled: n.enabled }); return F.gm_notify_get(); },
     gm_notify_test: () => { need(); if (db.admins[db.me] !== 'owner') fail('not_admin'); if (!N().url) fail('notify_not_set'); const id = nSend('test', null, '断链 · 订单提醒测试'); if (id == null) fail('notify_limited'); return { id }; },
     gm_notify_result: a => { need(); const l = N().log.find(x => x.req === a.p_id) || fail('not_found'); return l.result; },
+    gm_pay_auto_get: () => { need(); noAuto('gm_pay_auto_get'); const t = autoToday();
+      return { ...db.auto, today_n: t.length, today_sum: t.reduce((a, l) => a + +l.amount, 0), today_manual: Object.values(db.autoLog).filter(l => !l.ok && new Date(l.at) >= autoDay()).length, todo: autoTodo() }; },
+    gm_pay_auto_set: a => { need(); noAuto('gm_pay_auto_set'); if (db.admins[db.me] !== 'owner') fail('not_admin');
+      const bad = (v, ok) => v != null && !ok(v);
+      if (bad(a.p_max_amount, v => v > 0 && v <= 9999) || bad(a.p_user_day, v => v >= 1 && v <= 50) || bad(a.p_day_total, v => v > 0 && v <= 100000) || bad(a.p_min_seconds, v => v >= 0 && v <= 600) || bad(a.p_min_age_hours, v => v >= 0 && v <= 720)) fail('bad_value');
+      const c = db.auto, was = c.enabled, pick = (k, v) => { if (v != null) c[k] = v; };
+      pick('enabled', a.p_enabled); pick('max_amount', a.p_max_amount); pick('user_day', a.p_user_day); pick('day_total', a.p_day_total); pick('min_seconds', a.p_min_seconds); pick('need_note', a.p_need_note); pick('min_age_hours', a.p_min_age_hours);
+      c.updated_at = iso(Date.now());
+      const { updated_at, ...detail } = c; write('pay_auto_set', null, c.enabled && !was ? '开启自动审批' : was && !c.enabled ? '关闭自动审批' : '修改自动审批条件', detail); return F.gm_pay_auto_get(); },
+    gm_pay_check: a => { need(); noAuto('gm_pay_check'); if (!a.p_ids || !a.p_ids.length || a.p_ids.length > 200) fail('bad_ids');
+      const done = db.orders.filter(o => a.p_ids.includes(o.id) && o.status === 'paid' && db.autoLog[o.id] && db.autoLog[o.id].ok && !db.autoLog[o.id].checked_at);
+      done.forEach(o => { db.autoLog[o.id].checked_at = iso(Date.now()); });
+      if (done.length) write('pay_check', null, `核对账单，${done.length} 单自动发货都到账了`, { orders: done.map(o => o.code) }); return done.length; },
+    gm_pay_revoke: a => { need(); noAuto('gm_pay_revoke'); const r = reason(a.p_reason); const o = db.orders.find(x => x.id === a.p_id) || fail('not_found'); if (o.status !== 'paid') fail('not_paid');
+      const i = db.inv.findIndex(x => x.uid === o.uid && x.item_id === o.item_id && x.out_trade_no === 'QR' + o.code), removed = i >= 0;
+      if (removed) { db.inv.splice(i, 1); const p = pl(o.uid); if (p.title === o.item_id) p.title = null; }
+      o.status = 'rejected'; o.decided_at = iso(Date.now()); o.reason = r; const l = db.autoLog[o.id]; if (l) l.checked_at = iso(Date.now());
+      (db.mail = db.mail || []).push({ to: o.uid, subject: '订单已撤回', body: o.code + ' ' + r });
+      write('pay_revoke', o.uid, r, { order: o.code, item: o.item_id, amount: o.amount, channel: o.channel, removed, auto: !!(l && l.ok) }); return { id: o.id, status: 'rejected', removed }; },
     gm_pay_codes: () => { need(); return db.codes.slice().sort((x, y) => x.channel.localeCompare(y.channel) || (x.amount ?? -1) - (y.amount ?? -1)); },
     gm_pay_code_save: a => { need(); let c = db.codes.find(x => x.channel === a.p_channel && (x.amount == null ? a.p_amount == null : a.p_amount != null && +x.amount === +a.p_amount));
       if (a.p_image == null) { if (!c) fail('not_found'); c.active = a.p_active ?? c.active; }
@@ -137,8 +191,9 @@
       if (p.id === db.me) fail('cannot_change_self'); if (a.p_role) db.admins[p.id] = a.p_role; else delete db.admins[p.id]; write('admin_set', p.id, r, { role: a.p_role || null }); },
   };
   window.__GM_DB = db;
-  // 模拟玩家点「我已付款」（服务器触发器会推送）
-  window.__GM_CLAIM = id => { const o = db.orders.find(x => x.id === id); if (!o || o.status !== 'open' || o.claimed_at) return null; o.claimed_at = iso(Date.now()); return nSend('order', o.code, '断链 · 新订单待确认 ¥' + o.amount); };
+  // 模拟玩家点「我已付款」（服务器触发器先自动审批，再推送）
+  window.__GM_CLAIM = (id, note) => { const o = db.orders.find(x => x.id === id); if (!o || o.status !== 'open' || o.claimed_at) return null; o.claimed_at = iso(Date.now()); if (note != null) o.payer_note = note;
+    return nSend('order', o.code, (autoTry(o) ? '断链 · 已自动发货 ¥' : '断链 · 新订单待确认 ¥') + o.amount); };
   window.__GM_MOCK = {
     rpc: async (fn, args) => { await new Promise(r => setTimeout(r, 20)); if (!F[fn]) throw new Error('no rpc ' + fn); return JSON.parse(JSON.stringify(F[fn](args) ?? null)); },
     byUsernames: async list => db.players.filter(p => list.includes(p.username)).map(p => ({ id: p.id, username: p.username })),
