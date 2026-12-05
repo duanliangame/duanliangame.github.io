@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="5.5">
+<meta name="dl-ver" content="5.6">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -901,6 +901,28 @@ h2 small{font-size:max(11px,.36em)}
 #touch .pad.r button b{font-size:max(11px,.62em);bottom:7%}
 #touch .pad.r button .ic{left:23%;top:6%;width:54%;height:54%}
 #stick .ring i{font-size:max(11px,.85em)}
+/* v5.6：#42 没覆盖到的页面（剧情、副本、结算、活动、招式、图鉴、排行）——同样只在手机上抬到 11px */
+table{font-size:max(11px,.88em)}
+td code{font-size:max(11px,.95em)}
+.mvd{font-size:max(11px,.86em)}
+.av.sm{font-size:max(11px,.9em)}
+.best small{font-size:max(11px,.83em)}
+.evbar span{font-size:max(11px,.85em)}
+.evpick span{font-size:max(11px,.85em)}
+.evn em{font-size:max(11px,.9em)}
+.evdet header span{font-size:max(11px,.88em)}
+.goals li{font-size:max(11px,.95em)}
+.stc small{font-size:max(11px,.83em)}
+.stc i{font-size:max(11px,.75em)}
+#stNarr small{font-size:max(11px,.83em)}
+.dr-pick .btn small{font-size:max(11px,.83em)}
+.st-ctl button{font-size:max(11px,.9em);min-height:max(32px,2.2em)}
+/* 对比度：章节卡「继续」白字压红底 3.99:1 → 深一档的 --acc-fill；势力名朱红压深底 4.29:1 → 提亮一档；
+   五行圆点白字压浅色（水 4.37、土 3.92、音 3.67、冰 3.6、月 3.96）→ 底色压暗两成；掉落条「终焉」深字压暗红 3.13:1 → 白字（6:1） */
+.stc.next i{background:var(--acc-fill)}
+.wfac b{color:color-mix(in srgb,var(--fc) 82%,#fff)}
+.welems i{background:color-mix(in srgb,var(--c) 78%,#000)}
+.dlbar div:last-child{color:#fff}
 @media (max-height:520px){
   /* 备战页人物卡：字放大后要把高度省回来——属性条缩短排成一行、介绍最多 4 行、立绘矮一点 */
   .sf-stats{gap:.2em .7em}
@@ -981,7 +1003,7 @@ h2 small{font-size:max(11px,.36em)}
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v5.5 · 背景为电脑自动对战演示</div>
+  <div class="ver">v5.6 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="mailChip" type="button" aria-label="邮箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.8"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>邮箱</span><b class="badge" id="mailBadge" hidden></b></button><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://duanliangame.github.io/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -11658,6 +11680,11 @@ function goMail(tab) { MAILNET.tab = tab || 'in'; MAILNET.open = null; go('PG_MA
 
 /* ---------- 公告：每个版本的更新要点 + 后台发布的公告 ---------- */
 const PATCH_NOTES = [
+  { v: 'v5.6', d: '2026-12-05', title: '剧情和各页 · 看得更清楚', items: [
+    '剧情章节卡、副本、遗物、结算、裂链之夜、招式与系统、设定 ID 表、排行榜上的小字，手机上也抬到了 11px，和标题页一样；电脑上不变。',
+    '剧情右上角的「跳过」「退出剧情」加高到 32px，手机上更好按。',
+    '章节卡上的「继续」、世界观里的「镇链司」和七相圆点、掉落条上的「终焉」换了深一档或亮一档的颜色，字都比原来清楚。',
+  ] },
   { v: 'v5.5', d: '2026-12-05', title: '衍的招式名', items: ['恢复衍的风后奇门、地龙游、乱金柝等原有招式名。'] },
   { v: 'v5.4', d: '2026-12-05', title: '标题页分组 · 看得更清楚', items: [
     '标题页的按钮分成四组：出战（联机、双人、训练）、江湖（剧情、裂链之夜、世界观）、行囊（商城、背包、英雄）、系统（设置、招式与系统、观战）。「对战电脑」还在最上面，一点就开打。',
