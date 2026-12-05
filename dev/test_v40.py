@@ -117,8 +117,13 @@ async def game(b, errors):
     N = await pg.evaluate("DUANLIAN.CHARS.length")   # 角色总数（v4.8 起 12 人）
     assert await pg.locator("#sideP1 .pc").count() == N - 1
     await pg.evaluate("DUANLIAN.CONF.data = null; DUANLIAN.applyRules(null); DUANLIAN.go('PG_SELECT')")
-    assert await pg.locator("#sideP1 .pc").count() == N and await pg.is_visible("#arenaRow") and await pg.is_visible("#aiRow")
-    await pg.click('#pickAi [data-id="2"]'); await pg.click('#pickArena [data-id=AR_GRAND]'); await pg.click('#sideP1 [data-id=CH_XIAN]')
+    assert await pg.locator("#sideP1 .pc").count() == N
+    # v5.1 分步备战：英雄 → 行装 → 对手（难度）→ 场地（擂台）；点链节直接跳到某一步
+    await pg.click('#sideP1 [data-id=CH_XIAN]')
+    await pg.click('#selSteps [data-selstep="2"]'); assert await pg.is_visible("#aiRow")
+    await pg.click('#pickAi [data-id="2"]')
+    await pg.click('#selSteps [data-selstep="3"]'); assert await pg.is_visible("#arenaRow")
+    await pg.click('#pickArena [data-id=AR_GRAND]')
     assert "大决斗场" in await pg.text_content("#pickArena [aria-pressed=true]")
     await pg.click("#btnFight")
     await pg.wait_for_function("DUANLIAN.G.page === 'PG_BATTLE'")

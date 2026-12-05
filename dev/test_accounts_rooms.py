@@ -5,13 +5,13 @@ from pathlib import Path
 
 from playwright.async_api import async_playwright
 
-URL = "http://127.0.0.1:8765/index.html"
+URL = os.environ.get("URL", "http://127.0.0.1:8765/index.html")
 EMAIL = "pilot@example.test"
 OTP = "384759"
 
 
 async def local_only(route):
-    if route.request.url.startswith("http://127.0.0.1:8765/"):
+    if route.request.url.startswith(URL.rsplit("/", 1)[0] + "/"):
         await route.continue_()
     else:
         await route.fulfill(status=200, body="")

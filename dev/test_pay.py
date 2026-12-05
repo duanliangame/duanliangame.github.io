@@ -15,6 +15,20 @@ SHOTS = os.environ.get("SHOTS")
 PNG = "data:image/png;base64," + "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==" * 2
 
 
+async def shop_cat(page, cat):
+    """v5.1：商城先看货架再进分区——扫码购买的称号在「称号」，订单在「我的订单」。等过渡动画的残影收掉再往下点"""
+    if await page.locator("#shopBody").get_attribute("data-cat") != "shelf":
+        await page.locator("#shopBack").click()
+        await page.wait_for_selector("#shopBody[data-cat=shelf]")
+    await page.locator(f"#shopBody [data-shopcat={cat}]").click()
+    await page.wait_for_selector(f"#shopBody[data-cat={cat}]")
+    await page.wait_for_function("!document.querySelector('.fx-ghost, .fx-fly')")
+
+
+async def shop_titles(page):
+    await shop_cat(page, "titles")
+
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=os.environ.get("CHROME"))
@@ -30,18 +44,18 @@ async def main():
             await page.wait_for_selector("#tSpot canvas")
 
             # 没有收款码：商城照旧显示「即将上线」，没有扫码按钮
-            await page.evaluate("DUANLIAN.go('PG_SHOP')")
+            await page.evaluate("DUANLIAN.go('PG_SHOP')"); await shop_titles(page)
             await page.wait_for_function("document.querySelector('#shopBody').textContent.includes('即将上线')")
             assert await page.locator("[data-qrbuy]").count() == 0
 
             # 上传两张码：微信 ¥6、支付宝 ¥6（断链者 6 元）；没登录时显示「登录后扫码购买」
             png = await page.evaluate("() => { const c = document.createElement('canvas'); c.width = c.height = 240; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 240, 240); g.fillStyle = '#000'; for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if ((x * 7 + y * 13 + x * y) % 3 === 0) g.fillRect(x * 10, y * 10, 10, 10); return c.toDataURL('image/png'); }")
             await page.evaluate("png => localStorage.setItem('mock.t.pay_codes', JSON.stringify([{ channel: 'wechat', amount: 6, image: png, active: true }, { channel: 'alipay', amount: 6, image: png, active: true }]))", png)
-            await page.evaluate("DUANLIAN.go('PG_TITLE')"); await page.evaluate("DUANLIAN.go('PG_SHOP')")
+            await page.evaluate("DUANLIAN.go('PG_TITLE')"); await page.evaluate("DUANLIAN.go('PG_SHOP')"); await shop_titles(page)
             await expect(page.locator("#shopBody [data-go=PG_ACCOUNT]", has_text="登录后扫码购买")).to_have_count(1)
             await page.evaluate("DUANLIAN.accSignUp('payer', 'demo-payer', '付款人', 'CH_JIN')")
             await page.wait_for_function("DUANLIAN.ACC.state === 'in'")
-            await page.evaluate("DUANLIAN.go('PG_TITLE')"); await page.evaluate("DUANLIAN.go('PG_SHOP')")
+            await page.evaluate("DUANLIAN.go('PG_TITLE')"); await page.evaluate("DUANLIAN.go('PG_SHOP')"); await shop_titles(page)
             buy = page.locator("[data-qrbuy=SHOP_DUANLIAN]")
             await expect(buy).to_have_text("扫码购买 ¥6")
             assert await page.locator("[data-qrbuy=SHOP_ZHONGYAN]").count() == 0   # ¥12 没有码
@@ -66,6 +80,7 @@ async def main():
             # 稍后再付 → 商品卡变成「继续付款」，「我的订单」里是待付款，可以取消
             await page.locator("#modal [data-qrlater]").click()
             await expect(page.locator(f"[data-qropen]", has_text=code).first).to_be_visible()
+            await shop_cat(page, "orders")
             await expect(page.locator(".qorders li", has_text=code)).to_contain_text("待付款")
             # 再下单同一件：沿用同一张订单
             await page.locator(".qorders li", has_text=code).locator("[data-qropen]").click()
@@ -85,30 +100,33 @@ async def main():
               const inv = JSON.parse(localStorage.getItem('mock.t.inventory') || '[]'); inv.push({ uid, item_id: 'SHOP_DUANLIAN' }); localStorage.setItem('mock.t.inventory', JSON.stringify(inv));
               const m = JSON.parse(localStorage.getItem('mock.t.mail') || '[]'); m.push({ id: 1, recipient: uid, sender: null, sender_nick: '断链官方', kind: 'system', subject: '到账通知', body: '订单已确认到账', created_at: new Date().toISOString(), read_at: null }); localStorage.setItem('mock.t.mail', JSON.stringify(m));
             }""", await page.evaluate("DUANLIAN.ACC.user.id"))
-            await page.evaluate("DUANLIAN.go('PG_TITLE')"); await page.evaluate("DUANLIAN.go('PG_SHOP')")
+            await page.evaluate("DUANLIAN.go('PG_TITLE')"); await page.evaluate("DUANLIAN.go('PG_SHOP')"); await shop_titles(page)
             await expect(page.locator("[data-shopuse=SHOP_DUANLIAN]")).to_be_visible()
-            await expect(page.locator(".qorders li", has_text=code)).to_contain_text("已到账")
             assert await page.locator("[data-qrbuy=SHOP_DUANLIAN]").count() == 0
+            await shop_cat(page, "orders")
+            await expect(page.locator(".qorders li", has_text=code)).to_contain_text("已到账")
             await page.evaluate("DUANLIAN.go('PG_TITLE')")
             await page.locator("#mailChip").click()
             await expect(page.locator("#mailBody .mhead", has_text="到账通知")).to_contain_text("断链官方")
 
             # 新的一单：取消
             await page.evaluate("png => { const c = JSON.parse(localStorage.getItem('mock.t.pay_codes')); c.push({ channel: 'wechat', amount: 30, image: png, active: true }); localStorage.setItem('mock.t.pay_codes', JSON.stringify(c)); }", png)
-            await page.evaluate("DUANLIAN.go('PG_SHOP')")
+            await page.evaluate("DUANLIAN.go('PG_SHOP')"); await shop_titles(page)
             await page.locator("[data-qrbuy=SHOP_PATRON]").click()   # 只有微信一种 → 直接出码
             await expect(page.locator("#modal .qamt")).to_contain_text("¥30")
             code2 = (await page.locator("#modal .qcode").text_content()).strip()
             assert code2 != code, code2
             await page.locator("#modal [data-qrlater]").click()
+            await shop_cat(page, "orders")
             await page.locator(".qorders li", has_text=code2).locator("[data-qrcancel]").click()
             await expect(page.locator(".qorders li", has_text=code2)).to_contain_text("已取消")
+            await shop_cat(page, "titles")
             await expect(page.locator("[data-qrbuy=SHOP_PATRON]")).to_be_visible()
 
             # v4.7：只有一张微信通用码（不定金额）+ 终焉行者限时优惠 ¥9.6（剩两天多）→ 所有价格都能买，按优惠价下单，提示自己输金额
             await page.evaluate("""png => { localStorage.setItem('mock.t.pay_codes', JSON.stringify([{ channel: 'wechat', amount: null, image: png, active: true }]));
               localStorage.setItem('mock.t.shop_items_patch', JSON.stringify({ SHOP_ZHONGYAN: { sale_cny: 9.6, sale_until: new Date(Date.now() + 50 * 3600e3).toISOString() } })); }""", png)
-            await page.evaluate("DUANLIAN.go('PG_TITLE')"); await page.evaluate("DUANLIAN.go('PG_SHOP')")
+            await page.evaluate("DUANLIAN.go('PG_TITLE')"); await page.evaluate("DUANLIAN.go('PG_SHOP')"); await shop_titles(page)
             zy = page.locator("[data-qrbuy=SHOP_ZHONGYAN]")
             await expect(zy).to_contain_text("¥9.6"); await expect(zy.locator("s.qold")).to_have_text("¥12")
             await expect(page.locator(".sitem", has=zy).locator(".qsale")).to_contain_text("剩 2 天")
@@ -122,7 +140,7 @@ async def main():
             await page.locator("#modal [data-qrlater]").click()
             # 优惠过期：按原价，没有划线价
             await page.evaluate("localStorage.setItem('mock.t.shop_items_patch', JSON.stringify({ SHOP_PATRON: { sale_cny: 1, sale_until: new Date(Date.now() - 1000).toISOString() } }))")
-            await page.evaluate("DUANLIAN.go('PG_TITLE')"); await page.evaluate("DUANLIAN.go('PG_SHOP')")
+            await page.evaluate("DUANLIAN.go('PG_TITLE')"); await page.evaluate("DUANLIAN.go('PG_SHOP')"); await shop_titles(page)
             await expect(page.locator("[data-qrbuy=SHOP_PATRON]")).to_have_text("扫码购买 ¥30")
             await expect(page.locator(".qsale")).to_have_count(0)
             await page.evaluate("localStorage.removeItem('mock.t.shop_items_patch')")

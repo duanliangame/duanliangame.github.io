@@ -43,6 +43,7 @@ async def main():
         await B.screenshot(path=f'{OUT}/fr_B_invite.png')
         await B.click('#invYes'); await B.wait_for_timeout(1500)
         print('room', await ev(A, "{code:ROOM.code, spar:ROOM.spar, peer:ROOM.peer&&ROOM.peer.nick, title:document.querySelector('#selMode').textContent}"), await ev(B, "{code:ROOM.code, spar:ROOM.spar, peer:ROOM.peer&&ROOM.peer.nick, rounds:ROOM.rounds}"))
+        await A.locator('#selSteps .sf-link').last.click(); await A.wait_for_timeout(700)   # v5.1：局数在备战最后一步「场地」里
         await A.click('[data-rounds="1"]'); await A.wait_for_timeout(600)
         print('rounds B', await ev(B, "ROOM.rounds"), await ev(B, "document.querySelector('#selMode').textContent"))
         await A.screenshot(path=f'{OUT}/fr_A_room.png')

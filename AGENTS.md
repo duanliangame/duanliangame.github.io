@@ -238,7 +238,7 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 
 - 作者用自己的**固定金额收款码**收款（微信「收款码 → 设置金额」/ 支付宝「收钱码 → 设置金额」），在管理后台「订单」页上传。个人收款码不会通知服务器，所以**没有自动到账**：玩家下单拿到 6 位订单号 → 付款时备注订单号 → 点「我已付款」→ 管理员对照账单点「确认到账」，服务器才发货（`inventory`）并寄到账信（`mail`）。不要做监听手机通知之类的自动确认（违反微信 / 支付宝规则）。
 - 表和函数：`supabase/migrations/20261203000000_qrpay.sql`。`pay_codes`（渠道 + 金额一张图，玩家只读启用中的）、`pay_orders`（玩家只读自己的；同一商品只留一张未完成订单；最多 5 张）；`pay_order_create / claim / cancel`（点过「我已付款」不能取消）；`gm_pay_orders / gm_pay_decide / gm_pay_codes / gm_pay_code_save / gm_item_price`，都写操作日志。`gm_catalog` 多返回 `price_cny`。
-- 客户端：`PAY` / `payLoad` / `payButton` / `payStart` / `payCreate` / `payShow` / `payClaim` / `payCancel`；商品卡在有对应金额的收款码时显示「扫码购买 ¥X」，商城上方有「我的订单」。表还没建时一切照旧（显示「即将上线」）。矮屏幕上收款码在左、说明在右，一屏放得下。
+- 客户端：`PAY` / `payLoad` / `payButton` / `payStart` / `payCreate` / `payShow` / `payClaim` / `payCancel`；商品卡在有对应金额的收款码时显示「扫码购买 ¥X」，订单在商城货架的「我的订单」里（v5.1 前在商城上方）。表还没建时一切照旧（显示「即将上线」）。矮屏幕上收款码在左、说明在右，一屏放得下。
 - 测试：`dev/test_pay.py`（游戏端全流程，电脑 + 手机横屏）、`dev/test_gm.py`（订单页确认 / 驳回、上传 / 停用收款码、改价）。
 - **v4.7 通用码 + 限时优惠**（迁移 `supabase/migrations/20261204000000_pay_sale.sql`）：`pay_codes.amount` 为空 = 通用码（微信「收款码」/ 支付宝「收钱码」本身，玩家扫码后自己输金额），每个渠道一张；同价有固定金额码时优先用固定码。`shop_items.sale_cny / sale_until` 是优惠价和截止时间（为空 = 不限时），现价规则 `duanlian_private.pay_price` 和客户端 `payPrice` / 后台 `nowPrice` 一致；`pay_order_create` 按现价下单，点过「我已付款」的订单金额不再变。后台「订单」页「价格与优惠」：单件优惠（优惠价或折扣）、全场优惠、取消优惠，走 `gm_item_sale(p_ids, p_sale, p_pct, p_until, p_reason)`。客户端在 `shop_items` 还没有优惠列时自动退回老查询。
 - **内置收款码**（v4.9，作者要求内置）：作者的微信 / 支付宝通用收款码（不定金额）放在 `pay/wechat.jpg`、`pay/alipay.jpg`，已写进正式库 `pay_codes`（金额为空 = 通用码）。换码时可以在后台「订单」页重新上传（会覆盖库里那张），也可以替换这两个文件后照 v4.9 的做法在 SQL 编辑器里从仓库原始地址读图写库。游戏只从库里读码，安装包不需要这两个文件。
@@ -247,6 +247,14 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
   - 函数：`gm_pay_pending()`（待确认数量 + 最近 5 单，后台每 30 秒查一次）、`gm_notify_get()`（打码的设置 + 最近 5 次推送结果）、`gm_notify_set(p_url, p_enabled)`（只限站长；`p_url` 为 null 不改地址、'' 清除；只收 https 域名地址，不收 IP / localhost / supabase 自己的域名）、`gm_notify_test()`（只限站长，返回请求号）、`gm_notify_result(p_id)`（只能查 `pay_notify_log` 里有的）。日志动作 `notify_set`。
   - 后台（`PEND` / `pollPending` / `notifyCard` / `pushResult`）：「订单」页签数字角标、标题带 (N)、来新单时提示条 + WebAudio 提示音（可关）+ 桌面通知（要点「开启」；被拒绝或本地文件打开时退回响铃和标题）；正在看订单页、没在填东西时自动刷新列表。服务器还没跑迁移时只在卡片里提示，订单页照常，也不再轮询。
   - 测试：`dev/test_pay_notify.py`（后台，假后端；`__GM_CLAIM(id)` 模拟玩家点「我已付款」）、`dev/test_gm.sql` 末尾（触发器、只推一次、暂停、上限、打码、权限、推送出错不影响玩家）。
+
+## 分步备战 · 商城货架 · 界面过渡（v5.1）
+
+- **只是界面**：不进 `simStep`，`ONLINE_PROTOCOL` 不变。
+- **备战 `PG_SELECT` 分步**：所有原来的元素（`#sideP1/2`、`#aiRow`、`#dummyRow`、`#stageRow`、`#arenaRow`、`#roundRow`、`#pick*`、`#btnFight`）都还在 `#selStage` 里，只是一次只显示当前这一步（`.sf-on`）。步骤由 `selSteps()` 按模式给出：人机 英雄 → 行装 → 对手 → 场地；双人 1P 英雄 → 1P 行装 → 2P 英雄 → 2P 行装 → 场地；训练的第三步是木桩；联机只挑自己的（英雄 → 行装 → 场地），对手放在 `#foeCard`。`SEL.step` 是当前步，`selGo(i)` 换步（带过渡），顶上的链节 `#selSteps [data-selstep]` 点了回到那一步。`#btnFight` 每一步都在（最后一步变主按钮），所以测试和老玩家可以直接开打；进页面（`go('PG_SELECT')`）或换模式时回到第一步。测试里要选对手 / 场地，先点 `#selSteps [data-selstep="n"]`。
+- **商城 `PG_SHOP` 货架**：`SHOP.cat` 为空是货架（`#shopBody[data-cat=shelf]`，`[data-shopcat]` 卡片），点进去是 `edition / pack / titles / orders`。从标题页进来回到货架，去登录再回来留在原来那一类；英雄页「查看商城」带 `data-shopwant="edition"` 直接进立绘演武包。`#shopBack` 在分区里是「上一步」（没有 `data-go`）。
+- **过渡 `fxSwap(host, mutate, dir)`**：先把 `host` 拍一份不带 id、`inert` 的快照（`.fx-ghost`）放在原位，执行 `mutate` 改内容，新内容按 `CFG.UI_FX`（设置「界面过渡」：`push` 推进 / `blade` 刀光 / `chain` 断链 / `off`）进场；系统「减少动画」时一律淡入淡出（`fxKind()` 返回 `fade`）。整页切换在 `go()` 里调 `fxPage`（按 `FX_PATH` 判断前进 / 返回方向）。快照带原来的 class，测试里按 class 找元素时可以先等 `!document.querySelector('.fx-ghost, .fx-fly')`。
+- **训练模式**底部那行招式数据（发生 / 持续 / 收招 / 伤害 / 势）在 v5.1 按作者要求删了，`G.lastMove` 还在记。
 
 ## 待办（给 Codex）
 
