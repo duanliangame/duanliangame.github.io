@@ -209,6 +209,7 @@ reset role;
 -- 玩家第一次点「我已付款」才推送；只限站长改设置；地址打码（返回值和日志都不含密钥）；暂停 / 每小时上限；推送出错不影响玩家。
 -- pg_net 的请求在事务提交后才发出，这里整段回滚，不会真的推送。
 update duanlian_private.pay_notify set url = null, enabled = false, win_start = now(), win_count = 0, skipped = 0 where id = 1;
+update duanlian_private.pay_auto set enabled = false where id = 1;   -- 自动审批另外测（见下面）
 delete from duanlian_private.pay_notify_log;
 insert into public.pay_orders (code, uid, item_id, amount, channel) values
   ('900001', '6a000003-0000-0000-0000-000000000003', 'SHOP_PATRON', 30, 'wechat'),
@@ -294,16 +295,159 @@ do $$ begin
   assert (select count(*) from duanlian_private.pay_notify_log where kind = 'order') = 1, 'paused / capped orders were pushed';
   assert (select skipped from duanlian_private.pay_notify where id = 1) = 1, 'cap counts skipped pushes';
 end $$;
--- 推送出错（这里把发送函数换成直接报错）也不能让玩家「我已付款」失败
+-- ---------- 自动审批（20261208000000_pay_auto.sql）----------
+-- 第一次点「我已付款」时审一遍：对得上就发货（订单 paid、道具进背包、到账信、日志记「自动审批」），对不上留给人工、写明哪一条没过；每张订单只审一次。
+-- 抽查「对上了」、撤回（收回道具、摘称号、寄信、以后不再自动发）；设置只限站长；玩家读不到审核记录。
+update duanlian_private.pay_notify set win_count = 0, skipped = 0, enabled = true where id = 1;
+insert into public.shop_items (id, kind, name, descr, price_cny, sort, active) values
+  ('SHOP_AUTO_A', 'title', '自动审批甲', '测试', 6, 990, true), ('SHOP_AUTO_B', 'title', '自动审批乙', '测试', 6, 991, true),
+  ('SHOP_AUTO_C', 'title', '自动审批丙', '测试', 6, 992, true), ('SHOP_AUTO_D', 'title', '自动审批丁', '测试', 6, 993, true),
+  ('SHOP_AUTO_E', 'title', '自动审批戊', '测试', 6, 994, true), ('SHOP_AUTO_BIG', 'title', '自动审批大', '测试', 60, 995, true);
+insert into public.pay_codes (channel, amount, image, active) values ('wechat', 6, 'data:image/png;base64,' || repeat('A', 200), true)
+  on conflict (channel, amount) do update set active = true;
+update public.pay_codes set active = false where channel = 'alipay';
+-- 每个账号每天 2 单；全站今天只剩 ¥15 的额度（正式库今天可能已经自动发过）
+update duanlian_private.pay_auto set enabled = true, max_amount = 30, user_day = 2, min_seconds = 15, need_note = false, min_age_hours = 0,
+  day_total = (select coalesce(sum(amount), 0) from duanlian_private.pay_auto_log where ok and at >= duanlian_private.pay_auto_day()) + 15 where id = 1;
+insert into public.inventory (uid, item_id) values ('6a000004-0000-0000-0000-000000000004', 'SHOP_AUTO_C');
+insert into public.pay_orders (code, uid, item_id, amount, channel, created_at) values
+  ('910001', '6a000003-0000-0000-0000-000000000003', 'SHOP_AUTO_A', 6, 'wechat', now() - interval '1 minute'),
+  ('910002', '6a000003-0000-0000-0000-000000000003', 'SHOP_AUTO_B', 6, 'wechat', now()),
+  ('910003', '6a000003-0000-0000-0000-000000000003', 'SHOP_AUTO_C', 6, 'wechat', now() - interval '1 minute'),
+  ('910004', '6a000003-0000-0000-0000-000000000003', 'SHOP_AUTO_D', 6, 'wechat', now() - interval '1 minute'),
+  ('910005', '6a000004-0000-0000-0000-000000000004', 'SHOP_AUTO_BIG', 60, 'wechat', now() - interval '1 minute'),
+  ('910006', '6a000004-0000-0000-0000-000000000004', 'SHOP_AUTO_A', 6, 'alipay', now() - interval '1 minute'),
+  ('910007', '6a000004-0000-0000-0000-000000000004', 'SHOP_AUTO_C', 6, 'wechat', now() - interval '1 minute'),
+  ('910008', '6a000004-0000-0000-0000-000000000004', 'SHOP_AUTO_B', 5, 'wechat', now() - interval '1 minute');
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '6a000003-0000-0000-0000-000000000003', true);
+do $$ declare c text; begin
+  foreach c in array array['910001', '910002', '910003', '910004'] loop   -- 按顺序点：第 3 单用完每天 2 单的额度
+    perform public.pay_order_claim((select id from public.pay_orders where code = c), '阿甲');
+  end loop;
+  perform public.pay_order_claim((select id from public.pay_orders where code = '910002'), '再点一次');   -- 再点不重审
+  assert (select status from public.pay_orders where code = '910001') = 'paid', 'player sees own order paid';
+  begin perform * from duanlian_private.pay_auto_log; raise exception 'player read auto log'; exception when insufficient_privilege then null; end;
+  begin perform * from duanlian_private.pay_auto; raise exception 'player read auto settings'; exception when insufficient_privilege then null; end;
+  begin perform public.gm_pay_auto_get(); raise exception 'player read auto'; exception when insufficient_privilege then null; end;
+  begin perform public.gm_pay_check(array[1::bigint]); raise exception 'player checked'; exception when insufficient_privilege then null; end;
+  begin perform public.gm_pay_revoke(1, 'x'); raise exception 'player revoked'; exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub', '6a000004-0000-0000-0000-000000000004', true);
+do $$ declare c text; begin
+  foreach c in array array['910005', '910006', '910007', '910008'] loop
+    perform public.pay_order_claim((select id from public.pay_orders where code = c), '');
+  end loop;
+end $$;
+reset role;
+do $$
+declare p1 uuid := '6a000003-0000-0000-0000-000000000003';
+  f text[] := array[]::text[]; r record; q record; v_body text;
+begin
+  -- 对得上：发货、到账信、日志
+  assert (select status from public.pay_orders where code = '910001') = 'paid', 'auto paid';
+  assert exists (select 1 from public.inventory where uid = p1 and item_id = 'SHOP_AUTO_A' and out_trade_no = 'QR910001'), 'auto granted';
+  assert exists (select 1 from public.mail where recipient = p1 and subject = '到账通知' and body like '订单 910001%' and kind = 'system'), 'auto mail';
+  assert exists (select 1 from duanlian_private.gm_log where action = 'pay_auto' and actor_name = '自动审批' and target = p1 and detail->>'order' = '910001'), 'auto logged';
+  assert (select status from public.pay_orders where code = '910003') = 'paid', 'second auto order';
+  -- 对不上：订单留着，写明原因
+  for r in select o.code, o.status, a.ok, a.codes, a.fails from public.pay_orders o left join duanlian_private.pay_auto_log a on a.order_id = o.id where o.code in ('910002', '910004', '910005', '910006', '910007', '910008') loop
+    assert r.status = 'open' and r.ok is false and cardinality(r.fails) = cardinality(r.codes) and cardinality(r.codes) > 0, 'manual ' || r.code || ' ' || r::text;
+    f := f || (r.code || ':' || array_to_string(r.codes, ','));
+  end loop;
+  assert (select codes from duanlian_private.pay_auto_log a join public.pay_orders o on o.id = a.order_id where o.code = '910002') = '{fast}', 'too fast ' || f::text;
+  assert (select codes @> '{user_day,day_total}' from duanlian_private.pay_auto_log a join public.pay_orders o on o.id = a.order_id where o.code = '910004'), 'daily caps ' || f::text;
+  assert (select codes @> '{max}' from duanlian_private.pay_auto_log a join public.pay_orders o on o.id = a.order_id where o.code = '910005'), 'max ' || f::text;
+  assert (select codes @> '{code}' from duanlian_private.pay_auto_log a join public.pay_orders o on o.id = a.order_id where o.code = '910006'), 'no code ' || f::text;
+  assert (select codes @> '{owned}' from duanlian_private.pay_auto_log a join public.pay_orders o on o.id = a.order_id where o.code = '910007'), 'owned ' || f::text;
+  assert (select codes @> '{price}' from duanlian_private.pay_auto_log a join public.pay_orders o on o.id = a.order_id where o.code = '910008'), 'price ' || f::text;
+  assert not exists (select 1 from public.inventory where item_id in ('SHOP_AUTO_B', 'SHOP_AUTO_D', 'SHOP_AUTO_BIG')), 'nothing granted for manual orders';
+  -- 推送：自动发了的推「已自动发货」，没发的推「待确认」并写原因
+  assert (select count(*) from duanlian_private.pay_notify_log where kind = 'order' and order_code like '9100__') = 8, 'one push per first claim';
+  select * into q from net.http_request_queue where id = (select req from duanlian_private.pay_notify_log where order_code = '910001');
+  if found then
+    v_body := convert_from(q.body, 'UTF8');
+    assert v_body::jsonb #>> '{text,content}' like '断链 · 已自动发货 ¥6%订单号：910001%撤回%', 'auto push ' || v_body;
+  end if;
+  select * into q from net.http_request_queue where id = (select req from duanlian_private.pay_notify_log where order_code = '910002');
+  if found then
+    v_body := convert_from(q.body, 'UTF8');
+    assert v_body::jsonb #>> '{text,content}' like '断链 · 新订单待确认 ¥6%没有自动发货：下单 0 秒后就点了「我已付款」%', 'manual push ' || v_body;
+  end if;
+end $$;
+-- 管理员：看审核结果、抽查、撤回；不能改设置
+update public.profiles set title = 'SHOP_AUTO_C' where id = '6a000003-0000-0000-0000-000000000003';   -- 玩家挂上自动发的称号，撤回时要摘掉
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '6a000002-0000-0000-0000-000000000002', true);
+do $$ declare r jsonb; v1 bigint := (select id from public.pay_orders where code = '910001'); v3 bigint := (select id from public.pay_orders where code = '910003');
+  p1 uuid := '6a000003-0000-0000-0000-000000000003';
+begin
+  r := public.gm_pay_orders('auto', 0);
+  assert r @> '[{"code":"910001","auto":{"ok":true}}]' and r @> '[{"code":"910003","auto":{"ok":true}}]' and not r @> '[{"code":"910002"}]', 'auto list ' || r::text;
+  r := public.gm_pay_orders('open', 0);
+  assert r @> '[{"code":"910002","auto":{"ok":false}}]' and jsonb_array_length((select x->'auto'->'fails' from jsonb_array_elements(r) x where x->>'code' = '910002')) = 1, 'manual reasons ' || r::text;
+  r := public.gm_pay_pending(); assert (r->>'auto_todo')::int >= 2 and (r->>'auto_on')::boolean, 'pending auto ' || r::text;
+  r := public.gm_pay_auto_get(); assert (r->>'today_n')::int >= 2 and (r->>'today_manual')::int >= 6 and (r->>'user_day')::int = 2, 'auto get ' || r::text;
+  begin perform public.gm_pay_auto_set(p_enabled => false); raise exception 'admin changed auto'; exception when insufficient_privilege then null; end;
+  -- 抽查：对上了
+  assert public.gm_pay_check(array[v1]) = 1, 'checked';
+  assert public.gm_pay_check(array[v1]) = 0, 'check twice';
+  assert not public.gm_pay_orders('auto', 0) @> '[{"code":"910001"}]', 'checked leaves todo list';
+  assert public.gm_log(null, 0)->0 @> '{"action":"pay_check"}', 'check logged';
+  -- 撤回：收回道具、摘称号、寄信、写日志；原因必填；只能撤回已发货的
+  assert (select title from public.profiles where id = p1) = 'SHOP_AUTO_C', 'title worn before revoke';
+  begin perform public.gm_pay_revoke(v3, ' '); raise exception 'revoke without reason'; exception when invalid_parameter_value then null; end;
+  r := public.gm_pay_revoke(v3, '账单里没有这笔');
+  assert r @> '{"status":"rejected","removed":true}', 'revoke ' || r::text;
+  assert not exists (select 1 from public.inventory where uid = p1 and item_id = 'SHOP_AUTO_C'), 'item taken back';
+  assert (select title from public.profiles where id = p1) is null, 'title removed';
+  assert (select status from public.pay_orders where id = v3) = 'rejected', 'order rejected';
+  assert exists (select 1 from public.mail where recipient = p1 and subject = '订单已撤回' and body like '订单 910003%账单里没有这笔%'), 'revoke mail';
+  assert public.gm_log(p1, 0)->0 @> '{"action":"pay_revoke","detail":{"auto":true,"removed":true}}', 'revoke logged';
+  begin perform public.gm_pay_revoke(v3, 'x'); raise exception 'revoked twice'; exception when raise_exception then if sqlerrm <> 'not_paid' then raise; end if; end;
+  begin perform public.gm_pay_revoke((select id from public.pay_orders where code = '910002'), 'x'); raise exception 'revoked open order'; exception when raise_exception then if sqlerrm <> 'not_paid' then raise; end if; end;
+  -- 留给人工的单照旧能确认
+  r := public.gm_pay_decide((select id from public.pay_orders where code = '910002'), true, null); assert r->>'status' = 'paid', 'manual confirm still works';
+end $$;
+-- 撤回过的账号不再自动发；站长关掉以后不审
+reset role;
+update duanlian_private.pay_auto set user_day = 50, day_total = 100000 where id = 1;
+insert into public.pay_orders (code, uid, item_id, amount, channel, created_at) values
+  ('910009', '6a000003-0000-0000-0000-000000000003', 'SHOP_AUTO_E', 6, 'wechat', now() - interval '1 minute'),
+  ('910010', '6a000004-0000-0000-0000-000000000004', 'SHOP_AUTO_E', 6, 'wechat', now() - interval '1 minute');
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '6a000003-0000-0000-0000-000000000003', true);
+do $$ begin perform public.pay_order_claim((select id from public.pay_orders where code = '910009'), ''); end $$;
+select set_config('request.jwt.claim.sub', '6a000001-0000-0000-0000-000000000001', true);
+do $$ declare r jsonb; begin
+  r := public.gm_pay_orders('open', 0);
+  assert (select x->'auto'->'fails'->>0 from jsonb_array_elements(r) x where x->>'code' = '910009') like '%没核对上的订单%', 'history blocks auto ' || r::text;
+  begin perform public.gm_pay_auto_set(p_max_amount => 0); raise exception 'bad max accepted'; exception when invalid_parameter_value then null; end;
+  begin perform public.gm_pay_auto_set(p_user_day => 0); raise exception 'bad user_day accepted'; exception when invalid_parameter_value then null; end;
+  r := public.gm_pay_auto_set(p_enabled => false); assert not (r->>'enabled')::boolean and (r->>'user_day')::int = 50, 'owner disabled ' || r::text;
+  assert public.gm_log(null, 0)->0 @> '{"action":"pay_auto_set","reason":"关闭自动审批"}', 'auto set logged';
+end $$;
+select set_config('request.jwt.claim.sub', '6a000004-0000-0000-0000-000000000004', true);
+do $$ begin perform public.pay_order_claim((select id from public.pay_orders where code = '910010'), ''); end $$;
+reset role;
+do $$ begin
+  assert (select status from public.pay_orders where code = '910010') = 'open'
+    and not exists (select 1 from duanlian_private.pay_auto_log a join public.pay_orders o on o.id = a.order_id where o.code = '910010'), 'disabled: no review';
+end $$;
+-- 推送出错 / 自动审批出错（这里把两个函数都换成直接报错）也不能让玩家「我已付款」失败
 update duanlian_private.pay_notify set win_count = 0 where id = 1;
 create or replace function duanlian_private.pay_notify_send(p_title text, p_text text, p_kind text, p_order text, p_data jsonb)
 returns bigint language plpgsql as $$ begin raise exception 'boom'; end $$;
+create or replace function duanlian_private.pay_auto_try(p_id bigint)
+returns boolean language plpgsql as $$ begin raise exception 'boom'; end $$;
+update duanlian_private.pay_auto set enabled = true where id = 1;
 insert into public.pay_orders (code, uid, item_id, amount, channel) values ('900005', '6a000003-0000-0000-0000-000000000003', 'SHOP_GMTEST', 1, 'wechat');
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '6a000003-0000-0000-0000-000000000003', true);
 do $$ begin
   perform public.pay_order_claim((select id from public.pay_orders where code = '900005'), '');
-  assert (select claimed_at from public.pay_orders where code = '900005') is not null, 'claim survived a push error';
+  assert (select claimed_at from public.pay_orders where code = '900005') is not null, 'claim survived a push / auto error';
+  assert (select status from public.pay_orders where code = '900005') = 'open', 'auto error leaves the order to a human';
 end $$;
 reset role;
 select 'gm tests passed' as result;

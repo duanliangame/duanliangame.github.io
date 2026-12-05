@@ -63,6 +63,7 @@ main:focus{outline:none}
 .btn.ghost{background:none;border-color:transparent;color:var(--mute)}.btn.ghost:hover{color:var(--text);border-color:var(--line2)}
 .btn.sm{min-height:28px;padding:.1em .65em;font-size:.9em}
 @media (max-width:899px){.btn{min-height:40px}.btn.sm{min-height:36px}}
+td>a[data-open]{display:inline-flex;align-items:center;min-height:28px}   /* 表格里的玩家名链接：可点区域不小于 28px */
 input,select,textarea{background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:.4em .6em;min-height:34px}
 input:focus,select:focus,textarea:focus{border-color:var(--mute)}
 input[type=checkbox]{min-height:0;width:20px;height:20px;margin:0;flex:none;accent-color:var(--red-fill)}
@@ -71,7 +72,7 @@ label{color:var(--text)}
 .row{display:flex;gap:.6em;align-items:center;flex-wrap:wrap}.row.sp{justify-content:space-between}
 .grid{display:grid;gap:.8em;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .fld{display:grid;gap:.25em;font-size:.93em}.fld small{display:block;color:var(--mute);font-size:.86em}.fld input,.cfgt input[type=number]{width:100%}
-.chk{display:flex;gap:.5em;align-items:center;min-height:32px}.cfgt td{padding:.25em .35em}.cfgt input[type=number]{min-width:4.5em}.cfgs{display:grid;gap:1em}
+.chk{display:flex;gap:.5em;align-items:center;min-height:32px}.autof{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:start}.autof .fld{align-content:start}.cfgt td{padding:.25em .35em}.cfgt input[type=number]{min-width:4.5em}.cfgs{display:grid;gap:1em}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:1em 1.1em}
 .card h3,.card h2{margin:0 0 .65em;font-size:1.05em}
 .card h3 small{color:var(--mute);font-weight:400;font-size:.86em}
@@ -189,12 +190,16 @@ const ACHS = [['ACH_FIRST','初出茅庐','完成第一场对战'],['ACH_WIN1','
 const ACH_NAME = Object.fromEntries(ACHS.map(a => [a[0], a[1]]));
 const ACTIONS = { edit_profile: '修改资料', grant_item: '发放物品', revoke_item: '回收物品', grant_achievement: '发放成就', revoke_achievement: '回收成就',
   reset_record: '清空战绩', ban: '封号', unban: '解封', kick: '踢下线', create_item: '新建商品', edit_item: '修改商品', announce: '发布公告',
-  announce_toggle: '公告上下线', mail: '发信件', pay_confirm: '确认到账', pay_reject: '驳回订单', pay_code: '收款码', item_price: '改价', item_sale: '优惠', admin_set: '管理员变更', config_save: '游戏配置', notify_set: '订单提醒设置', set_test: '测试账号标记' };
+  announce_toggle: '公告上下线', mail: '发信件', pay_confirm: '确认到账', pay_reject: '驳回订单', pay_code: '收款码', item_price: '改价', item_sale: '优惠', admin_set: '管理员变更', config_save: '游戏配置', notify_set: '订单提醒设置', set_test: '测试账号标记',
+  pay_auto: '自动发货', pay_check: '抽查对上', pay_revoke: '撤回订单', pay_auto_set: '自动审批设置' };
 const ERRS = { not_admin: '这个账号不是管理员', admin_not_test: '管理员不能设为测试账号：先在「管理员」页把这个号移出名单', bad_scope: '玩家范围不对', reason_required: '请填写原因', player_not_found: '找不到这个玩家', protected_admin: '不能操作其他管理员（只有站长可以）',
   cannot_ban_self: '不能封自己', cannot_change_self: '不能修改自己的管理员身份', item_not_found: '商品不存在', bad_rating: '段位分要在 0～5000 之间',
   bad_achievement: '成就不存在', bad_hours: '封禁时长不对', bad_targets: '一次最多发给 500 人', 'rate limit exceeded': '操作太频繁，稍后再试',
   'Invalid login credentials': '账号或密码不对', invalid_config: '配置格式不对或太大（最多 6000 字节）',
   bad_url: '推送地址不对：要 https:// 开头的完整网址（不能是 IP、内网地址）', notify_not_set: '还没填推送地址', notify_limited: '这个小时推送到上限了（30 条），过一会儿再试',
+  not_paid: '只能撤回已到账的订单', bad_ids: '一次最多标记 200 单',
+  bad_value: '数值超出范围：单笔上限 0.01～9999 元，每个账号每天 1～50 单，全站每天 0.01～100000 元，秒数 0～600，注册时长 0～720 小时',
+  'gm_pay_auto_get': '服务器还没有自动审批：先在 Supabase 的 SQL Editor 运行 supabase/migrations/20261208000000_pay_auto.sql',
   'gm_notify_get': '服务器还没有订单提醒功能：先在 Supabase 的 SQL Editor 运行 supabase/migrations/20261206000000_pay_notify.sql',
   'gm_config_list': '服务器还没有游戏配置表：先在 Supabase 的 SQL Editor 运行 supabase/migrations/20261129000000_game_config.sql' };
 const $ = s => document.querySelector(s);
@@ -293,6 +298,7 @@ async function pollPending() {
     const at = o => +new Date(o.claimed_at) || 0, fresh = first ? [] : latest.filter(o => at(o) > PEND.seen);
     PEND.seen = Math.max(PEND.seen || 0, ...latest.map(at));
     if (n !== PEND.n) { PEND.n = n; renderTabs(); }
+    PEND.auto = r.auto_todo == null ? null : +r.auto_todo;
     document.title = (n ? `(${n}) ` : '') + BASE_TITLE;
     if (first && n) toast(`有 ${n} 笔订单等你确认`, false, 4000);
     if (fresh.length) {
@@ -323,6 +329,19 @@ function pushResult(r) {
   const o = j && typeof j === 'object' ? j : {}, code = o.errcode ?? o.code ?? o.StatusCode, msg = o.errmsg || o.msg || o.message || o.StatusMessage || '';
   const ok = r.status >= 200 && r.status < 300 && (code == null || +code === 0 || +code === 200);
   return ok ? ['成功', 'ok'] : [`失败：HTTP ${r.status}${code != null ? ' · ' + code : ''}${msg ? ' · ' + String(msg).slice(0, 80) : ''}`, 'red'];
+}
+/* 自动审批（20261208000000_pay_auto.sql）：玩家第一次点「我已付款」时服务器审一遍，对得上就发货。只有站长能改条件、开关 */
+function autoCard(a) {
+  if (a.error) return `<div class="card" id="autoCard"><h2>自动审批</h2><p class="err">${esc(a.error)}</p></div>`;
+  const owner = S.me && S.me.role === 'owner', dis = owner ? '' : ' disabled', yuan = n => '¥' + (+n);
+  const f = (k, label, unit, min, max, step) => `<label class="fld">${label}<input name="${k}" type="number" inputmode="decimal" min="${min}" max="${max}" step="${step}" value="${esc(String(+a[k]))}"${dis}><small>${unit}</small></label>`;
+  return `<div class="card" id="autoCard"><h2>自动审批 ${a.enabled ? '<span class="tag ok">已开启</span>' : '<span class="tag">已关闭</span>'}</h2>
+    <p class="lead">玩家第一次点「我已付款」时，服务器把订单审一遍：<b>对得上就直接发货</b>、寄到账信，不用你确认；审不过的留在「待处理」。<b>服务器看不到钱到没到账</b>，只核对订单本身——金额等于商品价格、有这张收款码、商品在售、玩家还没有这件、账号没封禁、没有被驳回或撤回过的订单——再加下面几条限制。</p>
+    <p id="autoToday" style="margin:0 0 .8em">今天自动发了 <b>${+a.today_n}</b> 单，共 ${yuan(a.today_sum)}（全站每天上限 ${yuan(a.day_total)}）；${+a.today_manual} 单没过，留给你确认。${+a.todo ? `　<b>${+a.todo}</b> 单自动发货还没抽查 <button class="btn sm" data-pst="auto">去抽查</button>` : ''}</p>
+    <div class="grid autof">${f('max_amount', '单笔上限', '元以内自动发，更贵的留给你', 0.01, 9999, 0.01)}${f('user_day', '每个账号每天最多', '单', 1, 50, 1)}${f('day_total', '全站每天最多', '元', 0.01, 100000, 0.01)}${f('min_seconds', '下单后至少', '秒才能点「我已付款」', 0, 600, 1)}${f('min_age_hours', '账号注册满', '小时（0 = 不限）', 0, 720, 1)}</div>
+    <label class="chk" style="margin-top:.5em"><input type="checkbox" name="need_note"${a.need_note ? ' checked' : ''}${dis}>填了付款人昵称才自动发</label>
+    ${owner ? `<div class="row" style="margin-top:.6em"><button class="btn pri" id="autosave">保存条件</button><button class="btn" id="autoflip" data-on="${a.enabled ? 0 : 1}">${a.enabled ? '关闭自动审批' : '开启自动审批'}</button></div>` : '<p class="mute" style="margin:.5em 0 0">只有站长能改自动审批。</p>'}
+    <p class="mute" style="margin:.7em 0 0">自动发出去的订单标「待抽查」：有空对一下账单，收到了点「对上了」；没收到就点「撤回」——收回道具、给玩家寄信，这个账号以后不再自动发货。</p></div>`;
 }
 function notifyCard(nt) {
   const owner = S.me && S.me.role === 'owner', has = 'Notification' in window;
@@ -412,6 +431,7 @@ const VIEWS = {
     V.innerHTML = `${head('总览', o.tests == null ? '服务器还没升级（20261207000000_gm_formal.sql）：下面的数还含测试账号。' : `只算正式玩家${tests ? `；另有 ${tests} 个测试账号不计入` : ''}。`)}
       <section class="todo" aria-label="现在要处理">
         <div class="${pend ? 'hot' : ''}"><b>${pend}</b><span><strong>笔订单等你确认</strong>${pend ? '玩家已点「我已付款」' : '没有待确认的订单'}</span>${pend ? '<button class="btn" data-tab="pay">去核对订单</button>' : ''}</div>
+        ${pd && pd.auto_todo != null ? `<div><b>${+pd.auto_todo}</b><span><strong>单自动发货待抽查</strong>${+pd.auto_todo ? '有空对一下账单' : pd.auto_on ? '自动审批开着，都抽查过了' : '自动审批已关闭'}</span>${+pd.auto_todo ? '<button class="btn sm" data-pst="auto">去抽查</button>' : ''}</div>` : ''}
         <div><b>${num('banned')}</b><span><strong>个账号封禁中</strong>${+o.banned ? '到期自动解封' : '没有封禁中的玩家'}</span>${+o.banned ? '<button class="btn sm" data-scope="banned">查看</button>' : ''}</div>
         <div><b>${num('announcements')}</b><span><strong>条公告显示中</strong>玩家打开游戏时看到</span><button class="btn sm" data-tab="news">${+o.announcements ? '管理公告' : '发公告'}</button></div>
       </section>
@@ -446,19 +466,28 @@ const VIEWS = {
         <td>${g.winner_slot === 0 ? esc(g.host) : g.winner_slot === 1 ? esc(g.guest) : '—'}</td><td><span class="tag ${s[1]}">${esc(s[0])}</span>${g.spar ? '<span class="tag">切磋</span>' : ''}</td></tr>`; }).join('')}</tbody></table>` : '<p class="empty">还没有联机对局。</p>'}</div>`;
   },
   async pay(V) {
+    const [orders, codes, items, nt, au] = await Promise.all([API.rpc('gm_pay_orders', { p_status: S.pst || 'open', p_offset: 0 }), API.rpc('gm_pay_codes'), API.rpc('gm_catalog'),
+      API.rpc('gm_notify_get').catch(e => ({ error: errText(e) })), API.rpc('gm_pay_auto_get').catch(e => ({ error: errText(e) }))]);
+    if (au.error && S.pst === 'auto') { S.pst = 'open'; return VIEWS.pay(V); }   // 服务器还没有自动审批：没有「待抽查」这一栏
     const st = S.pst || 'open';
-    const [orders, codes, items, nt] = await Promise.all([API.rpc('gm_pay_orders', { p_status: st, p_offset: 0 }), API.rpc('gm_pay_codes'), API.rpc('gm_catalog'),
-      API.rpc('gm_notify_get').catch(e => ({ error: errText(e) }))]);
     S.catalog = items;
     const CH = { wechat: '微信', alipay: '支付宝' }, ST = { open: '待处理', paid: '已到账', rejected: '已驳回', cancelled: '玩家取消' };
     const priced = new Set(codes.filter(c => c.active && c.amount != null).map(c => c.channel + ':' + (+c.amount))), anyCode = new Set(codes.filter(c => c.active && c.amount == null).map(c => c.channel));
-    V.innerHTML = `${head('订单', '扫码购买的订单、收款码、价格与优惠、订单提醒。')}<div class="card scroll"><h2>扫码订单</h2><p class="lead">玩家付款后点「我已付款」的排在最前。对照你的微信 / 支付宝账单：<b>金额一致、备注里有订单号</b>，再点「确认到账」——服务器发货，并给玩家寄一封到账信。对不上就「驳回」（要写原因，玩家会收到信）。</p>
-      <div class="row" style="margin-bottom:.5em"><select id="pst">${[['open', '待处理'], ['paid', '已到账'], ['rejected', '已驳回'], ['cancelled', '玩家取消'], ['all', '全部']].map(([k, n]) => `<option value="${k}"${k === st ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+    const isAuto = o => !!(o.auto && o.auto.ok), todo = o => isAuto(o) && o.status === 'paid' && !o.auto.checked_at;
+    const stCell = o => `${ST[o.status] || o.status}${isAuto(o) ? (todo(o) ? '<span class="tag warn">自动发货 · 待抽查</span>' : '<span class="tag">自动发货</span>') : ''}`
+      + (o.status === 'open' && o.auto && !o.auto.ok ? `<br><small class="mute">没自动发：${esc((o.auto.fails || []).join('；'))}</small>`
+        : o.reason && o.status !== 'open' && !(isAuto(o) && o.status === 'paid') ? '<br><small class="mute">' + esc(o.reason) + '</small>' : '');
+    const actCell = o => o.status === 'open' ? `<button class="btn sm pri" data-payok="${o.id}" data-code="${esc(o.code)}" data-amt="${o.amount}">确认到账</button><button class="btn sm" data-payno="${o.id}" data-code="${esc(o.code)}">驳回</button>`
+      : o.status === 'paid' && !au.error ? `${todo(o) ? `<button class="btn sm pri" data-paycheck="${o.id}" data-code="${esc(o.code)}">对上了</button>` : ''}<button class="btn sm" data-payrevoke="${o.id}" data-code="${esc(o.code)}" data-amt="${o.amount}" data-item="${esc(o.item_name || o.item_id)}">撤回</button>` : '';
+    const todoIds = orders.filter(todo).map(o => o.id);
+    const filters = [['open', '待处理'], ...(au.error ? [] : [['auto', '自动发货待抽查']]), ['paid', '已到账'], ['rejected', '已驳回'], ['cancelled', '玩家取消'], ['all', '全部']];
+    V.innerHTML = `${head('订单', '扫码购买的订单、自动审批、收款码、价格与优惠、订单提醒。')}${autoCard(au)}<div class="card scroll"><h2>扫码订单</h2><p class="lead">${au.error || !au.enabled ? '玩家付款后点「我已付款」的排在最前。' : '自动审批开着：对得上的订单已经自动发货，标「待抽查」；审不过的排在「待处理」最前，写着哪一条没过。'}对照你的微信 / 支付宝账单：<b>金额一致、备注里有订单号</b>，就点「确认到账」${au.error ? '' : '或「对上了」'}；没收到钱就「驳回」${au.error ? '' : '或「撤回」'}（要写原因，玩家会收到信）。</p>
+      <div class="row" style="margin-bottom:.5em"><label class="sr" for="pst">订单范围</label><select id="pst">${filters.map(([k, n]) => `<option value="${k}"${k === st ? ' selected' : ''}>${n}</option>`).join('')}</select>${st === 'auto' && todoIds.length ? `<button class="btn" id="paycheckall" data-ids="${todoIds.join(',')}">这 ${todoIds.length} 单都对上了</button>` : ''}</div>
       <table><tr><th>订单号</th><th>玩家</th><th>商品</th><th>金额</th><th>渠道</th><th>下单</th><th>已付款</th><th>付款人昵称</th><th>状态</th><th></th></tr>
       ${orders.map(o => `<tr><td><b class="oc">${esc(o.code)}</b></td><td>${esc(o.nickname || '?')}<br><small class="mute">${esc(o.username || '')}</small></td><td>${esc(o.item_name || o.item_id)}</td><td>¥${o.amount}</td><td>${CH[o.channel] || o.channel}</td>
-        <td>${dt(o.created_at)}</td><td>${o.claimed_at ? '<span class="tag warn">' + dt(o.claimed_at) + '</span>' : '<span class="mute">还没点</span>'}</td><td>${esc(o.payer_note || '—')}</td>
-        <td>${ST[o.status] || o.status}${o.reason && o.status !== 'open' ? '<br><small class="mute">' + esc(o.reason) + '</small>' : ''}</td>
-        <td class="row">${o.status === 'open' ? `<button class="btn sm pri" data-payok="${o.id}" data-code="${esc(o.code)}" data-amt="${o.amount}">确认到账</button><button class="btn sm" data-payno="${o.id}" data-code="${esc(o.code)}">驳回</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="10" class="empty">${st === 'open' ? '没有待处理的订单。' : '这一栏没有订单。'}</td></tr>`}</table></div>
+        <td>${dt(o.created_at)}</td><td>${o.claimed_at ? (o.status === 'open' ? '<span class="tag warn">' + dt(o.claimed_at) + '</span>' : dt(o.claimed_at)) : '<span class="mute">还没点</span>'}</td><td>${esc(o.payer_note || '—')}</td>
+        <td>${stCell(o)}</td>
+        <td class="row">${actCell(o)}</td></tr>`).join('') || `<tr><td colspan="10" class="empty">${st === 'open' ? '没有待处理的订单。' : st === 'auto' ? '自动发货的订单都抽查过了。' : '这一栏没有订单。'}</td></tr>`}</table></div>
       <div class="card" style="margin-top:1em"><h2>收款码</h2><p class="lead"><b>通用码</b>（金额留空上传）：就是微信「收款码」/ 支付宝「收钱码」本身，玩家扫码后自己输入金额，所有价格、打折都能用，最省事。<b>固定金额码</b>（填金额上传）：在「设置金额」里生成，玩家不用输金额；同一价格有固定码时优先用它。同一渠道同一金额（或通用码）再上传会替换。</p>
       <div class="row"><select id="pch"><option value="wechat">微信</option><option value="alipay">支付宝</option></select><input id="pamt" type="number" step="0.01" min="0.01" max="9999" placeholder="金额（留空 = 通用码）" style="width:11em"><input id="pfile" type="file" accept="image/png,image/jpeg,image/webp"><button class="btn pri" id="pup">上传</button></div>
       <div class="codes">${codes.map(c => `<figure class="${c.active ? '' : 'off'}"><img alt="" src="${esc(c.image)}"><figcaption>${CH[c.channel] || c.channel} ${c.amount == null ? '通用码' : '¥' + c.amount}　${c.active ? '<span class="tag ok">启用</span>' : '<span class="tag">已停用</span>'}<button class="btn sm" data-pcode="${c.channel}" data-amt="${c.amount ?? ''}" data-on="${c.active ? 0 : 1}">${c.active ? '停用' : '启用'}</button></figcaption></figure>`).join('') || '<p class="empty">还没有收款码：先在上面选渠道、选图上传。</p>'}</div></div>
@@ -504,6 +533,9 @@ function logTable(rows, full) {
 function detailText(d) {
   if (!d || typeof d !== 'object') return '';
   if (d.test !== undefined) return d.test ? '设为测试账号' : '恢复为正式玩家';
+  if (d.order) return `订单 ${d.order}${d.item ? ' · ' + d.item : ''}${d.amount != null ? ' · ¥' + (+d.amount) : ''}${d.removed === false ? ' · 背包里的不是这单发的，没收回' : ''}`;
+  if (Array.isArray(d.orders)) return '订单 ' + d.orders.join('、');
+  if (d.max_amount !== undefined) return `${d.enabled ? '开启' : '关闭'} · 单笔 ≤ ¥${+d.max_amount} · 每个账号每天 ${d.user_day} 单 · 全站每天 ≤ ¥${+d.day_total} · 下单后 ≥ ${d.min_seconds} 秒${d.need_note ? ' · 要付款人昵称' : ''}${+d.min_age_hours ? ' · 注册满 ' + d.min_age_hours + ' 小时' : ''}`;
   if (d.item) return '物品 ' + d.item; if (d.achievement) return '成就 ' + (ACH_NAME[d.achievement] || d.achievement);
   if (d.until !== undefined) return d.until ? '至 ' + dt(d.until) : '';
   if (d.after) return Object.entries(d.after).filter(([k, v]) => d.before && d.before[k] !== v).map(([k, v]) => `${k}: ${d.before[k] ?? '空'} → ${v ?? '空'}`).join('；');
@@ -639,7 +671,7 @@ async function playerAct(kind, arg) {
 
 /* ---------- 事件 ---------- */
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-tab],[data-scope],[data-open],[data-close],[data-pact],[data-revoke],[data-ach],[data-page],[data-edititem],[data-newitem],[data-bulk],[data-news],[data-deladmin],[data-payok],[data-payno],[data-pcode],[data-price],[data-sale],[data-unsale],#saleall,#unsaleall,#ndesk,#nbeep,#nsave,#ntest,#nflip,#nclear,#pgo,#npost,#mpost,#pup,#adadd,#logout,#lgGo');
+  const t = e.target.closest('[data-tab],[data-scope],[data-open],[data-close],[data-pact],[data-revoke],[data-ach],[data-page],[data-edititem],[data-newitem],[data-bulk],[data-news],[data-deladmin],[data-payok],[data-payno],[data-paycheck],[data-payrevoke],[data-pst],[data-pcode],[data-price],[data-sale],[data-unsale],#saleall,#unsaleall,#paycheckall,#autosave,#autoflip,#ndesk,#nbeep,#nsave,#ntest,#nflip,#nclear,#pgo,#npost,#mpost,#pup,#adadd,#logout,#lgGo');
   if (!t) return;
   const d = t.dataset;
   try {
@@ -674,6 +706,24 @@ document.addEventListener('click', async e => {
     } else if (d.payno) {
       const r = await ask({ title: `驳回订单 ${d.code}`, danger: true, ok: '驳回' });
       if (r) { await act('gm_pay_decide', { p_id: +d.payno, p_ok: false, p_reason: r.reason }, '已驳回'); show('pay'); pollPending(); }
+    } else if (d.pst) { S.pst = d.pst; show('pay'); }
+    else if (d.paycheck) { await act('gm_pay_check', { p_ids: [+d.paycheck] }, `订单 ${d.code} 已标记：账单对上了`); show('pay'); pollPending(); }
+    else if (t.id === 'paycheckall') {
+      const ids = d.ids.split(',').map(Number);
+      const r = await ask({ title: `这 ${ids.length} 单都在账单里对上了？`, body: '每一单的金额和备注里的订单号，都在微信 / 支付宝账单里找到了再点。', reason: false, ok: `标记 ${ids.length} 单对上了` });
+      if (r) { const n = await act('gm_pay_check', { p_ids: ids }); toast(`已标记 ${n} 单：账单对上了`); show('pay'); pollPending(); }
+    } else if (d.payrevoke) {
+      const r = await ask({ title: `撤回订单 ${d.code}（¥${d.amt}）`, danger: true, ok: '撤回订单',
+        body: `<p>账单里没找到这笔钱时用：收回这单发的「${esc(d.item)}」（玩家挂着的称号一起摘掉），订单改成「未确认」，给玩家寄信写明原因。这个账号以后不再自动发货。撤回后订单不能恢复。</p>` });
+      if (r) { const x = await act('gm_pay_revoke', { p_id: +d.payrevoke, p_reason: r.reason }); toast(x && x.removed === false ? '已撤回（玩家背包里的这件不是这单发的，没有收回）' : '已撤回，道具已收回'); show('pay'); pollPending(); }
+    } else if (t.id === 'autoflip') { await act('gm_pay_auto_set', { p_enabled: d.on === '1' }, d.on === '1' ? '已开启自动审批' : '已关闭自动审批：新订单都留给你确认'); show('pay'); pollPending(); }
+    else if (t.id === 'autosave') {
+      const v = {}; document.querySelectorAll('#autoCard [name]').forEach(i => v[i.name] = i.type === 'checkbox' ? i.checked : i.value.trim() === '' ? NaN : +i.value);
+      const bad = !(v.max_amount > 0 && v.max_amount <= 9999) ? '单笔上限填 0.01～9999 元' : !(Number.isInteger(v.user_day) && v.user_day >= 1 && v.user_day <= 50) ? '每个账号每天填 1～50 单'
+        : !(v.day_total > 0 && v.day_total <= 100000) ? '全站每天填 0.01～100000 元' : !(Number.isInteger(v.min_seconds) && v.min_seconds >= 0 && v.min_seconds <= 600) ? '秒数填 0～600 的整数'
+        : !(Number.isInteger(v.min_age_hours) && v.min_age_hours >= 0 && v.min_age_hours <= 720) ? '注册时长填 0～720 的整数' : '';
+      if (bad) return toast(bad, true);
+      await act('gm_pay_auto_set', { p_max_amount: v.max_amount, p_user_day: v.user_day, p_day_total: v.day_total, p_min_seconds: v.min_seconds, p_min_age_hours: v.min_age_hours, p_need_note: v.need_note }, '自动审批条件已保存'); show('pay');
     } else if (t.id === 'ndesk') {
       if (deskOn()) { lsSet('gm.notify.desk', '0'); toast('已关闭桌面通知'); }
       else {
