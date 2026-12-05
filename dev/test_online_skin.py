@@ -61,8 +61,19 @@ async def local_only(route):
         await route.fulfill(status=200, body="")
 
 
-async def configure_graphics(page, graphics, fps):
+async def open_title_settings(page):
+    """v5.2 标题页分组：「设置」在「系统」组里，先点开这一组（等过渡残影收掉再点，残影带原属性）"""
+    if not await page.locator('#tGPane:not([hidden]) .t-gbtns.g-on[data-tgrp="sys"]').count():
+        if await page.locator("#tGPane:not([hidden])").count():
+            await page.click("#tGBack")
+            await page.wait_for_function("!document.querySelector('.fx-ghost, .fx-fly')")
+        await page.click('#tGroups [data-tgrp="sys"]')
+        await page.wait_for_function("!document.querySelector('.fx-ghost, .fx-fly')")
     await page.click('#PG_TITLE [data-go="PG_SETTINGS"]')
+
+
+async def configure_graphics(page, graphics, fps):
+    await open_title_settings(page)
     await page.locator("#SET_GRAPHICS").select_option(label=graphics)
     await page.locator("#SET_FPS").select_option(label=f"{fps} FPS")
     await page.click("#PG_SETTINGS [data-back]")

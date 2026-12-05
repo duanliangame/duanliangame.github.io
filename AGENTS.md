@@ -130,7 +130,7 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 ## 标题页 · 世界观 · 裂链之夜（v3.9）
 
 - **只是界面**：不进 `simStep`，不改对战规则，`ONLINE_PROTOCOL` 不变。设计和文案说明见 `docs/WORLD.md`。
-- **标题页 `PG_TITLE`**：左栏是 `.t-left`（碎片按钮 `#tShards` 在 DOM 最前面，键盘焦点先落在「对战电脑」；视觉上用 `order` 排在 logo 下面）、logo 上方可点断的天枢七链 `#tChain`、赞助作者 `#sponsor`；右栏 `.t-side` 是角色展台 `#tSpot`（用对战画法 `spotDraw` 画架势，不是立绘）、今日试炼 `#tDaily`、战绩与配色 `#tRec`；`#tCrack` 是裂纹层，点画面空处出裂纹；`#tWatch` 隐藏界面观战。演示对打的活动范围收在画面中间（`startRound` / `clampAll` 里 `G.demo` 的分支）。旧测试依赖的 `#accChip`、`#frBadge`、`#PG_TITLE [data-go="PG_SETTINGS"]`、`.ver` 都保留。
+- **标题页 `PG_TITLE`**：左栏是 `.t-left`（碎片按钮 `#tShards` 在 DOM 最前面，键盘焦点先落在「对战电脑」；视觉上用 `order` 排在 logo 下面；v5.2 起其余按钮分四组，见下面「标题页分组（v5.2）」）、logo 上方可点断的天枢七链 `#tChain`、赞助作者 `#sponsor`；右栏 `.t-side` 是角色展台 `#tSpot`（用对战画法 `spotDraw` 画架势，不是立绘）、今日试炼 `#tDaily`、战绩与配色 `#tRec`；`#tCrack` 是裂纹层，点画面空处出裂纹；`#tWatch` 隐藏界面观战。演示对打的活动范围收在画面中间（`startRound` / `clampAll` 里 `G.demo` 的分支）。旧测试依赖的 `#accChip`、`#frBadge`、`#PG_TITLE [data-go="PG_SETTINGS"]`、`.ver` 都保留。
 - **世界观 `PG_WORLD`**：分页 天枢 / 七相 / 地图 / 编年 / 残卷，数据都在 `WORLD`。地图上点地点可以直接在该场景开战；残卷随活动通关解锁。
 - **裂链之夜 `PG_EVENT`**：七场剧情人机战（`EVT_NODES`：对手、场景、难度、对手道具外援、三个目标）。活动对战就是普通人机（`G.mode = 'cpu'`），`startMatch` 多带 `ev` / `evName` / `ai` / `day`；`G.aiLv` 记本场难度（`recMatch` 用它记战绩和「破阵」成就）。结算时 `evAfterMatch` 把结果写进 `#resEvent`，按钮改成「返回活动」。
   - 目标 `GOALS` 读 1P 的本场统计（`f.stats`）；目标可以分几场达成，赢一场才算通关（解锁下一链和一页残卷）。
@@ -272,6 +272,14 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - **商城 `PG_SHOP` 货架**：`SHOP.cat` 为空是货架（`#shopBody[data-cat=shelf]`，`[data-shopcat]` 卡片），点进去是 `edition / pack / titles / orders`。从标题页进来回到货架，去登录再回来留在原来那一类；英雄页「查看商城」带 `data-shopwant="edition"` 直接进立绘演武包。`#shopBack` 在分区里是「上一步」（没有 `data-go`）。
 - **过渡 `fxSwap(host, mutate, dir)`**：先把 `host` 拍一份不带 id、`inert` 的快照（`.fx-ghost`）放在原位，执行 `mutate` 改内容，新内容按 `CFG.UI_FX`（设置「界面过渡」：`push` 推进 / `blade` 刀光 / `chain` 断链 / `off`）进场；系统「减少动画」时一律淡入淡出（`fxKind()` 返回 `fade`）。整页切换在 `go()` 里调 `fxPage`（按 `FX_PATH` 判断前进 / 返回方向）。快照带原来的 class，测试里按 class 找元素时可以先等 `!document.querySelector('.fx-ghost, .fx-fly')`。
 - **训练模式**底部那行招式数据（发生 / 持续 / 收招 / 伤害 / 势）在 v5.1 按作者要求删了，`G.lastMove` 还在记。
+
+## 标题页分组（v5.2）
+
+- **只是界面**：不进 `simStep`，`ONLINE_PROTOCOL` 不变。
+- `#tShards` 里「对战电脑」（`.sh-main`，`data-mode=cpu`）一直在最上面；其余 12 个按钮原样（id、`data-go` / `data-mode`、class 都没改）搬进 `#tGArea`：先显示四张分组卡 `#tGroups [data-tgrp=duel|lore|bag|sys]`（出战 / 江湖 / 行囊 / 系统），点一张展开 `#tGPane` 里对应的 `.t-gbtns[data-tgrp]`（`.g-on`），顶上链节 `#tGChain`（`#tGBack`「壹 分组」→「贰 组名」）。
+  - 出战：联机对战（`#frBadge`）/ 双人对战 / 训练模式；江湖：剧情 `.sh-story` / 裂链之夜 `.sh-ev` / 世界观；行囊：商城 / 背包 / 英雄；系统：设置 / 招式与系统 / 观战 `#tWatch`。
+- `TG.grp`（空 = 看分组）、`titleGroupGo(g, from)`（`fxSwap(#tGArea)` 换，分组卡飞进链节）、`titleGroupApply()`（`buildTitle` 里调，去别的页再回来停在原来那一组）、`titleGroupMarks()`（分组卡小字 = 组里还显示的按钮名；`#frBadge` 亮时出战卡亮点，`.sh-ev` 显示时江湖卡标「活动」；`MutationObserver` 盯着 `hidden` 变化）。Esc 在组里时点 `#tGBack` 回到分组。
+- 测试：组里的按钮先点开那一组再点（`dev/test_world_event.py` 的 `title_open`、`test_shop` / `test_story` 同名函数、`test_online*` / `test_battle_rules` 的 `open_title_settings`）；收起时 `.fx-ghost` 带原来的 `data-go`，先等 `!document.querySelector('.fx-ghost, .fx-fly')` 再按属性点。
 
 ## 待办（给 Codex）
 

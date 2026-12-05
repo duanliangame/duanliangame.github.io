@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="5.3">
+<meta name="dl-ver" content="5.4">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -63,7 +63,7 @@
    PICTURE: 画布上的整场对战；标题页是暮色断桥上的电脑自动对打
    COLOUR/TYPE: 墨 #141110 + 朱 #e8432b + 骨白 #efe9df；马善政毛笔字 / Noto Sans SC / Oswald 数字
    LAYOUT: 16:9 舞台按窗口等比缩放，各页面是叠在画布上的面板 */
-:root{--ink:#141110;--ink2:#1f1a18;--red:#e8432b;--bone:#efe9df;--mute:#a39a8f;--line:rgba(239,233,223,.16);color-scheme:dark}
+:root{--ink:#141110;--ink2:#1f1a18;--red:#e8432b;--red-fill:#c53925;--red-ink:#ef6650;--bone:#efe9df;--mute:#a39a8f;--line:rgba(239,233,223,.16);color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#0a0807;color:var(--bone);font:16px/1.5 "Noto Sans SC",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-touch-callout:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 #wrap{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -79,14 +79,14 @@ button{cursor:pointer}
 .panel.narrow{width:min(90%,30em)}
 h2{font:400 2.5em/1.05 "Ma Shan Zheng","Noto Sans SC",serif;margin:0 0 .45em}
 h2 small{font:500 .36em "Noto Sans SC",sans-serif;color:var(--mute);margin-left:.7em;vertical-align:middle}
-h3{font-size:1.05em;margin:1em 0 .4em;color:var(--red)}
+h3{font-size:1.05em;margin:1em 0 .4em;color:var(--red-ink)}
 p{margin:.35em 0;color:#d9d1c6}
 b{color:var(--bone)}
 .actions{display:flex;gap:.7em;justify-content:flex-end;margin-top:1.1em;flex-wrap:wrap}
 .btn{background:transparent;border:1px solid var(--line);padding:.5em 1.3em;min-height:2.6em;border-radius:.2em}
 .btn:hover,.btn:focus-visible{border-color:var(--bone);background:rgba(239,233,223,.06)}
-.btn.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
-.btn.primary:hover{background:#f05a40}
+.btn.primary{background:var(--red-fill);border-color:var(--red-fill);color:#fff;font-weight:700}
+.btn.primary:hover{background:#d23c25}
 /* 标题页（v3.9 重做）见文末「标题页 · 世界观 · 裂链之夜」 */
 .menu button{background:none;border:0;border-left:.22em solid transparent;text-align:left;padding:.4em 1em;font-size:1.65em;font-weight:500;width:fit-content;min-height:2em}
 .menu button small{display:block;font-size:.5em;color:var(--mute);font-weight:400;line-height:1.3}
@@ -95,7 +95,7 @@ b{color:var(--bone)}
 .ver{position:absolute;right:1.2em;bottom:.9em;color:var(--mute);font-size:.78em}
 /* 选择页 */
 .selrow{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:1em;align-items:center;margin:.65em 0}
-.who{font:400 1.8em/1 "Ma Shan Zheng",serif;color:var(--red)}
+.who{font:400 1.8em/1 "Ma Shan Zheng",serif;color:var(--red-ink)}
 .cards{display:flex;gap:.7em;flex-wrap:wrap}
 .card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.1em .8em;align-items:center;background:rgba(239,233,223,.04);border:1px solid var(--line);padding:.45em .9em .45em .45em;border-radius:.2em;text-align:left;flex:1 1 12em}
 .card canvas{width:4.4em;height:5.4em;grid-row:span 3;display:block}
@@ -238,19 +238,19 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .yan-cover img{display:block;width:230%;height:100%;max-width:none;object-fit:cover;object-position:left top}
 @media(max-width:480px){.yan-product{grid-template-columns:1fr}.yan-cover{width:9em}}
 #shopPreview::backdrop{background:#0a0807d9}#shopPreview img{display:block;max-width:85vw;max-height:68vh;object-fit:contain;margin:auto}
-.ptitle{display:inline-block;margin-left:.5em;font-size:.78em;color:#fff;background:var(--red);padding:.05em .55em;border-radius:99em;vertical-align:.25em}.pinfo small,.prow small{color:var(--mute)}.pinfo .ptitle,.prow .ptitle,.ibox .ptitle{justify-self:start;width:fit-content;margin:.1em 0}.pbtn{display:flex;gap:.5em}
+.ptitle{display:inline-block;margin-left:.5em;font-size:.78em;color:#fff;background:var(--red-fill);padding:.05em .55em;border-radius:99em;vertical-align:.25em}.pinfo small,.prow small{color:var(--mute)}.pinfo .ptitle,.prow .ptitle,.ibox .ptitle{justify-self:start;width:fit-content;margin:.1em 0}.pbtn{display:flex;gap:.5em}
 .statgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.45em}.statgrid div{background:rgba(239,233,223,.05);border:1px solid var(--line);padding:.45em .7em;display:grid}.statgrid b{font:600 1.45em/1.2 "Oswald","Noto Sans SC",sans-serif}.statgrid small{color:var(--mute);font-size:.8em}
 .cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:1.3em}
 .achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:.4em}.ach{display:grid;grid-template-columns:2.4em minmax(0,1fr);grid-template-rows:auto auto;column-gap:.5em;align-items:center;padding:.35em .5em;border:1px solid var(--line);opacity:.5}
 .ach.on{opacity:1;border-color:rgba(232,67,43,.55);background:rgba(232,67,43,.07)}.ach .ic{grid-row:span 2;width:2.4em;height:2.4em}.ach b{font-size:.92em}.ach small{color:var(--mute);font-size:.75em;line-height:1.3}
-.res{display:inline-block;width:1.7em;text-align:center;font-weight:700;border-radius:.2em}.res.w{background:var(--red);color:#fff}.res.l{background:#3a3330}.res.d{background:#5a524b}
+.res{display:inline-block;width:1.7em;text-align:center;font-weight:700;border-radius:.2em}.res.w{background:var(--red-fill);color:#fff}.res.l{background:#3a3330}.res.d{background:#5a524b}
 .onact{display:flex;flex-wrap:wrap;gap:.6em;align-items:center}.join{display:flex;gap:.4em}.join input{width:7em;text-align:center;letter-spacing:.2em}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(17em,1fr));gap:.45em}.prow{display:flex;align-items:center;gap:.7em;border:1px solid var(--line);padding:.45em .6em;background:rgba(239,233,223,.03)}.prow>div{flex:1;display:grid;min-width:0}.prow .btn{min-height:2.2em;padding:.3em .9em}
-.badge{display:inline-block;min-width:1.4em;padding:0 .4em;margin-left:.45em;border-radius:99em;background:var(--red);color:#fff;font:700 .7em/1.5 "Oswald",sans-serif;text-align:center;vertical-align:.35em;font-style:normal}
+.badge{display:inline-block;min-width:1.4em;padding:0 .4em;margin-left:.45em;border-radius:99em;background:var(--red-fill);color:#fff;font:700 .7em/1.5 "Oswald",sans-serif;text-align:center;vertical-align:.35em;font-style:normal}
 .pbtns{display:flex;gap:.35em;flex-wrap:wrap;justify-content:flex-end}.btn.ghost{background:none;border-color:transparent;color:var(--mute)}.btn.ghost:hover{color:var(--bone);border-color:var(--line)}
 .dot{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#5a524b;margin-right:.35em;vertical-align:.05em}.dot.on{background:#3fbf6f;box-shadow:0 0 .4em #3fbf6f}.plist.small{grid-template-columns:repeat(auto-fill,minmax(14em,1fr))}.hint.err{color:#f2b09a}.ontabs{margin-bottom:.9em}
 #frName{width:11em;text-align:left;letter-spacing:0}.plist.fr{grid-template-columns:repeat(auto-fill,minmax(23em,1fr))}.prow small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rdy{font-style:normal;font-size:.75em;color:#fff;background:#2f8f5b;padding:.05em .5em;border-radius:99em;margin-left:.5em}.code{font:600 1.3em "Oswald",sans-serif;color:var(--red);letter-spacing:.12em}
+.rdy{font-style:normal;font-size:.75em;color:#fff;background:#2f8f5b;padding:.05em .5em;border-radius:99em;margin-left:.5em}.code{font:600 1.3em "Oswald",sans-serif;color:var(--red-ink);letter-spacing:.12em}
 .btn:disabled,.chip:disabled,.pc:disabled,.card:disabled{opacity:.45;cursor:default}
 #modal{position:absolute;inset:0;z-index:30;background:rgba(10,8,7,.72);display:grid;place-items:center;font-size:max(12px,1.35cqw)}#modal[hidden]{display:none}
 .ibox{background:#1a1614;border-top:.3em solid var(--red);padding:1.2em 1.5em;display:flex;flex-wrap:wrap;align-items:center;gap:1em;max-width:min(90%,32em);box-shadow:0 1em 3em #000c}.ibox p{margin:.2em 0 0}.ibtn{display:flex;gap:.6em;width:100%;justify-content:flex-end}
@@ -275,13 +275,13 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .sponsor .vx{font:600 1.08em "Oswald","Noto Sans SC",sans-serif;letter-spacing:.03em;user-select:text;-webkit-user-select:text}
 .sponsor .vx i{font:500 .78em "Noto Sans SC",sans-serif;font-style:normal;color:var(--mute);margin-right:.4em}
 .sponsor small{grid-column:1/-1;color:var(--mute);font-size:.76em;line-height:1.35}
-.sponsor button{grid-row:1/3;grid-column:2;background:var(--red);border:0;color:#fff;border-radius:.2em;padding:.35em 1em;min-height:2.4em;font-weight:700}
-.sponsor button:hover{background:#f05a40}
+.sponsor button{grid-row:1/3;grid-column:2;background:var(--red-fill);border:0;color:#fff;border-radius:.2em;padding:.35em 1em;min-height:2.4em;font-weight:700}
+.sponsor button:hover{background:#d23c25}
 .panel.wide{width:min(96%,82em)}
 .sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.1em;margin-bottom:.4em}
 .side{border:1px solid var(--line);padding:.6em .85em .7em;background:rgba(239,233,223,.025)}
 .side h3{margin:0 0 .45em;display:flex;align-items:baseline;gap:.6em;color:var(--bone);font-size:1em}
-.side h3 b{font:400 1.7em/1 "Ma Shan Zheng",serif;color:var(--red)}
+.side h3 b{font:400 1.7em/1 "Ma Shan Zheng",serif;color:var(--red-ink)}
 .side h3 span{color:var(--mute);font-weight:500}
 .roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.85em,1fr));gap:.3em}
 #PG_SELECT .pc canvas{height:3.7em}
@@ -293,7 +293,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .pc b{font:400 1.35em/1 "Ma Shan Zheng",serif}
 .pc[aria-pressed=true]{border-color:var(--red);background:rgba(232,67,43,.16);box-shadow:inset 0 -.2em 0 var(--red)}
 .detail{margin:.5em 0 .3em;font-size:.86em;line-height:1.5;color:#d9d1c6;min-height:4.4em}
-.detail .mech{color:var(--red);font-weight:700}
+.detail .mech{color:var(--red-ink);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:.3em;margin:.25em 0 0;align-items:center}
 .chips .lab{color:var(--mute);font-size:.8em;width:2.8em}
 .chip{background:none;border:1px solid var(--line);border-radius:99em;padding:.15em .75em;min-height:2em;font-size:.84em}
@@ -304,7 +304,8 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 /* ---------- 标题页 · 世界观 · 裂链之夜（v3.9）----------
    标题页像一面被打碎的镜子：背景还是电脑自动对打，模式按钮是一块块碎片；顶上的天枢七链可以一节节打断。
    --acc 是标题页 / 世界观 / 活动页的强调色，玩家用活动里攒的「链印」解锁别的配色；对战画面不受影响。 */
-#app{--acc:var(--red)}
+#app{--acc:var(--red);--acc-fill:var(--acc);--acc-ink:var(--acc)}
+@supports (color:color-mix(in srgb,red,blue)){#app{--acc-fill:color-mix(in srgb,var(--acc) 85%,#000);--acc-ink:color-mix(in srgb,var(--acc) 70%,#fff)}}
 #PG_TITLE.on{display:block}
 #PG_TITLE::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(110% 95% at 56% 40%,transparent 30%,rgba(10,8,7,.5) 72%,rgba(10,8,7,.88)),linear-gradient(90deg,rgba(10,8,7,.82),rgba(10,8,7,.25) 44%,transparent 58%,rgba(10,8,7,.6))}
 #PG_TITLE>*{transition:opacity .35s}
@@ -335,34 +336,58 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 #tLogo.split .gl i:first-child{transform:translate(-.07em,-.09em) rotate(-7deg)}
 #tLogo.split .gl i+i{transform:translate(.05em,.07em) rotate(5deg)}
 .t-logo .sub{font-weight:900;font-size:1.22em;letter-spacing:.06em;margin:.35em 0 .15em}
-.t-logo .sub span{color:var(--acc)}
+.t-logo .sub span{color:var(--acc-ink);text-shadow:0 0 .3em #000,0 1px 2px #000}
 .t-lore{font-size:.9em;line-height:1.5;color:#d9d1c6;max-width:31em;min-height:3em;margin:.2em 0 0;padding-left:.7em;border-left:.2em solid var(--acc);cursor:pointer;transition:opacity .35s}
 .t-lore.fade{opacity:0}
 #PG_TITLE .sponsor{order:3;flex:none;margin-top:0;max-width:none;font-size:.84em;background:rgba(13,10,9,.78);border:1px solid var(--line);padding:.45em .7em .45em .85em}
 #PG_TITLE .sponsor b{font-size:1.25em}
-.t-shards{order:2;flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.4fr 1.25fr repeat(5,1fr);gap:.3em}
+.t-shards{order:2;flex:1;min-height:0;display:flex;flex-direction:column;gap:.32em}
+#PG_TITLE .t-shards .sh-main{flex:1.25 1 0;min-height:0}
+/* v5.2 分组：分组卡（.t-gcard）和组里的按钮（.t-gbtns）轮流占同一块地方 #tGArea */
+.t-garea{flex:4.7 1 0;min-height:0;display:flex;flex-direction:column}
+.t-groups{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:.32em}
+.t-gpane{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:.32em}
+.t-gbtns{flex:1 1 0;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:.3em}
+.t-gbtns:not(.g-on){display:none}
+#PG_TITLE .t-shards .t-gbtns>button{grid-column:auto!important;font:400 1.7em/1 "Ma Shan Zheng",serif;padding:.12em .9em .12em 1.1em}
+#PG_TITLE .t-shards .t-gbtns>button small{font:500 .33em/1.3 "Noto Sans SC",sans-serif;color:#d9cfc4;margin-top:.3em}
+#PG_TITLE .t-shards .t-gbtns .badge{font-size:.36em;right:1.2em;top:1em}
+#PG_TITLE .t-shards .t-gbtns>button:nth-child(1){--tr:.25em;--bl:.5em}
+#PG_TITLE .t-shards .t-gbtns>button:nth-child(2){--tl:.3em;--br:.45em}
+#PG_TITLE .t-shards .t-gbtns>button:nth-child(3){--br:.6em;--tl:.15em}
+#PG_TITLE .t-shards .t-gcard{font:400 2.05em/1 "Ma Shan Zheng",serif;justify-content:flex-end;padding:.3em .9em .36em 1em}
+#PG_TITLE .t-shards .t-gcard small{font:500 .3em/1.35 "Noto Sans SC",sans-serif;color:#d9cfc4;margin-top:.35em}
+#PG_TITLE .t-shards .t-gcard::after{content:attr(data-glyph);position:absolute;right:.12em;bottom:-.22em;font-size:2.3em;line-height:1;color:color-mix(in srgb,var(--acc) 18%,transparent);pointer-events:none;transition:transform .3s,color .3s}
+#PG_TITLE .t-shards .t-gcard:hover::after,#PG_TITLE .t-shards .t-gcard:focus-visible::after{color:color-mix(in srgb,var(--acc) 36%,transparent);transform:translate(-.06em,-.05em) rotate(-4deg)}
+#PG_TITLE .t-shards .t-gcard:nth-child(1){--tr:.3em;--bl:.55em;background:linear-gradient(115deg,rgba(16,13,12,.86) 42%,color-mix(in srgb,var(--acc) 32%,transparent))}
+#PG_TITLE .t-shards .t-gcard:nth-child(2){--tl:.35em;--br:.6em;background:linear-gradient(115deg,rgba(16,13,12,.86) 42%,rgba(131,153,222,.34))}
+#PG_TITLE .t-shards .t-gcard:nth-child(3){--br:.45em;--tl:.2em;background:linear-gradient(115deg,rgba(16,13,12,.86) 42%,rgba(224,166,58,.28))}
+#PG_TITLE .t-shards .t-gcard:nth-child(4){--tr:.25em;--bl:.6em;background:linear-gradient(115deg,rgba(16,13,12,.86) 42%,rgba(239,233,223,.14))}
+.t-gcard b{font-weight:400;position:relative;z-index:1}
+.t-gcard small{position:relative;z-index:1}
+.t-gmark{position:absolute;right:.55em;top:.45em;z-index:1;min-width:.32em;height:.32em;border-radius:99em;background:var(--acc-fill);font-style:normal;box-shadow:0 0 0 .1em color-mix(in srgb,var(--acc) 25%,transparent)}
+.t-gmark:not(:empty){height:auto;font:700 .3em/1.6 "Noto Sans SC",sans-serif;color:#fff;padding:0 .75em;animation:tTag 1.8s ease-in-out infinite}
+/* 链节「分组 › 出战」：标题页的碎片按钮样式不要套到它身上（两个 id 的选择器压过 #PG_TITLE .t-shards button） */
+#PG_TITLE #tGChain{flex:none;justify-content:flex-start;font-size:.86em}
+#PG_TITLE #tGChain .sf-link{display:grid;flex-direction:row;min-height:2.75em;margin:0;font-size:1em;font-weight:500;line-height:1.2;padding:.22em 1em .26em .28em;border:1px solid var(--line);border-radius:99em;clip-path:none;transform:none;background:rgba(13,10,9,.55);color:var(--mute);overflow:visible}
+#PG_TITLE #tGChain .sf-link::before{display:none}
+#PG_TITLE #tGChain .sf-link.done{color:var(--bone)}
+#PG_TITLE #tGChain .sf-link[aria-current]{color:#fff;border-color:var(--red);background:rgba(232,67,43,.18)}
+#PG_TITLE #tGChain button.sf-link:hover,#PG_TITLE #tGChain button.sf-link:focus-visible{border-color:var(--bone);background:rgba(40,30,26,.92);transform:none}
 #PG_TITLE .t-shards button{position:relative;width:auto;min-height:0;margin:0;font-size:1.2em;font-weight:700;line-height:1.15;text-align:left;padding:.2em .8em .2em 1.05em;border:0;color:var(--bone);background:rgba(16,13,12,.8);clip-path:polygon(0 var(--tl,0),100% var(--tr,0),calc(100% - var(--br,0px)) 100%,var(--bl,0px) 100%);display:flex;flex-direction:column;justify-content:center;transition:transform .16s,background .16s,filter .16s;overflow:hidden}
 #PG_TITLE .t-shards button small{font-size:.56em;font-weight:500;color:var(--mute);margin-top:.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #PG_TITLE .t-shards button::before{content:'';position:absolute;left:0;top:0;bottom:0;width:.22em;background:var(--acc);transform:scaleY(0);transition:transform .16s}
 #PG_TITLE .t-shards button:hover,#PG_TITLE .t-shards button:focus-visible{background:rgba(40,30,26,.92);transform:translate(.12em,-.1em);outline:none}
 #PG_TITLE .t-shards button:hover::before,#PG_TITLE .t-shards button:focus-visible::before{transform:none}
 #PG_TITLE .t-shards button:active{transform:translate(.05em,.05em) scale(.98)}
-#PG_TITLE .t-shards .sh-main{grid-column:span 2;font:400 2.15em/1 "Ma Shan Zheng",serif;background:var(--acc);color:#fff;--br:1.1em}
-#PG_TITLE .t-shards .sh-main small{font:500 .3em "Noto Sans SC",sans-serif;color:rgba(255,255,255,.82)}
+#PG_TITLE .t-shards .sh-main{grid-column:span 2;font:400 2.15em/1 "Ma Shan Zheng",serif;background:var(--acc-fill);color:#fff;--br:1.1em}
+#PG_TITLE .t-shards .sh-main small{font:500 .3em "Noto Sans SC",sans-serif;color:rgba(255,255,255,.94)}
 #PG_TITLE .t-shards .sh-main::before{background:var(--bone)}
-#PG_TITLE .t-shards .sh-main:hover,#PG_TITLE .t-shards .sh-main:focus-visible{background:var(--acc);filter:brightness(1.12)}
+#PG_TITLE .t-shards .sh-main:hover,#PG_TITLE .t-shards .sh-main:focus-visible{background:var(--acc-fill);filter:brightness(1.08)}
 #PG_TITLE .t-shards .sh-ev{grid-column:span 2;font:400 2em/1 "Ma Shan Zheng",serif;--bl:1.1em;--tr:.35em;padding-left:1.7em;background:linear-gradient(115deg,rgba(16,13,12,.86) 40%,color-mix(in srgb,var(--acc) 45%,transparent))}
 #PG_TITLE .t-shards .sh-ev small{font:500 .3em "Noto Sans SC",sans-serif;color:#e7ddd2}
-#PG_TITLE .t-shards .tag{position:absolute;right:1.4em;top:.85em;font:700 .34em/1.6 "Noto Sans SC",sans-serif;font-style:normal;background:var(--acc);color:#fff;padding:0 .7em;border-radius:99em;animation:tTag 1.8s ease-in-out infinite}
+#PG_TITLE .t-shards .tag{position:absolute;right:1.4em;top:.85em;font:700 .34em/1.6 "Noto Sans SC",sans-serif;font-style:normal;background:var(--acc-fill);color:#fff;padding:0 .7em;border-radius:99em;animation:tTag 1.8s ease-in-out infinite}
 @keyframes tTag{50%{box-shadow:0 0 0 .4em color-mix(in srgb,var(--acc) 25%,transparent)}}
-#PG_TITLE .t-shards button:nth-child(3){--tr:.25em;--bl:.5em}
-#PG_TITLE .t-shards button:nth-child(4){--tl:.3em;--br:.4em}
-#PG_TITLE .t-shards button:nth-child(5){--br:.6em}
-#PG_TITLE .t-shards button:nth-child(6){--tl:.2em;--tr:.45em}
-#PG_TITLE .t-shards button:nth-child(7){--bl:.45em;--tr:.2em}
-#PG_TITLE .t-shards button:nth-child(8){--tl:.35em}
-#PG_TITLE .t-shards button:nth-child(9){--br:.5em;--tl:.15em}
-#PG_TITLE .t-shards button:nth-child(10){--tr:.4em;--bl:.3em;color:var(--mute);font-size:1em}
 #PG_TITLE .t-shards .badge{position:absolute;right:.8em;top:.45em;margin:0;vertical-align:0}
 .t-side{position:absolute;right:2.2%;top:14%;bottom:8.5%;width:27.5%;display:flex;flex-direction:column;justify-content:flex-end;gap:.42em}
 .t-card{position:relative;background:rgba(16,13,12,.82);border:1px solid var(--line);border-top:.2em solid var(--acc);padding:.5em .7em .55em;font-size:.84em;line-height:1.4}
@@ -372,7 +397,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .t-card p{margin:.1em 0;font-size:.95em}
 .t-card button{background:none;border:1px solid var(--line);border-radius:.2em;padding:.2em .7em;min-height:2.2em;font-size:.92em}
 .t-card button:hover,.t-card button:focus-visible{border-color:var(--bone);outline:none}
-.t-card button.hot{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.t-card button.hot{background:var(--acc-fill);border-color:var(--acc-fill);color:#fff;font-weight:700}
 .t-spot{display:grid;grid-template-columns:6.4em minmax(0,1fr);grid-template-rows:auto auto;gap:.2em .7em;align-items:start}
 .t-spot canvas{width:6.4em;height:8.2em;display:block;grid-row:span 2;cursor:pointer}
 .sp-i{display:grid;gap:.05em;min-width:0}
@@ -381,7 +406,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .sp-i q{font-size:.92em;color:#e7ddd2;quotes:'「' '」'}
 .sp-i small{color:var(--mute);font-size:.85em;display:flex;align-items:center;gap:.3em;min-height:1.6em}.sp-i small .ic{width:1.5em;height:1.5em}
 .sp-b{display:flex;gap:.3em;flex-wrap:wrap;align-self:end}
-.t-daily .g{color:var(--acc);font-weight:700}
+.t-daily .g{color:var(--acc-ink);font-weight:700}
 .t-daily .t-go{margin-top:.3em;width:100%;background:color-mix(in srgb,var(--acc) 22%,transparent);border-color:var(--acc)}
 .t-rec .rs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3em;text-align:center}
 .t-rec .rs span{display:grid;color:var(--mute);font-size:.8em;line-height:1.2}
@@ -405,6 +430,9 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
   #PG_TITLE .sponsor small{display:none}
   #PG_TITLE .sponsor{padding:.25em .6em;row-gap:0}
   #PG_TITLE .t-shards button small{display:none}
+  #PG_TITLE .t-shards .t-gcard{font-size:1.8em;justify-content:center}
+  #PG_TITLE .t-shards .t-gbtns>button{font-size:1.5em}
+  #PG_TITLE #tGChain{font-size:.92em}
   .t-side{top:13%;bottom:7%;gap:.3em}
   .t-card{padding:.35em .55em .4em;font-size:.8em}
   .sp-i q{display:none}
@@ -445,18 +473,18 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .wmap .lbl{fill:var(--mute);font:500 17px "Noto Sans SC",sans-serif}
 .wplace canvas{width:100%;aspect-ratio:16/9;height:auto;display:block;margin-bottom:.4em;border:1px solid var(--line)}
 .wplace h3{margin:.1em 0 .2em;color:var(--bone);font:400 1.8em/1.1 "Ma Shan Zheng",serif}
-.wplace .lk{color:var(--acc);font-weight:700;font-size:.88em}
+.wplace .lk{color:var(--acc-ink);font-weight:700;font-size:.88em}
 .wtime{display:grid;gap:.35em;position:relative;padding-left:1.4em}
 .wtime::before{content:'';position:absolute;left:.45em;top:.5em;bottom:.5em;width:2px;background:var(--line)}
 .wtime button{position:relative;display:block;width:100%;text-align:left;background:rgba(239,233,223,.03);border:1px solid var(--line);padding:.45em .8em;border-radius:.2em}
 .wtime button::before{content:'';position:absolute;left:-1.25em;top:.85em;width:.7em;height:.7em;border-radius:50%;background:var(--ink);border:2px solid var(--acc)}
 .wtime button[aria-expanded=true]{border-color:var(--acc)}
-.wtime b{color:var(--acc);margin-right:.7em;font-weight:700}
+.wtime b{color:var(--acc-ink);margin-right:.7em;font-weight:700}
 .wtime p{margin:.35em 0 0;font-size:.92em}
 .wfrag{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:.6em}
 .wfrag div{border:1px solid var(--line);padding:.6em .8em;background:rgba(239,233,223,.03);min-height:6em}
 .wfrag div.lock{opacity:.5;border-style:dashed}
-.wfrag b{font:400 1.35em/1.2 "Ma Shan Zheng",serif;color:var(--acc)}
+.wfrag b{font:400 1.35em/1.2 "Ma Shan Zheng",serif;color:var(--acc-ink)}
 .wfrag small{display:block;color:var(--mute);font-size:.78em}
 /* 裂链之夜 */
 .epanel{width:min(96%,84em)}
@@ -470,8 +498,8 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .evpath{display:grid;gap:.25em;position:relative}
 .evn{display:grid;grid-template-columns:2.1em minmax(0,1fr) auto;align-items:center;gap:.5em;text-align:left;background:rgba(239,233,223,.03);border:1px solid var(--line);padding:.3em .6em .3em .35em;min-height:2.7em;border-radius:.2em}
 .evn b{display:grid;place-items:center;width:2.1em;height:2.1em;border-radius:50%;border:2px solid var(--mute);font:400 1.15em/1 "Ma Shan Zheng",serif}
-.evn em{font-style:normal;color:var(--acc);letter-spacing:.05em;font-size:.9em}
-.evn.clear b{border-color:var(--acc);background:var(--acc);color:#fff}
+.evn em{font-style:normal;color:var(--acc-ink);letter-spacing:.05em;font-size:.9em}
+.evn.clear b{border-color:var(--acc-fill);background:var(--acc-fill);color:#fff}
 .evn.next b{border-color:var(--acc);animation:tTag 1.6s infinite}
 .evn[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .evn[aria-disabled=true]{opacity:.45}
@@ -613,11 +641,11 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .mform{max-width:40em}.mform textarea{font:inherit;color:var(--bone);background:rgba(239,233,223,.06);border:1px solid var(--line);border-radius:.2em;padding:.5em .7em;resize:vertical;user-select:text;-webkit-user-select:text}
 .mform select{font:inherit;color:var(--bone);background:#1a1614;border:1px solid var(--line);padding:.4em .6em;min-height:2.5em}
 #mailBody h4{margin:.8em 0 .2em;color:var(--mute);font-weight:500}
-.notepop{display:grid;gap:.3em;max-width:30em}.notepop b{font:400 1.6em "Ma Shan Zheng",serif;color:var(--acc)}.notepop small{color:var(--mute)}.notepop h4{margin:.3em 0 0}.notepop ul{margin:.2em 0;padding-left:1.2em;line-height:1.7}
+.notepop{display:grid;gap:.3em;max-width:30em}.notepop b{font:400 1.6em "Ma Shan Zheng",serif;color:var(--acc-ink)}.notepop small{color:var(--mute)}.notepop h4{margin:.3em 0 0}.notepop ul{margin:.2em 0;padding-left:1.2em;line-height:1.7}
 @media(max-width:700px){.mhead{grid-template-columns:5em minmax(0,1fr) auto}.mhead time,.nhead time{display:none}}
 /* v4.6 扫码购买 */
 .qhint{margin:.3em 0 .8em}
-.qrpay{display:grid;gap:.45em;justify-items:start;max-width:28em}.qrpay>b{font:400 1.5em "Ma Shan Zheng",serif;color:var(--acc)}
+.qrpay{display:grid;gap:.45em;justify-items:start;max-width:28em}.qrpay>b{font:400 1.5em "Ma Shan Zheng",serif;color:var(--acc-ink)}
 .qrpay .qrimg{width:min(15em,60vw,46vh);height:auto;justify-self:center;background:#fff;padding:.4em;border-radius:.3em}
 #modal .ibox{max-height:94%;overflow:auto}
 @media (max-height:520px){#modal .ibox:has(.qrpay){max-width:min(96%,46em)}.qrpay{grid-template-columns:auto minmax(0,1fr);column-gap:1em;max-width:none;align-items:start}.qrpay>b{grid-column:1/-1}.qrpay .qrimg{grid-row:2/span 3;width:min(11em,42vh);justify-self:start}.qrpay ol{font-size:.86em}}
@@ -648,7 +676,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .sf-link.done{color:var(--bone)}
 .sf-link.done i{background:var(--bone);border-color:var(--bone);color:var(--ink)}
 .sf-link[aria-current]{color:#fff;border-color:var(--red);background:rgba(232,67,43,.18)}
-.sf-link[aria-current] i{background:var(--red);border-color:var(--red);color:#fff}
+.sf-link[aria-current] i{background:var(--red-fill);border-color:var(--red-fill);color:#fff}
 .sf-joint{flex:none;width:1.35em;height:.62em;margin:0 -.18em;border:2px solid rgba(239,233,223,.22);border-radius:99em;position:relative;z-index:1}
 .sf-link.done+.sf-joint{border-color:var(--bone)}
 .sf-link[aria-current]+.sf-joint{border-style:dashed}
@@ -666,7 +694,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .sf-big{width:100%;height:clamp(9em,40cqh,18.5em);display:block}
 .sf-flip{transform:scaleX(-1)}
 .sf-info{min-width:0;padding-bottom:.2em}
-.sf-info h3{margin:0;font-size:.82em;font-weight:500;color:var(--red);letter-spacing:.12em;display:flex;align-items:center;gap:.2em}
+.sf-info h3{margin:0;font-size:.82em;font-weight:500;color:var(--red-ink);letter-spacing:.12em;display:flex;align-items:center;gap:.2em}
 .sf-name{font:400 3.1em/1 "Ma Shan Zheng",serif;color:var(--bone);margin:.08em 0 .14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sf-name small{font:500 .3em "Noto Sans SC",sans-serif;color:var(--mute);margin-left:.7em;vertical-align:middle;letter-spacing:.05em}
 .sf-stats{display:flex;flex-wrap:wrap;gap:.2em 1em;font-size:.8em;color:var(--mute)}
@@ -680,7 +708,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .sf-for{margin:0 0 .6em;color:var(--mute)}
 .sf-for b{font:400 1.5em/1 "Ma Shan Zheng",serif;margin-right:.2em}
 .sf-kitrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4em}
-.sf-kitcol h4{margin:0 0 .5em;font:400 1.55em/1 "Ma Shan Zheng",serif;color:var(--red)}
+.sf-kitcol h4{margin:0 0 .5em;font:400 1.55em/1 "Ma Shan Zheng",serif;color:var(--red-ink)}
 .sf-kitcol h4 small{font:500 .46em "Noto Sans SC",sans-serif;color:var(--mute);margin-left:.8em;vertical-align:middle}
 .sf-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.4em,1fr));gap:.4em}
 .sf-opt{display:flex;align-items:center;gap:.5em;padding:.45em .7em .45em .55em;border:1px solid var(--line);background:rgba(239,233,223,.035);border-radius:.25em;min-height:3.3em;text-align:left;transition:border-color .15s,background .15s}
@@ -713,7 +741,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .sf-vsx{font:700 2em/1 "Oswald",sans-serif;font-style:italic;color:var(--red);letter-spacing:.04em;text-shadow:0 0 .5em rgba(232,67,43,.45)}
 .sf-vsf{grid-column:1/-1;text-align:center;margin:0;color:var(--mute);font-size:.8em}
 .sf-foe{display:flex;align-items:center;gap:.4em .65em;flex-wrap:wrap;padding:.45em .85em;margin:-.15em 0 .75em;border:1px dashed rgba(239,233,223,.22);background:rgba(239,233,223,.03);font-size:.92em}
-.sf-foe-l{color:var(--red);font-weight:700;letter-spacing:.12em;margin-right:.2em}
+.sf-foe-l{color:var(--red-ink);font-weight:700;letter-spacing:.12em;margin-right:.2em}
 .sf-foe>span:not(.av):not(.sf-foe-l){color:var(--mute)}
 .sf-nrdy{font-style:normal;font-size:.75em;color:var(--mute);border:1px solid var(--line);padding:.05em .5em;border-radius:99em}
 .sf-wait{display:grid;gap:.25em}.sf-wait span{color:#d9d1c6}.sf-wait .btn{min-height:2em;padding:.15em .8em;margin:0 .3em}
@@ -744,7 +772,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .shop-art{position:absolute;inset:0 0 3.6em;display:flex;justify-content:center;align-items:flex-end;gap:.2em;padding:.6em .6em 0;pointer-events:none;flex-wrap:wrap;align-content:flex-end}
 .shop-art img{height:92%;max-height:12em;width:auto;object-fit:contain;margin:0 -1.1em;filter:drop-shadow(0 .3em .6em #000a);transform:translateY(calc(var(--k,0) * .3em))}
 .shop-cat-titles .shop-art,.shop-cat-orders .shop-art{align-items:center;align-content:center;gap:.4em;padding:1em}
-.shop-art .ptitle{margin:0;font-size:.9em}.shop-glyph{font:400 5.5em/1 "Ma Shan Zheng",serif;color:rgba(232,67,43,.16)}.shop-art .qcode{font:600 1.2em "Oswald",sans-serif;color:var(--red);letter-spacing:.1em}
+.shop-art .ptitle{margin:0;font-size:.9em}.shop-glyph{font:400 5.5em/1 "Ma Shan Zheng",serif;color:rgba(232,67,43,.16)}.shop-art .qcode{font:600 1.2em "Oswald",sans-serif;color:var(--red-ink);letter-spacing:.1em}
 #shopSteps .sf-link:disabled{opacity:.55;cursor:default}
 @media (max-height:520px){.shop-cat{min-height:14em}.shop-art img{max-height:10em}.shop-glyph{font-size:4.5em}}
 @media (max-width:700px){.sf-stage .side,.sf-kitrow{grid-template-columns:1fr}.sf-stage .cards#pickStage{grid-template-columns:repeat(3,minmax(0,1fr))}.sf-chain{justify-content:flex-start}}
@@ -799,6 +827,102 @@ html:not([data-uifx=off]) .page.on:has(>.panel){animation:none}
 .fx-out.fx-fade>.fx-snap{animation:fxFadeOut .14s linear forwards}
 .fx-in.fx-fade>*,.fx-enter.fx-fade{animation:fxFadeIn .16s linear backwards}
 @media (prefers-reduced-motion:reduce){.sf-link.hit,.sf-joint.hit,.sf-stage .roster .pc{animation:none;transition:none}}
+/* ---------- v5.4 无障碍底线（按 apple-design：手机上字最小 11px、能点的地方最小 28px、文字对比度 ≥ 4.5:1）----------
+   朱红 --red 留给链子、描边、选中框这些「不是字」的地方；白字压在红底上用深一档的 --red-fill（5.3:1），红字压在深底上用浅一档的 --red-ink（≥ 5.4:1）。
+   标题页强调色同理：--acc-fill / --acc-ink，六种配色都过 4.5:1。字号都写成 max(11px, 原来的 em)：大屏照旧，只有手机上被抬到 11px。 */
+h2 small{font-size:max(11px,.36em)}
+.ver{font-size:max(11px,.78em)}
+.hint{font-size:max(11px,.76em)}
+.mute{font-size:max(11px,.85em)}
+.badge{font-size:max(11px,.7em)}
+.ptitle{font-size:max(11px,.78em)}
+.rdy,.sf-nrdy{font-size:max(11px,.75em)}
+.chip{font-size:max(11px,.84em);min-height:max(28px,2em)}
+.chips .lab{font-size:max(11px,.8em)}
+.card .t{font-size:max(11px,.82em)}
+.card .st{font-size:max(11px,.75em)}
+.statgrid small{font-size:max(11px,.8em)}
+.ach small{font-size:max(11px,.75em)}
+.mhead time,.nhead time{font-size:max(11px,.85em)}
+.mhead em{font-size:max(11px,.8em)}
+.wfac small{font-size:max(11px,.8em)}
+.menu button small{font-size:max(11px,.5em)}
+.btn{min-height:max(36px,2.6em)}
+.tabs button{font-size:max(11px,.88em);min-height:max(32px,2.2em)}
+#setTabs button{min-height:max(36px,2.6em)}
+.set small{font-size:max(11px,.8em)}
+.set select{min-height:max(36px,2.3em)}
+/* 标题页 */
+#mailChip,#accChip,#dlTitle,#fsTitle,#updBtn{min-height:max(32px,2.4em)}
+.t-lore{font-size:max(11px,.9em)}
+#PG_TITLE .sponsor{font-size:max(11px,.84em)}
+.sponsor .vx i{font-size:max(11px,.78em)}
+.sponsor small{font-size:max(11px,.76em)}
+.sponsor button{min-height:max(28px,2.4em);min-width:44px}
+.t-card{font-size:max(11px,.84em)}
+.t-card h4 span{font-size:max(11px,.86em)}
+.t-card p{font-size:max(11px,.95em)}
+.t-card button{font-size:max(11px,.92em);min-height:max(28px,2.2em);min-width:28px}
+.sp-i span{font-size:max(11px,.9em)}
+.sp-i small{font-size:max(11px,.85em)}
+.sp-i q{font-size:max(11px,.92em)}
+.t-rec .rs span{font-size:max(11px,.8em)}
+.themes{gap:0}
+.themes::before{font-size:max(11px,.8em);margin-right:.3em}
+/* 配色圆点：看得见的点不变大，按钮本身撑到 28px，点到圆点周围也算 */
+.t-card .themes button,.themes button{width:max(28px,1.9em);height:max(28px,1.9em);background:none;border:0;border-radius:50%}
+.themes button::before{content:'';position:absolute;inset:22%;border-radius:50%;background:var(--c);border:2px solid transparent}
+.themes button[aria-pressed=true]{border:0;box-shadow:none}
+.themes button[aria-pressed=true]::before{border-color:var(--bone);box-shadow:0 0 0 2px #000}
+.t-gmark:not(:empty){font-size:max(11px,.3em)}
+#PG_TITLE .t-shards .tag{font-size:max(11px,.34em)}
+#PG_TITLE .t-shards .t-gbtns .badge{font-size:max(11px,.36em)}
+#PG_TITLE .t-shards button small{font-size:max(11px,.56em)}
+#PG_TITLE .t-shards .t-gbtns>button small{font-size:max(11px,.33em)}
+#PG_TITLE .t-shards .t-gcard small,#PG_TITLE .t-shards .sh-main small,#PG_TITLE .t-shards .sh-ev small{font-size:max(11px,.3em)}
+/* 备战 / 商城分步 */
+.sf-link{min-height:max(34px,2.75em)}
+.sf-link span{font-size:max(11px,.7em)}
+.sf-link b{font-size:max(11px,.9em)}
+.sf-name small{font-size:max(11px,.3em)}
+.sf-stats{font-size:max(11px,.8em)}
+.detail{font-size:max(11px,.86em)}
+.sf-show .detail{font-size:max(11px,.82em)}
+.sf-kitcol h4 small{font-size:max(11px,.46em)}
+.sf-opt b{font-size:max(11px,.95em)}
+.sf-desc{font-size:max(11px,.86em)}
+.sf-more summary{font-size:max(11px,.88em)}
+.sf-vs small{font-size:max(11px,.78em)}
+.sf-vsf{font-size:max(11px,.8em)}
+.sf-foe{font-size:max(11px,.92em)}
+.shop-cat small{font-size:max(11px,.82em)}
+.shop-art .ptitle{font-size:max(11px,.9em)}
+/* 对战触屏键：键名抬到 11px，图标让出一点位置 */
+#touch .pad.r button b{font-size:max(11px,.62em);bottom:7%}
+#touch .pad.r button .ic{left:23%;top:6%;width:54%;height:54%}
+#stick .ring i{font-size:max(11px,.85em)}
+@media (max-height:520px){
+  /* 备战页人物卡：字放大后要把高度省回来——属性条缩短排成一行、介绍最多 4 行、立绘矮一点 */
+  .sf-stats{gap:.2em .7em}
+  .sf-stats i{width:2.4em}
+  .sf-show .detail{-webkit-line-clamp:4}
+  .sf-big{height:clamp(7.5em,38cqh,12em)}
+  .sf-name{font-size:2.35em}
+  .sf-show{padding:.35em .8em .45em .4em}
+  .sf-top{margin-bottom:.35em}
+  .sf-stage{gap:.5em}
+  #PG_SELECT .panel>.actions{padding-top:.5em;padding-bottom:.6em}
+}
+@container (max-height:460px){
+  /* 手机标题页右栏：字放大以后三张卡放不下，删掉两样别处也看得到的——人物称号行（档案里有）、战绩数字（战绩页里有） */
+  .sp-i span,.t-rec .rs{display:none}
+  .themes{margin-top:0}
+  .themes::before{display:none}
+  .t-spot{grid-template-columns:4.6em minmax(0,1fr);row-gap:.35em}
+  .t-spot canvas{width:4.6em;height:5.6em;grid-row:auto}
+  .sp-b{grid-column:1/-1;flex-wrap:nowrap}
+  .sp-b button:nth-child(n+3){flex:1}
+}
 </style>
 </head>
 <body>
@@ -810,18 +934,38 @@ html:not([data-uifx=off]) .page.on:has(>.panel){animation:none}
   <div class="t-left">
     <nav class="menu t-shards" aria-label="模式" id="tShards">
       <button data-mode="cpu" class="sh-main">对战电脑<small>1P 对 CPU · 选角色、道具、外援</small></button>
-      <button data-go="PG_STORY" class="sh-story">剧情<small id="tStorySub">断链纪 · 卷一</small></button>
-      <button data-go="PG_EVENT" class="sh-ev">裂链之夜<small id="tEvSub">活动 · 天枢七链</small><i class="tag">活动</i></button>
-      <button data-go="PG_ONLINE">联机对战<b class="badge" id="frBadge" hidden></b><small>在线对战 · 好友切磋</small></button>
-      <button data-mode="pvp">双人对战<small>同一键盘 1P 对 2P</small></button>
-      <button data-mode="train">训练模式<small>木桩练连段与拆招</small></button>
-      <button data-go="PG_WORLD">世界观<small>缚州 · 七相 · 编年</small></button>
-      <button data-go="PG_MOVES">招式与系统<small>规则 · 招式表 · 按键</small></button>
-      <button data-go="PG_SHOP">商城<small>立绘 · 称号</small></button>
-      <button data-go="PG_BAG">背包<small>已领取的道具</small></button>
-      <button data-go="PG_HEROES">英雄<small>角色 · 立绘装备</small></button>
-      <button data-go="PG_SETTINGS">设置<small>画面 · 声音 · 操作</small></button>
-      <button id="tWatch" type="button">观战<small>隐藏界面看电脑对打</small></button>
+      <!-- v5.2 其余按钮分四组：先看分组，点一组再展开组里的按钮；点链节「分组」或按 Esc 回来（TG / titleGroupGo） -->
+      <div class="t-garea" id="tGArea">
+        <div class="t-groups" id="tGroups" role="group" aria-label="分组">
+          <button type="button" class="t-gcard" data-tgrp="duel" data-glyph="战"><b>出战</b><small></small><i class="t-gmark" hidden></i></button>
+          <button type="button" class="t-gcard" data-tgrp="lore" data-glyph="湖"><b>江湖</b><small></small><i class="t-gmark" hidden></i></button>
+          <button type="button" class="t-gcard" data-tgrp="bag" data-glyph="囊"><b>行囊</b><small></small><i class="t-gmark" hidden></i></button>
+          <button type="button" class="t-gcard" data-tgrp="sys" data-glyph="枢"><b>系统</b><small></small><i class="t-gmark" hidden></i></button>
+        </div>
+        <div class="t-gpane" id="tGPane" hidden>
+          <nav class="sf-chain t-gchain" id="tGChain" aria-label="标题页位置"><button type="button" class="sf-link done" id="tGBack" data-selstep="0"><i>壹</i><span>分组</span><b>四组</b></button><span class="sf-joint" aria-hidden="true"></span><span class="sf-link" data-selstep="1" aria-current="step"><i>贰</i><span id="tGName">出战</span><b id="tGSum"></b></span></nav>
+          <div class="t-gbtns" data-tgrp="duel">
+            <button data-go="PG_ONLINE">联机对战<b class="badge" id="frBadge" hidden></b><small>在线对战 · 好友切磋</small></button>
+            <button data-mode="pvp">双人对战<small>同一键盘 1P 对 2P</small></button>
+            <button data-mode="train">训练模式<small>木桩练连段与拆招</small></button>
+          </div>
+          <div class="t-gbtns" data-tgrp="lore">
+            <button data-go="PG_STORY" class="sh-story">剧情<small id="tStorySub">断链纪 · 卷一</small></button>
+            <button data-go="PG_EVENT" class="sh-ev">裂链之夜<small id="tEvSub">活动 · 天枢七链</small><i class="tag">活动</i></button>
+            <button data-go="PG_WORLD">世界观<small>缚州 · 七相 · 编年</small></button>
+          </div>
+          <div class="t-gbtns" data-tgrp="bag">
+            <button data-go="PG_SHOP">商城<small>立绘 · 称号</small></button>
+            <button data-go="PG_BAG">背包<small>已领取的道具</small></button>
+            <button data-go="PG_HEROES">英雄<small>角色 · 立绘装备</small></button>
+          </div>
+          <div class="t-gbtns" data-tgrp="sys">
+            <button data-go="PG_SETTINGS">设置<small>画面 · 声音 · 操作</small></button>
+            <button data-go="PG_MOVES">招式与系统<small>规则 · 招式表 · 按键</small></button>
+            <button id="tWatch" type="button">观战<small>隐藏界面看电脑对打</small></button>
+          </div>
+        </div>
+      </div>
     </nav>
     <div class="t-logo">
       <svg class="t-chain" id="tChain" viewBox="0 0 700 80" role="group" aria-label="天枢七链：点一节把它打断"></svg>
@@ -837,7 +981,7 @@ html:not([data-uifx=off]) .page.on:has(>.panel){animation:none}
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v5.3 · 背景为电脑自动对战演示</div>
+  <div class="ver">v5.4 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="mailChip" type="button" aria-label="邮箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.8"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>邮箱</span><b class="badge" id="mailBadge" hidden></b></button><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://duanliangame.github.io/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -1635,7 +1779,7 @@ function drawIc(c, id, x, y, size, badge = true, grey = false) {
 for (const id of Object.keys(ICONS)) { icCanvas(id); icCanvas(id, true, true); }
 
 const PAGES = [
-  { id: 'PG_TITLE', name: '标题 / 模式选择', desc: '碎片式模式按钮、可打断的天枢七链、角色展台、今日试炼、战绩与配色；左上是赞助作者；背景是电脑自动对战演示，可隐藏界面观战' },
+  { id: 'PG_TITLE', name: '标题 / 模式选择', desc: '碎片式模式按钮（对战电脑在最上面，其余分出战 / 江湖 / 行囊 / 系统四组，点一组再展开）、可打断的天枢七链、角色展台、今日试炼、战绩与配色；左上是赞助作者；背景是电脑自动对战演示，可隐藏界面观战' },
   { id: 'PG_WORLD', name: '世界观', desc: '缚州与天枢链：概述与势力、七相人物档案、地图（可直接在该场景开战）、编年、残卷' },
   { id: 'PG_EVENT', name: '裂链之夜（活动）', desc: '天枢七链：七场剧情人机战，每场三个目标（★），通关解锁残卷；每日试炼；链印解锁标题页配色。进度存在本机' },
   { id: 'PG_STORY', name: '剧情 · 断链纪', desc: '卷一 · 裂链：八章，过场影片 + 副本闯关（链影、试炼、遗物、首领），每章三颗星；进度存本机' },
@@ -8420,7 +8564,7 @@ addEventListener('keydown', e => {
   if (/^(ArrowDown|ArrowRight)$/.test(e.code)) { e.preventDefault(); (items[i + 1] || items[0])?.focus(); }
   else if (/^(ArrowUp|ArrowLeft)$/.test(e.code)) { e.preventDefault(); (items[i - 1] || items[items.length - 1])?.focus(); }
   else if (e.code === 'KeyJ') document.activeElement?.click?.();
-  else if (e.code === 'Escape') (page.querySelector('[data-back]') || page.querySelector('[data-go="PG_TITLE"]') || page.querySelector('#btnSelBack, #onBack, #accBack, #shopBack'))?.click();
+  else if (e.code === 'Escape') (page.querySelector('[data-back]') || page.querySelector('[data-go="PG_TITLE"]') || page.querySelector('#btnSelBack, #onBack, #accBack, #shopBack, #tGBack'))?.click();
 });
 addEventListener('keyup', e => Input.held.delete(e.code));
 addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); });
@@ -10788,7 +10932,7 @@ function evAfterMatch(w) {
   evtSave();
   const after = evSeals(), themes = THEMES.filter(t => before < t.need && after >= t.need);
   el.innerHTML = `<div class="evres"><h3>裂链之夜 · ${daily ? '今日试炼' : node.name}</h3><ul class="goals">${node.goals.map((g, i) => `<li class="${ok[i] ? 'ok' : ''}">${goalText(g)}${fresh.includes(i) ? '<em>新</em>' : ''}</li>`).join('')}</ul>
-    <p>链印 ${before} → <b>${after}</b>　${note}</p>${frag ? `<p>解锁残卷「<b>${frag.name}</b>」：在「世界观 → 残卷」里查看。</p>` : ''}${themes.map(t => `<p>解锁标题页配色「<b style="color:${t.c}">${t.name}</b>」：在标题页右下角或活动页换上。</p>`).join('')}</div>`;
+    <p>链印 ${before} → <b>${after}</b>　${note}</p>${frag ? `<p>解锁残卷「<b>${frag.name}</b>」：在「世界观 → 残卷」里查看。</p>` : ''}${themes.map(t => `<p>解锁标题页配色「<b style="color:${inkC(t.c)}">${t.name}</b>」：在标题页右下角或活动页换上。</p>`).join('')}</div>`;
   const news = [frag && `残卷「${frag.name}」`, ...themes.map(t => `配色「${t.name}」`)].filter(Boolean);
   if (news.length) setTimeout(() => toast('解锁 ' + news.join('、')), 1200);
   return true;
@@ -10822,10 +10966,24 @@ function spotDraw(cv, ch, pose, dark) {
 /* ---------- 标题页 ---------- */
 const TT = { spot: 0, pose: 0, lore: 0, broken: new Set(), timers: {}, idle: 0, tick: 0, split: 0 };
 const SPOT_POSES = [['guard', ''], ['punch', 'L'], ['kick', 'H'], ['palm', 'S'], ['lunge', 'FS'], ['upper', 'FIN'], ['win', '']];
-function buildTitle() { titleWatch(false); titleSpot(); titleDaily(); titleRec(); titleEv(); applyTheme(); $('#tShards .sh-ev').hidden = !ruleFlag('event'); $('#tDaily').hidden = !ruleFlag('daily'); titleStory(); mailWelcome(); mailBadge(); mailFetch(); notesPopup(); }
+function buildTitle() { titleWatch(false); titleSpot(); titleDaily(); titleRec(); titleEv(); applyTheme(); $('#tShards .sh-ev').hidden = !ruleFlag('event'); $('#tDaily').hidden = !ruleFlag('daily'); titleStory(); titleGroupApply(); mailWelcome(); mailBadge(); mailFetch(); notesPopup(); }
 function titleEv() {
   const n = evNext();
   $('#tEvSub').textContent = `活动 · ★ ${evStars()}/${EVT_NODES.length * 3} · ${n < 0 ? '七链已断' : EVT_NODES[n].name.split(' · ')[0]}`;
+}
+/* 角色色 / 配色拿来当字：在深色面板（#1a1614）上不到 4.5:1 就一点点往白里调，够了就停；只管界面文字，对战画面照旧 */
+function inkC(hex) {
+  const memo = inkC.memo || (inkC.memo = {});
+  if (memo[hex]) return memo[hex];
+  const ch = h => [0, 2, 4].map(i => parseInt(h.slice(1).slice(i, i + 2), 16));
+  const lum = c => c.map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }).reduce((a, x, i) => a + x * [.2126, .7152, .0722][i], 0);
+  const c = ch(hex), bg = lum(ch('#1a1614')) + .05;
+  let out = hex;
+  if (c.every(x => x >= 0)) for (let p = 0; p <= .7; p += .05) {
+    const m = c.map(x => Math.round(x + (255 - x) * p));
+    if ((lum(m) + .05) / bg >= 4.5) { out = p ? `rgb(${m.join(',')})` : hex; break; }
+  }
+  return memo[hex] = out;
 }
 function titleLore(text) {
   const el = $('#tLore'); if (!el) return;
@@ -10834,12 +10992,12 @@ function titleLore(text) {
 }
 function titleSpot() {
   const ch = CHARS[TT.spot], lw = WORLD.chars[ch.id], [pose, mk] = SPOT_POSES[TT.pose % SPOT_POSES.length], mv = mk && ch.moves[mk];
-  $('#tSpot').innerHTML = `<canvas id="tSpotCv" title="点一下换个架势"></canvas><div class="sp-i"><b style="color:${ch.color}">${chName(ch)}</b><span>${ch.title} · ${NJ_EL[ch.id].k}相 · ${lw.side}</span><q>${lw.quote}</q><small>${mv ? `${icSVG(mv.id)}${MOVE_INPUT[mk]} · ${mv.name}` : pose === 'win' ? '胜姿' : `${ch.role.split('：')[0]} · 点人物换架势`}</small></div><div class="sp-b"><button type="button" data-spot="-1" aria-label="上一位">◀</button><button type="button" data-spot="1" aria-label="下一位">▶</button><button type="button" data-spotgo="dossier">档案</button><button type="button" class="hot" data-spotgo="fight">出战</button></div>`;
+  $('#tSpot').innerHTML = `<canvas id="tSpotCv" title="点一下换个架势"></canvas><div class="sp-i"><b style="color:${inkC(ch.color)}">${chName(ch)}</b><span>${ch.title} · ${NJ_EL[ch.id].k}相 · ${lw.side}</span><q>${lw.quote}</q><small>${mv ? `${icSVG(mv.id)}${MOVE_INPUT[mk]} · ${mv.name}` : pose === 'win' ? '胜姿' : `${ch.role.split('：')[0]} · 点人物换架势`}</small></div><div class="sp-b"><button type="button" data-spot="-1" aria-label="上一位">◀</button><button type="button" data-spot="1" aria-label="下一位">▶</button><button type="button" data-spotgo="dossier">档案</button><button type="button" class="hot" data-spotgo="fight">出战</button></div>`;
   requestAnimationFrame(() => spotDraw($('#tSpotCv'), ch, pose));
 }
 function titleDaily() {
   const d = dailyOf(), a = CHAR[d.p1], b = CHAR[d.opp], st = STAGES.find(s => s.id === d.stage), done = dailyDone(), k = streakNow();
-  $('#tDaily').innerHTML = `<h4>今日试炼<span>${done ? '✓ 今天已完成' : k ? `已连续 ${k} 天` : '每天刷新'}</span></h4><p>用 <b style="color:${a.color}">${a.name}</b> 在「${st.name}」击败${AI_LEVELS[d.ai].name}难度的 <b style="color:${b.color}">${b.name}</b></p><p class="g">目标：${goalText(d.goals[1])}</p><button type="button" class="t-go" data-daily>${done ? '再打一次' : '挑战 · 链印 +2'}</button>`;
+  $('#tDaily').innerHTML = `<h4>今日试炼<span>${done ? '✓ 今天已完成' : k ? `已连续 ${k} 天` : '每天刷新'}</span></h4><p>用 <b style="color:${inkC(a.color)}">${a.name}</b> 在「${st.name}」击败${AI_LEVELS[d.ai].name}难度的 <b style="color:${inkC(b.color)}">${b.name}</b></p><p class="g">目标：${goalText(d.goals[1])}</p><button type="button" class="t-go" data-daily>${done ? '再打一次' : '挑战 · 链印 +2'}</button>`;
 }
 function titleRec() {
   const s = REC.stats, ca = cloudAch(), list = ACH.filter(a => !a.retired), got = list.filter(a => REC.ach[a.id] || ca[a.id]).length, seals = evSeals();
@@ -10979,7 +11137,7 @@ function buildEvent() {
    <p class="mute" style="margin:.4em 0 0">对手：${open ? `${chName(opp)} · ${opp.title}` : '？？？'}　道具「${GEAR_BY[n.og].name}」　外援「${AS_BY[n.oa].name}」${evCleared(i) ? `　残卷「${WORLD.frags[i].name}」已解锁` : ''}</p></div></div>
    <div class="evpick"><span>出战角色</span>${CHARS.map(c => `<button type="button" class="chip" data-evpick="${c.id}" aria-pressed="${pick === c.id}">${c.name}</button>`).join('')}</div>
    <div class="actions"><button type="button" class="btn primary" id="evGo"${open ? '' : ' disabled'}>${open ? `出战：${CHAR[pick].name} 对 ${opp.name}` : '先通关上一链'}</button></div></div></div>
-  <div class="evlow"><div><h3>今日试炼 <span class="mute">${done ? '✓ 今天已完成' : k ? `已连续 ${k} 天` : '每天零点刷新'}</span></h3><p>用 <b style="color:${CHAR[d.p1].color}">${CHAR[d.p1].name}</b> 在「${STAGES.find(x => x.id === d.stage).name}」击败${AI_LEVELS[d.ai].name}难度的 <b style="color:${CHAR[d.opp].color}">${CHAR[d.opp].name}</b>，同时达成「${goalText(d.goals[1])}」。完成得 2 枚链印，每天一次；累计完成 ${EVT.daily.total} 次。</p><div class="actions" style="justify-content:flex-start;margin-top:.5em"><button type="button" class="btn" data-evdaily>${done ? '再打一次' : '挑战今日试炼'}</button></div></div>
+  <div class="evlow"><div><h3>今日试炼 <span class="mute">${done ? '✓ 今天已完成' : k ? `已连续 ${k} 天` : '每天零点刷新'}</span></h3><p>用 <b style="color:${inkC(CHAR[d.p1].color)}">${CHAR[d.p1].name}</b> 在「${STAGES.find(x => x.id === d.stage).name}」击败${AI_LEVELS[d.ai].name}难度的 <b style="color:${inkC(CHAR[d.opp].color)}">${CHAR[d.opp].name}</b>，同时达成「${goalText(d.goals[1])}」。完成得 2 枚链印，每天一次；累计完成 ${EVT.daily.total} 次。</p><div class="actions" style="justify-content:flex-start;margin-top:.5em"><button type="button" class="btn" data-evdaily>${done ? '再打一次' : '挑战今日试炼'}</button></div></div>
   <div class="evrew"><h3>链印奖励 · 标题页配色</h3>${THEMES.map(t => `<div class="row" style="--c:${t.c}"><i></i><span>${t.name}</span><small>${t.need ? `链印 ${t.need}` : '默认'}</small>${seals >= t.need ? `<button type="button" class="btn" data-theme="${t.id}" aria-pressed="${EVT.theme === t.id}">${EVT.theme === t.id ? '使用中' : '使用'}</button>` : `<small>还差 ${t.need - seals}</small>`}</div>`).join('')}</div></div>`;
   if (!ruleFlag('daily')) $('#evBody .evlow > div').hidden = true;
   requestAnimationFrame(() => spotDraw($('#evOppCv'), opp, open ? 'guard' : 'idle', !open));
@@ -11500,6 +11658,13 @@ function goMail(tab) { MAILNET.tab = tab || 'in'; MAILNET.open = null; go('PG_MA
 
 /* ---------- 公告：每个版本的更新要点 + 后台发布的公告 ---------- */
 const PATCH_NOTES = [
+  { v: 'v5.4', d: '2026-12-05', title: '标题页分组 · 看得更清楚', items: [
+    '标题页的按钮分成四组：出战（联机、双人、训练）、江湖（剧情、裂链之夜、世界观）、行囊（商城、背包、英雄）、系统（设置、招式与系统、观战）。「对战电脑」还在最上面，一点就开打。',
+    '点一组再展开组里的按钮，点顶上的「分组」或按 Esc 回来；去别的页再回来，还停在原来那一组。换的时候走设置里的「界面过渡」。',
+    '分组卡上写着组里有什么；好友有新请求时「出战」亮一个点，活动开着时「江湖」标着「活动」。',
+    '手机上的字和按钮放大了一圈：最小的字不再小于 11px，能点的地方至少 28px；红底白字的按钮换成深一档的朱红，红字换成亮一档的，都比原来清楚。',
+    '手机横屏的标题页右栏收掉了人物称号行和战绩数字（档案、战绩页里都有），给放大的字腾地方。',
+  ] },
   { v: 'v5.3', d: '2026-12-04', title: '断链纪 · 副本', items: [
     '剧情过场换成新的水墨版影片：铸链、断桥、七相落地、竹海、雨庭、寒江、灯市、荒原、天枢，每章一段。',
     '每章看完过场是一座副本，几间房按顺序打：链影（一回合的影子对手）→ 试炼（达成目标就过，屏幕上方显示进度）→ 遗物（两件行装选一件，带进后面的战斗）→ 首领。终章多一间精英。',
@@ -11603,6 +11768,41 @@ function titleStory() {
   $('#tStorySub').textContent = n < 0 ? '断链纪 · 卷一已通关' : `断链纪 · 卷一 · ${STORY[n].name.split(' · ')[0]}`;
   sh.classList.toggle('wide', !!$('#tShards .sh-ev')?.hidden);
 }
+/* v5.2 标题页分组：「对战电脑」一直在最上面，其余按钮分四组（出战 / 江湖 / 行囊 / 系统）。
+   先看分组，点一组再展开组里的按钮（换法跟设置里的「界面过渡」走），点链节「分组」或按 Esc 回来。
+   TG.grp 为空 = 看分组；去了别的页再回标题页，停在原来那一组（刷新后回到分组） */
+const TG = { grp: '' };
+const TG_NAME = { duel: '出战', lore: '江湖', bag: '行囊', sys: '系统' };
+const tgLabel = b => (b.firstChild?.nodeType === 3 ? b.firstChild.nodeValue : b.textContent).trim();
+function titleGroupMarks() {   // 分组卡上的小字：组里还显示的按钮；好友有新请求时亮一个点，活动开着时标「活动」
+  for (const card of $$('#tGroups [data-tgrp]')) {
+    const box = $(`#tGPane .t-gbtns[data-tgrp="${card.dataset.tgrp}"]`), btns = [...box.querySelectorAll(':scope>button')].filter(b => !b.hidden);
+    card.querySelector('small').textContent = btns.map(tgLabel).join(' · ');
+    const dot = !!box.querySelector('.badge:not([hidden])'), tag = btns.some(b => b.querySelector('.tag')), mark = card.querySelector('.t-gmark');
+    mark.textContent = tag ? '活动' : ''; mark.hidden = !dot && !tag;
+  }
+}
+function titleGroupApply() {
+  const g = TG_NAME[TG.grp] ? TG.grp : '';
+  TG.grp = g;
+  $('#tGroups').hidden = !!g; $('#tGPane').hidden = !g;
+  for (const box of $$('#tGPane .t-gbtns')) box.classList.toggle('g-on', box.dataset.tgrp === g);
+  if (g) { $('#tGName').textContent = TG_NAME[g]; $('#tGSum').textContent = $$(`#tGPane .t-gbtns[data-tgrp="${g}"]>button`).filter(b => !b.hidden).length + ' 项'; }
+  titleGroupMarks();
+}
+function titleGroupGo(g, from) {   // 分组 ↔ 组里：点中的分组卡飞进链节
+  g = TG_NAME[g] ? g : '';
+  if (g === TG.grp || G.page !== 'PG_TITLE') return;
+  const back = TG.grp, fly = g && from ? fxFlyer(from) : null;
+  fxSwap($('#tGArea'), () => { TG.grp = g; titleGroupApply(); }, g ? 1 : -1);
+  if (g) fxChainHit($('#tGChain'), 1, 0, fly);
+  requestAnimationFrame(() => (g ? $('#tGPane .t-gbtns.g-on>button:not([hidden])') : $(`#tGroups [data-tgrp="${back}"]`))?.focus({ preventScroll: true }));
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest?.('#tGroups [data-tgrp], #tGBack'); if (!c) return;
+  if (c.id === 'tGBack') titleGroupGo(''); else titleGroupGo(c.dataset.tgrp, c);
+});
+new MutationObserver(() => titleGroupMarks()).observe($('#tGPane'), { subtree: true, attributes: true, attributeFilter: ['hidden'] });   // 好友角标、活动开关变了，分组卡跟着变
 $('#mailChip').addEventListener('click', () => goMail('in'));
 
 /* ---------- 这三页的点击 ---------- */
