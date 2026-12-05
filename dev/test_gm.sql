@@ -57,7 +57,7 @@ begin
   r := public.gm_players('qa0123456789z', 'new', 0); assert (r->>'total')::int = 1, 'restored qa listed';
   perform public.gm_set_test(p2, true, '小号');
   r := public.gm_players('gmtest_p2', 'new', 0); assert (r->>'total')::int = 0, 'manual test hidden';
-  assert exists (select 1 from duanlian_private.gm_log where action = 'set_test' and target = p2 and (detail->>'test')::boolean), 'set_test logged';
+  assert exists (select 1 from jsonb_array_elements(public.gm_log(p2, 0)) l where l->>'action' = 'set_test' and (l->'detail'->>'test')::boolean), 'set_test logged';   -- 管理员也读不到私有表，走 gm_log
   begin perform public.gm_set_test('6a000001-0000-0000-0000-000000000001', true, 'x'); raise exception 'admin set as test'; exception when insufficient_privilege then null; end;
   begin perform public.gm_set_test(p2, false, ' '); raise exception 'set_test without reason'; exception when invalid_parameter_value then null; end;
   perform public.gm_set_test(p2, false, '恢复');
