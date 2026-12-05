@@ -6,80 +6,175 @@
 <meta name="robots" content="noindex">
 <title>断链 · 管理后台</title>
 <style>
-:root{--ink:#141110;--ink2:#1f1a18;--ink3:#2a2421;--red:#e8432b;--bone:#efe9df;--mute:#a39a8f;--line:rgba(239,233,223,.14);--ok:#5fb36b;--warn:#e0a63a;color-scheme:dark}
+/* 后台 v2：按 apple-design 的基础部分（无障碍、颜色、字体、布局、文案）。电脑上正文 14px、最小 11px；能点的地方至少 28px（手机 40px）；
+   文字对比度都 ≥ 4.5:1：--mute #a39a8f 压 #1a1716 是 6.4:1；朱红字用 --red-ink #ef6650（5.6:1），红底白字用 --red-fill #c53925（5.3:1）；状态都有文字，不只靠颜色。
+   唯一的重点是「现在要处理」：待确认订单用红底大数字，其余界面收着。 */
+:root{--bg:#121010;--surface:#1a1716;--surface2:#231f1d;--surface3:#2d2826;--line:rgba(239,233,223,.12);--line2:rgba(239,233,223,.24);
+  --text:#efe9df;--mute:#a39a8f;--red:#e8432b;--red-fill:#c53925;--red-ink:#ef6650;--ok:#6cc07a;--warn:#e3ad4a;--r:8px;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--ink);color:var(--bone);font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
 button,input,select,textarea{font:inherit;color:inherit}
-a{color:var(--red)}
+a{color:var(--red-ink)}
+h1,h2,h3{font-weight:650;letter-spacing:.01em}
 .hide{display:none!important}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:1em;padding:.6em 1em;background:var(--ink2);border-bottom:1px solid var(--line);flex-wrap:wrap}
-header b{font-size:1.1em;letter-spacing:.1em}header b em{color:var(--red);font-style:normal}
-nav{display:flex;gap:.2em;flex-wrap:wrap;flex:1}
-nav button{background:none;border:0;padding:.4em .8em;border-radius:6px;cursor:pointer;color:var(--mute)}
-nav button[aria-selected=true]{background:var(--ink3);color:var(--bone)}
-#who{color:var(--mute);font-size:.9em}
-main{max-width:1200px;margin:0 auto;padding:1em}
-.btn{background:var(--ink3);border:1px solid var(--line);border-radius:6px;padding:.35em .9em;cursor:pointer;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+/* 外壳：左边栏 + 内容；窄屏变成顶栏 */
+#app{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:1.1em;padding:1.1em .8em;background:var(--surface);border-right:1px solid var(--line);overflow-y:auto}
+.brand{display:flex;align-items:baseline;gap:.5em;padding:0 .5em}
+.brand b{font-size:1.25em;letter-spacing:.12em;position:relative;padding-left:.7em}
+.brand b::before{content:'';position:absolute;left:0;top:.2em;bottom:.2em;width:.22em;border-radius:2px;background:var(--red)}
+.brand span{color:var(--mute);font-size:.86em}
+#tabs{display:grid;gap:.9em;flex:1;align-content:start}
+.ngrp{display:grid;gap:2px}
+.ngrp>small{color:var(--mute);font-size:.79em;padding:0 .75em .2em;letter-spacing:.08em}
+#tabs button{display:flex;align-items:center;gap:.5em;width:100%;min-height:36px;padding:.35em .75em;background:none;border:0;border-radius:6px;cursor:pointer;color:var(--mute);text-align:left}
+#tabs button:hover{background:var(--surface2);color:var(--text)}
+#tabs button[aria-current=page]{background:var(--surface3);color:var(--text);font-weight:600;box-shadow:inset 3px 0 0 var(--red)}
+#tabs .badge{margin-left:auto;min-width:1.7em;padding:0 .45em;border-radius:1em;background:var(--red-fill);color:#fff;font-size:.82em;font-weight:700;line-height:1.6;text-align:center}
+.me{display:grid;gap:.45em;padding:.7em .5em 0;border-top:1px solid var(--line)}
+#who{color:var(--mute);font-size:.88em;overflow-wrap:anywhere}
+main{min-width:0;padding:1.4em 1.8em 3em;max-width:1240px}
+main:focus{outline:none}
+@media (max-width:899px){
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}   /* 内容比屏幕短时别把顶栏撑高 */
+  .side{position:sticky;z-index:6;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:.4em .8em;padding:.55em .8em;border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+  #tabs{order:3;flex:1 0 100%;display:flex;gap:.25em;overflow-x:auto;scrollbar-width:none;margin:0 -.8em;padding:0 .8em}
+  #tabs::-webkit-scrollbar{display:none}
+  .ngrp{display:flex;gap:.25em}.ngrp>small{display:none}
+  #tabs button{width:auto;min-height:40px;white-space:nowrap;border-radius:99em;padding:.3em .95em}
+  #tabs button[aria-current=page]{box-shadow:none;background:var(--text);color:var(--bg)}
+  .me{display:flex;align-items:center;gap:.6em;margin-left:auto;padding:0;border:0}
+  #who{max-width:12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main{padding:1em .9em 3em}
+}
+/* 页面标题 */
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:.6em 1.2em;flex-wrap:wrap;margin:0 0 1.1em}
+.ph h1{margin:0;font-size:1.5em;line-height:1.25}
+.ph p{margin:.25em 0 0;color:var(--mute);max-width:46em}
+.acts{display:flex;gap:.5em;flex-wrap:wrap;align-items:center}
+/* 控件 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.35em;min-height:32px;background:var(--surface3);border:1px solid var(--line2);border-radius:6px;padding:.3em .9em;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--text)}
 .btn:hover{border-color:var(--mute)}.btn:disabled{opacity:.45;cursor:default}
-.btn.pri{background:var(--red);border-color:var(--red);color:#fff}.btn.danger{border-color:var(--red);color:var(--red)}
-.btn.sm{padding:.15em .55em;font-size:.88em}
-input,select,textarea{background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.4em .6em}
-textarea{width:100%;min-height:5em;resize:vertical}
+.btn.pri{background:var(--red-fill);border-color:var(--red-fill);color:#fff;font-weight:600}.btn.pri:hover{filter:brightness(1.1)}
+.btn.danger{background:none;border-color:rgba(239,102,80,.55);color:var(--red-ink)}.btn.danger:hover{background:rgba(232,67,43,.12)}
+.btn.ghost{background:none;border-color:transparent;color:var(--mute)}.btn.ghost:hover{color:var(--text);border-color:var(--line2)}
+.btn.sm{min-height:28px;padding:.1em .65em;font-size:.9em}
+@media (max-width:899px){.btn{min-height:40px}.btn.sm{min-height:36px}}
+input,select,textarea{background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:.4em .6em;min-height:34px}
+input:focus,select:focus,textarea:focus{border-color:var(--mute)}
+input[type=checkbox]{min-height:0;width:20px;height:20px;margin:0;flex:none;accent-color:var(--red-fill)}
+textarea{width:100%;min-height:5.5em;resize:vertical}
+label{color:var(--text)}
 .row{display:flex;gap:.6em;align-items:center;flex-wrap:wrap}.row.sp{justify-content:space-between}
-.grid{display:grid;gap:.8em;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-.fld{display:grid;gap:.25em;font-size:.92em}.fld small{display:block;color:var(--mute);font-size:.82em}.fld input,.cfgt input[type=number]{width:100%}
-.chk{display:flex;gap:.45em;align-items:center}.cfgt td{padding:.25em .35em}.cfgt input[type=number]{min-width:4.5em}.cfgs{display:grid;gap:1em}
-.card{background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:.9em 1em}
-.card h3{margin:0 0 .6em;font-size:1em}
-.stat .n{font-size:1.8em;font-weight:700}.stat .l{color:var(--mute);font-size:.85em}
+.grid{display:grid;gap:.8em;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.fld{display:grid;gap:.25em;font-size:.93em}.fld small{display:block;color:var(--mute);font-size:.86em}.fld input,.cfgt input[type=number]{width:100%}
+.chk{display:flex;gap:.5em;align-items:center;min-height:32px}.cfgt td{padding:.25em .35em}.cfgt input[type=number]{min-width:4.5em}.cfgs{display:grid;gap:1em}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:1em 1.1em}
+.card h3,.card h2{margin:0 0 .65em;font-size:1.05em}
+.card h3 small{color:var(--mute);font-weight:400;font-size:.86em}
+.card+.card,.card+.cols,.cols+.card,.todo+.grid,.grid+.cols{margin-top:1em}.cols>.card+.card{margin-top:0}
 .cols{display:grid;gap:1em;grid-template-columns:1fr 1fr}@media(max-width:820px){.cols{grid-template-columns:1fr}}
-table{width:100%;border-collapse:collapse;font-size:.92em}
-th,td{text-align:left;padding:.45em .5em;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--mute);font-weight:500}
-tr.click{cursor:pointer}tr.click:hover{background:var(--ink3)}
-.scroll{overflow-x:auto}
-.tag{display:inline-block;padding:0 .45em;border-radius:4px;font-size:.8em;background:var(--ink3);color:var(--mute);margin-right:.2em}
-.tag.red{background:rgba(232,67,43,.18);color:var(--red)}.tag.ok{background:rgba(95,179,107,.18);color:var(--ok)}.tag.warn{background:rgba(224,166,58,.18);color:var(--warn)}
-.mute{color:var(--mute)}.err{color:var(--red)}
-.bars{display:flex;align-items:flex-end;gap:3px;height:90px}.bars i{flex:1;background:var(--red);opacity:.75;border-radius:2px 2px 0 0;min-height:2px;position:relative}
-.bars i:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink3);padding:.1em .4em;border-radius:4px;font-size:.8em;white-space:nowrap}
-#login{max-width:340px;margin:12vh auto}#login .card{display:grid;gap:.7em}#login input{width:100%}
+.lead{color:var(--mute);margin:-.3em 0 .8em;max-width:54em}
+/* 现在要处理：这一处用红 */
+.todo{display:grid;gap:.8em;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.todo>div{display:flex;flex-wrap:wrap;align-items:center;gap:.6em .9em;padding:.9em 1em;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
+.todo b{font-size:2em;line-height:1;min-width:1.6em;text-align:center;font-weight:700}
+.todo span{flex:1;min-width:8.5em;color:var(--mute)}.todo .btn{margin-left:auto}.todo span strong{display:block;color:var(--text);font-weight:600}
+.todo .hot{background:var(--red-fill);border-color:var(--red-fill)}.todo .hot span,.todo .hot span strong{color:#fff}
+.todo .hot .btn{background:#fff;color:#7a1d10;border-color:#fff;font-weight:700}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:.8em 1em}
+.stat .n{font-size:1.7em;font-weight:700;line-height:1.2}.stat .l{color:var(--mute);font-size:.88em}
+/* 表格 */
+.scroll{overflow-x:auto;position:relative}   /* 表头里只给读屏的字（.sr）按表格定位，不撑宽页面 */
+@media (pointer:coarse){input[type=checkbox]{width:28px;height:28px}}
+@media (max-width:600px){.scroll td{white-space:nowrap}.n-hide{display:none}}   /* 手机竖屏：表格左右滑，不把字挤成一列 */
+table{width:100%;border-collapse:collapse;font-size:.93em}
+th,td{text-align:left;padding:.55em .6em;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:500;font-size:.92em;white-space:nowrap}
+tr:last-child>td{border-bottom:0}
+td.num,th.num{text-align:right}
+tr.click{cursor:pointer}tr.click:hover,tr.click:focus-visible{background:var(--surface2)}tr.click:focus-visible{outline-offset:-2px}
+.who{display:flex;align-items:center;gap:.6em;min-width:10em}.who small{display:block;color:var(--mute)}
+.av{display:inline-grid;place-items:center;flex:none;width:2em;height:2em;border-radius:50%;background:var(--surface3);border:1px solid var(--line2);font-weight:700}
+.av.lg{width:3.2em;height:3.2em;font-size:1.2em}
+.tag{display:inline-block;padding:0 .5em;border-radius:4px;font-size:.86em;line-height:1.7;background:var(--surface3);color:var(--mute);margin:.1em .25em .1em 0;white-space:nowrap}
+.tag.red{background:rgba(232,67,43,.16);color:var(--red-ink)}.tag.ok{background:rgba(108,192,122,.14);color:var(--ok)}.tag.warn{background:rgba(227,173,74,.15);color:var(--warn)}
+.mute{color:var(--mute)}.err{color:var(--red-ink)}
+code{background:var(--bg);border:1px solid var(--line);padding:0 .35em;border-radius:4px;word-break:break-all;font-size:.92em}
+.empty{padding:1.4em 1em;text-align:center;color:var(--mute)}
+/* 分段按钮（玩家范围） */
+.seg{display:inline-flex;padding:2px;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.seg button{min-height:30px;padding:.2em .8em;border:0;border-radius:6px;background:none;color:var(--mute);cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--surface3);color:var(--text);font-weight:600}
+@media (max-width:899px){.seg button{min-height:38px}}
+.note{display:flex;gap:.8em;align-items:center;flex-wrap:wrap;padding:.7em 1em;border-radius:var(--r);background:rgba(227,173,74,.1);border:1px solid rgba(227,173,74,.35);margin-bottom:1em}
+.note p{margin:0;flex:1;min-width:16em}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:.8em;flex-wrap:wrap;margin-top:.8em;color:var(--mute)}
+/* 柱状图：每根柱子上写数，下面写日期，不只靠悬停 */
+.bars{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:end;gap:4px;height:130px;padding-top:1.2em}
+.bars i{position:relative;display:block;background:var(--surface3);border-radius:3px 3px 0 0;min-height:2px}
+.bars i.on{background:#8f3a2c}
+.bars i b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px;font-weight:600;color:var(--text);font-style:normal}
+.bars-x{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin-top:.3em;color:var(--mute);font-size:11px;text-align:center}
+.bars-sum{margin:.5em 0 0;color:var(--mute);font-size:.9em}
+#login{min-height:100vh;display:grid;place-items:center;padding:1em}
+#login .card{width:min(360px,100%);display:grid;gap:.8em;padding:1.6em 1.5em}
+#login h1{margin:0;font-size:1.35em}
+#login label{display:grid;gap:.3em;font-size:.93em;color:var(--mute)}
+#login input{width:100%;min-height:40px}#login .btn{min-height:40px}
+/* 玩家详情：右侧抽屉 */
 .drawer{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.55);display:flex;justify-content:flex-end}
-.drawer>div{width:min(760px,100%);height:100%;overflow:auto;background:var(--ink);border-left:1px solid var(--line);padding:1em}
+.drawer>div{width:min(780px,100%);height:100%;overflow:auto;background:var(--bg);border-left:1px solid var(--line);padding:1.2em 1.3em 3em;animation:drIn .18s ease-out}
+@keyframes drIn{from{transform:translateX(24px);opacity:0}}
+.pdh{display:flex;gap:.9em;align-items:center;margin-bottom:.9em}
+.pdh>div{flex:1;min-width:0}
+.pdh h2{margin:0;font-size:1.35em;overflow-wrap:anywhere}.pdh h2 small{color:var(--mute);font-weight:400;font-size:.7em}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6em 1em;margin:0 0 1em;padding:.9em 1em;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
+.facts div{min-width:0}.facts dt{color:var(--mute);font-size:.86em}.facts dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.drawer .card+.card{margin-top:.8em}
+.zone{border-color:rgba(239,102,80,.35)}
 .modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:1em}
-.modal>div{background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:1.2em;width:min(440px,100%);display:grid;gap:.7em}
-.modal h3{margin:0}
-.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.4em}
-.ach{border:1px solid var(--line);border-radius:6px;padding:.3em .5em;cursor:pointer;font-size:.88em}.ach.on{border-color:var(--ok);background:rgba(95,179,107,.1)}
-.ach small{display:block;color:var(--mute);font-size:.8em}
-.form{display:grid;grid-template-columns:auto 1fr;gap:.5em .8em;align-items:center}
-#toast{position:fixed;left:50%;bottom:1.2em;transform:translateX(-50%);z-index:30;background:var(--ink3);border:1px solid var(--line);padding:.5em 1em;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
-#toast.on{opacity:1}#toast.bad{border-color:var(--red);color:var(--red)}
-nav button .badge{display:inline-block;min-width:1.5em;margin-left:.35em;padding:0 .4em;border-radius:1em;background:var(--red);color:#fff;font-size:.78em;font-weight:700;line-height:1.5;text-align:center}
-.ntips{margin:.5em 0 0;padding-left:1.2em}.ntips li{margin:.25em 0}code{background:var(--ink);padding:0 .3em;border-radius:3px;word-break:break-all}
-.codes{display:flex;gap:1em;flex-wrap:wrap;margin-top:.7em}.codes figure{margin:0;width:12em}.codes figure img{width:100%;background:#fff;padding:.3em;border-radius:.3em}.codes figure.off{opacity:.5}.codes figcaption{display:flex;gap:.4em;align-items:center;flex-wrap:wrap;margin-top:.3em}
+.modal>div{background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:1.3em;width:min(460px,100%);max-height:calc(100vh - 2em);overflow:auto;display:grid;gap:.75em;box-shadow:0 1em 3em rgba(0,0,0,.5)}
+.modal h2{margin:0;font-size:1.15em}
+.modal label{display:grid;gap:.3em;font-size:.93em}
+.modal .form label{display:block}
+.modal .rs{display:grid;gap:.3em}.modal .rs span{font-size:.9em;color:var(--mute)}.modal .rs input{width:100%}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.4em}
+.ach{display:block;text-align:left;border:1px solid var(--line);border-radius:6px;padding:.35em .6em;cursor:pointer;font-size:.9em;background:none;min-height:44px}
+.ach.on{border-color:rgba(108,192,122,.6);background:rgba(108,192,122,.1)}.ach.on::before{content:'✓ ';color:var(--ok);font-weight:700}
+.ach small{display:block;color:var(--mute);font-size:.86em}
+.form{display:grid;grid-template-columns:auto 1fr;gap:.55em .9em;align-items:center}
+#toast{position:fixed;left:50%;bottom:1.2em;transform:translateX(-50%);z-index:30;max-width:min(92vw,560px);background:var(--surface3);border:1px solid var(--line2);padding:.6em 1.1em;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;box-shadow:0 .5em 2em rgba(0,0,0,.4)}
+#toast.on{opacity:1}#toast.bad{border-color:var(--red-ink);color:var(--red-ink)}
+.ntips{margin:.5em 0 0;padding-left:1.2em}.ntips li{margin:.25em 0}
+.codes{display:flex;gap:1em;flex-wrap:wrap;margin-top:.8em}.codes figure{margin:0;width:12em}.codes figure img{width:100%;background:#fff;padding:.3em;border-radius:.3em}.codes figure.off{opacity:.55}.codes figcaption{display:flex;gap:.4em;align-items:center;flex-wrap:wrap;margin-top:.3em}
+.oc{font:700 1.15em/1.2 ui-monospace,Consolas,monospace;letter-spacing:.06em}
+@media (prefers-reduced-motion:reduce){.drawer>div{animation:none}#toast{transition:none}}
 </style>
 </head>
 <body>
 <div id="login" class="hide">
-  <div class="card">
-    <h2 style="margin:0">断链 · 管理后台</h2>
-    <p class="mute" style="margin:0">用管理员的游戏账号登录（账号名或邮箱）。</p>
-    <input id="lgUser" placeholder="账号名" autocomplete="username">
-    <input id="lgPass" type="password" placeholder="密码" autocomplete="current-password">
-    <button class="btn pri" id="lgGo">登录</button>
-    <p class="err" id="lgErr"></p>
-  </div>
+  <form class="card" onsubmit="return false">
+    <h1>断链 · 管理后台</h1>
+    <p class="mute" style="margin:0">用管理员的游戏账号登录。</p>
+    <label>账号名或邮箱<input id="lgUser" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+    <label>密码<input id="lgPass" type="password" autocomplete="current-password"></label>
+    <button class="btn pri" id="lgGo" type="button">登录</button>
+    <p class="err" id="lgErr" role="alert" style="margin:0"></p>
+  </form>
 </div>
 <div id="app" class="hide">
-  <header>
-    <b>断链 <em>GM</em></b>
-    <nav id="tabs"></nav>
-    <span id="who"></span><button class="btn sm" id="logout">退出</button>
-  </header>
-  <main id="view"></main>
+  <aside class="side">
+    <div class="brand"><b>断链</b><span>管理后台</span></div>
+    <nav id="tabs" aria-label="后台页面"></nav>
+    <div class="me"><span id="who"></span><button class="btn ghost sm" id="logout">退出登录</button></div>
+  </aside>
+  <main id="view" tabindex="-1"></main>
 </div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <script>
 'use strict';
 const SUPA = { URL: 'https://gldzmkdvbiloitgkzqsy.supabase.co', KEY: 'sb_publishable_HXy6mnhoDEv1lKaG7jjiNA_PlSXZoYv' };
@@ -94,8 +189,8 @@ const ACHS = [['ACH_FIRST','初出茅庐','完成第一场对战'],['ACH_WIN1','
 const ACH_NAME = Object.fromEntries(ACHS.map(a => [a[0], a[1]]));
 const ACTIONS = { edit_profile: '修改资料', grant_item: '发放物品', revoke_item: '回收物品', grant_achievement: '发放成就', revoke_achievement: '回收成就',
   reset_record: '清空战绩', ban: '封号', unban: '解封', kick: '踢下线', create_item: '新建商品', edit_item: '修改商品', announce: '发布公告',
-  announce_toggle: '公告上下线', mail: '发信件', pay_confirm: '确认到账', pay_reject: '驳回订单', pay_code: '收款码', item_price: '改价', item_sale: '优惠', admin_set: '管理员变更', config_save: '游戏配置', notify_set: '订单提醒设置' };
-const ERRS = { not_admin: '这个账号不是管理员', reason_required: '请填写原因', player_not_found: '找不到这个玩家', protected_admin: '不能操作其他管理员（只有站长可以）',
+  announce_toggle: '公告上下线', mail: '发信件', pay_confirm: '确认到账', pay_reject: '驳回订单', pay_code: '收款码', item_price: '改价', item_sale: '优惠', admin_set: '管理员变更', config_save: '游戏配置', notify_set: '订单提醒设置', set_test: '测试账号标记' };
+const ERRS = { not_admin: '这个账号不是管理员', admin_not_test: '管理员不能设为测试账号：先在「管理员」页把这个号移出名单', bad_scope: '玩家范围不对', reason_required: '请填写原因', player_not_found: '找不到这个玩家', protected_admin: '不能操作其他管理员（只有站长可以）',
   cannot_ban_self: '不能封自己', cannot_change_self: '不能修改自己的管理员身份', item_not_found: '商品不存在', bad_rating: '段位分要在 0～5000 之间',
   bad_achievement: '成就不存在', bad_hours: '封禁时长不对', bad_targets: '一次最多发给 500 人', 'rate limit exceeded': '操作太频繁，稍后再试',
   'Invalid login credentials': '账号或密码不对', invalid_config: '配置格式不对或太大（最多 6000 字节）',
@@ -109,11 +204,12 @@ const ago = s => { if (!s) return '从未'; const m = (Date.now() - new Date(s))
 function errText(e) {
   const m = String(e && (e.message || e.error_description) || e);
   for (const k in ERRS) if (m.includes(k)) return ERRS[k];
+  if (/gm_set_test/.test(m)) return '服务器还没升级：先在 Supabase 的 SQL 编辑器里运行 supabase/migrations/20261207000000_gm_formal.sql';
   if (/profiles_cosmetics|check constraint|nickname_len/.test(m)) return '资料格式不对（昵称 1～12 字，头像 / 称号要合法）';
   if (/title|not owned|42501/.test(m)) return '这个玩家没有该称号对应的物品或成就';
   return '操作失败：' + m.slice(0, 120);
 }
-let toastT; function toast(t, bad, ms = 2600) { const e = $('#toast'); e.textContent = t; e.className = 'on' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => e.className = '', ms); }
+let toastT; function toast(t, bad, ms = 2600) { const e = $('#toast'); e.setAttribute('role', bad ? 'alert' : 'status'); e.textContent = t; e.className = 'on' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => e.className = '', ms); }
 
 /* ---------- 数据层：真实 Supabase，或本地测试时的假数据（window.__GM_MOCK） ---------- */
 let sb = null;
@@ -137,19 +233,27 @@ async function loadLib() {
 /* ---------- 弹窗：所有改动都要填原因 ---------- */
 function ask({ title, body = '', fields = '', reason = true, ok = '确定', danger = false }) {
   return new Promise(res => {
+    const back = document.activeElement;
     const m = document.createElement('div'); m.className = 'modal';
-    m.innerHTML = `<div><h3>${esc(title)}</h3>${body ? `<div class="mute">${body}</div>` : ''}${fields}
-      ${reason ? '<input id="mdReason" placeholder="原因（必填，会记入操作日志）" maxlength="200">' : ''}
+    m.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="mdT"><h2 id="mdT">${esc(title)}</h2>${body ? `<div class="mute">${body}</div>` : ''}${fields}
+      ${reason ? '<label class="rs"><span>原因（必填，会写进操作日志）</span><input id="mdReason" maxlength="200" autocomplete="off"></label><p class="err hide" id="mdErr" role="alert" style="margin:0">请写原因：以后翻操作日志时要看得出为什么这么做。</p>' : ''}
       <div class="row" style="justify-content:flex-end"><button class="btn" data-x>取消</button><button class="btn ${danger ? 'danger' : 'pri'}" data-ok>${esc(ok)}</button></div></div>`;
     document.body.appendChild(m);
-    const done = v => { m.remove(); res(v); };
+    const done = v => { m.remove(); res(v); if (back && back.isConnected && back.focus) back.focus(); };
     m.querySelector('[data-x]').onclick = () => done(null);
     m.onclick = e => { if (e.target === m) done(null); };
     m.querySelector('[data-ok]').onclick = () => {
       const out = {}; m.querySelectorAll('[name]').forEach(i => out[i.name] = i.type === 'checkbox' ? i.checked : i.value);
-      if (reason) { out.reason = m.querySelector('#mdReason').value.trim(); if (!out.reason) { m.querySelector('#mdReason').focus(); return; } }
+      if (reason) { out.reason = m.querySelector('#mdReason').value.trim(); if (!out.reason) { m.querySelector('#mdErr').classList.remove('hide'); m.querySelector('#mdReason').focus(); return; } }
       done(out);
     };
+    m.addEventListener('keydown', e => {
+      if (e.key === 'Tab') {   // 焦点留在弹窗里
+        const f = [...m.querySelectorAll('button,input,select,textarea')].filter(x => !x.disabled && x.offsetParent !== null);
+        if (!f.length) return; const a = f[0], z = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+      } else if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'file') { e.preventDefault(); m.querySelector('[data-ok]').click(); }
+    });
     (m.querySelector('input,select,textarea') || m.querySelector('[data-ok]')).focus();
   });
 }
@@ -159,7 +263,9 @@ async function act(fn, args, okText) {
 }
 
 /* ---------- 页面 ---------- */
-const S = { me: null, tab: 'overview', q: '', sort: 'new', off: 0, catalog: null };
+const S = { me: null, tab: 'overview', q: '', sort: 'new', off: 0, scope: 'formal', catalog: null };
+/* 测试账号：发布验收脚本建的号（qa + 10 位十六进制 + 一个字母）。服务器跑了 20261207000000_gm_formal.sql 以后由服务器认，这里只在服务器没升级时兜底 */
+const QA_RE = /^qa[0-9a-f]{10}[a-z]$/;
 
 /* ---------- 订单提醒：页面开着时每 30 秒查一次待确认订单（玩家点了「我已付款」、还没处理的）。
    来新单：「订单」页签角标、标题 (N)、响一声、提示条，开了桌面通知还会弹通知。手机推送由服务器发（20261206000000_pay_notify.sql）。 ---------- */
@@ -231,8 +337,8 @@ function notifyCard(nt) {
       : '<p class="mute">只有站长能改推送设置。</p>'}
       ${(nt.recent || []).length ? `<table style="margin-top:.6em"><tr><th>时间</th><th>推送</th><th>结果</th></tr>${nt.recent.map(x => { const [t, c] = pushResult(x.result); return `<tr><td>${dt(x.at)}</td><td>${x.kind === 'test' ? '测试' : '订单 ' + esc(x.order || '')}</td><td><span class="tag ${c}">${esc(t)}</span></td></tr>`; }).join('')}</table>` : ''}`;
   }
-  return `<div class="card" style="margin-top:1em" id="notifyCard"><h3>订单提醒</h3>
-    <p class="mute" style="margin-top:0">玩家点「我已付款」后马上告诉你。<b>这个页面开着时</b>：每 30 秒查一次，「订单」页签显示待确认数量、浏览器标题带 (N)、响一声，开了桌面通知还会弹通知。<b>页面关着也想知道</b>：填一个手机推送地址，服务器直接推到你手机上。</p>
+  return `<div class="card" style="margin-top:1em" id="notifyCard"><h2>订单提醒</h2>
+    <p class="lead">玩家点「我已付款」后马上告诉你。<b>这个页面开着时</b>：每 30 秒查一次，「订单」页签显示待确认数量、浏览器标题带 (N)、响一声，开了桌面通知还会弹通知。<b>页面关着也想知道</b>：填一个手机推送地址，服务器直接推到你手机上。</p>
     <div class="row"><span>这台电脑的桌面通知：<b>${esc(desk)}</b></span>${has && Notification.permission !== 'denied' ? `<button class="btn sm" id="ndesk">${deskOn() ? '关闭' : '开启'}</button>` : ''}
       <label class="chk"><input type="checkbox" id="nbeepon" ${lsGet('gm.notify.beep') !== '0' ? 'checked' : ''}>提示音</label><button class="btn sm" id="nbeep">试听</button></div>
     <h3 style="margin:1em 0 .2em">手机推送</h3>${push}
@@ -257,8 +363,15 @@ async function notifyTest(btn) {
   } catch (e) { /* act 已提示 */ }
   if (S.tab === 'pay') show('pay');
 }
-const TABS = [['overview', '总览'], ['players', '玩家'], ['items', '商品'], ['games', '对局'], ['pay', '订单'], ['news', '公告'], ['config', '游戏配置'], ['log', '操作日志'], ['admins', '管理员']];
-function renderTabs() { $('#tabs').innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" aria-selected="${S.tab === k}">${n}${k === 'pay' && PEND.n ? `<span class="badge" title="玩家已付款、等你确认的订单">${PEND.n}</span>` : ''}</button>`).join(''); }
+const NAV = [['日常', [['overview', '总览'], ['pay', '订单'], ['news', '公告与信件']]], ['玩家', [['players', '玩家'], ['games', '对局']]],
+  ['商城', [['items', '商品']]], ['系统', [['config', '游戏配置'], ['log', '操作日志'], ['admins', '管理员']]]];
+const TABS = NAV.flatMap(g => g[1]), TAB_NAME = Object.fromEntries(TABS);
+function renderTabs() {
+  $('#tabs').innerHTML = NAV.map(([g, list]) => `<div class="ngrp" role="group" aria-label="${g}"><small aria-hidden="true">${g}</small>${list.map(([k, n]) =>
+    `<button data-tab="${k}"${S.tab === k ? ' aria-current="page"' : ''}>${n}${k === 'pay' && PEND.n ? `<span class="badge" title="玩家已付款、等你确认的订单" aria-hidden="true">${PEND.n}</span><span class="sr">，${PEND.n} 笔待确认</span>` : ''}</button>`).join('')}</div>`).join('');
+  const cur = $('#tabs [aria-current]'); if (cur && innerWidth < 900) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+const head = (t, p = '', acts = '') => `<header class="ph"><div><h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</div>${acts ? `<div class="acts">${acts}</div>` : ''}</header>`;
 /* 现价：优惠中（sale_cny 有值且没过 sale_until）按优惠价，和服务器 duanlian_private.pay_price 一致 */
 const saleOn = i => i.sale_cny != null && (!i.sale_until || new Date(i.sale_until) > new Date());
 const nowPrice = i => saleOn(i) ? +i.sale_cny : i.price_cny != null ? +i.price_cny : null;
@@ -278,41 +391,59 @@ function payImage(file) {
 }
 document.addEventListener('change', e => { if (e.target.id === 'pst') { S.pst = e.target.value; show('pay'); } });
 async function show(tab) {
-  S.tab = tab; renderTabs(); try { history.replaceState(null, '', '#' + tab); } catch (e) { /* file:// 等 */ } const V = $('#view'); V.innerHTML = '<p class="mute">加载中…</p>';
-  try { await VIEWS[tab](V); } catch (e) { V.innerHTML = `<p class="err">${esc(errText(e))}</p>`; }
+  S.tab = tab; renderTabs(); try { history.replaceState(null, '', '#' + tab); } catch (e) { /* file:// 等 */ } const V = $('#view');
+  V.innerHTML = `${head(TAB_NAME[tab] || '')}<p class="mute">加载中…</p>`;
+  try { await VIEWS[tab](V); } catch (e) { V.innerHTML = `${head(TAB_NAME[tab] || '')}<div class="card"><p class="err" style="margin:0">${esc(errText(e))}</p><button class="btn" style="margin-top:.7em" data-tab="${tab}">重新加载</button></div>`; }
 }
-const bars = rows => { const max = Math.max(1, ...rows.map(r => r.n)); return `<div class="bars">${rows.map(r => `<i style="height:${Math.max(2, r.n / max * 100)}%" data-t="${esc(String(r.d).slice(5))}：${r.n}"></i>`).join('') || '<span class="mute">暂无</span>'}</div>`; };
+function bars(rows, unit) {
+  const m = new Map(rows.map(r => [String(r.d).slice(0, 10), +r.n || 0])), days = [];
+  for (let i = 13; i >= 0; i--) { const k = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); days.push([k, m.get(k) || 0]); }   // 服务器按 UTC 分天
+  const max = Math.max(1, ...days.map(x => x[1])), sum = days.reduce((a, x) => a + x[1], 0), top = days.reduce((a, x) => x[1] > a[1] ? x : a, days[0]);
+  return `<div class="bars" style="grid-template-rows:minmax(0,1fr)" role="img" aria-label="近 14 天共 ${sum} ${unit}">${days.map(([d, n]) => `<i class="${n ? 'on' : ''}" style="height:${Math.max(2, n / max * 100)}%" title="${d.slice(5)}：${n} ${unit}">${n ? `<b>${n}</b>` : ''}</i>`).join('')}</div>
+    <div class="bars-x" aria-hidden="true">${days.map(([d], i) => `<span>${i % 2 ? '' : d.slice(5).replace('-', '/')}</span>`).join('')}</div>
+    <p class="bars-sum">14 天共 ${sum} ${unit}${sum ? `；最多的一天是 ${top[0].slice(5).replace('-', '/')}，${top[1]} ${unit}` : ''}</p>`;
+}
 const VIEWS = {
   async overview(V) {
-    const o = await API.rpc('gm_overview');
-    const st = [['players', '注册玩家'], ['new_1d', '今日新增'], ['new_7d', '7 日新增'], ['active_1d', '24h 登录'], ['active_7d', '7 日登录'], ['matches_1d', '24h 对局'],
-      ['online_1d', '24h 联机'], ['rooms_live', '开着的房间'], ['queue_live', '匹配中'], ['banned', '封禁中'], ['items_owned', '已发出物品'], ['announcements', '生效公告']];
-    V.innerHTML = `<div class="grid">${st.map(([k, l]) => `<div class="card stat"><div class="n">${o[k] ?? 0}</div><div class="l">${l}</div></div>`).join('')}</div>
-      <div class="cols" style="margin-top:1em"><div class="card"><h3>近 14 天注册</h3>${bars(o.signups || [])}</div><div class="card"><h3>近 14 天对局</h3>${bars(o.games || [])}</div></div>
-      <div class="card" style="margin-top:1em"><h3>最近操作</h3>${logTable(o.recent || [], false)}</div>`;
+    const [o, pd] = await Promise.all([API.rpc('gm_overview'), API.rpc('gm_pay_pending').catch(() => null)]);
+    const num = k => o[k] == null ? '—' : o[k], pend = pd ? +pd.claimed || 0 : PEND.n, tests = +o.tests || 0;
+    const st = [['players', '正式玩家'], ['new_1d', '今日新增'], ['new_7d', '7 日新增'], ['active_1d', '24 小时登录'], ['active_7d', '7 日登录'],
+      ['online_1d', '24 小时联机对局'], ['cpu_1d', '24 小时人机对局'], ['rooms_live', '开着的房间'], ['queue_live', '正在匹配'], ['items_owned', '已发出物品']];
+    V.innerHTML = `${head('总览', o.tests == null ? '服务器还没升级（20261207000000_gm_formal.sql）：下面的数还含测试账号。' : `只算正式玩家${tests ? `；另有 ${tests} 个测试账号不计入` : ''}。`)}
+      <section class="todo" aria-label="现在要处理">
+        <div class="${pend ? 'hot' : ''}"><b>${pend}</b><span><strong>笔订单等你确认</strong>${pend ? '玩家已点「我已付款」' : '没有待确认的订单'}</span>${pend ? '<button class="btn" data-tab="pay">去核对订单</button>' : ''}</div>
+        <div><b>${num('banned')}</b><span><strong>个账号封禁中</strong>${+o.banned ? '到期自动解封' : '没有封禁中的玩家'}</span>${+o.banned ? '<button class="btn sm" data-scope="banned">查看</button>' : ''}</div>
+        <div><b>${num('announcements')}</b><span><strong>条公告显示中</strong>玩家打开游戏时看到</span><button class="btn sm" data-tab="news">${+o.announcements ? '管理公告' : '发公告'}</button></div>
+      </section>
+      <div class="grid" style="margin-top:1em">${st.map(([k, l]) => `<div class="stat"><div class="n">${num(k)}</div><div class="l">${l}</div></div>`).join('')}</div>
+      <div class="cols" style="margin-top:1em"><div class="card"><h2>近 14 天注册</h2>${bars(o.signups || [], '人')}</div><div class="card"><h2>近 14 天对局记录</h2>${bars(o.games || [], '场')}</div></div>
+      <div class="card scroll" style="margin-top:1em"><h2>最近操作</h2>${logTable(o.recent || [], false)}</div>`;
   },
   async players(V) {
-    V.innerHTML = `<div class="row" style="margin-bottom:.8em"><input id="pq" placeholder="账号名 / 昵称 / UUID" value="${esc(S.q)}" style="flex:1;min-width:200px">
-      <select id="psort">${[['new', '最新注册'], ['active', '最近登录'], ['rating', '段位分'], ['games', '对局数']].map(([k, n]) => `<option value="${k}" ${S.sort === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
-      <button class="btn pri" id="pgo">搜索</button></div><div id="plist"><p class="mute">加载中…</p></div>`;
+    V.innerHTML = `${head('玩家', '服务器里的正式玩家。测试账号不在这里，也不计入统计。点一行看详情、发东西、封号。')}
+      <div class="row" style="margin-bottom:.8em"><div class="seg" role="group" aria-label="玩家范围" id="pscope"></div>
+        <input id="pq" type="search" aria-label="搜索玩家" placeholder="账号名、昵称或 UUID" value="${esc(S.q)}" style="flex:1;min-width:12em">
+        <label class="row" style="gap:.4em"><span class="mute">排序</span><select id="psort">${[['new', '最新注册'], ['active', '最近登录'], ['rating', '段位分'], ['games', '对局数']].map(([k, n]) => `<option value="${k}" ${S.sort === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <button class="btn pri" id="pgo">搜索</button></div><div id="plist"><p class="mute">加载中…</p></div>`;
     await loadPlayers();
   },
   async items(V) {
     const items = S.catalog = await API.rpc('gm_catalog');
-    V.innerHTML = `<div class="row sp" style="margin-bottom:.8em"><span class="mute">商品就是玩家号上的道具（称号、组合包）。下架后商城不再显示，已拥有的玩家不受影响。</span><button class="btn pri" data-newitem>新建商品</button></div>
-      <div class="card scroll"><table><tr><th>ID</th><th>名称</th><th>类型</th><th>人民币价</th><th>断链币价</th><th>排序</th><th>拥有人数</th><th>状态</th><th></th></tr>
-      ${items.map(i => `<tr><td><code>${esc(i.id)}</code></td><td>${esc(i.name)}<br><small class="mute">${esc(i.descr)}</small></td><td>${i.id === 'SHOP_YAN_OBSERVATORY' ? '独立立绘' : i.kind === 'bundle' ? '组合包' : '称号'}</td>
-        <td>${i.price_cny != null ? '¥' + i.price_cny : '—'} ${saleText(i)} <button class="btn sm" data-price="${esc(i.id)}" data-now="${i.price_cny ?? ''}">改价</button></td><td>${i.price_coins ?? '—'}</td><td>${i.sort}</td><td>${i.owners}</td><td>${i.active ? '<span class="tag ok">上架</span>' : '<span class="tag">下架</span>'}</td>
-        <td class="row">${i.id === 'SHOP_PORTRAIT_EDITION' ? '<a target="_blank" rel="noopener" href="https://duanliangame.github.io/?shop=portrait-edition">商城预览</a>' : ''}<button class="btn sm" data-edititem="${esc(i.id)}">编辑</button><button class="btn sm" data-bulk="${esc(i.id)}">批量发放</button></td></tr>`).join('')}</table></div>`;
+    V.innerHTML = `${head('商品', '商品就是玩家号上的道具（称号、组合包、立绘）。下架后商城不再显示，已经拥有的玩家不受影响。', '<button class="btn pri" data-newitem>新建商品</button>')}
+      <div class="card scroll" style="padding:0"><table><thead><tr><th>商品</th><th>类型</th><th>人民币价</th><th class="num">断链币</th><th class="num">排序</th><th class="num">拥有</th><th>状态</th><th><span class="sr">操作</span></th></tr></thead><tbody>
+      ${items.map(i => `<tr><td><b>${esc(i.name)}</b> <code>${esc(i.id)}</code><br><small class="mute">${esc(i.descr)}</small></td><td>${i.id === 'SHOP_YAN_OBSERVATORY' ? '独立立绘' : i.kind === 'bundle' ? '组合包' : '称号'}</td>
+        <td>${i.price_cny != null ? '¥' + i.price_cny : '—'} ${saleText(i)} <button class="btn sm" data-price="${esc(i.id)}" data-now="${i.price_cny ?? ''}">改价</button></td><td class="num">${i.price_coins ?? '—'}</td><td class="num">${i.sort}</td><td class="num">${i.owners}</td><td>${i.active ? '<span class="tag ok">上架</span>' : '<span class="tag">下架</span>'}</td>
+        <td><div class="acts">${i.id === 'SHOP_PORTRAIT_EDITION' ? '<a class="btn sm ghost" target="_blank" rel="noopener" href="https://duanliangame.github.io/?shop=portrait-edition">商城预览</a>' : ''}<button class="btn sm" data-edititem="${esc(i.id)}">编辑</button><button class="btn sm" data-bulk="${esc(i.id)}">批量发放</button></div></td></tr>`).join('')}</tbody></table></div>`;
   },
   async games(V) {
     const r = await API.rpc('gm_matches', { p_offset: 0 });
-    const st = { pending: ['进行中/待结算', 'warn'], verified: ['已核验', 'ok'], disputed: ['结果有争议', 'red'], expired: ['已过期', ''] };
-    V.innerHTML = `<div class="card scroll"><h3>开着的房间（${r.rooms.length}）</h3>${r.rooms.length ? `<table><tr><th>房号</th><th>房主</th><th>客人</th><th>类型</th><th>租约到</th></tr>
-      ${r.rooms.map(x => `<tr><td>${esc(x.code)}</td><td>${esc(x.host)}</td><td>${esc(x.guest || '—')}</td><td>${x.matched ? '匹配' : x.spar ? '切磋' : '房间'}</td><td>${dt(x.host_until)}</td></tr>`).join('')}</table>` : '<p class="mute">现在没有开着的房间</p>'}</div>
-      <div class="card scroll" style="margin-top:1em"><h3>最近联机对局</h3><table><tr><th>开局</th><th>房主</th><th>客人</th><th>胜方</th><th>状态</th></tr>
+    const st = { pending: ['进行中 / 待结算', 'warn'], verified: ['已核验', 'ok'], disputed: ['结果有争议', 'red'], expired: ['已过期', ''] };
+    V.innerHTML = `${head('对局', '只列两边都是正式玩家的房间和联机对局。')}
+      <div class="card scroll"><h2>开着的房间（${r.rooms.length}）</h2>${r.rooms.length ? `<table><thead><tr><th>房号</th><th>房主</th><th>客人</th><th>类型</th><th>租约到</th></tr></thead><tbody>
+      ${r.rooms.map(x => `<tr><td><b class="oc">${esc(x.code)}</b></td><td>${esc(x.host)}</td><td>${esc(x.guest || '—')}</td><td>${x.matched ? '匹配' : x.spar ? '切磋' : '房间'}</td><td>${dt(x.host_until)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">现在没有开着的房间。</p>'}</div>
+      <div class="card scroll" style="margin-top:1em"><h2>最近联机对局</h2>${r.games.length ? `<table><thead><tr><th>开局</th><th>房主</th><th>客人</th><th>胜方</th><th>状态</th></tr></thead><tbody>
       ${r.games.map(g => { const s = st[g.status] || [g.status, '']; return `<tr><td>${dt(g.opened_at)}</td><td>${esc(g.host)}</td><td>${esc(g.guest)}</td>
-        <td>${g.winner_slot === 0 ? esc(g.host) : g.winner_slot === 1 ? esc(g.guest) : '—'}</td><td><span class="tag ${s[1]}">${esc(s[0])}</span>${g.spar ? '<span class="tag">切磋</span>' : ''}</td></tr>`; }).join('')}</table></div>`;
+        <td>${g.winner_slot === 0 ? esc(g.host) : g.winner_slot === 1 ? esc(g.guest) : '—'}</td><td><span class="tag ${s[1]}">${esc(s[0])}</span>${g.spar ? '<span class="tag">切磋</span>' : ''}</td></tr>`; }).join('')}</tbody></table>` : '<p class="empty">还没有联机对局。</p>'}</div>`;
   },
   async pay(V) {
     const st = S.pst || 'open';
@@ -321,17 +452,17 @@ const VIEWS = {
     S.catalog = items;
     const CH = { wechat: '微信', alipay: '支付宝' }, ST = { open: '待处理', paid: '已到账', rejected: '已驳回', cancelled: '玩家取消' };
     const priced = new Set(codes.filter(c => c.active && c.amount != null).map(c => c.channel + ':' + (+c.amount))), anyCode = new Set(codes.filter(c => c.active && c.amount == null).map(c => c.channel));
-    V.innerHTML = `<div class="card scroll"><h3>扫码订单</h3><p class="mute" style="margin-top:0">玩家付款后点「我已付款」的排在最前。对照你的微信 / 支付宝账单：<b>金额一致、备注里有订单号</b>，再点「确认到账」——服务器发货，并给玩家寄一封到账信。对不上就「驳回」（要写原因，玩家会收到信）。</p>
+    V.innerHTML = `${head('订单', '扫码购买的订单、收款码、价格与优惠、订单提醒。')}<div class="card scroll"><h2>扫码订单</h2><p class="lead">玩家付款后点「我已付款」的排在最前。对照你的微信 / 支付宝账单：<b>金额一致、备注里有订单号</b>，再点「确认到账」——服务器发货，并给玩家寄一封到账信。对不上就「驳回」（要写原因，玩家会收到信）。</p>
       <div class="row" style="margin-bottom:.5em"><select id="pst">${[['open', '待处理'], ['paid', '已到账'], ['rejected', '已驳回'], ['cancelled', '玩家取消'], ['all', '全部']].map(([k, n]) => `<option value="${k}"${k === st ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
       <table><tr><th>订单号</th><th>玩家</th><th>商品</th><th>金额</th><th>渠道</th><th>下单</th><th>已付款</th><th>付款人昵称</th><th>状态</th><th></th></tr>
-      ${orders.map(o => `<tr><td><b>${esc(o.code)}</b></td><td>${esc(o.nickname || '?')}<br><small class="mute">${esc(o.username || '')}</small></td><td>${esc(o.item_name || o.item_id)}</td><td>¥${o.amount}</td><td>${CH[o.channel] || o.channel}</td>
+      ${orders.map(o => `<tr><td><b class="oc">${esc(o.code)}</b></td><td>${esc(o.nickname || '?')}<br><small class="mute">${esc(o.username || '')}</small></td><td>${esc(o.item_name || o.item_id)}</td><td>¥${o.amount}</td><td>${CH[o.channel] || o.channel}</td>
         <td>${dt(o.created_at)}</td><td>${o.claimed_at ? '<span class="tag warn">' + dt(o.claimed_at) + '</span>' : '<span class="mute">还没点</span>'}</td><td>${esc(o.payer_note || '—')}</td>
         <td>${ST[o.status] || o.status}${o.reason && o.status !== 'open' ? '<br><small class="mute">' + esc(o.reason) + '</small>' : ''}</td>
-        <td class="row">${o.status === 'open' ? `<button class="btn sm pri" data-payok="${o.id}" data-code="${esc(o.code)}" data-amt="${o.amount}">确认到账</button><button class="btn sm" data-payno="${o.id}" data-code="${esc(o.code)}">驳回</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="10" class="mute">没有订单</td></tr>'}</table></div>
-      <div class="card" style="margin-top:1em"><h3>收款码</h3><p class="mute" style="margin-top:0"><b>通用码</b>（金额留空上传）：就是微信「收款码」/ 支付宝「收钱码」本身，玩家扫码后自己输入金额，所有价格、打折都能用，最省事。<b>固定金额码</b>（填金额上传）：在「设置金额」里生成，玩家不用输金额；同一价格有固定码时优先用它。同一渠道同一金额（或通用码）再上传会替换。</p>
+        <td class="row">${o.status === 'open' ? `<button class="btn sm pri" data-payok="${o.id}" data-code="${esc(o.code)}" data-amt="${o.amount}">确认到账</button><button class="btn sm" data-payno="${o.id}" data-code="${esc(o.code)}">驳回</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="10" class="empty">${st === 'open' ? '没有待处理的订单。' : '这一栏没有订单。'}</td></tr>`}</table></div>
+      <div class="card" style="margin-top:1em"><h2>收款码</h2><p class="lead"><b>通用码</b>（金额留空上传）：就是微信「收款码」/ 支付宝「收钱码」本身，玩家扫码后自己输入金额，所有价格、打折都能用，最省事。<b>固定金额码</b>（填金额上传）：在「设置金额」里生成，玩家不用输金额；同一价格有固定码时优先用它。同一渠道同一金额（或通用码）再上传会替换。</p>
       <div class="row"><select id="pch"><option value="wechat">微信</option><option value="alipay">支付宝</option></select><input id="pamt" type="number" step="0.01" min="0.01" max="9999" placeholder="金额（留空 = 通用码）" style="width:11em"><input id="pfile" type="file" accept="image/png,image/jpeg,image/webp"><button class="btn pri" id="pup">上传</button></div>
-      <div class="codes">${codes.map(c => `<figure class="${c.active ? '' : 'off'}"><img alt="" src="${esc(c.image)}"><figcaption>${CH[c.channel] || c.channel} ${c.amount == null ? '通用码' : '¥' + c.amount}　${c.active ? '<span class="tag ok">启用</span>' : '<span class="tag">已停用</span>'}<button class="btn sm" data-pcode="${c.channel}" data-amt="${c.amount ?? ''}" data-on="${c.active ? 0 : 1}">${c.active ? '停用' : '启用'}</button></figcaption></figure>`).join('') || '<p class="mute">还没有收款码。</p>'}</div></div>
-      <div class="card" style="margin-top:1em"><h3>价格与优惠</h3><p class="mute" style="margin-top:0">改价、优惠都是实时的：玩家下次打开商城就看到，下单按服务器上的现价算。已经点了「我已付款」的订单金额不变。</p>
+      <div class="codes">${codes.map(c => `<figure class="${c.active ? '' : 'off'}"><img alt="" src="${esc(c.image)}"><figcaption>${CH[c.channel] || c.channel} ${c.amount == null ? '通用码' : '¥' + c.amount}　${c.active ? '<span class="tag ok">启用</span>' : '<span class="tag">已停用</span>'}<button class="btn sm" data-pcode="${c.channel}" data-amt="${c.amount ?? ''}" data-on="${c.active ? 0 : 1}">${c.active ? '停用' : '启用'}</button></figcaption></figure>`).join('') || '<p class="empty">还没有收款码：先在上面选渠道、选图上传。</p>'}</div></div>
+      <div class="card scroll" style="margin-top:1em"><h2>价格与优惠</h2><p class="lead">改价、优惠都是实时的：玩家下次打开商城就看到，下单按服务器上的现价算。已经点了「我已付款」的订单金额不变。</p>
       <div class="row" style="margin-bottom:.5em"><button class="btn pri" id="saleall">全场优惠…</button><button class="btn" id="unsaleall">取消全部优惠</button></div>
       <table><tr><th>商品</th><th>原价</th><th>优惠</th><th>现价</th><th>微信</th><th>支付宝</th><th></th></tr>
       ${items.filter(i => i.active).map(i => { const p = nowPrice(i); return `<tr><td>${esc(i.name)} <small class="mute">${esc(i.id)}</small></td><td>${i.price_cny != null ? '¥' + i.price_cny : '—'}</td><td>${saleText(i) || '<span class="mute">—</span>'}</td><td><b>${p != null ? '¥' + p : '—'}</b></td>${['wechat', 'alipay'].map(c => `<td>${p == null ? '<span class="mute">没定价</span>' : priced.has(c + ':' + p) ? '<span class="tag ok">固定码</span>' : anyCode.has(c) ? '<span class="tag ok">通用码</span>' : '<span class="mute">缺码</span>'}</td>`).join('')}<td class="row"><button class="btn sm" data-price="${esc(i.id)}" data-now="${i.price_cny ?? ''}">改价</button><button class="btn sm" data-sale="${esc(i.id)}" data-now="${i.price_cny ?? ''}">优惠</button>${i.sale_cny != null ? `<button class="btn sm" data-unsale="${esc(i.id)}">取消优惠</button>` : ''}</td></tr>`; }).join('')}</table></div>${notifyCard(nt)}`;
@@ -339,39 +470,40 @@ const VIEWS = {
   async news(V) {
     const list = await API.rpc('gm_announcements');
     const live = a => a.active && new Date(a.starts_at) <= Date.now() && (!a.ends_at || new Date(a.ends_at) > Date.now());
-    V.innerHTML = `<div class="card"><h3>发布公告</h3><p class="mute" style="margin-top:0">玩家打开游戏时在标题页看到，每条只弹一次。</p>
-      <textarea id="nbody" maxlength="300" placeholder="公告内容（300 字以内）"></textarea>
-      <div class="row" style="margin-top:.5em"><select id="nlevel"><option value="info">普通</option><option value="warn">重要（醒目）</option></select>
-      <select id="nhours"><option value="0">一直显示</option><option value="2">2 小时</option><option value="24">1 天</option><option value="72">3 天</option><option value="168">7 天</option></select>
-      <button class="btn pri" id="npost">发布</button></div></div>
-      <div class="card" style="margin-top:1em"><h3>发信件</h3><p class="mute" style="margin-top:0">寄到玩家游戏里的「邮箱」，寄信人显示「断链官方」（v4.5）。不填账号就发给所有玩家。</p>
-      <input id="mto" placeholder="指定账号（可留空；多个用逗号分开）" style="width:100%">
-      <input id="msubj" maxlength="30" placeholder="标题（30 字以内）" style="width:100%;margin-top:.5em">
-      <textarea id="mbody" maxlength="300" placeholder="正文（300 字以内）" style="margin-top:.5em"></textarea>
-      <div class="row" style="margin-top:.5em"><button class="btn pri" id="mpost">寄出</button></div></div>
-      <div class="card scroll" style="margin-top:1em"><h3>历史公告</h3><table><tr><th>内容</th><th>发布</th><th>结束</th><th>状态</th><th></th></tr>
+    V.innerHTML = `${head('公告与信件', '公告在游戏标题页弹出，每条只弹一次；信件寄到玩家游戏里的邮箱。')}
+      <div class="cols"><div class="card"><h2>发布公告</h2>
+      <label class="sr" for="nbody">公告内容</label><textarea id="nbody" maxlength="300" placeholder="公告内容（300 字以内）"></textarea>
+      <div class="row" style="margin-top:.6em"><label class="row" style="gap:.4em"><span class="mute">级别</span><select id="nlevel"><option value="info">普通</option><option value="warn">重要（醒目）</option></select></label>
+      <label class="row" style="gap:.4em"><span class="mute">显示</span><select id="nhours"><option value="0">一直显示</option><option value="2">2 小时</option><option value="24">1 天</option><option value="72">3 天</option><option value="168">7 天</option></select></label>
+      <button class="btn pri" id="npost">发布公告</button></div></div>
+      <div class="card"><h2>发信件</h2><p class="lead">寄信人显示「断链官方」。不填账号就寄给所有正式玩家（不寄给测试账号）。</p>
+      <label class="sr" for="mto">收件账号</label><input id="mto" placeholder="收件账号（可留空；多个用逗号分开）" style="width:100%">
+      <label class="sr" for="msubj">标题</label><input id="msubj" maxlength="30" placeholder="标题（30 字以内）" style="width:100%;margin-top:.5em">
+      <label class="sr" for="mbody">正文</label><textarea id="mbody" maxlength="300" placeholder="正文（300 字以内）" style="margin-top:.5em"></textarea>
+      <div class="row" style="margin-top:.6em"><button class="btn pri" id="mpost">寄出信件</button></div></div></div>
+      <div class="card scroll" style="margin-top:1em"><h2>历史公告</h2>${list.length ? `<table><thead><tr><th>内容</th><th>发布</th><th>结束</th><th>状态</th><th><span class="sr">操作</span></th></tr></thead><tbody>
       ${list.map(a => `<tr><td>${a.level === 'warn' ? '<span class="tag red">重要</span>' : ''}${esc(a.body)}</td><td>${dt(a.created_at)}</td><td>${a.ends_at ? dt(a.ends_at) : '—'}</td>
         <td>${live(a) ? '<span class="tag ok">显示中</span>' : a.active ? '<span class="tag">已过期</span>' : '<span class="tag">已下线</span>'}</td>
-        <td><button class="btn sm" data-news="${a.id}" data-on="${a.active ? 0 : 1}">${a.active ? '下线' : '重新上线'}</button></td></tr>`).join('') || '<tr><td colspan="5" class="mute">还没有公告</td></tr>'}</table></div>`;
+        <td><button class="btn sm" data-news="${a.id}" data-on="${a.active ? 0 : 1}">${a.active ? '下线' : '重新上线'}</button></td></tr>`).join('')}</tbody></table>` : '<p class="empty">还没有公告。在上面写好内容，点「发布公告」。</p>'}</div>`;
   },
-  async log(V) { const rows = await API.rpc('gm_log', { p_target: null, p_offset: 0 }); V.innerHTML = `<div class="card scroll">${logTable(rows, true)}</div>`; },
+  async log(V) { const rows = await API.rpc('gm_log', { p_target: null, p_offset: 0 }); V.innerHTML = `${head('操作日志', '所有后台操作都记在这里：谁、什么时候、对谁、做了什么、为什么。不能删除。')}<div class="card scroll">${logTable(rows, true)}</div>`; },
   async admins(V) {
     const rows = await API.rpc('gm_admins'), owner = S.me.role === 'owner';
-    V.innerHTML = `<div class="card scroll"><table><tr><th>账号</th><th>昵称</th><th>身份</th><th>加入</th><th></th></tr>
+    V.innerHTML = `${head('管理员', '管理员能管理玩家、商品、公告和订单；站长还能增删管理员，并能操作其他管理员的账号。')}<div class="card scroll"><table><thead><tr><th>账号</th><th>昵称</th><th>身份</th><th>加入</th><th><span class="sr">操作</span></th></tr></thead><tbody>
       ${rows.map(a => `<tr><td>${esc(a.username)}</td><td>${esc(a.nickname)}</td><td>${a.role === 'owner' ? '<span class="tag red">站长</span>' : '<span class="tag">管理员</span>'}</td><td>${dt(a.added_at)}</td>
-        <td>${owner && a.uid !== S.me.uid ? `<button class="btn sm danger" data-deladmin="${esc(a.username)}">移除</button>` : ''}</td></tr>`).join('')}</table></div>
-      ${owner ? `<div class="card" style="margin-top:1em"><h3>添加管理员</h3><div class="row"><input id="aduser" placeholder="游戏账号名"><select id="adrole"><option value="admin">管理员</option><option value="owner">站长</option></select><button class="btn pri" id="adadd">添加</button></div>
-        <p class="mute">管理员能管理玩家、商品、公告；站长还能增删管理员，并能操作其他管理员的账号。</p></div>` : '<p class="mute">只有站长能增删管理员。</p>'}`;
+        <td>${owner && a.uid !== S.me.uid ? `<button class="btn sm danger" data-deladmin="${esc(a.username)}">移除</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+      ${owner ? `<div class="card" style="margin-top:1em"><h2>添加管理员</h2><div class="row"><label class="sr" for="aduser">游戏账号名</label><input id="aduser" placeholder="游戏账号名" autocapitalize="off"><select id="adrole" aria-label="身份"><option value="admin">管理员</option><option value="owner">站长</option></select><button class="btn pri" id="adadd">添加管理员</button></div></div>` : '<p class="mute">只有站长能增删管理员。</p>'}`;
   },
 };
 function logTable(rows, full) {
-  if (!rows.length) return '<p class="mute">暂无记录</p>';
-  return `<table><tr><th>时间</th><th>管理员</th><th>操作</th>${full ? '<th>对象</th>' : '<th>对象</th>'}<th>原因</th>${full ? '<th>详情</th>' : ''}</tr>
+  if (!rows.length) return '<p class="empty">还没有操作记录。</p>';
+  return `<table><thead><tr><th>时间</th><th>管理员</th><th>操作</th><th>对象</th><th>原因</th>${full ? '<th>详情</th>' : ''}</tr></thead>
     ${rows.map(l => `<tr><td>${dt(l.at)}</td><td>${esc(l.actor_name)}</td><td>${esc(ACTIONS[l.action] || l.action)}</td><td>${l.target ? `<a href="#" data-open="${esc(l.target)}">${esc(l.target_name || '玩家')}</a>` : esc(l.target_name || '')}</td>
       <td>${esc(l.reason)}</td>${full ? `<td><small class="mute">${esc(detailText(l.detail))}</small></td>` : ''}</tr>`).join('')}</table>`;
 }
 function detailText(d) {
   if (!d || typeof d !== 'object') return '';
+  if (d.test !== undefined) return d.test ? '设为测试账号' : '恢复为正式玩家';
   if (d.item) return '物品 ' + d.item; if (d.achievement) return '成就 ' + (ACH_NAME[d.achievement] || d.achievement);
   if (d.until !== undefined) return d.until ? '至 ' + dt(d.until) : '';
   if (d.after) return Object.entries(d.after).filter(([k, v]) => d.before && d.before[k] !== v).map(([k, v]) => `${k}: ${d.before[k] ?? '空'} → ${v ?? '空'}`).join('；');
@@ -379,59 +511,92 @@ function detailText(d) {
   if (d.matches_deleted !== undefined) return '删除对局 ' + d.matches_deleted + ' 条';
   return JSON.stringify(d).slice(0, 80);
 }
+const statusTags = p => `${p.admin ? `<span class="tag red">${p.admin === 'owner' ? '站长' : '管理员'}</span>` : ''}${p.test ? '<span class="tag warn">测试账号</span>' : ''}${p.banned ? '<span class="tag red">封禁中</span>' : '<span class="tag ok">正常</span>'}`;
 async function loadPlayers() {
   const L = $('#plist'); if (!L) return;
+  const scope = S.scope || 'formal';
   try {
-    const r = await API.rpc('gm_players', { p_query: S.q, p_sort: S.sort, p_offset: S.off });
-    L.innerHTML = `<p class="mute">共 ${r.total} 人</p><div class="card scroll"><table><tr><th>账号</th><th>昵称</th><th>角色</th><th>段位</th><th>对局</th><th>物品</th><th>注册</th><th>最近登录</th><th>状态</th></tr>
-      ${r.rows.map(p => `<tr class="click" data-open="${p.id}"><td>${esc(p.username)}</td><td>${esc(p.nickname)}</td><td>${CHARS[p.avatar] || ''}</td><td>${p.rating}</td><td>${p.games}</td><td>${p.items}</td>
-        <td>${dt(p.created_at)}</td><td>${ago(p.last_sign_in_at)}</td><td>${p.admin ? '<span class="tag red">管理</span>' : ''}${p.banned ? '<span class="tag red">封禁</span>' : '<span class="tag ok">正常</span>'}</td></tr>`).join('') || '<tr><td colspan="9" class="mute">没有匹配的玩家</td></tr>'}</table></div>
-      <div class="row" style="margin-top:.6em">${S.off > 0 ? '<button class="btn" data-page="-1">上一页</button>' : ''}${S.off + 50 < r.total ? '<button class="btn" data-page="1">下一页</button>' : ''}</div>`;
+    let r, old = false;
+    try { r = await API.rpc('gm_players', { p_query: S.q, p_sort: S.sort, p_offset: S.off, p_scope: scope }); }
+    catch (e) {
+      if (!/gm_players|PGRST20[23]|Could not find the function|p_scope/.test(String(e && (e.message || e.code) || e))) throw e;
+      old = true; const r0 = await API.rpc('gm_players', { p_query: S.q, p_sort: S.sort, p_offset: S.off });   // 服务器还没升级：先按账号名在页面上分
+      const keep = p => scope === 'test' ? QA_RE.test(p.username) : scope === 'admin' ? p.admin : !QA_RE.test(p.username) && (scope !== 'banned' || p.banned);
+      const rows = r0.rows.filter(keep).map(p => ({ ...p, test: QA_RE.test(p.username) }));
+      r = { total: rows.length, rows, counts: { test: r0.rows.filter(p => QA_RE.test(p.username)).length } };
+    }
+    if ($('#plist') !== L) return;
+    const c = r.counts || {}, cn = k => c[k] != null ? ` <span class="mute">${c[k]}</span>` : '';
+    const sc = $('#pscope'); if (sc) sc.innerHTML = [['formal', '正式玩家'], ['banned', '封禁中'], ['admin', '管理员']].map(([k, n]) => `<button data-scope="${k}" aria-pressed="${scope === k}">${n}${cn(k)}</button>`).join('');
+    const none = S.q ? `没有找到「${esc(S.q)}」。试试账号名的一部分，或者清空搜索框。` : scope === 'banned' ? '没有封禁中的玩家。' : scope === 'test' ? '没有测试账号。' : '还没有玩家。';
+    L.innerHTML = `${scope === 'test' ? '<div class="note"><p><b>测试账号</b>：发布验收等建的号，不计入总览，不出现在对局页，群发信件也不寄给它们。点开一个可以「恢复为正式玩家」。</p><button class="btn sm" data-scope="formal">返回正式玩家</button></div>' : ''}
+      ${old ? '<div class="note"><p>服务器还没升级（<code>supabase/migrations/20261207000000_gm_formal.sql</code>）：测试账号先按账号名在这一页隐藏，总览里的数还含测试账号。</p></div>' : ''}
+      <div class="card scroll" style="padding:0"><table><thead><tr><th>玩家</th><th class="num">段位分</th><th class="num">对局</th><th class="num n-hide">联机</th><th class="num n-hide">物品</th><th class="n-hide">注册</th><th>最近登录</th><th>状态</th></tr></thead><tbody>
+      ${r.rows.map(p => `<tr class="click" data-open="${p.id}" tabindex="0"><td><div class="who"><span class="av" aria-hidden="true">${esc(CHARS[p.avatar] || String(p.nickname || '?').slice(0, 1))}</span><span>${esc(p.nickname)}<small>@${esc(p.username)}</small></span></div></td>
+        <td class="num">${p.rating}</td><td class="num">${p.games}</td><td class="num n-hide">${p.online_games ?? '—'}</td><td class="num n-hide">${p.items}</td><td class="n-hide">${dt(p.created_at).slice(0, 10)}</td><td>${ago(p.last_sign_in_at)}</td><td>${statusTags(p)}</td></tr>`).join('')
+        || `<tr><td colspan="8" class="empty">${none}</td></tr>`}</tbody></table></div>
+      <div class="foot"><span>共 ${r.total} 人${r.total > 50 ? `，第 ${S.off / 50 + 1} 页` : ''}</span><div class="acts">${S.off > 0 ? '<button class="btn" data-page="-1">上一页</button>' : ''}${S.off + 50 < r.total ? '<button class="btn" data-page="1">下一页</button>' : ''}
+        ${scope !== 'test' && +c.test ? `<button class="btn ghost" data-scope="test">另有 ${c.test} 个测试账号没有列出 · 查看</button>` : ''}</div></div>`;
   } catch (e) { L.innerHTML = `<p class="err">${esc(errText(e))}</p>`; }
 }
 
 /* ---------- 玩家详情（抽屉） ---------- */
-let DR = null;
+let DR = null, DR_BACK = null;
 async function openPlayer(id) {
-  if (!DR) { DR = document.createElement('div'); DR.className = 'drawer'; DR.innerHTML = '<div id="pd"></div>'; DR.onclick = e => { if (e.target === DR) closePlayer(); }; document.body.appendChild(DR); }
+  if (!DR) {
+    DR_BACK = document.activeElement;
+    DR = document.createElement('div'); DR.className = 'drawer'; DR.innerHTML = '<div id="pd" role="dialog" aria-modal="true" aria-labelledby="pdT" tabindex="-1"></div>';
+    DR.onclick = e => { if (e.target === DR) closePlayer(); }; document.body.appendChild(DR);
+  }
   DR.dataset.id = id; $('#pd').innerHTML = '<p class="mute">加载中…</p>';
   try { const [p, cat] = await Promise.all([API.rpc('gm_player', { p_target: id }), S.catalog ? S.catalog : API.rpc('gm_catalog')]); S.catalog = cat; if (DR && DR.dataset.id === id) renderPlayer(p); }
   catch (e) { $('#pd').innerHTML = `<p class="err">${esc(errText(e))}</p><button class="btn" data-close>关闭</button>`; }
 }
-function closePlayer() { if (DR) { DR.remove(); DR = null; } if (S.tab === 'players') loadPlayers(); }
+async function closePlayer() {
+  const back = DR_BACK, id = DR && DR.dataset.id; DR_BACK = null;
+  if (DR) { DR.remove(); DR = null; }
+  if (S.tab === 'players') await loadPlayers();   // 列表会重画：焦点放回同一个玩家那一行；这个人不在列表里了就放回主区
+  const row = back && !back.isConnected && back.matches && back.matches('tr.click') ? document.querySelector(`tr.click[data-open="${id}"]`) || $('#view') : back;
+  if (row && row.isConnected && row.focus) row.focus();
+}
 const reload = () => DR && openPlayer(DR.dataset.id);
 function renderPlayer(p) {
+  if (p.test === undefined) p = { ...p, test: !p.admin && QA_RE.test(p.username) };   // 服务器还没升级：按账号名认
   const ach = p.achievements || {}, inv = p.inventory || [], owned = new Set(inv.map(i => i.id)), st = p.stats || {};
   const titles = [['', '（不佩戴）'], ...ACHS.filter(a => ach[a[0]]).map(a => [a[0], '成就·' + a[1]]), ...inv.filter(i => i.kind === 'title').map(i => [i.id, '商城·' + i.name])];
-  const src = { gm: '后台发放', coins: '断链币购买', afdian: '爱发电购买' };
+  const src = { gm: '后台发放', coins: '断链币购买', afdian: '爱发电购买', qr: '扫码购买' }, first = !$('#pd .pdh');
+  const fact = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
   $('#pd').innerHTML = `
-    <div class="row sp"><h2 style="margin:0">${esc(p.nickname)} <small class="mute">@${esc(p.username)}</small></h2><button class="btn" data-close>关闭</button></div>
-    <p class="mute" style="margin:.3em 0 1em"><code>${esc(p.id)}</code> · 注册 ${dt(p.created_at)} · 最近登录 ${ago(p.last_sign_in_at)} · 在线会话 ${p.sessions}${p.real_email ? ' · 邮箱 ' + esc(p.real_email) : ''}
-      ${p.admin ? ` · <span class="tag red">${p.admin === 'owner' ? '站长' : '管理员'}</span>` : ''}${p.banned ? ` · <span class="tag red">封禁至 ${dt(p.banned_until)}</span>` : ''}</p>
-    <div class="card"><h3>账号控制</h3><div class="row">
-      ${p.banned ? '<button class="btn pri" data-pact="unban">解封</button>' : '<button class="btn danger" data-pact="ban">封号</button>'}
-      <button class="btn" data-pact="kick">踢下线</button><button class="btn danger" data-pact="reset">清空战绩</button></div></div>
-    <div class="card" style="margin-top:.8em"><h3>资料</h3><div class="form">
-      <label>昵称</label><input id="pfNick" maxlength="12" value="${esc(p.nickname)}">
-      <label>头像</label><select id="pfAva">${Object.entries(CHARS).map(([k, n]) => `<option value="${k}" ${p.avatar === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
-      <label>称号</label><select id="pfTitle">${titles.map(([k, n]) => `<option value="${k}" ${(p.title || '') === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
-      <label>段位分</label><input id="pfRating" type="number" min="0" max="5000" value="${p.rating}">
-    </div><div class="row" style="margin-top:.6em"><button class="btn pri" data-pact="save">保存资料</button>
-      <span class="mute">战绩：${st.games || 0} 场 ${st.wins || 0} 胜 · 联机 ${st.onG || 0} 场 ${st.onW || 0} 胜 · 最高 ${st.maxHits || 0} 连 · 好友 ${p.friends}</span></div></div>
-    <div class="card" style="margin-top:.8em"><h3>物品（${inv.length}）</h3>
-      ${inv.length ? `<table>${inv.map(i => `<tr><td>${esc(i.name)} <small class="mute">${esc(i.id)}</small></td><td>${i.id === 'SHOP_YAN_OBSERVATORY' ? '独立立绘' : i.kind === 'bundle' ? '组合包' : '称号'}</td><td>${src[i.source] || i.source}</td><td>${dt(i.at)}</td>
-        <td><button class="btn sm danger" data-revoke="${esc(i.id)}">回收</button></td></tr>`).join('')}</table>` : '<p class="mute">没有物品</p>'}
-      <div class="row" style="margin-top:.5em"><select id="pfGive">${S.catalog.filter(c => !owned.has(c.id)).map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.active ? '' : '（已下架）'}</option>`).join('')}</select>
+    <div class="pdh"><span class="av lg" aria-hidden="true">${esc(CHARS[p.avatar] || '?')}</span><div><h2 id="pdT">${esc(p.nickname)} <small>@${esc(p.username)}</small></h2>
+      <div>${p.admin ? `<span class="tag red">${p.admin === 'owner' ? '站长' : '管理员'}</span>` : ''}${p.test ? '<span class="tag warn">测试账号</span>' : ''}${p.banned ? `<span class="tag red">封禁至 ${dt(p.banned_until)}</span>` : '<span class="tag ok">正常</span>'}</div></div>
+      <button class="btn" data-close>关闭</button></div>
+    <div class="acts" style="margin-bottom:1em">${p.banned ? '<button class="btn pri" data-pact="unban">解封</button>' : '<button class="btn danger" data-pact="ban">封号…</button>'}<button class="btn" data-pact="kick">踢下线</button></div>
+    <dl class="facts">${fact('段位分', p.rating)}${fact('对局', `${st.games || 0} 场 · ${st.wins || 0} 胜`)}${fact('联机', `${st.onG || 0} 场 · ${st.onW || 0} 胜`)}${fact('最高连段', `${st.maxHits || 0} 连`)}
+      ${fact('好友', p.friends)}${fact('注册', dt(p.created_at))}${fact('最近登录', ago(p.last_sign_in_at))}${fact('在线会话', p.sessions)}${p.real_email ? fact('邮箱', esc(p.real_email)) : ''}
+      <div style="grid-column:1/-1"><dt>UUID</dt><dd><code>${esc(p.id)}</code></dd></div></dl>
+    <div class="card"><h3>资料</h3><div class="form">
+      <label for="pfNick">昵称</label><input id="pfNick" maxlength="12" value="${esc(p.nickname)}">
+      <label for="pfAva">头像</label><select id="pfAva">${Object.entries(CHARS).map(([k, n]) => `<option value="${k}" ${p.avatar === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <label for="pfTitle">称号</label><select id="pfTitle">${titles.map(([k, n]) => `<option value="${k}" ${(p.title || '') === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      <label for="pfRating">段位分</label><input id="pfRating" type="number" min="0" max="5000" value="${p.rating}">
+    </div><div class="row" style="margin-top:.7em"><button class="btn pri" data-pact="save">保存资料</button></div></div>
+    <div class="card scroll"><h3>物品（${inv.length}）</h3>
+      ${inv.length ? `<table><tbody>${inv.map(i => `<tr><td>${esc(i.name)} <code>${esc(i.id)}</code></td><td>${i.id === 'SHOP_YAN_OBSERVATORY' ? '独立立绘' : i.kind === 'bundle' ? '组合包' : '称号'}</td><td>${src[i.source] ? (i.source === 'gm' ? src.gm : `<span class="tag warn">${src[i.source]}</span>`) : esc(i.source)}</td><td>${dt(i.at)}</td>
+        <td><button class="btn sm danger" data-revoke="${esc(i.id)}">回收</button></td></tr>`).join('')}</tbody></table>` : '<p class="mute" style="margin:0">没有物品。</p>'}
+      <div class="row" style="margin-top:.7em"><label class="sr" for="pfGive">要发放的商品</label><select id="pfGive">${S.catalog.filter(c => !owned.has(c.id)).map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.active ? '' : '（已下架）'}</option>`).join('')}</select>
         <button class="btn pri" data-pact="give" ${S.catalog.every(c => owned.has(c.id)) ? 'disabled' : ''}>发放</button></div>
-      ${inv.some(i => i.source !== 'gm') ? '<p class="mute" style="margin-bottom:0">提示：回收玩家花钱买的物品前，请先确认已经退款或有正当理由。</p>' : ''}</div>
-    <div class="card" style="margin-top:.8em"><h3>成就（${ACHS.filter(a => ach[a[0]]).length}/${ACHS.length}）<small class="mute"> 点一下给予 / 回收</small></h3>
-      <div class="achs">${ACHS.map(a => `<div class="ach ${ach[a[0]] ? 'on' : ''}" data-ach="${a[0]}">${a[1]}<small>${a[2]}</small></div>`).join('')}</div></div>
-    <div class="card scroll" style="margin-top:.8em"><h3>最近对局</h3>${(p.matches || []).length ? `<table><tr><th>时间</th><th>模式</th><th>角色</th><th>对手</th><th>结果</th><th>最高连</th></tr>
-      ${p.matches.map(m => `<tr><td>${dt(m.created_at)}</td><td>${m.mode === 'online' ? '联机' : m.mode === 'cpu' ? '人机' : esc(m.mode)}${m.verified ? ' <span class="tag ok">核验</span>' : ''}</td>
+      ${inv.some(i => i.source !== 'gm') ? '<p class="mute" style="margin-bottom:0">标了「购买」的是玩家花钱买的：回收前先确认已经退款或有正当理由。</p>' : ''}</div>
+    <div class="card"><h3>成就（${ACHS.filter(a => ach[a[0]]).length}/${ACHS.length}）<small> 点一下给予或回收</small></h3>
+      <div class="achs">${ACHS.map(a => `<button class="ach ${ach[a[0]] ? 'on' : ''}" data-ach="${a[0]}" aria-pressed="${!!ach[a[0]]}">${a[1]}<small>${a[2]}</small></button>`).join('')}</div></div>
+    <div class="card scroll"><h3>最近对局</h3>${(p.matches || []).length ? `<table><thead><tr><th>时间</th><th>模式</th><th>角色</th><th>对手</th><th>结果</th><th class="num">最高连</th></tr></thead><tbody>
+      ${p.matches.map(m => `<tr><td>${dt(m.created_at)}</td><td>${m.mode === 'online' ? '联机' : m.mode === 'cpu' ? '人机' : esc(m.mode)}${m.verified ? ' <span class="tag ok">已核验</span>' : ''}</td>
         <td>${CHARS[m.my_char] || esc(m.my_char)}</td><td>${esc(m.opp_name || CHARS[m.opp_char] || m.opp_char || '')}</td>
-        <td>${m.result === 'win' ? '<span class="tag ok">胜</span>' : m.result === 'lose' ? '<span class="tag red">负</span>' : '<span class="tag">平</span>'}</td><td>${m.max_hits ?? ''}</td></tr>`).join('')}</table>` : '<p class="mute">没有对局记录</p>'}</div>
-    <div class="card scroll" style="margin-top:.8em"><h3>针对此账号的操作记录</h3>${logTable((p.log || []).map(l => ({ ...l, target: null, target_name: '' })), true)}</div>`;
+        <td>${m.result === 'win' ? '<span class="tag ok">胜</span>' : m.result === 'lose' ? '<span class="tag red">负</span>' : '<span class="tag">平</span>'}</td><td class="num">${m.max_hits ?? ''}</td></tr>`).join('')}</tbody></table>` : '<p class="mute" style="margin:0">没有对局记录。</p>'}</div>
+    <div class="card scroll"><h3>针对这个账号的操作记录</h3>${logTable((p.log || []).map(l => ({ ...l, target: null, target_name: '' })), true)}</div>
+    <div class="card zone"><h3>危险操作</h3><div class="row"><button class="btn danger" data-pact="reset">清空战绩…</button>${p.test ? '<button class="btn" data-pact="formal">恢复为正式玩家</button>' : p.admin ? '' : '<button class="btn danger" data-pact="test">设为测试账号…</button>'}</div>
+      <p class="mute" style="margin:.6em 0 0">清空战绩不能撤销。设为测试账号后，这个号不再出现在玩家列表、总览统计和对局页，群发信件也不寄给它；账号和数据都不删，随时可以恢复。</p></div>`;
   DR._p = p;
+  if (first) { const c = $('#pd [data-close]'); if (c) c.focus(); }
 }
 async function playerAct(kind, arg) {
   const p = DR._p, id = p.id, who = `${p.nickname}（@${p.username}）`;
@@ -442,19 +607,19 @@ async function playerAct(kind, arg) {
   } else if (kind === 'unban') {
     const r = await ask({ title: '解封 ' + who, ok: '解封' }); if (r) await act('gm_ban', { p_target: id, p_hours: 0, p_reason: r.reason }, '已解封');
   } else if (kind === 'kick') {
-    const r = await ask({ title: '踢下线 ' + who, body: '作废这个号的所有登录，玩家需要重新登录。' }); if (r) await act('gm_kick', { p_target: id, p_reason: r.reason }, '已踢下线');
+    const r = await ask({ title: '踢下线 ' + who, body: '作废这个号的所有登录，玩家需要重新登录。', ok: '踢下线' }); if (r) await act('gm_kick', { p_target: id, p_reason: r.reason }, '已踢下线');
   } else if (kind === 'reset') {
-    const r = await ask({ title: '清空战绩 ' + who, body: '删除全部对局记录、统计归零、段位分回 1000。成就和物品保留。<b>不能撤销。</b>', danger: true, ok: '清空' });
+    const r = await ask({ title: '清空战绩 ' + who, body: '删除全部对局记录、统计归零、段位分回 1000。成就和物品保留。<b>不能撤销。</b>', danger: true, ok: '清空战绩' });
     if (r) await act('gm_reset_record', { p_target: id, p_reason: r.reason }, '战绩已清空');
   } else if (kind === 'save') {
     const nick = $('#pfNick').value.trim(), ava = $('#pfAva').value, title = $('#pfTitle').value, rating = parseInt($('#pfRating').value, 10);
     if (!nick || nick.length > 12) return toast('昵称要 1～12 个字', true);
     if (!(rating >= 0 && rating <= 5000)) return toast('段位分要在 0～5000 之间', true);
-    const r = await ask({ title: '修改 ' + who + ' 的资料' });
+    const r = await ask({ title: '修改 ' + who + ' 的资料', ok: '保存资料' });
     if (r) await act('gm_player_edit', { p_target: id, p_nickname: nick, p_avatar: ava, p_title: title, p_rating: rating, p_reason: r.reason }, '资料已保存');
   } else if (kind === 'give') {
     const item = $('#pfGive').value, name = (S.catalog.find(c => c.id === item) || {}).name;
-    const r = await ask({ title: `给 ${who} 发放「${name}」` }); if (r) await act('gm_item', { p_targets: [id], p_item: item, p_op: 'grant', p_reason: r.reason }, '已发放');
+    const r = await ask({ title: `给 ${who} 发放「${name}」`, ok: '发放' }); if (r) await act('gm_item', { p_targets: [id], p_item: item, p_op: 'grant', p_reason: r.reason }, '已发放');
   } else if (kind === 'revoke') {
     const it = (p.inventory || []).find(i => i.id === arg);
     const r = await ask({ title: `回收 ${who} 的「${it.name}」`, body: it.source !== 'gm' ? '<b class="err">这是玩家花钱买的。</b>' : '', danger: true, ok: '回收' });
@@ -463,17 +628,23 @@ async function playerAct(kind, arg) {
     const on = !!(p.achievements || {})[arg];
     const r = await ask({ title: `${on ? '回收' : '给予'} ${who} 的成就「${ACH_NAME[arg]}」`, danger: on, ok: on ? '回收' : '给予' });
     if (r) await act('gm_achievement', { p_target: id, p_ach: arg, p_op: on ? 'revoke' : 'grant', p_reason: r.reason }, on ? '已回收成就' : '已给予成就');
+  } else if (kind === 'test' || kind === 'formal') {
+    const on = kind === 'test';
+    const r = await ask({ title: on ? `把 ${who} 设为测试账号` : `把 ${who} 恢复为正式玩家`, danger: on, ok: on ? '设为测试账号' : '恢复为正式玩家',
+      body: on ? '这个号不再出现在玩家列表、总览统计和对局页，群发信件也不寄给它。账号和数据都不删，随时可以在「测试账号」里恢复。' : '恢复后重新计入统计，出现在玩家列表里。' });
+    if (r) await act('gm_set_test', { p_target: id, p_test: on, p_reason: r.reason }, on ? '已设为测试账号' : '已恢复为正式玩家');
   } else return;
   reload();
 }
 
 /* ---------- 事件 ---------- */
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-tab],[data-open],[data-close],[data-pact],[data-revoke],[data-ach],[data-page],[data-edititem],[data-newitem],[data-bulk],[data-news],[data-deladmin],[data-payok],[data-payno],[data-pcode],[data-price],[data-sale],[data-unsale],#saleall,#unsaleall,#ndesk,#nbeep,#nsave,#ntest,#nflip,#nclear,#pgo,#npost,#mpost,#pup,#adadd,#logout,#lgGo');
+  const t = e.target.closest('[data-tab],[data-scope],[data-open],[data-close],[data-pact],[data-revoke],[data-ach],[data-page],[data-edititem],[data-newitem],[data-bulk],[data-news],[data-deladmin],[data-payok],[data-payno],[data-pcode],[data-price],[data-sale],[data-unsale],#saleall,#unsaleall,#ndesk,#nbeep,#nsave,#ntest,#nflip,#nclear,#pgo,#npost,#mpost,#pup,#adadd,#logout,#lgGo');
   if (!t) return;
   const d = t.dataset;
   try {
     if (d.tab) show(d.tab);
+    else if (d.scope) { S.scope = d.scope; S.off = 0; if (S.tab !== 'players') show('players'); else loadPlayers(); }
     else if (d.open) { e.preventDefault(); openPlayer(d.open); }
     else if ('close' in d) closePlayer();
     else if (d.pact) await playerAct(d.pact);
@@ -483,7 +654,7 @@ document.addEventListener('click', async e => {
     else if (t.id === 'pgo') { S.q = $('#pq').value.trim(); S.sort = $('#psort').value; S.off = 0; loadPlayers(); }
     else if ('newitem' in d || d.edititem) await editItem(d.edititem);
     else if (d.bulk) await bulkGrant(d.bulk);
-    else if (d.news) { const r = await ask({ title: d.on === '1' ? '重新上线公告' : '下线公告', reason: false }); if (r) { await act('gm_announce', { p_id: +d.news, p_body: null, p_level: null, p_hours: null, p_active: d.on === '1' }, '已更新'); show('news'); } }
+    else if (d.news) { const r = await ask({ title: d.on === '1' ? '重新上线公告' : '下线公告', reason: false, ok: d.on === '1' ? '重新上线' : '下线' }); if (r) { await act('gm_announce', { p_id: +d.news, p_body: null, p_level: null, p_hours: null, p_active: d.on === '1' }, '已更新'); show('news'); } }
     else if (t.id === 'npost') {
       const body = $('#nbody').value.trim(); if (!body) return toast('写点内容', true);
       await act('gm_announce', { p_id: null, p_body: body, p_level: $('#nlevel').value, p_hours: +$('#nhours').value, p_active: true }, '公告已发布'); show('news');
@@ -495,7 +666,7 @@ document.addEventListener('click', async e => {
         ids = [];
         for (const u of names) { const r = await API.rpc('gm_players', { p_query: u, p_sort: 'new', p_offset: 0 }); const hit = (r.rows || []).find(x => x.username === u); if (!hit) return toast(`找不到账号 ${u}`, true); ids.push(hit.id); }
       }
-      const r = await ask({ title: ids ? `寄给 ${names.join('、')}` : '寄给所有玩家', reason: false, ok: '寄出' });
+      const r = await ask({ title: ids ? `寄给 ${names.join('、')}` : '寄给所有正式玩家', body: ids ? '' : '测试账号不会收到。', reason: false, ok: '寄出信件' });
       if (r) { const n = await act('gm_mail', { p_targets: ids, p_subject: subj, p_body: body }); toast(`已寄出 ${n} 封`); $('#msubj').value = $('#mbody').value = $('#mto').value = ''; }
     } else if (d.payok) {
       const r = await ask({ title: `确认订单 ${d.code} 已到账（¥${d.amt}）`, body: '<p class="mute">请先在微信 / 支付宝账单里核对金额和备注里的订单号。确认后立即发货，并给玩家寄到账信。</p>', reason: false, ok: '确认到账' });
@@ -544,7 +715,7 @@ document.addEventListener('click', async e => {
       const r = await ask({ title: d.unsale ? `取消优惠：${d.unsale}` : `取消全部优惠（${ids.length} 件）`, ok: '取消优惠' });
       if (r) { await act('gm_item_sale', { p_ids: ids, p_sale: null, p_pct: null, p_until: null, p_reason: r.reason }, '已恢复原价'); show(S.tab); }
     } else if (d.price) {
-      const r = await ask({ title: `改价：${d.price}`, fields: `<label>人民币价格（元）<input name="price" type="number" step="0.01" min="0.01" max="9999" value="${esc(d.now)}"></label>` });
+      const r = await ask({ title: `改价：${d.price}`, ok: '保存价格', fields: `<label>人民币价格（元）<input name="price" type="number" step="0.01" min="0.01" max="9999" value="${esc(d.now)}"></label>` });
       if (r) { const v = +r.price; if (!(v > 0 && v <= 9999)) return toast('价格填 0.01～9999', true); await act('gm_item_price', { p_id: d.price, p_price: v, p_reason: r.reason }, '价格已更新'); show(S.tab); }
     } else if (t.id === 'pup') {
       const f = $('#pfile').files[0], amt = +$('#pamt').value, ch = $('#pch').value;
@@ -554,25 +725,29 @@ document.addEventListener('click', async e => {
       await act('gm_pay_code_save', { p_channel: ch, p_amount: blank ? null : amt, p_image: img, p_active: true }, blank ? '通用码已上传' : '收款码已上传'); show('pay');
     } else if (t.id === 'adadd') {
       const u = $('#aduser').value.trim().toLowerCase(); if (!u) return;
-      const r = await ask({ title: `把 ${u} 设为${$('#adrole').value === 'owner' ? '站长' : '管理员'}` }); if (r) { await act('gm_admin_set', { p_username: u, p_role: $('#adrole').value, p_reason: r.reason }, '已添加'); show('admins'); }
+      const r = await ask({ title: `把 ${u} 设为${$('#adrole').value === 'owner' ? '站长' : '管理员'}`, ok: '添加管理员' }); if (r) { await act('gm_admin_set', { p_username: u, p_role: $('#adrole').value, p_reason: r.reason }, '已添加'); show('admins'); }
     } else if (d.deladmin) { const r = await ask({ title: `移除管理员 ${d.deladmin}`, danger: true, ok: '移除' }); if (r) { await act('gm_admin_set', { p_username: d.deladmin, p_role: '', p_reason: r.reason }, '已移除'); show('admins'); } }
     else if (t.id === 'logout') { await API.signOut(); location.reload(); }
     else if (t.id === 'lgGo') login();
   } catch (x) { /* act() 已提示 */ }
 });
+let pqT = 0;
+document.addEventListener('input', e => { if (e.target.id === 'pq') { clearTimeout(pqT); pqT = setTimeout(() => { S.q = e.target.value.trim(); S.off = 0; loadPlayers(); }, 300); } });
+document.addEventListener('change', e => { if (e.target.id === 'psort') { S.sort = e.target.value; S.off = 0; loadPlayers(); } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'pq') $('#pgo').click();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('tr.click[data-open]')) { e.preventDefault(); openPlayer(e.target.dataset.open); }
   if (e.key === 'Enter' && (e.target.id === 'lgPass' || e.target.id === 'lgUser')) login();
   if (e.key === 'Escape') { const m = document.querySelector('.modal [data-x]'); if (m) m.click(); else if (DR) closePlayer(); }
 });
 async function editItem(id) {
   const i = id ? S.catalog.find(c => c.id === id) : { id: 'SHOP_', kind: 'title', name: '', descr: '', price_coins: '', sort: 100, active: true };
-  const r = await ask({ title: id ? '编辑商品 ' + id : '新建商品', fields: `<div class="form">
-    <label>ID</label><input name="id" value="${esc(i.id)}" ${id ? 'readonly' : ''} placeholder="SHOP_大写字母数字">
-    <label>名称</label><input name="name" maxlength="12" value="${esc(i.name)}"><label>说明</label><input name="descr" maxlength="60" value="${esc(i.descr)}">
-    <label>类型</label><select name="kind"><option value="title" ${i.kind === 'title' ? 'selected' : ''}>称号</option><option value="bundle" ${i.kind === 'bundle' ? 'selected' : ''}>组合包</option></select>
-    <label>断链币价</label><input name="price" type="number" min="1" max="99999" value="${i.price_coins ?? ''}" placeholder="留空 = 不能用断链币买">
-    <label>排序</label><input name="sort" type="number" value="${i.sort}"><label>上架</label><input name="active" type="checkbox" ${i.active ? 'checked' : ''}></div>` });
+  const r = await ask({ title: id ? '编辑商品 ' + id : '新建商品', ok: id ? '保存商品' : '新建商品', fields: `<div class="form">
+    <label for="mi_id">ID</label><input id="mi_id" name="id" value="${esc(i.id)}" ${id ? 'readonly' : ''} placeholder="SHOP_大写字母数字">
+    <label for="mi_name">名称</label><input id="mi_name" name="name" maxlength="12" value="${esc(i.name)}"><label for="mi_descr">说明</label><input id="mi_descr" name="descr" maxlength="60" value="${esc(i.descr)}">
+    <label for="mi_kind">类型</label><select id="mi_kind" name="kind"><option value="title" ${i.kind === 'title' ? 'selected' : ''}>称号</option><option value="bundle" ${i.kind === 'bundle' ? 'selected' : ''}>组合包</option></select>
+    <label for="mi_price">断链币价</label><input id="mi_price" name="price" type="number" min="1" max="99999" value="${i.price_coins ?? ''}" placeholder="留空 = 不能用断链币买">
+    <label for="mi_sort">排序</label><input id="mi_sort" name="sort" type="number" value="${i.sort}"><label for="mi_active">上架</label><input id="mi_active" name="active" type="checkbox" ${i.active ? 'checked' : ''}></div>` });
   if (!r) return;
   if (!/^SHOP_[A-Z0-9_]{2,24}$/.test(r.id)) return toast('ID 要以 SHOP_ 开头，后面是大写字母 / 数字 / 下划线', true);
   if (!r.name.trim()) return toast('名称不能为空', true);
@@ -581,7 +756,7 @@ async function editItem(id) {
 }
 async function bulkGrant(item) {
   const name = (S.catalog.find(c => c.id === item) || {}).name;
-  const r = await ask({ title: `批量发放「${name}」`, body: '每行一个游戏账号名（也可以用空格或逗号分隔），最多 500 个。已经有的会跳过。',
+  const r = await ask({ title: `批量发放「${name}」`, ok: '发放', body: '每行一个游戏账号名（也可以用空格或逗号分隔），最多 500 个。已经有的会跳过。',
     fields: '<textarea name="users" placeholder="player_a&#10;player_b"></textarea>' });
   if (!r) return;
   const list = [...new Set(r.users.toLowerCase().split(/[\s,，]+/).filter(Boolean))];
@@ -651,11 +826,11 @@ function cfgRead(root) {
 VIEWS.config = async V => {
   const list = await API.rpc('gm_config_list', { p_limit: 20 }), cur = list[0];
   const d = cfgFill(S.cfgDraft || (cur && cur.data) || {});
-  V.innerHTML = `<div class="card"><div class="row sp"><div><h3 style="margin:0">游戏配置</h3><span class="mute">${cur ? `当前 v${cur.version} · ${esc(cur.by || '?')} · ${dt(cur.created_at)} · ${esc(cur.note)}` : '还没保存过：游戏在用默认值'}${S.cfgDraft ? ' · <b>表单里是未保存的修改</b>' : ''}</span></div>
-      <div class="row"><button class="btn" id="cfgDef">全部填回默认</button><button class="btn pri" id="cfgSave">保存为新版本</button></div></div>
-      <p class="mute" style="margin-bottom:0">保存后，玩家打开游戏或回到标题页 / 备战页时读到新配置（最多 1 分钟）。正在打的对局不受影响；联机按房主开局那一刻的配置，双方一致。</p></div>
+  V.innerHTML = `${head('游戏配置', `${cur ? `当前 v${cur.version} · ${esc(cur.by || '?')} · ${dt(cur.created_at)} · ${esc(cur.note)}` : '还没保存过：游戏在用默认值'}${S.cfgDraft ? ' · <b class="err">表单里是没保存的修改</b>' : ''}`,
+      '<button class="btn" id="cfgDef">全部填回默认</button><button class="btn pri" id="cfgSave">保存为新版本</button>')}
+      <p class="lead" style="margin-top:-.4em">保存后，玩家打开游戏或回到标题页 / 备战页时读到新配置（最多 1 分钟）。正在打的对局不受影响；联机按房主开局那一刻的配置，双方一致。</p>
     <div id="cfgForm" style="margin-top:1em">${cfgForm(d)}</div>
-    <div class="card scroll" style="margin-top:1em"><h3>历史版本</h3><table><tr><th>版本</th><th>时间</th><th>操作人</th><th>原因</th><th></th></tr>
+    <div class="card scroll" style="margin-top:1em"><h2>历史版本</h2><table><tr><th>版本</th><th>时间</th><th>操作人</th><th>原因</th><th></th></tr>
       ${list.map(v => `<tr><td>v${v.version}</td><td>${dt(v.created_at)}</td><td>${esc(v.by || '?')}</td><td>${esc(v.note)}</td><td><button class="btn sm" data-cfgload="${v.version}">载入表单</button></td></tr>`).join('') || '<tr><td colspan="5" class="mute">还没有历史版本</td></tr>'}</table>
       <p class="mute">「载入表单」只是把那一版填进上面的表单；再点「保存为新版本」才会生效（相当于回滚）。</p></div>`;
   S.cfgList = list;
