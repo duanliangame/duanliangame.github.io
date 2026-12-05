@@ -5,7 +5,10 @@
   const P = (id, username, nickname, extra = {}) => ({ id, username, nickname, avatar: 'CH_JIN', title: null, rating: 1000, stats: {}, achievements: {}, created_at: iso(now - 86400e3 * (5 + id.charCodeAt(1) % 9)), last_sign_in_at: iso(now - 3600e3), banned_until: null, sessions: 1, ...extra });
   const db = {
     players: [P('u0', 'gm_owner', '站长'), P('u1', 'gm_admin', '管理员'), P('u2', 'player_a', '阿甲', { rating: 1320, stats: { games: 40, wins: 25, onG: 12, onW: 7, maxHits: 22 }, achievements: { ACH_FIRST: true, ACH_WIN1: true } }),
-      P('u3', 'player_b', '阿乙', { rating: 980, avatar: 'CH_LAN' }), P('u4', 'player_c', '阿丙')],
+      P('u3', 'player_b', '阿乙', { rating: 980, avatar: 'CH_LAN' }), P('u4', 'player_c', '阿丙'),
+      // 发布验收建的测试账号（同 20261207000000_gm_formal.sql 的自动认定）：不进玩家列表、统计、群发
+      P('u5', 'qa646f71194da', '发布验收1'), P('u6', 'qa646f71194db', '发布验收2')],
+    testers: {},
     admins: { u0: 'owner', u1: 'admin' },
     items: [{ id: 'SHOP_DUANLIAN', kind: 'title', name: '断链者', descr: '支持作者的第一枚称号', price_coins: 60, price_cny: 6, sort: 10, active: true },
       { id: 'SHOP_PATRON', kind: 'title', name: '断链赞助人', descr: '感谢你让断链走得更远', price_coins: 300, price_cny: 30, sort: 40, active: true },
@@ -34,15 +37,25 @@
   const nSend = (kind, order, title) => { const n = N(); if (!n.url || (kind === 'order' && !n.enabled)) return null; if (n.hour >= 30) { n.skipped++; return null; }
     n.hour++; const req = n.req++; n.sent.push({ kind, order, title, url: n.url }); n.log.unshift({ req, kind, order, at: iso(Date.now()), result: { id: req, state: 'done', ...n.reply } }); return req; };
   const banned = p => p.banned_until && (p.banned_until === 'infinity' || new Date(p.banned_until) > Date.now());
+  const isTest = p => p.id in db.testers ? db.testers[p.id] : /^qa[0-9a-f]{10}[a-z]$/.test(p.username);
+  const OLD = () => !!window.__GM_OLD;   // 模拟服务器还没跑 20261207000000_gm_formal.sql
   const F = {
     gm_me: () => { need(); return { uid: db.me, username: pl(db.me).username, role: db.admins[db.me] }; },
-    gm_overview: () => { need(); return { players: db.players.length, new_1d: 1, new_7d: db.players.length, active_1d: 3, active_7d: 4, banned: db.players.filter(banned).length, matches_1d: 6, online_1d: 2,
+    gm_overview: () => { need(); const f = db.players.filter(p => OLD() || !isTest(p)); return { ...(OLD() ? {} : { tests: db.players.length - f.length, cpu_1d: 4 }),
+      players: f.length, new_1d: 1, new_7d: f.length, active_1d: 3, active_7d: 4, banned: f.filter(banned).length, matches_1d: 6, online_1d: 2,
       rooms_live: 1, queue_live: 0, items_owned: db.inv.length, announcements: db.news.filter(n => n.active).length,
       signups: [3, 1, 0, 2, 4, 1, 2].map((n, i) => ({ d: iso(now - 86400e3 * (6 - i)).slice(0, 10), n })), games: [5, 9, 3, 7, 12, 6, 8].map((n, i) => ({ d: iso(now - 86400e3 * (6 - i)).slice(0, 10), n })), recent: db.log.slice(0, 8) }; },
-    gm_players: a => { need(); const q = (a.p_query || '').toLowerCase(); let rows = db.players.filter(p => !q || p.username.includes(q) || p.nickname.toLowerCase().includes(q) || p.id === q);
+    gm_players: a => { need();
+      if (OLD() && 'p_scope' in a) fail('Could not find the function public.gm_players(p_offset, p_query, p_scope, p_sort) in the schema cache');
+      const q = (a.p_query || '').toLowerCase(), scope = OLD() ? null : a.p_scope || 'formal';
+      if (scope && !['formal', 'banned', 'admin', 'test'].includes(scope)) fail('bad_scope');
+      const inScope = p => !scope || (scope === 'formal' ? !isTest(p) : scope === 'banned' ? !isTest(p) && banned(p) : scope === 'admin' ? !!db.admins[p.id] : isTest(p));
+      let rows = db.players.filter(p => inScope(p) && (!q || p.username.includes(q) || p.nickname.toLowerCase().includes(q) || p.id === q));
       if (a.p_sort === 'rating') rows = rows.slice().sort((x, y) => y.rating - x.rating);
-      return { total: rows.length, rows: rows.slice(a.p_offset || 0, (a.p_offset || 0) + 50).map(p => ({ ...p, banned: banned(p), games: p.stats.games || 0, admin: !!db.admins[p.id], items: db.inv.filter(i => i.uid === p.id).length })) }; },
-    gm_player: a => { need(); const p = pl(a.p_target); return { ...p, banned: banned(p), admin: db.admins[p.id] || null, friends: 2,
+      const counts = { formal: db.players.filter(p => !isTest(p)).length, banned: db.players.filter(p => !isTest(p) && banned(p)).length, admin: Object.keys(db.admins).length, test: db.players.filter(isTest).length };
+      return { total: rows.length, ...(OLD() ? {} : { counts }), rows: rows.slice(a.p_offset || 0, (a.p_offset || 0) + 50).map(p => ({ ...p, banned: banned(p), games: p.stats.games || 0, online_games: p.stats.onG || 0,
+        admin: !!db.admins[p.id], items: db.inv.filter(i => i.uid === p.id).length, ...(OLD() ? {} : { test: isTest(p) }) })) }; },
+    gm_player: a => { need(); const p = pl(a.p_target); return { ...p, banned: banned(p), admin: db.admins[p.id] || null, friends: 2, ...(OLD() ? {} : { test: isTest(p) }),
       inventory: db.inv.filter(i => i.uid === p.id).map(i => { const it = db.items.find(x => x.id === i.item_id); return { id: it.id, name: it.name, kind: it.kind, at: i.at, source: i.source }; }),
       matches: db.matches.filter(m => m.user_id === p.id), log: db.log.filter(l => l.target === p.id) }; },
     gm_catalog: () => { need(); return db.items.map(i => ({ ...i, owners: db.inv.filter(x => x.item_id === i.id).length })); },
@@ -111,12 +124,14 @@
     gm_item_price: a => { need(); const r = reason(a.p_reason); const it = db.items.find(i => i.id === a.p_id) || fail('item_not_found'); if (!(a.p_price > 0 && a.p_price <= 9999)) fail('bad_price');
       const before = it.price_cny; it.price_cny = Math.round(a.p_price * 100) / 100; write('item_price', null, r, { item: it.id, before, after: it.price_cny }); },
     gm_mail: a => { need(); const s = String(a.p_subject || '').trim(), b = String(a.p_body || '').trim(); if (!s || s.length > 30 || !b || b.length > 300) fail('bad length');
-      const to = a.p_targets || db.players.map(p => p.id); (db.mail = db.mail || []).push(...to.map(t => ({ to: t, subject: s, body: b }))); write('mail', a.p_targets && a.p_targets.length === 1 ? a.p_targets[0] : null, s, { count: to.length, all: !a.p_targets }); return to.length; },
+      const to = a.p_targets || db.players.filter(p => OLD() || !isTest(p)).map(p => p.id); (db.mail = db.mail || []).push(...to.map(t => ({ to: t, subject: s, body: b }))); write('mail', a.p_targets && a.p_targets.length === 1 ? a.p_targets[0] : null, s, { count: to.length, all: !a.p_targets }); return to.length; },
     gm_announce: a => { need(); if (a.p_id == null) { const id = db.seq++; db.news.push({ id, body: a.p_body, level: a.p_level, active: true, starts_at: iso(Date.now() - 1000), ends_at: a.p_hours ? iso(Date.now() + a.p_hours * 3600e3) : null, created_at: iso(Date.now()) }); write('announce', null, a.p_body, { id }); return id; }
       const n = db.news.find(x => x.id === a.p_id) || fail('not_found'); n.active = a.p_active; write('announce_toggle', null, n.body, { id: n.id, active: n.active }); return n.id; },
     gm_config_list: a => { need(); return db.config.slice().reverse().slice(0, a.p_limit || 20); },
     gm_config_save: a => { need(); const r = reason(a.p_reason); if (!a.p_data || typeof a.p_data !== 'object' || JSON.stringify(a.p_data).length > 6000) fail('invalid_config');
       const v = { version: db.cfgSeq++, data: a.p_data, note: r, created_at: iso(Date.now()), by: pl(db.me).username }; db.config.push(v); write('config_save', null, r, { version: v.version }); return v.version; },
+    gm_set_test: a => { need(); if (OLD()) fail('Could not find the function public.gm_set_test'); const r = reason(a.p_reason), p = pl(a.p_target);
+      if (a.p_test && db.admins[p.id]) fail('admin_not_test'); const before = isTest(p); db.testers[p.id] = !!a.p_test; write('set_test', p.id, r, { test: !!a.p_test, before }); return !!a.p_test; },
     gm_admins: () => { need(); return Object.entries(db.admins).map(([uid, role]) => ({ uid, role, username: pl(uid).username, nickname: pl(uid).nickname, added_at: iso(now - 86400e3) })); },
     gm_admin_set: a => { need(); if (db.admins[db.me] !== 'owner') fail('not_admin'); const r = reason(a.p_reason); const p = db.players.find(x => x.username === a.p_username) || fail('player_not_found');
       if (p.id === db.me) fail('cannot_change_self'); if (a.p_role) db.admins[p.id] = a.p_role; else delete db.admins[p.id]; write('admin_set', p.id, r, { role: a.p_role || null }); },

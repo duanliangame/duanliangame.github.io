@@ -126,6 +126,7 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - 封号 = 改 `auth.users.banned_until` + 删 `auth.sessions`；踢下线 = 删 `auth.sessions`。不需要 service_role 密钥。
 - 公告表 `public.announcements`：游戏 `annLoad()` 在标题页弹出，每条只弹一次（本机 `dl-ann-seen`）。
 - 与 Codex 分支 `codex/admin-console` 的 `admin_*` / `dl_admin_*` 对象互不依赖（用户要求重做一个）。
+- **只管正式玩家（后台改版 v2，迁移 `20261207000000_gm_formal.sql`）**：账号名 `^qa[0-9a-f]{10}[a-z]$` 的发布验收号自动算测试账号，后台也能手动设为 / 恢复（`duanlian_private.gm_testers` 覆盖自动认定，`gm_set_test`）。测试账号不进 `gm_players`（默认 `p_scope: 'formal'`，另有 `banned / admin / test`）、`gm_overview`、`gm_matches`、群发 `gm_mail`；订单不过滤。界面是左边栏分组（窄屏变顶栏）+ 总览「现在要处理」，说明见 `docs/GM.md`。服务器还没跑迁移时，后台按账号名在页面上先藏起来。
 
 ## 标题页 · 世界观 · 裂链之夜（v3.9）
 

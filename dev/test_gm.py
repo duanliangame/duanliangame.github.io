@@ -40,12 +40,14 @@ async def main():
         # 站长登录 → 总览
         await pg.fill("#lgUser", "gm_owner"); await pg.fill("#lgPass", "x"); await pg.click("#lgGo")
         await pg.wait_for_selector(".stat .n")
-        assert await pg.locator(".stat").count() == 12
+        assert await pg.locator(".stat").count() == 10
+        assert "另有 2 个测试账号" in await pg.text_content("#view")   # 发布验收建的 qa… 账号不计入
         await pg.screenshot(path="/tmp/gm_overview.png")
 
         # 玩家列表 + 搜索
         await pg.click("[data-tab=players]"); await pg.wait_for_selector("tr.click")
-        assert await pg.locator("tr.click").count() == 5
+        assert await pg.locator("tr.click").count() == 5   # 只有正式玩家
+        assert await pg.locator("tr.click >> text=qa646f71194da").count() == 0
         await pg.fill("#pq", "阿甲"); await pg.press("#pq", "Enter")
         await pg.wait_for_function("document.querySelectorAll('tr.click').length === 1")
         await pg.click("tr.click"); await pg.wait_for_selector("#pd h2")
@@ -55,6 +57,7 @@ async def main():
         # 原因必填：不填不能确认
         await pg.click("[data-pact=kick]"); await pg.wait_for_selector(".modal")
         await pg.click(".modal [data-ok]"); assert await pg.locator(".modal").count() == 1
+        assert "原因" in await pg.text_content(".modal #mdErr")   # 就在输入框下面说清楚，不弹提示条
         await pg.fill(".modal #mdReason", "卡房间"); await pg.click(".modal [data-ok]"); await toast(pg, "已踢下线")
 
         # 发放物品 → 佩戴称号 → 回收（称号自动摘掉）
@@ -111,7 +114,8 @@ async def main():
         # 发信件（v4.5）：全体 + 指定账号；找不到的账号报错
         await pg.fill("#msubj", "维护补偿"); await pg.fill("#mbody", "维护辛苦了，给大家寄封信。"); await pg.click("#mpost"); await pg.click(".modal [data-ok]")
         await toast(pg, "已寄出")
-        all_n = await pg.evaluate("__GM_DB.mail.length"); assert all_n == await pg.evaluate("__GM_DB.players.length"), all_n
+        all_n = await pg.evaluate("__GM_DB.mail.length"); assert all_n == 5, all_n   # 只寄给正式玩家
+        assert await pg.evaluate("!__GM_DB.mail.some(m => m.to === 'u5' || m.to === 'u6')")
         first = await pg.evaluate("__GM_DB.players[0].username")
         await pg.fill("#mto", first); await pg.fill("#msubj", "单独一封"); await pg.fill("#mbody", "只寄给你。"); await pg.click("#mpost"); await pg.click(".modal [data-ok]")
         await toast(pg, "已寄出 1 封")
@@ -171,6 +175,32 @@ async def main():
         # 对局页
         await pg.click("[data-tab=games]"); await pg.wait_for_selector("text=4821")
 
+        # 测试账号：页脚入口 → 测试账号列表 → 恢复为正式玩家；正式玩家设为测试账号后从列表消失；管理员没有这个按钮
+        await pg.click("[data-tab=players]"); await pg.wait_for_selector("#pq")
+        await pg.fill("#pq", ""); await pg.wait_for_function("document.querySelectorAll('tr.click').length === 5")
+        await pg.click("button:has-text('另有 2 个测试账号')")
+        await pg.wait_for_function("document.querySelectorAll('tr.click').length === 2")
+        assert await pg.locator("tr.click .tag:has-text('测试账号')").count() == 2
+        await pg.screenshot(path="/tmp/gm_tests.png")
+        await pg.click("tr.click >> text=qa646f71194da"); await pg.wait_for_selector("[data-pact=formal]")
+        await pg.click("[data-pact=formal]"); await reason(pg, "其实是真人"); await toast(pg, "已恢复为正式玩家")
+        await pg.keyboard.press("Escape"); await pg.wait_for_selector(".drawer", state="detached")
+        await pg.wait_for_function("document.querySelectorAll('tr.click').length === 1")
+        await pg.click("[data-scope=formal]"); await pg.wait_for_function("document.querySelectorAll('tr.click').length === 6")
+        await pg.click("tr.click >> text=player_c"); await pg.wait_for_selector("[data-pact=test]")
+        await pg.click("[data-pact=test]"); await reason(pg, "我自己的小号"); await toast(pg, "已设为测试账号")
+        await pg.keyboard.press("Escape"); await pg.wait_for_selector(".drawer", state="detached")
+        await pg.wait_for_function("document.querySelectorAll('tr.click').length === 5")
+        assert await pg.locator("tr.click >> text=player_c").count() == 0
+        assert await pg.evaluate("__GM_DB.log.some(l => l.action === 'set_test')")
+        await pg.click("tr.click >> text=gm_admin"); await pg.wait_for_selector("[data-pact=kick]")
+        assert await pg.locator("[data-pact=test]").count() == 0
+        await pg.keyboard.press("Escape"); await pg.wait_for_selector(".drawer", state="detached")
+        # 键盘：焦点在一行上按回车打开详情，Esc 关掉后焦点回到这一行
+        await pg.focus("tr.click >> nth=0"); await pg.keyboard.press("Enter"); await pg.wait_for_selector("#pd h2")
+        await pg.keyboard.press("Escape"); await pg.wait_for_selector(".drawer", state="detached")
+        await pg.wait_for_function("document.activeElement.matches('tr.click')", timeout=3000)   # 列表重画后焦点回到这一行
+
         # 普通管理员：不能动站长，看不到增删管理员
         await pg.click("#logout"); await pg.wait_for_selector("#lgUser")
         await pg.fill("#lgUser", "gm_admin"); await pg.fill("#lgPass", "x"); await pg.click("#lgGo"); await pg.wait_for_function("document.querySelector('#who').textContent.includes('gm_admin')")
@@ -193,6 +223,34 @@ async def main():
         await b.close()
 
 asyncio.run(main())
+
+
+async def old_server():
+    """服务器还没跑 20261207000000_gm_formal.sql：玩家页按账号名先把 qa… 测试账号藏起来，并提示升级"""
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        ctx = await b.new_context(viewport={"width": 1280, "height": 800})
+        await ctx.route("**/*", local_only)
+        await ctx.add_init_script("window.__GM_OLD = true")
+        await ctx.add_init_script(path=MOCK)
+        errors = []
+        pg = await ctx.new_page(); pg.on("pageerror", lambda e: errors.append(str(e)))
+        await pg.goto(URL)
+        await pg.fill("#lgUser", "gm_owner"); await pg.fill("#lgPass", "x"); await pg.click("#lgGo")
+        await pg.wait_for_selector(".stat .n")
+        assert "服务器还没升级" in await pg.text_content("#view")
+        await pg.click("[data-tab=players]"); await pg.wait_for_selector("tr.click")
+        assert await pg.locator("tr.click").count() == 5
+        assert await pg.locator("tr.click >> text=qa646f71194da").count() == 0
+        assert await pg.locator("#plist .note >> text=服务器还没升级").count() == 1
+        await pg.click("button:has-text('另有 2 个测试账号')"); await pg.wait_for_function("document.querySelectorAll('tr.click').length === 2")
+        await pg.click("tr.click >> nth=0"); await pg.wait_for_selector("[data-pact=formal]")
+        await pg.click("[data-pact=formal]"); await reason(pg, "x"); await toast(pg, "服务器还没升级")
+        print("errors", errors); assert not errors
+        print("gm old server passed")
+        await b.close()
+
+asyncio.run(old_server())
 
 
 async def game_announcement():

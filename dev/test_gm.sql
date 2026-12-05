@@ -4,7 +4,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('6a000001-0000-0000-0000-000000000001', 'gmtest_owner@players.duanlian.game', '{"username":"gmtest_owner","nickname":"站长"}'),
   ('6a000002-0000-0000-0000-000000000002', 'gmtest_admin@players.duanlian.game', '{"username":"gmtest_admin","nickname":"管理"}'),
   ('6a000003-0000-0000-0000-000000000003', 'gmtest_p1@players.duanlian.game', '{"username":"gmtest_p1","nickname":"玩家一"}'),
-  ('6a000004-0000-0000-0000-000000000004', 'gmtest_p2@players.duanlian.game', '{"username":"gmtest_p2","nickname":"玩家二"}');
+  ('6a000004-0000-0000-0000-000000000004', 'gmtest_p2@players.duanlian.game', '{"username":"gmtest_p2","nickname":"玩家二"}'),
+  ('6a000005-0000-0000-0000-000000000005', 'qa0123456789z@players.duanlian.game', '{"username":"qa0123456789z","nickname":"发布验收"}');
 insert into auth.sessions (id, user_id) values (gen_random_uuid(), '6a000003-0000-0000-0000-000000000003'), (gen_random_uuid(), '6a000003-0000-0000-0000-000000000003');
 insert into duanlian_private.gm_admins (uid, role) values ('6a000001-0000-0000-0000-000000000001', 'owner') on conflict (uid) do update set role = 'owner';
 insert into public.matches (user_id, mode, my_char, opp_char, result) values ('6a000003-0000-0000-0000-000000000003', 'cpu', 'CH_JIN', 'CH_LAN', 'win');
@@ -44,6 +45,22 @@ begin
   r := public.gm_players('gmtest_', 'new', 0); assert (r->>'total')::int = 4 and jsonb_array_length(r->'rows') = 4, 'search';
   r := public.gm_players('玩家一', 'rating', 0); assert (r->>'total')::int = 1, 'search nickname';
   r := public.gm_players(p1::text, 'new', 0); assert r->'rows'->0->>'username' = 'gmtest_p1', 'search uuid';
+
+  -- 测试账号（20261207000000_gm_formal.sql）：qa… 自动认定，不进正式列表和统计；可以手动设为 / 恢复；管理员不能设
+  r := public.gm_players('qa0123456789z', 'new', 0); assert (r->>'total')::int = 0, 'qa hidden from formal list';
+  r := public.gm_players('qa0123456789z', 'new', 0, 'test'); assert (r->>'total')::int = 1 and (r->'rows'->0->>'test')::boolean, 'qa in test scope';
+  assert (r->'counts'->>'test')::int >= 1 and (r->'counts'->>'formal')::int >= 4, 'scope counts ' || (r->'counts')::text;
+  assert (public.gm_overview()->>'tests')::int >= 1, 'overview counts tests';
+  assert (public.gm_player('6a000005-0000-0000-0000-000000000005')->>'test')::boolean, 'player test flag';
+  begin perform public.gm_players('', 'new', 0, 'nope'); raise exception 'bad scope accepted'; exception when invalid_parameter_value then null; end;
+  assert public.gm_set_test('6a000005-0000-0000-0000-000000000005', false, '其实是真人') = false, 'set formal';
+  r := public.gm_players('qa0123456789z', 'new', 0); assert (r->>'total')::int = 1, 'restored qa listed';
+  perform public.gm_set_test(p2, true, '小号');
+  r := public.gm_players('gmtest_p2', 'new', 0); assert (r->>'total')::int = 0, 'manual test hidden';
+  assert exists (select 1 from duanlian_private.gm_log where action = 'set_test' and target = p2 and (detail->>'test')::boolean), 'set_test logged';
+  begin perform public.gm_set_test('6a000001-0000-0000-0000-000000000001', true, 'x'); raise exception 'admin set as test'; exception when insufficient_privilege then null; end;
+  begin perform public.gm_set_test(p2, false, ' '); raise exception 'set_test without reason'; exception when invalid_parameter_value then null; end;
+  perform public.gm_set_test(p2, false, '恢复');
 
   -- 理由必填
   begin perform public.gm_kick(p1, '  '); raise exception 'no reason accepted'; exception when invalid_parameter_value then null; end;
