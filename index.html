@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="5.2">
+<meta name="dl-ver" content="5.3">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -554,6 +554,49 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 #stEnd{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:1em;text-align:center;padding:0 10%;cursor:default}
 #stEnd h3{margin:0;font:400 3em "Ma Shan Zheng",serif;color:var(--bone)}#stEnd p{margin:0;color:#e7ddd2;font-size:1.15em;line-height:1.7}
 @media (prefers-reduced-motion:reduce){#stNarr.in p,#stSay.in{animation:none}#stEye.open .lid{animation:none;transform:none}#stEye.open p{animation:none;opacity:1}}
+/* v5.3 剧情副本：一根链串起几间房，打过的链环涂红（标志性元素只有这根链，其余收敛） */
+#stDun{position:absolute;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:1.1em;padding:1.2em 5% 1.4em;cursor:default;background:linear-gradient(rgba(7,5,5,.82),rgba(7,5,5,.95)),var(--bg) center/cover no-repeat}
+#stDun[hidden]{display:none}
+#stDun header{display:flex;align-items:baseline;flex-wrap:wrap;gap:.3em 1em;padding-right:8em}
+#stDun header small{color:var(--mute);font-size:1em}
+#stDun header h3{margin:0;font:400 2em/1.2 "Ma Shan Zheng",serif;color:var(--bone)}
+#dunRelic{color:#e7ddd2}#dunRelic:empty{display:none}
+#dunPath{list-style:none;margin:0;padding:0;display:flex}
+#dunPath li{flex:1;display:grid;justify-items:center;gap:.25em;position:relative;color:var(--mute)}
+#dunPath li+li::before{content:'';position:absolute;top:1.27em;right:50%;width:100%;height:.25em;background:repeating-linear-gradient(90deg,#6b625a 0 .9em,transparent .9em 1.3em)}
+#dunPath li.done+li::before{background:var(--red)}
+#dunPath i{position:relative;z-index:1;display:grid;place-items:center;width:2.3em;height:2.3em;box-sizing:border-box;border:.2em solid #6b625a;border-radius:.75em;background:#0d0a09;font:400 1.1em/1 "Ma Shan Zheng",serif;font-style:normal;color:var(--mute)}
+#dunPath li.done i{background:#c53925;border-color:var(--red);color:#fff}
+#dunPath li.now{color:var(--bone)}
+#dunPath li.now i{border-color:var(--bone);color:var(--bone);animation:dunNow 1.6s ease-in-out infinite}
+#dunPath li.boss i{border-radius:50%}
+#dunPath span{font-size:max(11px,.92em)}
+#dunPath em{font-style:normal;font-size:max(11px,.8em);min-height:1.4em}
+#dunPath li.done em{color:#7fe0a8}
+@keyframes dunNow{50%{box-shadow:0 0 0 .3em rgba(239,233,223,.2)}}
+#dunRoom{align-self:start;display:flex;align-items:center;gap:1.4em;min-height:0;max-height:100%;box-sizing:border-box;overflow:auto;background:rgba(13,10,9,.78);border-left:.3em solid var(--c,var(--line));padding:1em 1.6em}
+.dr-face{flex:none;width:7.5em;height:9.5em}
+.dr-txt{display:grid;gap:.5em;align-content:center;justify-items:start;min-width:0}
+.dr-txt>em{font-style:normal;font-size:max(11px,.85em);border:1px solid #6b625a;color:#e7ddd2;padding:.05em .7em;border-radius:99em}
+.dr-txt>b{font:400 1.7em/1.2 "Ma Shan Zheng",serif;color:var(--bone)}
+.dr-txt p{margin:0;color:#e7ddd2;line-height:1.6}
+.dr-txt .dr-goal{color:var(--bone);font-weight:700}
+.dr-txt .dr-meta{color:var(--mute);font-size:max(11px,.9em)}
+.dr-txt .btn{min-height:36px}
+.dr-pick{display:flex;flex-wrap:wrap;gap:.8em}
+.dr-pick .btn{display:grid;gap:.2em;text-align:left;max-width:24em;min-height:44px}
+.dr-pick .btn small{color:var(--mute);font-weight:400;line-height:1.5}
+#storyLayer.st-dun{cursor:default}
+#storyLayer.st-dun #stSkip,#storyLayer.st-fin #stSkip{display:none}
+.stc .sts{color:#e8c46a;letter-spacing:.1em}
+#stEnd .st-stars{color:#e7ddd2;line-height:1.8}
+#stEnd .st-stars[hidden]{display:none}
+#stObj{position:absolute;left:50%;top:15%;transform:translateX(-50%);display:flex;align-items:center;gap:.7em;padding:.3em 1em;background:rgba(13,10,9,.82);border:1px solid #6b625a;border-radius:99em;color:var(--bone);font-size:max(12px,1.05cqw);white-space:nowrap;pointer-events:none}
+#stObj[hidden]{display:none}
+#stObj em{font-style:normal;color:#7fe0a8;font-weight:700}
+#stObj b{font-variant-numeric:tabular-nums}
+#stObj.ok{border-color:#7fe0a8}
+@media (prefers-reduced-motion:reduce){#dunPath li.now i{animation:none;box-shadow:0 0 0 .3em rgba(239,233,223,.2)}}
 .mpanel{width:min(94%,60em)}
 .mlist,.nlist{list-style:none;margin:.4em 0;padding:0;display:grid;gap:.4em}
 .mlist>li,.nlist>li{border:1px solid var(--line);background:rgba(239,233,223,.03)}
@@ -794,7 +837,7 @@ html:not([data-uifx=off]) .page.on:has(>.panel){animation:none}
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v5.2 · 背景为电脑自动对战演示</div>
+  <div class="ver">v5.3 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="mailChip" type="button" aria-label="邮箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.8"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>邮箱</span><b class="badge" id="mailBadge" hidden></b></button><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://duanliangame.github.io/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -820,6 +863,7 @@ html:not([data-uifx=off]) .page.on:has(>.panel){animation:none}
 
 <section class="page" id="PG_BATTLE">
   <button class="hudbtn" id="tPause" aria-label="暂停"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8.5 5v14M15.5 5v14"/></svg></button>
+  <div id="stObj" hidden aria-live="polite"></div>
   <button class="hudbtn" id="bFs" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg></button>
 </section>
 
@@ -933,7 +977,8 @@ html:not([data-uifx=off]) .page.on:has(>.panel){animation:none}
   <div id="stNarr" hidden><p></p><small></small></div>
   <div id="stSay" hidden><canvas id="stFace"></canvas><div><b id="stWho"></b><p id="stTxt"></p></div></div>
   <div id="stEye" hidden><svg viewBox="0 0 240 140" aria-hidden="true"><g fill="none" stroke="#3a2a24" stroke-width="7" stroke-dasharray="18 7" opacity=".7"><path d="M-30 20 L270 120"/><path d="M-30 120 L270 20"/><path d="M-30 72 L270 66"/></g><g class="lid"><path d="M40 70 Q120 12 200 70 Q120 128 40 70Z" fill="#e9dccb"/><circle cx="120" cy="70" r="26" fill="#7a1a10"/><circle cx="120" cy="70" r="11" fill="#0a0303"/><circle cx="112" cy="62" r="4" fill="#fff" opacity=".7"/></g><path d="M40 70 Q120 12 200 70 Q120 128 40 70Z" fill="none" stroke="#120806" stroke-width="5"/></svg><p>卷一 · 裂链　完<br>链的尽头，锁着什么？</p></div>
-  <div id="stEnd" hidden><h3></h3><p></p><div class="actions"><button class="btn" type="button" data-stmail>去邮箱</button><button class="btn" type="button" data-stback>返回章节</button><button class="btn primary" type="button" data-stnext>下一章</button></div></div>
+  <div id="stDun" hidden><header><small id="dunCh"></small><h3 id="dunName"></h3><span id="dunRelic"></span></header><ol id="dunPath" aria-label="副本里的房间"></ol><div id="dunRoom"></div></div>
+  <div id="stEnd" hidden><h3></h3><p></p><div class="st-stars" hidden></div><div class="actions"><button class="btn" type="button" data-stmail>去邮箱</button><button class="btn" type="button" data-stback>返回章节</button><button class="btn primary" type="button" data-stnext>下一章</button></div></div>
   <div class="st-ctl"><button id="stMute" type="button" hidden>声音 · 开</button><button id="stSkip" type="button">跳过</button><button id="stQuit" type="button">退出剧情</button></div>
 </div>
 <div id="toast" role="status"></div>
@@ -1593,7 +1638,7 @@ const PAGES = [
   { id: 'PG_TITLE', name: '标题 / 模式选择', desc: '碎片式模式按钮、可打断的天枢七链、角色展台、今日试炼、战绩与配色；左上是赞助作者；背景是电脑自动对战演示，可隐藏界面观战' },
   { id: 'PG_WORLD', name: '世界观', desc: '缚州与天枢链：概述与势力、七相人物档案、地图（可直接在该场景开战）、编年、残卷' },
   { id: 'PG_EVENT', name: '裂链之夜（活动）', desc: '天枢七链：七场剧情人机战，每场三个目标（★），通关解锁残卷；每日试炼；链印解锁标题页配色。进度存在本机' },
-  { id: 'PG_STORY', name: '剧情 · 断链纪', desc: '卷一 · 裂链：八章，过场影片 + 场景对话 + 剧情战；进度存本机' },
+  { id: 'PG_STORY', name: '剧情 · 断链纪', desc: '卷一 · 裂链：八章，过场影片 + 副本闯关（链影、试炼、遗物、首领），每章三颗星；进度存本机' },
   { id: 'PG_MAIL', name: '邮箱 · 公告', desc: '本机信件（剧情来信、链印）、联网信件（好友互寄、官方信件）、写信、更新公告与后台公告' },
   { id: 'PG_SELECT', name: '备战（角色 / 道具 / 外援 / 场景）', desc: '双方各选角色、携带道具与外援，再选场景；训练模式下选择木桩行为' },
   { id: 'PG_BATTLE', name: '对战', desc: '画布绘制战斗与 HUD；触屏设备显示虚拟按键' },
@@ -10690,7 +10735,7 @@ const evNode = i => Object.assign({ clear: false, goals: [false, false, false] }
 const evCleared = i => !!evNode(i).clear;
 const evOpen = i => i === 0 || evCleared(i - 1);
 const evStars = () => EVT_NODES.reduce((s, n, i) => s + evNode(i).goals.filter(Boolean).length, 0);
-const evSeals = () => evStars() + EVT.daily.total * 2 + ((MAILS && MAILS.bonus) || 0);   // v4.5：邮箱里领的链印也算
+const evSeals = () => evStars() + EVT.daily.total * 2 + ((MAILS && MAILS.bonus) || 0) + stStars();   // v4.5：邮箱里领的链印也算；v5.3：剧情副本每颗星 1 枚
 const evNext = () => EVT_NODES.findIndex((n, i) => !evCleared(i));
 function evtLoad() {
   const o = storeRead(localStorage, EVT_KEY, {}) || {};
@@ -10950,89 +10995,140 @@ const STORY_KEY = 'duanlian.story.v1', MAIL_KEY = 'duanlian.mail.v1', NOTES_KEY 
 const STORY_WEB = 'https://duanliangame.github.io/story/';
 /* 网站和本地开发直接用相对路径；安装包（Capacitor）里没有影片文件，去网站拿 */
 const storySrc = f => (window.Capacitor ? STORY_WEB : 'story/') + f;
+/* v5.3：过场换成 v3 水墨版；每章（序章除外）在过场之后是一座「副本」：
+   几间房按顺序打——链影（一回合的影子对手）、试炼（达成目标就过）、遗物（二选一的行装，带进后面的战斗）、首领（原来的剧情战）。
+   每章三颗星：通关 / 一间不跳 / 首领战一回合不丢；每颗星 1 枚链印。副本打到一半退出，下次从副本里接着打。 */
 const STORY = [
-  { id: 'S0', name: '序章 · 铸链', sub: '三百年前', poster: 'forge', stage: 'STG_06', beats: [
-    { v: 'forge', subs: [[0.2, 3.4, '三百年前，七相之力在大地上横冲直撞。'], [3.4, 6.8, '镇链司以九座熔炉，铸出一条贯穿南北的铁链——天枢。'], [6.8, 10.1, '七相被锁进链身。有了链，才有了缚州。']] },
+  { id: 'S0', name: '序章 · 铸链', sub: '三百年前', poster: 'v3-forge', stage: 'STG_06', beats: [
+    { v: 'v3-forge', subs: [[0.2, 3.2, '三百年前，镇链司以九座熔炉铸出天枢。'], [3.2, 6.4, '七相之力被锁进链身——有了链，才有了缚州。']] },
     { n: ['天枢沿途立下七道链锁，把链钉死在大地上，每一道都有世代的看守。', '从此缚州有了规矩：武人交手，每一击都在两人之间结下一环。连段就是链，拆掉它就是断链。', '缚州人管这叫「链斗」。三百年来，天枢一次也没有断过。'] },
   ], mail: { from: '隼', title: '寄往缚州各处的信', body: '我是送信的隼。天枢一松，驿道上的信越来越急。以后缚州的消息，都会先送到这个信箱。', seals: 1 } },
-  { id: 'S1', name: '第一章 · 断桥', sub: '三个月前，链断了', poster: 'snap', stage: 'STG_01', beats: [
-    { v: 'snap', subs: [[0.2, 4.2, '三个月前的黄昏，断桥上的铁链无声断开。'], [4.6, 10.1, '断口里，七股光冲向了四面八方。']] },
-    { v: 'fall-a', subs: [[0, 3, '火，钻进了铸链学徒烬的拳套。'], [3, 5, '水，缠上了渡船人澜的长剑。'], [5, 7, '土，听从了守链人岳的巨锤。'], [7, 10.1, '影，从刺客影的脚下站了起来。']] },
-    { v: 'fall-b', subs: [[0, 3, '音，落进了行者铃的铜铃。'], [3, 7, '冰，一夜封住了霜脚下的寒江。'], [7, 10.1, '雷，劈在灯楼顶上雷的枪尖。']] },
-    { n: ['七相之力落到了七个人身上。天枢，开始松动了。', '三个月后。断桥。'] },
-    { fight: { p1: 'CH_JIN', p2: 'CH_PAN', stage: 'STG_01', ai: 0 },
-      pre: [['磐', '镇链司有令：断口三丈之内，谁也不许靠近。'], ['烬', '我在熔炉边长大，这条链就是我们铸的。让我看一眼断口。'], ['磐', '补链的，断链的，看热闹的——我一概不放。'], ['磐', '我不进，你也别过。']],
-      post: [['烬', '断口平得像一面镜子……不是烧断的，也不是砸断的。'], ['磐', '镇链司的仵作也这么说。只是没人敢把这句话写进卷宗。'], ['烬', '能把铁链切成这样的，缚州没几把刀。'], ['磐', '竹海里的那个影子？第二道链锁上，确实留着一枚指印。'], ['烬', '那就去竹海。']] },
+  { id: 'S1', name: '第一章 · 断桥', sub: '三个月前，链断了', poster: 'v3-snap', stage: 'STG_01', beats: [
+    { v: 'v3-snap', subs: [[0.2, 4.2, '三个月前的黄昏，断桥上的铁链无声断开。'], [4.4, 10.1, '断口里，七股光冲向了四面八方。']] },
+    { v: 'v3-fall', pic: 'v3-snap', subs: [[0, 2.875, '火，钻进了铸链学徒烬的拳套。'], [2.875, 5.125, '水，缠上了渡船人澜的长剑。'], [5.125, 6.834, '土，听从了守链人岳的巨锤。'], [6.834, 10, '影，从刺客影的脚下站了起来。'], [10, 12.875, '音，落进了行者铃的铜铃。'], [12.875, 15.834, '冰，一夜封住了霜脚下的寒江。'], [15.834, 20.1, '雷，劈在灯楼顶上雷的枪尖。']] },
+    { n: ['七相之力落到了七个人身上。天枢，开始松动了。', '三个月后。断桥。断口附近，链里漏出来的影子照着缚州人的样子长成了人形——镇链司管它们叫「链影」。'] },
+    { dun: { name: '断口', p1: 'CH_JIN', rooms: [
+      { k: 'foe', p2: 'CH_LAN', ai: 0, intro: '断口里漏出来的水相，在桥面上聚成了澜的样子。它不说话，只会出剑。' },
+      { k: 'trial', p2: 'CH_YUE', ai: 0, goal: ['hits', 5], intro: '土相凝成的岳，又慢又硬，正好拿来练手。' },
+      { k: 'relic', name: '桥栏下的旧物', pick: ['GR_JADE', 'GR_FAN'], intro: '桥栏下卡着两件镇链司的旧物。带上一件，去见守桥的磐。' },
+      { k: 'boss', p2: 'CH_PAN', ai: 0,
+        pre: [['磐', '镇链司有令：断口三丈之内，谁也不许靠近。'], ['烬', '我在熔炉边长大，这条链就是我们铸的。让我看一眼断口。'], ['磐', '补链的，断链的，看热闹的——我一概不放。'], ['磐', '我不进，你也别过。']],
+        post: [['烬', '断口平得像一面镜子……不是烧断的，也不是砸断的。'], ['磐', '镇链司的仵作也这么说。只是没人敢把这句话写进卷宗。'], ['烬', '能把铁链切成这样的，缚州没几把刀。'], ['磐', '竹海里的那个影子？第二道链锁上，确实留着一枚指印。'], ['烬', '那就去竹海。']] },
+    ] } },
   ], mail: { from: '磐', title: '断口的事', body: '你看过的那道断口，我替你瞒着。镇链司要是问起，就说你被我挡在了三丈之外。', seals: 2 } },
-  { id: 'S2', name: '第二章 · 竹海', sub: '第二道链锁', poster: 'bamboo', stage: 'STG_03', beats: [
-    { v: 'bamboo', subs: [[0.2, 2.6, '晨雾里的竹海，竹叶落地无声。'], [2.6, 5, '影从烬的影子里，站了起来。'], [5.2, 10.1, '影：「你们守的不是天下，是笼子。」']] },
-    { fight: { p1: 'CH_JIN', p2: 'CH_YING', stage: 'STG_03', ai: 1 },
-      pre: [['烬', '第二道链锁上的指印，是你的。'], ['影', '我碰过那道锁，没断它。'], ['影', '断桥那一下……比我的刀还快。'], ['烬', '那就让拳头来问。']],
-      post: [['影', '拳头不错，铸链的。'], ['影', '你想知道链为什么断？去雨庭找铃。链会说话，只有铃听得见。'], ['烬', '你又要去哪？'], ['影', '回影子里。']] },
+  { id: 'S2', name: '第二章 · 竹海', sub: '第二道链锁', poster: 'v3-bamboo', stage: 'STG_03', beats: [
+    { v: 'v3-bamboo', subs: [[0.2, 2.6, '晨雾里的竹海，竹叶落地无声。'], [2.6, 5.2, '影早就伏在竹影里。'], [5.4, 10.1, '影：「你们守的不是天下，是笼子。」']] },
+    { dun: { name: '竹影', p1: 'CH_JIN', rooms: [
+      { k: 'foe', p2: 'CH_YING', ai: 0, intro: '竹影一晃，就多出一个影。真的那个，还在竹海深处。' },
+      { k: 'trial', p2: 'CH_XIAN', ai: 0, goal: ['evade', 2], intro: '竹梢上有人放冷箭——是弦的影子。闪开它的箭，再往里走。' },
+      { k: 'relic', name: '竹根下的包袱', pick: ['GR_BOOTS', 'GR_BUCKLE'], intro: '不知谁埋在竹根下的包袱，里面是两件行装。' },
+      { k: 'boss', p2: 'CH_YING', ai: 1,
+        pre: [['烬', '第二道链锁上的指印，是你的。'], ['影', '我碰过那道锁，没断它。'], ['影', '断桥那一下……比我的刀还快。'], ['烬', '那就让拳头来问。']],
+        post: [['影', '拳头不错，铸链的。'], ['影', '你想知道链为什么断？去雨庭找铃。链会说话，只有铃听得见。'], ['烬', '你又要去哪？'], ['影', '回影子里。']] },
+    ] } },
   ], mail: { from: '影', title: '竹叶上的字', body: '别信镇链司的卷宗。卷宗上写着天枢有七道链锁，可从来没人说过第七道在哪。', seals: 2 } },
-  { id: 'S3', name: '第三章 · 雨庭', sub: '镇铃观', poster: 'bell', stage: 'STG_02', beats: [
-    { v: 'bell', subs: [[0.2, 3, '镇铃观前，雨从来没有停过。'], [3, 6.5, '铃摇响铜铃，半空浮起一口巨钟。'], [6.5, 10.1, '铃：「听，链在哭。」']] },
-    { fight: { p1: 'CH_LING', p2: 'CH_KUI', stage: 'STG_02', ai: 1 },
-      pre: [['铃', '烬，你拳上的火是从第一道链锁漏出来的。它在哭，哭得很急。'], ['烬', '火也会哭？'], ['傀', '好热闹。铃，我的木偶也在哭——要不要也替它们静一静？'], ['铃', '傀，你的丝线牵着的……不只是木头。'], ['傀', '线在我手里，你在线那头。']],
-      post: [['傀', '（木偶的嘴自己动了一下）第……七……'], ['傀', '……今晚散场了，诸位。'], ['铃', '七道链锁都在哭。最响的那一道，在雪寺的冰瀑里。'], ['烬', '寒江冻了三个月，没人过得去。'], ['铃', '澜的船过得去。']] },
+  { id: 'S3', name: '第三章 · 雨庭', sub: '镇铃观', poster: 'v3-bell', stage: 'STG_02', beats: [
+    { v: 'v3-bell', subs: [[0.2, 3, '镇铃观前，雨从来没有停过。'], [3, 6.5, '铃摇响铜铃，半空浮起一口巨钟。'], [6.6, 10.1, '铃：「听，链在哭。」']] },
+    { dun: { name: '镇铃观', p1: 'CH_LING', rooms: [
+      { k: 'foe', p2: 'CH_SUN', ai: 0, intro: '雨里有翅膀拍水的声音——隼的影子从檐角扑了下来。' },
+      { k: 'trial', p2: 'CH_JIN', ai: 0, goal: ['chai', 1], intro: '火相的影子出手又急又直。看准它出手前那一下，拆掉它一招。' },
+      { k: 'relic', name: '神龛上的供物', pick: ['GR_MIRROR', 'GR_GLASS'], intro: '神龛上供着两件旧物。铃说拿走一件，链不会怪你。' },
+      { k: 'boss', p2: 'CH_KUI', ai: 1,
+        pre: [['铃', '烬，你拳上的火是从第一道链锁漏出来的。它在哭，哭得很急。'], ['烬', '火也会哭？'], ['傀', '好热闹。铃，我的木偶也在哭——要不要也替它们静一静？'], ['铃', '傀，你的丝线牵着的……不只是木头。'], ['傀', '线在我手里，你在线那头。']],
+        post: [['傀', '（木偶的嘴自己动了一下）第……七……'], ['傀', '……今晚散场了，诸位。'], ['铃', '七道链锁都在哭。最响的那一道，在雪寺的冰瀑里。'], ['烬', '寒江冻了三个月，没人过得去。'], ['铃', '澜的船过得去。']] },
+    ] } },
   ], mail: { from: '铃', title: '雨声', body: '你拳上的火很吵。睡不着的时候，就听一听雨——雨里没有链。', seals: 2 } },
-  { id: 'S4', name: '第四章 · 寒江', sub: '第四道链锁', stage: 'STG_04', beats: [
-    { n: ['寒江冻了三个月，只剩澜的船还划得动。', '船头破开冰面，雪寺的灯在江的尽头亮着。'] },
-    { fight: { p1: 'CH_LAN', p2: 'CH_SHUANG', stage: 'STG_04', ai: 1 },
-      pre: [['澜', '坐稳了。水不跟链讲道理，也不跟冰讲。'], ['霜', '再往前一步，这条江就封你一辈子。'], ['澜', '霜，你每晚都去冰瀑。到底在守什么？'], ['霜', '刀比链快。也比你的嘴快。']],
-      post: [['霜', '……冰瀑后面没有人。只有一卷没烧完的残卷。'], ['弦', '（寺顶）霜，这些人迟早会知道的。'], ['霜', '那就让这些人自己去读。'], ['弦', '残卷上说：天枢的第七道链锁，不在任何一张地图上。'], ['烬', '第七道……傀的木偶，也念过这个数。']] },
+  { id: 'S4', name: '第四章 · 寒江', sub: '第四道链锁', poster: 'v3-ice', stage: 'STG_04', beats: [
+    { v: 'v3-ice', subs: [[0.2, 3, '雪寺前，寒江冻了三个月。'], [3, 6.5, '霜的刀一出鞘，冰龙从江面卷起。'], [6.6, 10.1, '澜：「水不跟链讲道理，也不跟冰讲。」']] },
+    { dun: { name: '冰瀑', p1: 'CH_LAN', rooms: [
+      { k: 'foe', p2: 'CH_SHUANG', ai: 0, intro: '冰面下浮着一个人影，刀已经出鞘了半寸。' },
+      { k: 'trial', p2: 'CH_PAN', ai: 0, goal: ['lv', 1], intro: '江心冻着一面会走的盾。把势推上去，压住它。' },
+      { k: 'relic', name: '船舱里的箱子', pick: ['GR_TALISMAN', 'GR_JADE'], intro: '澜的船舱里有只旧箱子：「拿一件，船钱另算。」' },
+      { k: 'boss', p2: 'CH_SHUANG', ai: 1,
+        pre: [['澜', '坐稳了。水不跟链讲道理，也不跟冰讲。'], ['霜', '再往前一步，这条江就封你一辈子。'], ['澜', '霜，你每晚都去冰瀑。到底在守什么？'], ['霜', '刀比链快。也比你的嘴快。']],
+        post: [['霜', '……冰瀑后面没有人。只有一卷没烧完的残卷。'], ['弦', '（寺顶）霜，这些人迟早会知道的。'], ['霜', '那就让这些人自己去读。'], ['弦', '残卷上说：天枢的第七道链锁，不在任何一张地图上。'], ['烬', '第七道……傀的木偶，也念过这个数。']] },
+    ] } },
   ], mail: { from: '澜', title: '船钱', body: '船钱免了。下回寒江再冻上，记得叫我。', seals: 2 } },
-  { id: 'S5', name: '第五章 · 灯市', sub: '第五道链锁', stage: 'STG_05', beats: [
-    { n: ['上元夜，灯市的烟花一朵接一朵。', '隼送来一封急信：「荒原的岳要见你。另外，第五道链锁烫得没人敢碰。」'] },
-    { fight: { p1: 'CH_JIN', p2: 'CH_LEI', stage: 'STG_05', ai: 1 },
-      pre: [['雷', '来得正好，今晚的烟花还差一声响。'], ['烬', '链锁烫成这样，你还在这儿看热闹？'], ['雷', '热闹越大，越要看清楚。'], ['雷', '打雷之前，总要先静一静。']],
-      post: [['雷', '好拳。我和岳有过约：谁先输，谁就替对方守一年链。'], ['雷', '今晚是我输了。替我去荒原告诉岳——雷认账。'], ['烬', '你要守哪道链？'], ['雷', '就这一道。它烫成这样，总得有人蹲在旁边。']] },
+  { id: 'S5', name: '第五章 · 灯市', sub: '第五道链锁', poster: 'v3-lantern', stage: 'STG_05', beats: [
+    { v: 'v3-lantern', subs: [[0.2, 3, '上元夜，灯市的烟花一朵接一朵。'], [3, 5.5, '雷从灯楼上一跃而下。'], [5.6, 10.1, '雷：「今晚的烟花，还差一声响。」']] },
+    { n: ['隼送来一封急信：「荒原的岳要见你。另外，第五道链锁烫得没人敢碰。」'] },
+    { dun: { name: '灯楼长街', p1: 'CH_JIN', rooms: [
+      { k: 'foe', p2: 'CH_LEI', ai: 0, arena: 'AR_GRAND', intro: '长街被清空了，雷光在街口聚成人形。街上立着石柱、散着道具，捡来就能用。' },
+      { k: 'trial', p2: 'CH_LING', ai: 0, goal: ['hits', 8], intro: '铜铃声从灯笼里传出来，铃的影子跟着节拍出手。' },
+      { k: 'relic', name: '灯楼上的彩头', pick: ['GR_FAN', 'GR_GLASS'], intro: '灯楼上挂着今晚的彩头，走到这里的人可以挑一件。' },
+      { k: 'boss', p2: 'CH_LEI', ai: 1,
+        pre: [['雷', '来得正好，今晚的烟花还差一声响。'], ['烬', '链锁烫成这样，你还在这儿看热闹？'], ['雷', '热闹越大，越要看清楚。'], ['雷', '打雷之前，总要先静一静。']],
+        post: [['雷', '好拳。我和岳有过约：谁先输，谁就替对方守一年链。'], ['雷', '今晚是我输了。替我去荒原告诉岳——雷认账。'], ['烬', '你要守哪道链？'], ['雷', '就这一道。它烫成这样，总得有人蹲在旁边。']] },
+    ] } },
   ], mail: { from: '雷', title: '灯楼上', body: '灯楼上看得见荒原。岳要是不认账，你替我揍。', seals: 2 } },
-  { id: 'S6', name: '第六章 · 荒原', sub: '第六道链锁', stage: 'STG_06', beats: [
-    { n: ['正午的荒原，风沙卷过断墙。', '墙上刻着雷和岳的旧约，一半已经被风磨平了。'] },
-    { fight: { p1: 'CH_JIN', p2: 'CH_YUE', stage: 'STG_06', ai: 2 },
-      pre: [['岳', '烬。你出走那天我说过——链在，人在。'], ['烬', '师兄，断桥的断口平得像镜子。镇链司里，谁有那样的刀？'], ['岳', '……'], ['岳', '要问，先赢我。']],
-      post: [['岳', '九座熔炉，如今只剩一座还在烧。'], ['岳', '那是第一代司主的炉。断桥断链的那天黄昏，它也亮了。'], ['烬', '第一代司主……三百年前就死了。'], ['岳', '卷宗上是这么写的。'], ['', '这时，七道链锁同时烫了起来。']] },
+  { id: 'S6', name: '第六章 · 荒原', sub: '第六道链锁', poster: 'v3-waste', stage: 'STG_06', beats: [
+    { v: 'v3-waste', subs: [[0.2, 4.5, '正午的荒原，风沙卷过断墙。'], [4.6, 10.1, '岳：「链在，人在。」']] },
+    { n: ['墙上刻着雷和岳的旧约，一半已经被风磨平了。'] },
+    { dun: { name: '旧约墙', p1: 'CH_JIN', rooms: [
+      { k: 'foe', p2: 'CH_YUE', ai: 1, intro: '风沙里站起一个拿锤的影子，比岳年轻，也比岳莽。' },
+      { k: 'trial', p2: 'CH_SHUANG', ai: 0, goal: ['lv', 2], intro: '霜的影子守得滴水不漏。把势推到「崩势」，破开它。' },
+      { k: 'relic', name: '断墙里的兵器架', pick: ['GR_BUCKLE', 'GR_JADE'], intro: '断墙里嵌着岳留下的兵器架，还剩两件。' },
+      { k: 'boss', p2: 'CH_YUE', ai: 2,
+        pre: [['岳', '烬。你出走那天我说过——链在，人在。'], ['烬', '师兄，断桥的断口平得像镜子。镇链司里，谁有那样的刀？'], ['岳', '……'], ['岳', '要问，先赢我。']],
+        post: [['岳', '九座熔炉，如今只剩一座还在烧。'], ['岳', '那是第一代司主的炉。断桥断链的那天黄昏，它也亮了。'], ['烬', '第一代司主……三百年前就死了。'], ['岳', '卷宗上是这么写的。'], ['', '这时，七道链锁同时烫了起来。']] },
+    ] } },
   ], mail: { from: '岳', title: '熔炉', body: '熔炉的事，别告诉镇链司。我会盯着那一座炉——你去断桥，别回头。', seals: 2 } },
-  { id: 'S7', name: '终章 · 天枢', sub: '裂链之夜', stage: 'STG_01', beats: [
-    { n: ['裂链之夜。', '六道链锁的光一齐涌向断桥。天枢在夜空中显出了原形，每一环都烧得通红。'] },
-    { fight: { p1: 'CH_JIN', p2: 'CH_PAN', stage: 'STG_01', ai: 2 },
-      pre: [['磐', '烬。镇链司有令：今夜谁碰天枢，谁就是缚州的罪人。'], ['影', '（桥下）补链也好，断链也好，总得有人先动手。'], ['烬', '这条链，我铸过。'], ['烬', '也该由我来断。'], ['磐', '我不进——'], ['磐', '你也别过。']],
-      post: [['', '烬一拳轰在天枢上。'], ['', '链环崩开的那一刻，四下一片死白。']] },
-    { eye: true },
+  { id: 'S7', name: '终章 · 天枢', sub: '裂链之夜', poster: 'v3-tianshu', stage: 'STG_01', beats: [
+    { v: 'v3-tianshu', subs: [[0.2, 2.9, '裂链之夜，天枢在断桥上空显出原形。'], [2.9, 6, '每一环都烧得通红。']] },
+    { dun: { name: '天枢', p1: 'CH_JIN', rooms: [
+      { k: 'foe', p2: 'CH_YING', ai: 1, intro: '六道链锁的光涌上断桥，第一个从光里走出来的，是影的样子。' },
+      { k: 'foe', elite: true, p2: 'CH_LEI', ai: 2, g2: 'GR_TALISMAN', a2: 'AS_FALCON', intro: '雷的影子带着血符，还叫来了猎鹰。这一间最难。' },
+      { k: 'trial', p2: 'CH_LAN', ai: 1, goal: ['noAssist'], intro: '桥上只剩你一个人了。' },
+      { k: 'relic', name: '六道链锁的余烬', pick: ['GR_MIRROR', 'GR_BOOTS'], intro: '六道链锁各留下一点东西，你只拿得动一件。' },
+      { k: 'boss', p2: 'CH_PAN', ai: 2,
+        pre: [['磐', '烬。镇链司有令：今夜谁碰天枢，谁就是缚州的罪人。'], ['影', '（桥下）补链也好，断链也好，总得有人先动手。'], ['烬', '这条链，我铸过。'], ['烬', '也该由我来断。'], ['磐', '我不进——'], ['磐', '你也别过。']],
+        post: [['磐', '……我挡不住你。'], ['磐', '去吧。']] },
+    ] } },
+    { v: 'v3-end', pic: 'v3-tianshu', subs: [[0.1, 2.5, '烬一拳轰在天枢上。'], [2.6, 4.4, '链环崩开，四下一片死白。'], [4.6, 7.6, '……第七道链锁，醒了。']] },
   ], mail: { from: '', title: '没有寄信人的信', body: '这是最后一封信。寄信人那一栏，是空的。信纸上只有一行字：「第七道链锁，醒了。」', seals: 3 } },
 ];
 const STORY_BY_NAME = Object.fromEntries(CHARS.map(c => [c.name, c]));
-let STS = { done: {}, last: null, mute: false };
+let STS = { done: {}, last: null, mute: false, stars: {}, run: null };
 try { STS = Object.assign(STS, JSON.parse(localStorage.getItem(STORY_KEY) || '{}')); } catch (e) { /* 坏数据就从头开始 */ }
+if (!STS.stars || typeof STS.stars !== 'object') STS.stars = {};
 const stSave = () => { try { localStorage.setItem(STORY_KEY, JSON.stringify(STS)); } catch (e) { /* 存不了就算了 */ } };
 const stOpen = i => i === 0 || !!STS.done[STORY[i - 1].id];
-const ST = { ch: -1, beat: -1, lines: null, line: 0, mode: '', losses: 0, retry: false, cues: null };
+const ST = { ch: -1, beat: -1, lines: null, line: 0, mode: '', losses: 0, retry: false, cues: null, dun: null, room: 0, relic: null, skip: false, flaw: false, failWon: false };
 const stL = id => $('#storyLayer').querySelector(id);
 function stLayer(on) { $('#storyLayer').hidden = !on; $('#wrap').classList.toggle('story', on); }   // 剧情层盖着的时候收起触屏按键
+/* 星：通关 / 一间不跳 / 首领战一回合不丢；每颗 1 枚链印（evSeals 在启动早期就会读，STS 还没声明时按 0 算） */
+const STAR_NAMES = ['通关', '一间不跳', '首领战一回合不丢'];
+function stStars() { try { return Object.values(STS.stars || {}).reduce((s, a) => s + (Array.isArray(a) ? a.filter(Boolean).length : 0), 0); } catch (e) { return 0; } }
+const stDunOf = c => (c.beats.find(b => b.dun) || {}).dun;
+const STAR_MAX = () => STORY.filter(c => stDunOf(c)).length * 3;
+const starStr = a => STAR_NAMES.map((n, i) => (a && a[i] ? '★' : '☆')).join('');
 
 function buildStory() {
   const done = STORY.filter(c => STS.done[c.id]).length;
-  $('#stProg').textContent = `卷一 · 裂链　${done} / ${STORY.length}`;
+  $('#stProg').textContent = `卷一 · 裂链　${done} / ${STORY.length}　★ ${stStars()} / ${STAR_MAX()}`;
   $('#stList').innerHTML = STORY.map((c, i) => {
-    const open = stOpen(i), clear = !!STS.done[c.id], next = open && !clear;
+    const open = stOpen(i), clear = !!STS.done[c.id], next = open && !clear, d = stDunOf(c), st = STS.stars[c.id] || [];
+    const run = d && STS.run && STS.run.ch === c.id ? `副本 ${Math.min(STS.run.room + 1, d.rooms.length)} / ${d.rooms.length}` : '';
+    const n = st.filter(Boolean).length;
     return `<button type="button" class="stc${clear ? ' clear' : ''}${next ? ' next' : ''}" data-story="${i}" ${open ? '' : 'disabled aria-disabled="true"'}>
       <span class="stp" style="--bg:url('${c.poster ? storySrc(c.poster + '.jpg') : ''}')">${c.poster ? '' : `<canvas data-stage="${c.stage}"></canvas>`}</span>
-      <b>${c.name}</b><small>${open ? c.sub : '通关上一章后解锁'}</small><i>${clear ? '已通关' : next ? '继续' : open ? '' : '未解锁'}</i></button>`;
+      <b>${c.name}</b><small>${open ? c.sub + (d ? `　<span class="sts" aria-label="三颗星得了 ${n} 颗">${starStr(st)}</span>` : '') : '通关上一章后解锁'}</small><i>${run || (clear ? '已通关' : next ? '继续' : open ? '' : '未解锁')}</i></button>`;
   }).join('');
   $$('#stList canvas[data-stage]').forEach(cv => { const w = cv.clientWidth || 200, h = cv.clientHeight || 112; cv.width = w * DPR; cv.height = h * DPR; cv.getContext('2d').drawImage(stageThumb(cv.dataset.stage), 0, 0, w * DPR, h * DPR); });
 }
 function storyStart(i) {
   if (!stOpen(i)) return;
   tryFullscreen();
-  Object.assign(ST, { ch: i, beat: -1, losses: 0, retry: false });
-  STS.last = STORY[i].id; stSave();
+  const c = STORY[i], di = c.beats.findIndex(b => b.dun), run = di >= 0 && STS.run && STS.run.ch === c.id ? STS.run : null;
+  /* 副本打到一半退出过：跳过前面的过场，直接回到副本里 */
+  Object.assign(ST, { ch: i, beat: run ? di - 1 : -1, losses: 0, retry: false, dun: null, room: run ? Math.max(0, +run.room || 0) : 0, relic: run && GEAR.some(g => g.id === run.relic) ? run.relic : null, skip: !!(run && run.skip), flaw: false, failWon: false });
+  STS.last = c.id; stSave();
   stLayer(true); $('#storyLayer').className = '';
   stNext();
 }
 function stHideAll() {
   const v = stL('#stVid'); v.pause(); v.removeAttribute('src'); v.load();
-  for (const id of ['#stVid', '#stSub', '#stNarr', '#stSay', '#stEye', '#stEnd']) stL(id).hidden = true;
+  for (const id of ['#stVid', '#stSub', '#stNarr', '#stSay', '#stEye', '#stEnd', '#stDun']) stL(id).hidden = true;
   stL('#stMute').hidden = true; ST.cues = null;
 }
 function stNext() {
@@ -11042,6 +11138,7 @@ function stNext() {
   const b = c.beats[ST.beat];
   if (b.v) return stVideo(b);
   if (b.n) return stNarr(b.n, c);
+  if (b.dun) return stDun(b);
   if (b.fight) return stFight(b);
   if (b.eye) return stEye();
   stNext();
@@ -11053,7 +11150,7 @@ function stVideo(b) {
   v.hidden = false; stL('#stSub').hidden = false; stL('#stSub').textContent = ''; stL('#stMute').hidden = false;
   v.muted = !!STS.mute; stMuteLabel();
   let started = false;
-  const fail = () => { if (ST.mode !== 'video' || ST.cues !== b.subs) return; v.pause(); ST.mode = ''; stNarr(b.subs.map(s => s[2]), STORY[ST.ch], b.v); };
+  const fail = () => { if (ST.mode !== 'video' || ST.cues !== b.subs) return; v.pause(); ST.mode = ''; stNarr(b.subs.map(s => s[2]), STORY[ST.ch], b.pic || b.v); };
   v.onerror = fail;
   v.onplaying = () => { started = true; };
   v.onended = () => { if (ST.cues === b.subs) stNext(); };
@@ -11097,21 +11194,123 @@ function stSkip() {
   else if (ST.mode === 'say') { stL('#stSay').hidden = true; ST.mode = ''; ST.after(); }
   else if (ST.mode === 'eye') stNext();
 }
+
+/* ---------- 副本：房间按顺序打，地图上一根链，打过的链环涂红 ---------- */
+const DUN_NUM = '壹贰叁肆伍陆柒';
+const DUN_TAG = { foe: '链影', trial: '试炼', relic: '遗物', boss: '首领' };
+const dunTag = r => r.elite ? '精英' : DUN_TAG[r.k];
+const dunTitle = r => r.k === 'relic' ? r.name : r.k === 'boss' ? `${chName(CHAR[r.p2])} · ${CHAR[r.p2].title}` : `链影 · ${chName(CHAR[r.p2])}`;
+const gearOf = id => GEAR.find(g => g.id === id);
+function dunMeta(r) {
+  const a = [r.k === 'boss' ? `先赢 ${CFG.ROUNDS_TO_WIN} 回合` : '一回合定胜负', `电脑${AI_LEVELS[r.ai].name}`];
+  if (r.goal) a.unshift('达成目标就算过');
+  if (r.arena === 'AR_GRAND') a.push('大决斗场');
+  if (r.g2 && r.g2 !== 'GR_NONE') a.push(`对手带着「${gearOf(r.g2).name}」`);
+  if (r.a2) a.push(`对手的外援：${ASSISTS.find(x => x.id === r.a2).name}`);
+  return a.join(' · ');
+}
+function stRunSave() { STS.run = { ch: STORY[ST.ch].id, room: ST.room, relic: ST.relic, skip: ST.skip }; stSave(); }
+function stDun(b) {
+  ST.dun = b.dun;
+  if (ST.room >= b.dun.rooms.length) return stNext();
+  stRunSave(); stDunShow();
+}
+function stDunShow() {
+  const d = ST.dun, c = STORY[ST.ch], r = d.rooms[ST.room], D = stL('#stDun');
+  ST.mode = 'dun'; $('#storyLayer').className = 'st-dark st-dun';
+  D.style.setProperty('--bg', c.poster ? `url('${storySrc(c.poster + '.jpg')}')` : 'none');
+  D.hidden = false;
+  D.querySelector('#dunCh').textContent = c.name;
+  D.querySelector('#dunName').textContent = `副本 · ${d.name}`;
+  const g = ST.relic && gearOf(ST.relic);
+  D.querySelector('#dunRelic').textContent = g ? `已带上「${g.name}」` : '';
+  D.querySelector('#dunPath').innerHTML = d.rooms.map((x, i) => {
+    const st = i < ST.room ? 'done' : i === ST.room ? 'now' : '';
+    return `<li class="${st}${x.k === 'boss' ? ' boss' : ''}"${i === ST.room ? ' aria-current="step"' : ''}><i>${DUN_NUM[i]}</i><span>${dunTag(x)}</span><em>${i < ST.room ? '已过' : i === ST.room ? '当前' : ''}</em></li>`;
+  }).join('');
+  const R = D.querySelector('#dunRoom');
+  if (r.k === 'relic') {
+    R.style.setProperty('--c', 'var(--bone)');
+    R.innerHTML = `<div class="dr-txt"><em>${dunTag(r)}</em><b>${r.name}</b><p>${r.intro}</p><p class="dr-meta">选一件带上：这一章后面的战斗都生效。</p><div class="dr-pick">${r.pick.map(id => { const x = gearOf(id); return `<button type="button" class="btn" data-relic="${id}"><b>带上「${x.name}」</b><small>${x.desc}</small></button>`; }).join('')}</div></div>`;
+  } else {
+    const ch = CHAR[r.p2];
+    R.style.setProperty('--c', ch.color);
+    R.innerHTML = `<canvas class="dr-face" aria-hidden="true"></canvas><div class="dr-txt"><em>${dunTag(r)}</em><b>${dunTitle(r)}</b><p>${r.intro || ''}</p>${r.goal ? `<p class="dr-goal">目标：${goalText(r.goal)}</p>` : ''}<p class="dr-meta">${dunMeta(r)}</p><button type="button" class="btn primary" data-dungo>${r.k === 'boss' ? '挑战首领' : '开战'}</button></div>`;
+    portrait(R.querySelector('canvas'), ch);
+  }
+  const btn = R.querySelector('button'); if (btn) btn.focus({ preventScroll: true });
+}
+function stRelic(id) {
+  if (!gearOf(id) || ST.dun.rooms[ST.room].k !== 'relic') return;
+  ST.relic = id; toast(`带上了「${gearOf(id).name}」`);
+  ST.room++; stRunSave(); stDunShow();
+}
+function stRoomGo() {
+  const c = STORY[ST.ch], d = ST.dun, r = d.rooms[ST.room], boss = r.k === 'boss';
+  stL('#stDun').hidden = true;
+  stFight({ fight: { p1: r.p1 || d.p1, p2: r.p2, stage: r.stage || c.stage, ai: r.ai, g2: r.g2, a2: r.a2, arena: r.arena, rounds: boss ? undefined : 1, name: `${c.name} · ${boss ? chName(CHAR[r.p2]) : dunTitle(r)}` }, pre: r.pre }, r);
+}
+/* 打过一间：小房间回地图；首领说完收尾，副本结束往下走 */
+function stRoomPass(flawless) {
+  const r = ST.dun.rooms[ST.room], boss = r.k === 'boss';
+  ST.losses = 0; stObj(null);
+  if (boss) ST.flaw = !!flawless;
+  setTimeout(() => {
+    G.banner = null;
+    if (boss) { stLayer(true); stSay(r.post, stDunEnd); return; }
+    ST.room++; stRunSave();
+    startDemo(); go('PG_STORY'); stLayer(true); stHideAll(); stDunShow();
+  }, 900);
+}
+function stDunEnd() { ST.room = ST.dun.rooms.length; stNext(); }
+/* 试炼目标：对战中实时显示进度，达成当场结束这一间 */
+let stObjT = 0;
+const GOAL_NOW = { hits: s => s.maxHits || 0, chai: s => s.breaks || 0, evade: s => s.parries || 0, fin: s => s.fins || 0, burn: s => s.burns || 0, throw: s => s.throws || 0 };
+function goalProg(g, s) {
+  if (g[0] === 'noAssist') return s.assists ? '已经叫过外援' : '没叫外援';
+  if (g[0] === 'lv') return `现在：${DROP_LEVELS[Math.min(s.maxLv || 0, DROP_LEVELS.length - 1)].name}`;
+  const f = GOAL_NOW[g[0]]; return f ? `${Math.min(f(s), g[1])} / ${g[1]}` : '';
+}
+function stObj(goal) {
+  clearInterval(stObjT); const el = $('#stObj'); el.hidden = !goal; el.classList.remove('ok'); el._h = ''; if (!goal) return;
+  const tick = () => {
+    const me = G.f[0]; if (!me || !G.lastOpts || G.lastOpts.room === undefined) return;
+    const ok = GOALS[goal[0]].ok({ win: false, st: me.stats, opWins: G.f[1].wins }, goal[1]);
+    const h = `<em>试炼</em><span>${goalText(goal)}</span><b>${ok ? '达成' : goalProg(goal, me.stats)}</b>`;
+    if (el._h !== h) { el.innerHTML = h; el._h = h; }   // 只在进度变了才改，读屏不会每 0.2 秒念一遍
+    el.classList.toggle('ok', ok);
+    if (ok && G.running && !G.paused && G.page === 'PG_BATTLE') stTrialDone(goal);
+  };
+  tick(); stObjT = setInterval(tick, 200);
+}
+function stTrialDone(goal) {
+  clearInterval(stObjT); G.running = false;   // 不进结算、不记战绩：试炼只是这一间的关卡
+  banner('试炼达成', goalText(goal), '#7fe0a8', 60);
+  stRoomPass(false);
+}
 /* 剧情战：开局后先停住说完开场白，再开打；赢了说完收尾再往下走，输了由结算页接手 */
-function stFight(b) {
+function stFight(b, room) {
   const f = b.fight, c = STORY[ST.ch];
   ST.mode = 'fight';
-  startMatch({ mode: 'cpu', p1: f.p1, p2: f.p2, stage: f.stage, ai: f.ai, g1: 'GR_NONE', g2: 'GR_NONE', a1: G.sel.a1 || 'AS_ARCHER', a2: 'AS_ARCHER', story: c.id, evName: c.name });
+  startMatch({ mode: 'cpu', p1: f.p1, p2: f.p2, stage: f.stage, ai: f.ai, g1: ST.relic || 'GR_NONE', g2: f.g2 || 'GR_NONE', a1: G.sel.a1 || 'AS_ARCHER', a2: f.a2 || 'AS_ARCHER', arena: f.arena, roundsToWin: f.rounds, story: c.id, room: room ? ST.room : undefined, evName: f.name || c.name });
+  stObj(room && room.goal);
   G.paused = true; ST.banner = G.banner; G.banner = null;   // 说开场白时先收起「第 1 回合」，开打再亮
-  if (ST.retry) { ST.retry = false; stFightGo(); return; }
+  if (ST.retry || !b.pre) { ST.retry = false; stFightGo(); return; }
   stSay(b.pre, stFightGo);
 }
 function stFightGo() { stLayer(false); if (ST.banner) { G.banner = ST.banner; ST.banner = null; } G.paused = false; }
 /* endMatch 里调用：剧情战返回 'win' / 'lose'，别的对战返回 '' */
 function storyAfterMatch(w) {
   const o = G.lastOpts; if (!o || !o.story || G.mode !== 'cpu' || ST.ch < 0 || STORY[ST.ch].id !== o.story) return '';
-  const b = STORY[ST.ch].beats[ST.beat];
-  if (w && w === G.f[0]) {
+  stObj(null);
+  const b = STORY[ST.ch].beats[ST.beat], won = !!w && w === G.f[0];
+  if (b && b.dun && o.room === ST.room) {
+    const r = ST.dun.rooms[ST.room], ok = r.goal ? !!GOALS[r.goal[0]].ok({ win: won, st: G.f[0].stats, opWins: G.f[1].wins }, r.goal[1]) : won;
+    ST.failWon = won && !ok;
+    if (ok) { stRoomPass(won && G.f[1].wins === 0); return 'win'; }
+    ST.losses++; return 'lose';
+  }
+  if (won) {
     ST.losses = 0;
     setTimeout(() => { G.banner = null; stLayer(true); stSay(b.post, stNext); }, 900);
     return 'win';
@@ -11119,33 +11318,60 @@ function storyAfterMatch(w) {
   ST.losses++;
   return 'lose';
 }
-function stRetry() { ST.retry = true; ST.beat--; stLayer(true); stNext(); }
-function stSkipFight() { const b = STORY[ST.ch].beats[ST.beat]; startDemo(); go('PG_STORY'); stLayer(true); stHideAll(); stSay(b.post, stNext, true); }
-/* 剧情战输了：结算页上说明，连输两场以后可以跳过这一战 */
+function stRetry() {
+  const b = STORY[ST.ch].beats[ST.beat];
+  ST.retry = true;
+  if (b && b.dun) { stLayer(true); stRoomGo(); return; }   // 副本里再战：直接重打这一间
+  ST.beat--; stLayer(true); stNext();
+}
+function stSkipFight() {
+  const b = STORY[ST.ch].beats[ST.beat];
+  startDemo(); go('PG_STORY'); stLayer(true); stHideAll(); stObj(null);
+  if (b.dun) {
+    const r = ST.dun.rooms[ST.room]; ST.skip = true; ST.losses = 0;
+    if (r.k === 'boss') { stSay(r.post, stDunEnd, true); return; }
+    ST.room++; stRunSave(); stDunShow(); return;
+  }
+  stSay(b.post, stNext, true);
+}
+/* 剧情战输了：结算页上说明，连输两场以后可以跳过 */
 function stLoseUI() {
-  const c = STORY[ST.ch];
-  $('#resEvent').innerHTML = `<div class="evres"><h3>剧情 · ${c.name}</h3><p>没赢下来。点「再战」重打这一场${ST.losses >= 2 ? '；也可以跳过这一战，直接看后面的剧情' : ''}。</p>${ST.losses >= 2 ? '<div class="actions" style="justify-content:flex-start"><button class="btn" data-stskip>跳过这一战</button></div>' : ''}</div>`;
+  const c = STORY[ST.ch], b = c.beats[ST.beat], r = b && b.dun ? ST.dun.rooms[ST.room] : null;
+  const what = r && r.k !== 'boss' ? '这一间' : '这一战';
+  const why = r && r.goal ? `试炼目标「${goalText(r.goal)}」没达成${ST.failWon ? '——赢了也不算' : ''}。` : '没赢下来。';
+  const can = ST.losses >= 2;
+  $('#resEvent').innerHTML = `<div class="evres"><h3>剧情 · ${c.name}${r ? ' · ' + dunTitle(r) : ''}</h3><p>${why}点「再战」重打${what}${can ? `；也可以跳过${what}，直接往下走${r ? '（这一章就拿不到「一间不跳」那颗星）' : ''}` : ''}。</p>${can ? `<div class="actions" style="justify-content:flex-start"><button class="btn" data-stskip>跳过${what}</button></div>` : ''}</div>`;
 }
 $('#resEvent').addEventListener('click', e => { if (e.target.closest('[data-stskip]')) stSkipFight(); });
-/* 终章尾钩：极暗处，一只眼睛睁开 */
+/* 终章尾钩（v5.3 起由影片收尾，留着兼容）：极暗处，一只眼睛睁开 */
 function stEye() {
   ST.mode = 'eye'; $('#storyLayer').className = 'st-dark';
   const E = stL('#stEye'); E.hidden = false; E.classList.remove('open'); void E.offsetWidth; E.classList.add('open');
 }
 function stChapterDone() {
-  const c = STORY[ST.ch], fresh = !STS.done[c.id];
-  STS.done[c.id] = true; stSave();
+  const c = STORY[ST.ch], fresh = !STS.done[c.id], d = stDunOf(c);
+  STS.done[c.id] = true;
+  let stars = '';
+  if (d) {
+    const old = (STS.stars[c.id] || [0, 0, 0]).map(v => v ? 1 : 0), now = [1, ST.skip ? 0 : 1, ST.flaw ? 1 : 0];
+    const best = old.map((v, i) => v || now[i] ? 1 : 0), gain = best.filter(Boolean).length - old.filter(Boolean).length;
+    STS.stars[c.id] = best;
+    stars = `这一次：${STAR_NAMES.map((n, i) => `${now[i] ? '★' : '☆'} ${n}`).join('　')}${gain ? `<br>新得 ${gain} 颗星，链印 +${gain}` : ''}`;
+  }
+  if (STS.run && STS.run.ch === c.id) STS.run = null;
+  stSave();
   if (fresh && c.mail) mailAddLocal({ id: 'story-' + c.id, from: c.mail.from, title: c.mail.title, body: c.mail.body, gift: c.mail.seals ? { seals: c.mail.seals } : null });
   startDemo(); go('PG_STORY');
   const L = $('#storyLayer'), E = stL('#stEnd'), nx = STORY[ST.ch + 1];
-  stLayer(true); L.className = 'st-dark'; ST.mode = 'end';
+  stLayer(true); L.className = 'st-dark st-fin'; ST.mode = 'end';   // 章末没有可跳过的东西，收起「跳过」
   E.querySelector('h3').textContent = `${c.name}　完`;
   E.querySelector('p').textContent = fresh && c.mail ? `收到一封信：「${c.mail.title}」${c.mail.from ? '——' + c.mail.from : ''}　在邮箱里领取链印 ×${c.mail.seals}` : ST.ch === STORY.length - 1 ? '卷一 · 裂链　完。链的尽头，锁着什么？' : '';
+  const S = E.querySelector('.st-stars'); S.innerHTML = stars; S.hidden = !stars;
   E.querySelector('[data-stnext]').hidden = !nx;
   E.hidden = false;
   mailBadge();
 }
-function storyClose() { stHideAll(); stLayer(false); ST.mode = ''; ST.ch = -1; if (G.page !== 'PG_STORY') { startDemo(); go('PG_STORY'); } else buildStory(); }
+function storyClose() { stHideAll(); stObj(null); stLayer(false); ST.mode = ''; ST.ch = -1; if (G.page !== 'PG_STORY') { startDemo(); go('PG_STORY'); } else buildStory(); }
 $('#storyLayer').addEventListener('click', e => {
   const t = e.target.closest('button');
   if (t) {
@@ -11155,12 +11381,15 @@ $('#storyLayer').addEventListener('click', e => {
     else if (t.dataset.stnext !== undefined) { stLayer(false); storyStart(ST.ch + 1); }
     else if (t.dataset.stback !== undefined) storyClose();
     else if (t.dataset.stmail !== undefined) { storyClose(); go('PG_MAIL'); }
+    else if (t.dataset.dungo !== undefined) stRoomGo();
+    else if (t.dataset.relic) stRelic(t.dataset.relic);
     return;
   }
   stAdvance();
 });
 addEventListener('keydown', e => {
   if ($('#storyLayer').hidden || e.repeat) return;
+  if (ST.mode === 'dun' || ST.mode === 'end') { if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); } return; }   // 副本地图和章末：空格 / 回车直接按当前按钮
   if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); e.stopPropagation(); stAdvance(); }
   else if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); stSkip(); }
 }, true);
@@ -11271,6 +11500,11 @@ function goMail(tab) { MAILNET.tab = tab || 'in'; MAILNET.open = null; go('PG_MA
 
 /* ---------- 公告：每个版本的更新要点 + 后台发布的公告 ---------- */
 const PATCH_NOTES = [
+  { v: 'v5.3', d: '2026-12-04', title: '断链纪 · 副本', items: [
+    '剧情过场换成新的水墨版影片：铸链、断桥、七相落地、竹海、雨庭、寒江、灯市、荒原、天枢，每章一段。',
+    '每章看完过场是一座副本，几间房按顺序打：链影（一回合的影子对手）→ 试炼（达成目标就过，屏幕上方显示进度）→ 遗物（两件行装选一件，带进后面的战斗）→ 首领。终章多一间精英。',
+    '每章三颗星：通关、一间不跳、首领战一回合不丢，每颗星 1 枚链印。副本打到一半退出，下次直接回到副本里接着打。',
+  ] },
   { v:'v5.2', d:'2026-12-04', title:'衍 · 观星台', items:['衍的角色说明和招式名统一到观星台设定，原战斗时序和联机协议沿用。', '新增独立立绘的商城预览和背包装备入口，支付以商城实际开放状态为准。'] },
   { v: 'v5.1', d: '2026-12-04', title: '备战分步 · 界面过渡', items: [
     '备战改成一步一步来：先挑英雄，再配行装，再挑对手，最后定场地；选好的收进顶上的链节里，点链节就能回到那一步改。想直接开打，哪一步都能按「开战」。',
@@ -12043,7 +12277,7 @@ on('EV_BREAK', data => {
 
 installYanEffects();
 window.DUANLIAN = { G, CFG, DROP_LEVELS, CHARS, STAGES, KEYMAP, EVENTS, on, startMatch, step, simStep, render, skel, hurtRect, go, callAssist, tryBurn, SUPA, ACC, REC, ROOM, NET, get LS() { return LS; }, accInit, recMatch, lsHashOf, Input, AI, accSignUp, roomJoin,
-  endMatch, EVT, EVT_NODES, WORLD, THEMES, evStart, evSeals, dailyOf,
+  endMatch, EVT, EVT_NODES, WORLD, THEMES, evStart, evSeals, dailyOf, STORY, ST, stStars, get STS() { return STS; },
   applyRules, applyArena, CONF, confLoad, ARENAS, ITEMS, NEW_IDS, RULE_BASE, RULE_FLAGS, RULE_GLOBAL, RULE_MECH, RULE_ARENA, RULE_CHAR, bgWarm, stageBG };
 startDemo();
 try { const n = localStorage.getItem('dl-imported'); if (n != null) { localStorage.removeItem('dl-imported'); setTimeout(() => toast(+n ? `断链搬到新网址了：已带来旧网址上的本机存档（${n} 项），账号需要重新登录一次` : '断链搬到新网址了：账号需要重新登录一次', 6000), 1200); } } catch (e) { /* ignore */ }

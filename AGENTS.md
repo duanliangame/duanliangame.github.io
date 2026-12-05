@@ -245,7 +245,8 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 ## 剧情 · 邮箱 · 公告（v4.5）
 
 - **剧情「断链纪」**（`STORY`，页面 `PG_STORY`，播放层 `#storyLayer`）：卷一八章，节拍有影片 `{v, subs}`、旁白 `{n}`、剧情战 `{fight, pre, post}`、尾钩 `{eye}`。剧情战用 `startMatch({ ..., story })` 开局，开场白期间 `G.paused` 并收起「第 1 回合」横幅；`endMatch` 里 `storyAfterMatch` 接管：赢了直接说收尾（不进结算页），输了在结算页给「再战 / 返回剧情」，连输两场能跳过。进度存本机 `duanlian.story.v1`。
-- **影片**在 `story/`（720p，每段约 2.5 MB，六段来自作者用 Gemini / Muse 生成的视频，按分镜 1～6 编排）。安装包不带影片，`storySrc` 在安装包里改从网站加载；离线缓存（`sw.js`）不缓存 `story/*.mp4`；加载失败或卡住 9 秒就把字幕改成旁白继续。
+- **副本（v5.3，作者要求「剧情里影片只是辅助，要有副本等实际环节」）**：第一章起每章过场之后是一个 `{dun: {name, p1, rooms}}` 节拍，房间按顺序打：`foe` 链影（一回合，`roundsToWin: 1`；`elite` 显示「精英」，可带 `g2 / a2 / arena`）、`trial` 试炼（`goal` 用 `GOALS` 的 `[种类, 参数]`，对战中 `#stObj` 每 0.2 秒显示进度，达成当场结束这一间——`stTrialDone` 只停对战、不进结算、不记战绩；赢了没达成目标算没过）、`relic` 遗物（`pick` 两件行装选一件，记在 `ST.relic`，这一章后面的战斗当 `g1`）、`boss` 首领（原来的剧情战，带 `pre / post`）。地图是 `#stDun`（`stDunShow`），开局参数多带 `room`（房间序号），`storyAfterMatch` 按 `o.room` 判过没过；再战直接重打这一间，连输两场跳过这一间。进度 `STS.run`（一章一份：房间、遗物、有没有跳过），中途退出再进直接回副本。星 `STS.stars[章] = [通关, 一间不跳, 首领战一回合不丢]`，`stStars()` 计入 `evSeals`（每颗 1 枚链印）。全部是界面层，不进 `simStep`，`ONLINE_PROTOCOL` 不变。
+- **影片**在 `story/`。v5.3 起用 `v3-*.mp4`（作者的 duanlian-v3-full 水墨版按镜头切成十段：forge / snap / fall / bamboo / bell / ice / lantern / waste / tianshu / end，720p、24fps、crf 24，封面是同名 `.jpg`；`v3-fall`、`v3-end` 没有封面，影片节拍里的 `pic` 指定加载失败时用哪张）。旧的 forge / snap / fall-a / fall-b / bamboo / bell 留着给还没更新的旧版本用，别删。安装包不带影片，`storySrc` 在安装包里改从网站加载；离线缓存（`sw.js`）不缓存 `story/*.mp4`；加载失败或卡住 9 秒就把字幕改成旁白继续。
 - **邮箱**（页面 `PG_MAIL`，标题页右上角 `#mailChip` 带未读角标）：本机信件 `duanlian.mail.v1`（欢迎信、每章通关的来信，附链印，领了计入 `evSeals`）+ 联网信件（表 `public.mail`，迁移 `supabase/migrations/20261202000000_mail.sql`：只读删自己收到的；`mail_send` 只能寄给好友、限流；`mail_read`；`gm_mail` 官方发信）。联网表不存在或出错时只显示本机信件。
 - **公告**：`PATCH_NOTES` 写每个版本的要点；老玩家更新后回到标题页弹一次（`duanlian.notes.v1` 记看过的版本，全新安装直接记成看过、不弹）；邮箱「公告」页列出全部版本，加上后台发布的公告（`announcements` 表）。
 - 测试：`dev/test_story.py`（公告只弹一次、解锁顺序、影片 + 字幕、旁白、剧情战开场 / 收尾、再战、跳过、来信、链印、影片失败改文字、手机横屏）、`dev/test_mail.py`（好友互寄、已读、回信、删除、官方群发、限流、退出登录）。
@@ -304,7 +305,7 @@ python3 dev/test_accounts_rooms.py
 python3 dev/test_gm.py                   # 管理后台：登录权限、玩家、物品、成就、封号、公告、管理员；游戏标题页公告
 python3 dev/test_shop.py                 # 商城：通道未开通、充值付款码、余额不足、到账、解锁、设称号
 python3 dev/test_skin_revoke.py          # 立绘演武包：装备后开局画立绘，后台回收后进备战恢复默认外观
-python3 dev/test_story.py                # 剧情「断链纪」、本机信件、更新公告（SHOTS=目录 时保存截图）
+python3 dev/test_story.py                # 剧情「断链纪」：过场、副本（链影 / 试炼 / 遗物 / 首领、中途退出接着打、跳过、三颗星）、本机信件、更新公告（SHOTS=目录 时保存截图）
 python3 dev/test_mail.py                 # 联网邮箱：好友互寄、已读、回信、删除、官方群发、限流
 python3 dev/test_pay.py                  # 扫码购买：下单、收款码、订单号、我已付款、确认后到账 + 到账信、取消、通用码、限时优惠（SHOTS=目录 时截图）
 python3 dev/test_pay_notify.py           # 订单提醒（后台）：待确认角标 / 标题 / 新单响铃和提示 / 推送地址保存、打码、测试、暂停、清除 / 只限站长
