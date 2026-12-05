@@ -301,7 +301,7 @@ const VIEWS = {
     const items = S.catalog = await API.rpc('gm_catalog');
     V.innerHTML = `<div class="row sp" style="margin-bottom:.8em"><span class="mute">商品就是玩家号上的道具（称号、组合包）。下架后商城不再显示，已拥有的玩家不受影响。</span><button class="btn pri" data-newitem>新建商品</button></div>
       <div class="card scroll"><table><tr><th>ID</th><th>名称</th><th>类型</th><th>人民币价</th><th>断链币价</th><th>排序</th><th>拥有人数</th><th>状态</th><th></th></tr>
-      ${items.map(i => `<tr><td><code>${esc(i.id)}</code></td><td>${esc(i.name)}<br><small class="mute">${esc(i.descr)}</small></td><td>${i.kind === 'bundle' ? '组合包' : '称号'}</td>
+      ${items.map(i => `<tr><td><code>${esc(i.id)}</code></td><td>${esc(i.name)}<br><small class="mute">${esc(i.descr)}</small></td><td>${i.id === 'SHOP_YAN_OBSERVATORY' ? '独立立绘' : i.kind === 'bundle' ? '组合包' : '称号'}</td>
         <td>${i.price_cny != null ? '¥' + i.price_cny : '—'} ${saleText(i)} <button class="btn sm" data-price="${esc(i.id)}" data-now="${i.price_cny ?? ''}">改价</button></td><td>${i.price_coins ?? '—'}</td><td>${i.sort}</td><td>${i.owners}</td><td>${i.active ? '<span class="tag ok">上架</span>' : '<span class="tag">下架</span>'}</td>
         <td class="row">${i.id === 'SHOP_PORTRAIT_EDITION' ? '<a target="_blank" rel="noopener" href="https://duanliangame.github.io/?shop=portrait-edition">商城预览</a>' : ''}<button class="btn sm" data-edititem="${esc(i.id)}">编辑</button><button class="btn sm" data-bulk="${esc(i.id)}">批量发放</button></td></tr>`).join('')}</table></div>`;
   },
@@ -419,7 +419,7 @@ function renderPlayer(p) {
     </div><div class="row" style="margin-top:.6em"><button class="btn pri" data-pact="save">保存资料</button>
       <span class="mute">战绩：${st.games || 0} 场 ${st.wins || 0} 胜 · 联机 ${st.onG || 0} 场 ${st.onW || 0} 胜 · 最高 ${st.maxHits || 0} 连 · 好友 ${p.friends}</span></div></div>
     <div class="card" style="margin-top:.8em"><h3>物品（${inv.length}）</h3>
-      ${inv.length ? `<table>${inv.map(i => `<tr><td>${esc(i.name)} <small class="mute">${esc(i.id)}</small></td><td>${i.kind === 'bundle' ? '组合包' : '称号'}</td><td>${src[i.source] || i.source}</td><td>${dt(i.at)}</td>
+      ${inv.length ? `<table>${inv.map(i => `<tr><td>${esc(i.name)} <small class="mute">${esc(i.id)}</small></td><td>${i.id === 'SHOP_YAN_OBSERVATORY' ? '独立立绘' : i.kind === 'bundle' ? '组合包' : '称号'}</td><td>${src[i.source] || i.source}</td><td>${dt(i.at)}</td>
         <td><button class="btn sm danger" data-revoke="${esc(i.id)}">回收</button></td></tr>`).join('')}</table>` : '<p class="mute">没有物品</p>'}
       <div class="row" style="margin-top:.5em"><select id="pfGive">${S.catalog.filter(c => !owned.has(c.id)).map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.active ? '' : '（已下架）'}</option>`).join('')}</select>
         <button class="btn pri" data-pact="give" ${S.catalog.every(c => owned.has(c.id)) ? 'disabled' : ''}>发放</button></div>

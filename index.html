@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="5.2">
+<meta name="dl-ver" content="5.4">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -233,6 +233,10 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 #editionTrial .trial-status{position:absolute;inset:45% 8% auto;text-align:center}
 .shop-edition{padding:.8em;margin:.6em 0;border:1px solid #796445;background:linear-gradient(115deg,#332820,#17151b)}
 .shop-edition .actions{justify-content:flex-start;margin-top:.5em}
+.yan-product{display:grid;grid-template-columns:minmax(7em,26%) minmax(0,1fr);gap:1em;align-items:center}
+.yan-cover{overflow:hidden;aspect-ratio:4/5;max-height:13em;border:1px solid #796445;background:#211e24}
+.yan-cover img{display:block;width:230%;height:100%;max-width:none;object-fit:cover;object-position:left top}
+@media(max-width:480px){.yan-product{grid-template-columns:1fr}.yan-cover{width:9em}}
 #shopPreview::backdrop{background:#0a0807d9}#shopPreview img{display:block;max-width:85vw;max-height:68vh;object-fit:contain;margin:auto}
 .ptitle{display:inline-block;margin-left:.5em;font-size:.78em;color:#fff;background:var(--red);padding:.05em .55em;border-radius:99em;vertical-align:.25em}.pinfo small,.prow small{color:var(--mute)}.pinfo .ptitle,.prow .ptitle,.ibox .ptitle{justify-self:start;width:fit-content;margin:.1em 0}.pbtn{display:flex;gap:.5em}
 .statgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.45em}.statgrid div{background:rgba(239,233,223,.05);border:1px solid var(--line);padding:.45em .7em;display:grid}.statgrid b{font:600 1.45em/1.2 "Oswald","Noto Sans SC",sans-serif}.statgrid small{color:var(--mute);font-size:.8em}
@@ -577,6 +581,49 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 #stEnd{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:1em;text-align:center;padding:0 10%;cursor:default}
 #stEnd h3{margin:0;font:400 3em "Ma Shan Zheng",serif;color:var(--bone)}#stEnd p{margin:0;color:#e7ddd2;font-size:1.15em;line-height:1.7}
 @media (prefers-reduced-motion:reduce){#stNarr.in p,#stSay.in{animation:none}#stEye.open .lid{animation:none;transform:none}#stEye.open p{animation:none;opacity:1}}
+/* v5.3 剧情副本：一根链串起几间房，打过的链环涂红（标志性元素只有这根链，其余收敛） */
+#stDun{position:absolute;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:1.1em;padding:1.2em 5% 1.4em;cursor:default;background:linear-gradient(rgba(7,5,5,.82),rgba(7,5,5,.95)),var(--bg) center/cover no-repeat}
+#stDun[hidden]{display:none}
+#stDun header{display:flex;align-items:baseline;flex-wrap:wrap;gap:.3em 1em;padding-right:8em}
+#stDun header small{color:var(--mute);font-size:1em}
+#stDun header h3{margin:0;font:400 2em/1.2 "Ma Shan Zheng",serif;color:var(--bone)}
+#dunRelic{color:#e7ddd2}#dunRelic:empty{display:none}
+#dunPath{list-style:none;margin:0;padding:0;display:flex}
+#dunPath li{flex:1;display:grid;justify-items:center;gap:.25em;position:relative;color:var(--mute)}
+#dunPath li+li::before{content:'';position:absolute;top:1.27em;right:50%;width:100%;height:.25em;background:repeating-linear-gradient(90deg,#6b625a 0 .9em,transparent .9em 1.3em)}
+#dunPath li.done+li::before{background:var(--red)}
+#dunPath i{position:relative;z-index:1;display:grid;place-items:center;width:2.3em;height:2.3em;box-sizing:border-box;border:.2em solid #6b625a;border-radius:.75em;background:#0d0a09;font:400 1.1em/1 "Ma Shan Zheng",serif;font-style:normal;color:var(--mute)}
+#dunPath li.done i{background:#c53925;border-color:var(--red);color:#fff}
+#dunPath li.now{color:var(--bone)}
+#dunPath li.now i{border-color:var(--bone);color:var(--bone);animation:dunNow 1.6s ease-in-out infinite}
+#dunPath li.boss i{border-radius:50%}
+#dunPath span{font-size:max(11px,.92em)}
+#dunPath em{font-style:normal;font-size:max(11px,.8em);min-height:1.4em}
+#dunPath li.done em{color:#7fe0a8}
+@keyframes dunNow{50%{box-shadow:0 0 0 .3em rgba(239,233,223,.2)}}
+#dunRoom{align-self:start;display:flex;align-items:center;gap:1.4em;min-height:0;max-height:100%;box-sizing:border-box;overflow:auto;background:rgba(13,10,9,.78);border-left:.3em solid var(--c,var(--line));padding:1em 1.6em}
+.dr-face{flex:none;width:7.5em;height:9.5em}
+.dr-txt{display:grid;gap:.5em;align-content:center;justify-items:start;min-width:0}
+.dr-txt>em{font-style:normal;font-size:max(11px,.85em);border:1px solid #6b625a;color:#e7ddd2;padding:.05em .7em;border-radius:99em}
+.dr-txt>b{font:400 1.7em/1.2 "Ma Shan Zheng",serif;color:var(--bone)}
+.dr-txt p{margin:0;color:#e7ddd2;line-height:1.6}
+.dr-txt .dr-goal{color:var(--bone);font-weight:700}
+.dr-txt .dr-meta{color:var(--mute);font-size:max(11px,.9em)}
+.dr-txt .btn{min-height:36px}
+.dr-pick{display:flex;flex-wrap:wrap;gap:.8em}
+.dr-pick .btn{display:grid;gap:.2em;text-align:left;max-width:24em;min-height:44px}
+.dr-pick .btn small{color:var(--mute);font-weight:400;line-height:1.5}
+#storyLayer.st-dun{cursor:default}
+#storyLayer.st-dun #stSkip,#storyLayer.st-fin #stSkip{display:none}
+.stc .sts{color:#e8c46a;letter-spacing:.1em}
+#stEnd .st-stars{color:#e7ddd2;line-height:1.8}
+#stEnd .st-stars[hidden]{display:none}
+#stObj{position:absolute;left:50%;top:15%;transform:translateX(-50%);display:flex;align-items:center;gap:.7em;padding:.3em 1em;background:rgba(13,10,9,.82);border:1px solid #6b625a;border-radius:99em;color:var(--bone);font-size:max(12px,1.05cqw);white-space:nowrap;pointer-events:none}
+#stObj[hidden]{display:none}
+#stObj em{font-style:normal;color:#7fe0a8;font-weight:700}
+#stObj b{font-variant-numeric:tabular-nums}
+#stObj.ok{border-color:#7fe0a8}
+@media (prefers-reduced-motion:reduce){#dunPath li.now i{animation:none;box-shadow:0 0 0 .3em rgba(239,233,223,.2)}}
 .mpanel{width:min(94%,60em)}
 .mlist,.nlist{list-style:none;margin:.4em 0;padding:0;display:grid;gap:.4em}
 .mlist>li,.nlist>li{border:1px solid var(--line);background:rgba(239,233,223,.03)}
@@ -722,7 +769,7 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .shop-cat b{font:400 1.75em/1.1 "Ma Shan Zheng",serif;position:relative;z-index:1}
 .shop-cat small{color:var(--mute);font-size:.82em;position:relative;z-index:1}
 .shop-art{position:absolute;inset:0 0 3.6em;display:flex;justify-content:center;align-items:flex-end;gap:.2em;padding:.6em .6em 0;pointer-events:none;flex-wrap:wrap;align-content:flex-end}
-.shop-art img{height:92%;max-height:12em;width:auto;object-fit:contain;margin:0 -1.1em;filter:drop-shadow(0 .3em .6em #000a);transform:translateY(calc(var(--k) * .3em))}
+.shop-art img{height:92%;max-height:12em;width:auto;object-fit:contain;margin:0 -1.1em;filter:drop-shadow(0 .3em .6em #000a);transform:translateY(calc(var(--k,0) * .3em))}
 .shop-cat-titles .shop-art,.shop-cat-orders .shop-art{align-items:center;align-content:center;gap:.4em;padding:1em}
 .shop-art .ptitle{margin:0;font-size:.9em}.shop-glyph{font:400 5.5em/1 "Ma Shan Zheng",serif;color:rgba(232,67,43,.16)}.shop-art .qcode{font:600 1.2em "Oswald",sans-serif;color:var(--red);letter-spacing:.1em}
 #shopSteps .sf-link:disabled{opacity:.55;cursor:default}
@@ -837,7 +884,7 @@ html:not([data-uifx=off]) .page.on:has(>.panel){animation:none}
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v5.2 · 背景为电脑自动对战演示</div>
+  <div class="ver">v5.4 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="mailChip" type="button" aria-label="邮箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.8"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>邮箱</span><b class="badge" id="mailBadge" hidden></b></button><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://duanliangame.github.io/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -863,6 +910,7 @@ html:not([data-uifx=off]) .page.on:has(>.panel){animation:none}
 
 <section class="page" id="PG_BATTLE">
   <button class="hudbtn" id="tPause" aria-label="暂停"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8.5 5v14M15.5 5v14"/></svg></button>
+  <div id="stObj" hidden aria-live="polite"></div>
   <button class="hudbtn" id="bFs" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg></button>
 </section>
 
@@ -976,7 +1024,8 @@ html:not([data-uifx=off]) .page.on:has(>.panel){animation:none}
   <div id="stNarr" hidden><p></p><small></small></div>
   <div id="stSay" hidden><canvas id="stFace"></canvas><div><b id="stWho"></b><p id="stTxt"></p></div></div>
   <div id="stEye" hidden><svg viewBox="0 0 240 140" aria-hidden="true"><g fill="none" stroke="#3a2a24" stroke-width="7" stroke-dasharray="18 7" opacity=".7"><path d="M-30 20 L270 120"/><path d="M-30 120 L270 20"/><path d="M-30 72 L270 66"/></g><g class="lid"><path d="M40 70 Q120 12 200 70 Q120 128 40 70Z" fill="#e9dccb"/><circle cx="120" cy="70" r="26" fill="#7a1a10"/><circle cx="120" cy="70" r="11" fill="#0a0303"/><circle cx="112" cy="62" r="4" fill="#fff" opacity=".7"/></g><path d="M40 70 Q120 12 200 70 Q120 128 40 70Z" fill="none" stroke="#120806" stroke-width="5"/></svg><p>卷一 · 裂链　完<br>链的尽头，锁着什么？</p></div>
-  <div id="stEnd" hidden><h3></h3><p></p><div class="actions"><button class="btn" type="button" data-stmail>去邮箱</button><button class="btn" type="button" data-stback>返回章节</button><button class="btn primary" type="button" data-stnext>下一章</button></div></div>
+  <div id="stDun" hidden><header><small id="dunCh"></small><h3 id="dunName"></h3><span id="dunRelic"></span></header><ol id="dunPath" aria-label="副本里的房间"></ol><div id="dunRoom"></div></div>
+  <div id="stEnd" hidden><h3></h3><p></p><div class="st-stars" hidden></div><div class="actions"><button class="btn" type="button" data-stmail>去邮箱</button><button class="btn" type="button" data-stback>返回章节</button><button class="btn primary" type="button" data-stnext>下一章</button></div></div>
   <div class="st-ctl"><button id="stMute" type="button" hidden>声音 · 开</button><button id="stSkip" type="button">跳过</button><button id="stQuit" type="button">退出剧情</button></div>
 </div>
 <div id="toast" role="status"></div>
@@ -1201,7 +1250,7 @@ const CHARS = [
     } },
 ];
 for (const c of CHARS) c.moves.S.lift = c.moves.S.lift || 30;   // 特技默认带浮空
-const chName = c => c ? c.name + (c.tag || '') : '';   // 名字 + 联动标记（衍：王也·联），用在有地方写全名的界面
+const chName = c => c ? c.name + (c.tag || '') : '';
 const CH_FX = { CH_JIN: 'fire', CH_LAN: 'water', CH_YUE: 'rock', CH_YING: 'shadow', CH_LING: 'sound', CH_SHUANG: 'frost', CH_LEI: 'thunder' };
 const COMMON = {
   DASH:  MV('MV_DASH',  '冲刺', 1, 0, 13, 0, 0, 0, 0, 0, 0, 0, 'dash', { dash: 1, dist: 130 }),
@@ -1636,7 +1685,7 @@ const PAGES = [
   { id: 'PG_TITLE', name: '标题 / 模式选择', desc: '碎片式模式按钮（对战电脑在最上面，其余分出战 / 江湖 / 行囊 / 系统四组，点一组再展开）、可打断的天枢七链、角色展台、今日试炼、战绩与配色；左上是赞助作者；背景是电脑自动对战演示，可隐藏界面观战' },
   { id: 'PG_WORLD', name: '世界观', desc: '缚州与天枢链：概述与势力、七相人物档案、地图（可直接在该场景开战）、编年、残卷' },
   { id: 'PG_EVENT', name: '裂链之夜（活动）', desc: '天枢七链：七场剧情人机战，每场三个目标（★），通关解锁残卷；每日试炼；链印解锁标题页配色。进度存在本机' },
-  { id: 'PG_STORY', name: '剧情 · 断链纪', desc: '卷一 · 裂链：八章，过场影片 + 场景对话 + 剧情战；进度存本机' },
+  { id: 'PG_STORY', name: '剧情 · 断链纪', desc: '卷一 · 裂链：八章，过场影片 + 副本闯关（链影、试炼、遗物、首领），每章三颗星；进度存本机' },
   { id: 'PG_MAIL', name: '邮箱 · 公告', desc: '本机信件（剧情来信、链印）、联网信件（好友互寄、官方信件）、写信、更新公告与后台公告' },
   { id: 'PG_SELECT', name: '备战（角色 / 道具 / 外援 / 场景）', desc: '双方各选角色、携带道具与外援，再选场景；训练模式下选择木桩行为' },
   { id: 'PG_BATTLE', name: '对战', desc: '画布绘制战斗与 HUD；触屏设备显示虚拟按键' },
@@ -1887,7 +1936,7 @@ class Fighter {
     if (a) this.buf = { act: a, t: CFG.BUFFER };
   }
   update(op) {
-    if (this.chronoT > 0) { this.chronoT--; if ((this.chronoT & 1) && !this.chainedBy && this.state !== 'ST_KO') return; }   // 衍·乱金柝：时间慢一半
+    if (this.chronoT > 0) { this.chronoT--; if ((this.chronoT & 1) && !this.chainedBy && this.state !== 'ST_KO') return; }   // 衍·留辰回刻：时间慢一半
     this.t++; this.landed = false; skCdTick(this); v4Tick(this, op); if (this.ch.guard) guardTick(this);
     if (this.inv > 0) this.inv--; if (this.flash > 0) this.flash--; if (this.squash > 0) this.squash--;
     if (this.iceT > 0) this.iceT--; if (this.frozenT > 0) this.frozenT--;
@@ -2016,7 +2065,7 @@ class Fighter {
     if (a === 'S' && this.ch.moves.GRAB && grabReady(this)) a = 'GRAB';   // 岳：贴身特技 = 指令投
     if (a === 'L' && this.state === 'ST_ATTACK' && this.move && this.move.next && this.grounded) a = this.move.next;   // 轻击三段
     if (this.tide && this.ch.sigAct === 'tide' && TIDE_MAP[a]) a = TIDE_MAP[a];   // 澜：涨潮换一套
-    else if (this.pan && this.ch.dual && PAN_MAP[a]) a = PAN_MAP[a];   // 衍：逆盘换一套（太极阴手、八门搬运、地龙游、乱金柝）
+    else if (this.pan && this.ch.dual && PAN_MAP[a]) a = PAN_MAP[a];   // 衍：逆盘换一套（太极阴手、换辰折步、岩脊巡迹、留辰回刻）
     if (a === 'BS' && this.planted) return wallPickup(this);   // 盾插在外面：再按一次 = 收盾
     if (this.pup && (a === 'FS' && !pupAlive(this) || a === 'BS' && (pupAlive(this) || this.cutT > 0))) {
       pupHint(this, a === 'FS' ? '没有傀儡可收' : this.cutT > 0 ? `断线中 · ${(this.cutT / 60).toFixed(1)} 秒` : '傀儡还在'); return false;
@@ -4766,8 +4815,8 @@ const NEW_DEFS = [
     draw: [], el: { k: '魂', c1: '#f3dcef', c2: '#9c4f8c', glow: 'rgba(220,150,210,' },
     pal: { c: '#d58fc6', d: '#24101f', e: '#f8e6f4' }, frame: 'M24 3L30 17L45 18L33 28L37 44L24 35L11 44L15 28L3 18L18 17Z' },
   { key: 'YAN', base: 'CH_JIN', mob: 'mid',
-    ch: { id: 'CH_YAN', name: '衍', tag: '（王也·联）', title: '问局道人', role: '奇门型：起局定中宫；太极八法分两盘——顺盘四正手推人、云手化劲，逆盘四隅手拉人、靠飞；乱金柝让局里的时间慢下来、自己的时间倒回去', noSkin: true, dual: true,
-      mech: { id: 'MECH_JU', name: '风后奇门', desc: '专属键「起局」：以自身为中宫布下九宫局（10 秒），局里对手走得慢，衍站在局里技能冷却更快；局在时再按「收局」，把局里的对手挪到身前。普通攻击是太极八法：顺盘四正手「掤捋挤按」轻击连按四段，最后一按把人推出去；重击「云手」出手前能化掉正面打来的一招。逆盘四隅手「采挒肘靠」也是四段，肘把人拉回身边、靠把人撞飞；重击「搬拦捶」出手前能硬吃一下。后 + 特技切换：顺盘「天机变」入逆盘，逆盘「乱金柝」回顺盘。每回合一次：在自己局里挨了致命一击，时间倒回两秒前（伤势找回两成五）。' },
+    ch: { id: 'CH_YAN', name: '衍', title: '观星司历', role: '观星型：起局定中宫；太极八法分两盘——顺盘四正手推人、云手化劲，逆盘四隅手拉人、靠飞；留辰回刻让局里的时间慢下来、自己的时间倒回去', dual: true,
+      mech: { id: 'MECH_JU', name: '观星推历', desc: '专属键「起局」：以自身为中宫布下观星局（10 秒），局里对手走得慢，衍站在局里技能冷却更快；局在时再按「收局」，把局里的对手挪到身前。普通攻击是太极八法：顺盘四正手「掤捋挤按」轻击连按四段，最后一按把人推出去；重击「云手」出手前能化掉正面打来的一招。逆盘四隅手「采挒肘靠」也是四段，肘把人拉回身边、靠把人撞飞；重击「搬拦捶」出手前能硬吃一下。后 + 特技切换：顺盘「移星换盘」入逆盘，逆盘「留辰回刻」回顺盘。每回合一次：在自己局里挨了致命一击，时间倒回两秒前（伤势找回两成五）。' },
       sigAct: 'ju',
       color: '#5f6f86', dark: '#262f3c', alt: '#8a6f4e', altDark: '#3e2f1e', skin: '#e2c4a4', hair: '#15130f', sash: '#8a7a5a',
       scarf: { at: 'head', n: 4, len: 9 }, build: 23, scale: 1.0,
@@ -4778,17 +4827,17 @@ const NEW_DEFS = [
         YL3: MV('MV_YAN_YL3', '肘', 7, 3, 14, 28, 13, 8, 118, 130, 60, 6, 'yZhou', { reach: 70, cpush: -6, next: 'L4', gap: 4, desc: '逆盘 · 回肘一带，把对手拉回身边' }),
         YL4: MV('MV_YAN_YL4', '靠', 10, 4, 20, 40, 18, 10, 112, 122, 92, 8, 'yKao', { lift: 22, cpush: 6, advance: 26, desc: '逆盘 · 进步合身一靠，肩头把人撞飞' }),
         YH: MV('MV_YAN_YH', '搬拦捶', 13, 4, 21, 52, 22, 14, 142, 120, 70, 9, 'yChui', { armor: true, armorText: '拦', cpush: 8, desc: '逆盘 · 搬开、拦住、一捶：出手前能硬吃一下（拦），吃下也照样打出去' }),
-        YS: CASTM('MV_YAN_YS', '八门搬运', 5, 1, 10, 'yGate', { cd: 150, cdSlot: 'S', sk: { type: 'blink' }, jn: '奇门 · 八门搬运', desc: '逆盘 · 从局里的一道门钻进、另一道门出来：局里两人都在时直接出现在对手身后，局外往前挪一大步（瞬间无敌）' }),
-        YFS: CASTM('MV_YAN_YFS', '地龙游', 6, 1, 34, 'yDive', { cd: 240, cdSlot: 'FS', sk: { type: 'burrow', dist: 300, dur: 22 }, hit: HITM('MV_YAN_YFS', '地龙游', 50, 22, 14, 8, { lift: 26, cpush: 4 }), jn: '艮字 · 地龙游', desc: '逆盘 · 钻进地下往前游 300（这段时间打不到），出土时地刺把对手挑飞' }),
-        YBS: CASTM('MV_YAN_YBS', '乱金柝', 8, 2, 16, 'yChrono', { cd: 600, cdSlot: 'BS', sk: { type: 'chrono' }, panTo: 0, jn: '风后奇门 · 乱金柝', desc: '逆盘 · 拨动时间：把局里（局外 300 以内）的对手拉到身前，对手的时间慢一半（不到 1 秒）；在自己局里时，自己的时间倒回两秒前（这两秒掉的血找回三成）。用完回到顺盘' }),
-        FIN: MV('MV_YAN_FIN', '拨转四盘', 13, 12, 30, 168, 0, 0, 160, 120, 130, 18, 'yFin', { finisher: true, cpush: 0 }) } },
+        YS: CASTM('MV_YAN_YS', '换辰折步', 5, 1, 10, 'yGate', { cd: 150, cdSlot: 'S', sk: { type: 'blink' }, jn: '换辰折步', desc: '逆盘 · 从局里的一道门钻进、另一道门出来：局里两人都在时直接出现在对手身后，局外往前挪一大步（瞬间无敌）' }),
+        YFS: CASTM('MV_YAN_YFS', '岩脊巡迹', 6, 1, 34, 'yDive', { cd: 240, cdSlot: 'FS', sk: { type: 'burrow', dist: 300, dur: 22 }, hit: HITM('MV_YAN_YFS', '岩脊巡迹', 50, 22, 14, 8, { lift: 26, cpush: 4 }), jn: '岩脊巡迹', desc: '逆盘 · 钻进地下往前游 300（这段时间打不到），出土时地刺把对手挑飞' }),
+        YBS: CASTM('MV_YAN_YBS', '留辰回刻', 8, 2, 16, 'yChrono', { cd: 600, cdSlot: 'BS', sk: { type: 'chrono' }, panTo: 0, jn: '观星推历 · 留辰回刻', desc: '逆盘 · 拨动时间：把局里（局外 300 以内）的对手拉到身前，对手的时间慢一半（不到 1 秒）；在自己局里时，自己的时间倒回两秒前（这两秒掉的血找回三成）。用完回到顺盘' }),
+        FIN: MV('MV_YAN_FIN', '四纬合盘', 13, 12, 30, 168, 0, 0, 160, 120, 130, 18, 'yFin', { finisher: true, cpush: 0 }) } },
     kit: {
-      S: CASTM('MV_YAN_S', '萤火流光', 7, 2, 12, 'yFlick', { cd: 90, sk: { type: 'proj', spd: 22, hy: 118, w: 34, life: 14 }, hit: HITM('MV_YAN_S', '萤火流光', 46, 20, 10, 7, { cpush: 6 }), ai: [140, 320], desc: '顺盘 · 离字：指尖弹出一把火星，射程短、温度极高' }),
-      FS: CASTM('MV_YAN_FS', '土河车', 10, 2, 16, 'yEarth', { cd: 240, sk: { type: 'proj', spd: 13, hy: 30, w: 44, life: 34, ground: true }, hit: HITM('MV_YAN_FS', '土河车', 44, 22, 14, 8, { lift: 22, reach: 110, pullIn: 115 }), ai: [160, 440], desc: '顺盘 · 坤字：大地像河水一样往前涌，打中把对手卷回身边挑起来' }),
-      BS: CASTM('MV_YAN_BS', '天机变', 6, 3, 14, 'ySeal', { cd: 120, sk: { type: 'ring', r0: 30, r1: 130, dur: 10 }, hit: HITM('MV_YAN_BS', '天机变', 22, 12, 8, 5, { cpush: 12 }), panTo: 1, ai: [0, 140], desc: '顺盘 · 双手一合拨转阵盘：身周震开一圈炁，转入逆盘' }),
+      S: CASTM('MV_YAN_S', '散星点芒', 7, 2, 12, 'yFlick', { cd: 90, sk: { type: 'proj', spd: 22, hy: 118, w: 34, life: 14 }, hit: HITM('MV_YAN_S', '散星点芒', 46, 20, 10, 7, { cpush: 6 }), ai: [140, 320], desc: '顺盘 · 离字：指尖弹出一把火星，射程短、温度极高' }),
+      FS: CASTM('MV_YAN_FS', '地脉卷潮', 10, 2, 16, 'yEarth', { cd: 240, sk: { type: 'proj', spd: 13, hy: 30, w: 44, life: 34, ground: true }, hit: HITM('MV_YAN_FS', '地脉卷潮', 44, 22, 14, 8, { lift: 22, reach: 110, pullIn: 115 }), ai: [160, 440], desc: '顺盘 · 坤字：大地像河水一样往前涌，打中把对手卷回身边挑起来' }),
+      BS: CASTM('MV_YAN_BS', '移星换盘', 6, 3, 14, 'ySeal', { cd: 120, sk: { type: 'ring', r0: 30, r1: 130, dur: 10 }, hit: HITM('MV_YAN_BS', '移星换盘', 22, 12, 8, 5, { cpush: 12 }), panTo: 1, ai: [0, 140], desc: '顺盘 · 双手一合拨转阵盘：身周震开一圈炁，转入逆盘' }),
     },
-    nj: { S: ['萤火流光', '离字 · 萤火流光'], FS: ['土河车', '坤字 · 土河车'], BS: ['天机变', '奇门 · 天机变'], FIN: ['拨转四盘', '风后奇门 · 拨转四盘'] },
-    wp: { name: '太极双手 · 炁', style: '武当 · 太极', kind: 'magic', sfx: 'chime', tip: 0 },
+    nj: { S: ['散星点芒', '散星点芒'], FS: ['地脉卷潮', '地脉卷潮'], BS: ['移星换盘', '移星换盘'], FIN: ['四纬合盘', '观星推历 · 四纬合盘'] },
+    wp: { name: '太极双手 · 炁', style: '观星台 · 掌法', kind: 'magic', sfx: 'chime', tip: 0 },
     own: {   // 顺盘 · 四正手「揽雀尾」掤、捋、挤、按（轻击四段，按把人推出去）+ 重击云手（化劲）
       L: MV('MV_YAN_L', '掤', 5, 3, 10, 24, 11, 6, 124, 128, 50, 5, 'yPeng', { cpush: 3, desc: '顺盘 · 四正手：前臂圆撑往外一掤，出手快' }),
       L2: MV('MV_YAN_L2', '捋', 6, 3, 11, 24, 11, 6, 130, 120, 56, 5, 'yLu', { cpush: -5, reach: 82, desc: '顺盘 · 顺着来势往回一捋，把人带近半步' }),
@@ -5204,11 +5253,11 @@ NJ_ULT.CH_KUI = (c, q, t, X, cy, G0) => {
 };
 CH_FX.CH_KUI = 'thread';
 
-/* ---------- v4.9 衍（王也·联）：风后奇门（按原作王也的技能来做；画面全部自己的） ----------
-   专属键「起局」：以自身为中宫布九宫局（G.ents 里 sk 'ju'，10 秒），局里对手走得慢（juSlow），衍站在局里技能冷却快；局在时「收局」把局里的对手挪到身前。
+/* ---------- 衍 · 观星台推历 ----------
+   专属键「起局」：以自身为中宫布观星局（G.ents 里 sk 'ju'，10 秒），局里对手走得慢（juSlow），衍站在局里技能冷却快；局在时「收局」把局里的对手挪到身前。
    普通攻击是太极八法（v5.0）：顺盘四正手 掤捋挤按（轻击四段，按 reach 210 推出去）+ 重击云手（hua：出手前化劲，tryGuard 里 yanHua）；逆盘四隅手 采挒肘靠（肘拉近、靠挑飞）+ 重击搬拦捶（armor，armorText「拦」）。
-   顺盘 / 逆盘（f.pan，PAN_MAP / altKey）：顺盘 + 萤火流光（离字，短程火星）/ 土河车（坤字，地面涌浪卷回身边）/ 天机变（转逆盘）；
-   逆盘 + 八门搬运（局里闪到对手身后）/ 地龙游（艮字，钻地前游、出土地刺）/ 乱金柝（拉到身前、对手时间减半、局里自己时间倒回两秒，回顺盘）。
+   顺盘 / 逆盘（f.pan，PAN_MAP / altKey）：顺盘 + 散星点芒（离字，短程火星）/ 地脉卷潮（坤字，地面涌浪卷回身边）/ 移星换盘（转逆盘）；
+   逆盘 + 换辰折步（局里闪到对手身后）/ 岩脊巡迹（艮字，钻地前游、出土地刺）/ 留辰回刻（拉到身前、对手时间减半、局里自己时间倒回两秒，回顺盘）。
    每回合一次「时痕」：在自己局里挨了致命一击，留 1 血，下一帧时间倒回两秒前（伤势找回两成五）。时间倒回靠 f.hist（每帧记位置和血量，留 YAN_HIST 帧）。
    全部只读写对战状态（G.ents、fighter 字段），确定性；画面在 POSES.y* / SK_PROP / WP_FX / NJ_DRAW / NJ_CAST / NJ_ULT / njCineTick。 */
 Object.assign(CFG, { YAN_JU_R: 300, YAN_JU_ZR: 150, YAN_JU_LIFE: 600, YAN_JU_CD: 300, YAN_JU_SLOW: .92, YAN_PULL_DX: 100, YAN_PULL_STUN: 18,
@@ -5228,7 +5277,7 @@ function yanSig(f) {
     G.ents.push({ id: 'SK', sk: 'ju', owner: f, cast: f.serial, cid: f.ch.id, face: f.face, x: f.x, z: f.z, y: gy(f.z), t: 0, life: CFG.YAN_JU_LIFE, alpha: 1, under: true });
     f.cd.J = CFG.YAN_JU_LIFE + CFG.YAN_JU_CD;
     if (!G.demo) { ring(f.x, gy(f.z) - 10, '#f6eccb', 10, CFG.YAN_JU_R, 22); SFX.play('chime'); pop('起局', f.x, f.y - 250, '#f6eccb', 30, FB, 40); }
-    emit('EV_MECH', { who: f.idx, text: '风后奇门 · 起局' });
+    emit('EV_MECH', { who: f.idx, text: '观星推历 · 起局' });
     return true;
   }
   if (!f.grounded || !['ST_IDLE', 'ST_WALK'].includes(f.state)) return false;
@@ -5239,25 +5288,25 @@ function yanSig(f) {
   op.setState('ST_STAGGER'); op.stun = CFG.YAN_PULL_STUN;
   ju.off = true; ju.life = ju.t + 14; f.cd.J = CFG.YAN_JU_CD;
   if (!G.demo) { yanGate(f, from, op.z); yanGate(f, tx, op.z); yanStreak(from, tx, op.y - 110, '#f6eccb'); SFX.play('swing', 60); pop('收局', op.x, op.y - 250, '#f6eccb', 30, FB, 36); }
-  emit('EV_MECH', { who: f.idx, text: '风后奇门 · 收局' });
+  emit('EV_MECH', { who: f.idx, text: '观星推历 · 收局' });
   return true;
 }
 function yanPan(f, to) {
   if (!!f.pan === !!to) return;
   f.pan = to ? 1 : 0;
   if (!G.demo) { const [c1, c2] = yanCol(f), y = f.y - 115 * f.ch.scale; ring(f.x, y, c1, 8, 120, 16); ring(f.x, y, c2, 4, 60, 12); pop(f.pan ? '逆盘' : '顺盘', f.x, f.y - 180 * f.ch.scale, c1, 22, FB, 36); }
-  emit('EV_MECH', { who: f.idx, text: f.pan ? '风后奇门 · 逆盘' : '风后奇门 · 顺盘' });
+  emit('EV_MECH', { who: f.idx, text: f.pan ? '观星推历 · 逆盘' : '观星推历 · 顺盘' });
 }
-/* 八门搬运：局里两人都在时从对手身后那道门出来；局外往前挪 */
+/* 换辰折步：局里两人都在时从对手身后那道门出来；局外往前挪 */
 function yanBlink(f) {
   const op = G.f[1 - f.idx], ju = yanJu(f), from = f.x, fz = f.z;
   let tx = f.x + f.face * CFG.YAN_BLINK;
   if (ju && yanIn(ju, f) && yanIn(ju, op) && op.state !== 'ST_KO') { const side = Math.sign(op.x - f.x) || f.face; tx = op.x + side * 92 * op.ch.scale; setZ(f, op.z); }
   f.x = clamp(tx, CFG.WALL_L + 20, CFG.WALL_R - 20); f.vx = 0; f.inv = Math.max(f.inv, 8);
   if (!G.demo) { yanGate(f, from, fz); yanGate(f, f.x, f.z); yanStreak(from, f.x, f.y - 110, yanCol(f)[0]); SFX.play('swing', 40); }
-  emit('EV_MECH', { who: f.idx, text: '奇门 · 八门搬运' });
+  emit('EV_MECH', { who: f.idx, text: '换辰折步' });
 }
-/* 地龙游：钻地前游（无敌），出土时地刺（技能实体 ring，带 m.hit） */
+/* 岩脊巡迹：钻地前游（无敌），出土时地刺（技能实体 ring，带 m.hit） */
 function yanBurrow(f, m) {
   const s = m.sk; f.burrow = { t: 0, dur: s.dur, vx: f.face * s.dist / s.dur, hm: m.hit }; f.inv = Math.max(f.inv, s.dur + 4);
   if (!G.demo) { dust(f.x, 14, gy(f.z)); SFX.play('crush'); }
@@ -5269,7 +5318,7 @@ function yanBurrowTick(f) {
   f.burrow = null;
   G.ents.push({ id: 'SK', sk: 'ring', owner: f, cast: f.serial, cid: f.ch.id, face: f.face, z: f.z, t: 0, alpha: 1, hm: b.hm, x: f.x + f.face * 30, y: gy(f.z), r: 20, r0: 20, r1: 105, dur: 8, life: 20, under: true, spike: true });
   if (!G.demo) { skChips(f.x, gy(f.z) - 20, 18, 0); dust(f.x, 16, gy(f.z)); shake(8); }
-  emit('EV_MECH', { who: f.idx, text: '艮字 · 地龙游' });
+  emit('EV_MECH', { who: f.idx, text: '岩脊巡迹' });
 }
 /* 时间倒回：回到 f.hist 里最早那一帧（约两秒前）的位置，找回这段时间掉血的 ratio（最多 cap） */
 function yanRewind(f, ratio, cap, text) {
@@ -5284,10 +5333,10 @@ function yanRewind(f, ratio, cap, text) {
   f.hist = [];
   G.ents.push({ id: 'SK', sk: 'rewind', owner: f, cast: f.serial, cid: f.ch.id, face: f.face, x: from, z: f.z, y: gy(f.z), t: 0, life: 24, alpha: 1, tx: f.x });
   if (!G.demo) { yanStreak(from, f.x, f.y - 110, '#e9f2ff'); for (let i = 0; i < 3; i++) ring(f.x, f.y - 110, i % 2 ? '#9fc4ff' : '#e9f2ff', 8, 90 + i * 60, 16, i * 3); shake(8); SFX.play('parry'); pop(heal ? `${text} +${heal}` : text, f.x, f.y - 255, '#e9f2ff', 30, FB, 40); }
-  emit('EV_MECH', { who: f.idx, text: '风后奇门 · ' + text });
+  emit('EV_MECH', { who: f.idx, text: '观星推历 · ' + text });
   return heal;
 }
-/* 乱金柝：把局里（局外 300 以内）的对手拉到身前、时间减半；在自己局里时自己的时间倒回两秒 */
+/* 留辰回刻：把局里（局外 300 以内）的对手拉到身前、时间减半；在自己局里时自己的时间倒回两秒 */
 function yanChrono(f) {
   const op = G.f[1 - f.idx], ju = yanJu(f), inJu = ju && yanIn(ju, op), near = Math.abs(op.x - f.x) <= CFG.YAN_CHRONO_RANGE && Math.abs(op.z - f.z) <= 60;
   if (yanIn(ju, f) && f.hist && f.hist.length && f.hist[0].hp > f.hp) yanRewind(f, CFG.YAN_REW_HEAL, CFG.YAN_REW_MAX, '时间倒回');   // 先倒回自己
@@ -5297,11 +5346,11 @@ function yanChrono(f) {
     if (op.grounded) { op.move = null; op.buf = null; op.vx = 0; op.x = tx; setZ(op, f.z); op.setState('ST_STAGGER'); op.stun = 10; }
     op.chronoT = CFG.YAN_CHRONO_T;
     G.ents.push({ id: 'SK', sk: 'chrono', owner: f, cast: f.serial, cid: f.ch.id, face: f.face, x: op.x, z: op.z, y: gy(op.z), t: 0, life: CFG.YAN_CHRONO_T, alpha: 1, tgt: op });
-    if (!G.demo) { yanStreak(from, op.x, op.y - 110, '#9fc4ff'); SFX.play('chime'); pop('乱金柝', op.x, op.y - 250, '#e9f2ff', 32, FB, 40); }
-    emit('EV_MECH', { who: f.idx, text: '风后奇门 · 乱金柝' });
-  } else if (!G.demo) pop('乱金柝 · 落空', f.x, f.y - 240, MUTE, 20);
+    if (!G.demo) { yanStreak(from, op.x, op.y - 110, '#9fc4ff'); SFX.play('chime'); pop('留辰回刻', op.x, op.y - 250, '#e9f2ff', 32, FB, 40); }
+    emit('EV_MECH', { who: f.idx, text: '观星推历 · 留辰回刻' });
+  } else if (!G.demo) pop('留辰回刻 · 落空', f.x, f.y - 240, MUTE, 20);
 }
-{ const H = skHitE; skHitE = function (f, op, hm, e) {   // 土河车：打中把对手卷回身边
+{ const H = skHitE; skHitE = function (f, op, hm, e) {   // 地脉卷潮：打中把对手卷回身边
   const r = H(f, op, hm, e);
   if (r && hm && hm.pullIn && r !== 'parry' && r !== 'block' && op.state !== 'ST_KO') { const from = op.x; op.x = clamp(f.x + f.face * hm.pullIn * f.ch.scale, CFG.WALL_L + 30, CFG.WALL_R - 30); if (!G.demo) yanStreak(from, op.x, op.y - 60, '#d8c49a'); }
   return r;
@@ -5331,15 +5380,16 @@ function yanTick(f, op) {
   }
   return K(d, a);
 }; }
-/* 地龙游时人在地下：只画地面的起伏 */
+/* 岩脊巡迹时人在地下：只画地面的起伏 */
 { const F2 = drawFighterAt; drawFighterAt = function (c, f) {
   if (!f.burrow) return F2(c, f);
+  if (yanProxyFor(f)) return drawYanBurrow(c,f);
   const y = gy(f.z), t = f.burrow.t; c.save(); c.globalAlpha = .9;
   c.fillStyle = 'rgba(120,96,64,.85)'; c.beginPath(); c.ellipse(f.x, y - 4, 46, 12, 0, Math.PI, 0); c.fill();
   c.strokeStyle = '#d8c49a'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(f.x - f.face * (18 + i * 22), y, 26 + i * 10, 6 + i * 2, 0, 0, 7); c.globalAlpha = .5 - i * .14; c.stroke(); }
   c.globalAlpha = .7; c.fillStyle = '#9fc4ff'; c.beginPath(); c.arc(f.x + f.face * 30, y - 14 - Math.abs(Math.sin(t * .6)) * 8, 4, 0, 7); c.fill(); c.restore();
 }; }
-/* 电脑：起局、收局；顺盘多用萤火 / 土河车，局里转逆盘接乱金柝；逆盘远了八门搬运、中距离地龙游 */
+/* 电脑：起局、收局；顺盘多用萤火 / 地脉卷潮，局里转逆盘接留辰回刻；逆盘远了换辰折步、中距离岩脊巡迹 */
 function aiYan(ai, me, op, dist, tw, aw) {
   const P = ai.P;
   if (G.rs !== 'RS_FIGHT' || me.chain || !['ST_IDLE', 'ST_WALK'].includes(me.state)) return null;
@@ -5348,12 +5398,12 @@ function aiYan(ai, me, op, dist, tw, aw) {
   if (inJu && dist > 190 && op.grounded && !op.chainedBy && op.inv <= 0 && op.state !== 'ST_KO' && R < .03 + .04 * P.smart) return press(null, 'sig');
   if (!me.pan && op.state === 'ST_ATTACK' && op.move && !op.move.sk && !op.move.throw && op.mt < op.move.startup && dist < 210 && Math.abs(op.z - me.z) < 40 && R < .02 + .04 * P.smart) return press(null, 'h');   // 云手化劲（电脑不能每次都看穿）
   if (!me.pan) {
-    if (!(me.cd.BS > 0) && (inJu || dist < 260) && R < .02 + .03 * P.smart) return press(aw, 's');   // 天机变 → 逆盘
+    if (!(me.cd.BS > 0) && (inJu || dist < 260) && R < .02 + .03 * P.smart) return press(aw, 's');   // 移星换盘 → 逆盘
     return null;
   }
-  if (!(me.cd.BS > 0) && (inJu || dist < CFG.YAN_CHRONO_RANGE - 20) && Math.abs(op.z - me.z) < 50 && R < .05 + .06 * P.smart) return press(aw, 's');   // 乱金柝
-  if (!(me.cd.S > 0) && dist > 300 && R < .03 + .03 * P.smart) return press(null, 's');   // 八门搬运
-  if (!(me.cd.FS > 0) && dist > 180 && dist < 420 && Math.abs(op.z - me.z) < 40 && R < .02 + .03 * P.smart) return press(tw, 's');   // 地龙游
+  if (!(me.cd.BS > 0) && (inJu || dist < CFG.YAN_CHRONO_RANGE - 20) && Math.abs(op.z - me.z) < 50 && R < .05 + .06 * P.smart) return press(aw, 's');   // 留辰回刻
+  if (!(me.cd.S > 0) && dist > 300 && R < .03 + .03 * P.smart) return press(null, 's');   // 换辰折步
+  if (!(me.cd.FS > 0) && dist > 180 && dist < 420 && Math.abs(op.z - me.z) < 40 && R < .02 + .03 * P.smart) return press(tw, 's');   // 岩脊巡迹
   return null;
 }
 /* ---- 衍的姿势（太极：起势、阳手 掤捋挤按、阴手 采挒肘捶、各术的手势） ---- */
@@ -5442,7 +5492,7 @@ function yanHua(a, d, m, melee) {
   d.huaSer = d.serial; G.hitstop = Math.max(G.hitstop, 8); shake(6); SFX.play('parry'); buzz([15, 20, 30]);
   const fx = d.x + d.face * 50 * d.ch.scale, cy = d.y - 118 * d.ch.scale, [c1, c2, gl] = yanCol(d);
   if (!G.demo) { P_ADD({ k: 'yTaiji', x: fx, y: cy, r: 40, rot: 0, spin: .4 * d.face, life: 22, max: 22, c1: 'rgba(255,243,207,.95)', c2: 'rgba(60,48,24,.85)', grow: .9 }); ring(fx, cy, gl + '.9)', 10, 150, 16); spark(fx, cy, c2, 14, 9); }
-  pop('化', d.x, d.y - 262, c2, 46, FB); emit('EV_MECH', { who: d.idx, text: '风后奇门 · 化劲' }); d.stats.parries = (d.stats.parries || 0) + 1;
+  pop('化', d.x, d.y - 262, c2, 46, FB); emit('EV_MECH', { who: d.idx, text: '观星推历 · 化劲' }); d.stats.parries = (d.stats.parries || 0) + 1;
   if (melee && Math.abs(a.x - d.x) < 280 && a.state !== 'ST_KO' && !a.chainedBy && a !== d) { if (a.chain) endChain(a, 'drop'); a.move = null; a.buf = null; a.setState('ST_STAGGER'); a.stun = CFG.YAN_HUA_STUN; a.vx = (d.x >= a.x ? 1 : -1) * 2.5; }
   return true;
 }
@@ -5457,7 +5507,7 @@ function yanTaiji(c, x, y, r, a, c1, c2) {   // 太极图：两色鱼
   c.restore();
 }
 const YAN_GATES = ['休', '生', '伤', '杜', '景', '死', '惊', '开'];
-NJ_DRAW.CH_YAN.ju = (c, e, A, t) => {   // 九宫局：八门 + 中宫太极，顺盘金、逆盘银蓝
+NJ_DRAW.CH_YAN.ju = (c, e, A, t) => {   // 观星局：八门 + 中宫太极，顺盘金、逆盘银蓝
   const k = Math.min(1, t / 10) * Math.min(1, Math.max(0, e.life - t) / 14), R = CFG.YAN_JU_R, [c1, c2, g] = yanCol(e.owner);
   const y0 = gy(clamp(e.z - CFG.YAN_JU_ZR, 0, CFG.Z_MAX)), y1 = gy(clamp(e.z + CFG.YAN_JU_ZR, 0, CFG.Z_MAX)), x0 = e.x - R, x1 = e.x + R, h = y1 - y0, cy = y0 + h / 2;
   c.globalAlpha = A * k;
@@ -5473,30 +5523,30 @@ NJ_DRAW.CH_YAN.ju = (c, e, A, t) => {   // 九宫局：八门 + 中宫太极，�
   c.globalAlpha = A;
 };
 NJ_DRAW.CH_YAN.proj = (c, e, A, t) => {
-  if (e.hm && e.hm.slot === 'FS') {   // 土河车：贴地涌过去的土浪
+  if (e.hm && e.hm.slot === 'FS') {   // 地脉卷潮：贴地涌过去的土浪
     const G0 = gy(e.z), w = 86, F = Math.sign(e.vx) || e.face;
     c.fillStyle = 'rgba(156,125,82,.95)'; c.beginPath(); c.moveTo(e.x - F * w, G0); c.quadraticCurveTo(e.x - F * w * .2, G0 - 84 - Math.sin(t * .5) * 8, e.x + F * w * .5, G0 - 14); c.lineTo(e.x + F * w * .7, G0); c.closePath(); c.fill();
     c.strokeStyle = '#e6d3a4'; c.lineWidth = 3; c.beginPath(); c.moveTo(e.x - F * w * .8, G0 - 8); c.quadraticCurveTo(e.x - F * w * .1, G0 - 76, e.x + F * w * .45, G0 - 16); c.stroke();
     c.fillStyle = '#a88a5c'; for (let i = 0; i < 5; i++) { const u = (t * 3 + i * 17) % 40; c.fillRect(e.x - F * (w * .9 - u), G0 - 30 - Math.sin(u * .2) * 22, 5, 5); }
     return;
   }
-  const F = Math.sign(e.vx) || e.face;   // 萤火流光：一把火星
+  const F = Math.sign(e.vx) || e.face;   // 散星点芒：一把火星
   for (let i = 0; i < 9; i++) { const dx = -F * (i * 9 + Math.sin(t + i) * 4), dy = Math.sin(i * 1.7 + t * .8) * 16; c.fillStyle = i % 3 ? '#ffb347' : '#fff3c4'; c.globalAlpha = A * (1 - i / 11); c.beginPath(); c.arc(e.x + dx, e.y + dy, 4.5 - i * .35, 0, 7); c.fill(); }
   c.globalAlpha = A; skGlowDraw(c, e.x, e.y, 'rgba(255,190,90,', 30);
 };
 function skGlowDraw(c, x, y, g, r) { const gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, g + '.6)'); gr.addColorStop(1, g + '0)'); c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
 NJ_DRAW.CH_YAN.ring = (c, e, A, t) => {
   const u = clamp(t / e.dur, 0, 1), fade = Math.max(0, 1 - Math.max(0, t - e.dur) / 10), G0 = gy(e.z);
-  if (e.spike) {   // 地龙游出土：一圈地刺
+  if (e.spike) {   // 岩脊巡迹出土：一圈地刺
     c.globalAlpha = A * fade; c.fillStyle = '#8a7b63'; c.strokeStyle = '#d8c49a'; c.lineWidth = 2;
     for (let i = 0; i < 7; i++) { const x = e.x + (i - 3) * 30, hgt = (60 + (i % 3) * 26) * Math.min(1, t / 4); c.beginPath(); c.moveTo(x - 12, G0); c.lineTo(x + (i - 3) * 2, G0 - hgt); c.lineTo(x + 12, G0); c.closePath(); c.fill(); c.stroke(); }
     c.globalAlpha = A; return;
   }
-  const [c1, c2] = yanCol(e.owner), r = lerp(e.r0, e.r1, u);   // 天机变：一圈炁，中间太极翻转
+  const [c1, c2] = yanCol(e.owner), r = lerp(e.r0, e.r1, u);   // 移星换盘：一圈炁，中间太极翻转
   c.globalAlpha = A * fade; c.strokeStyle = c1; c.lineWidth = 4 * (1 - u) + 1.5; c.beginPath(); c.ellipse(e.x, G0 - 100, r, r * .55, 0, 0, 7); c.stroke();
   yanTaiji(c, e.x, G0 - 100, 26, u * Math.PI, c1, '#1a1f2a'); c.globalAlpha = A;
 };
-NJ_DRAW.CH_YAN.chrono = (c, e, A, t) => {   // 乱金柝：罩在对手身上的时盘，指针慢慢走
+NJ_DRAW.CH_YAN.chrono = (c, e, A, t) => {   // 留辰回刻：罩在对手身上的时盘，指针慢慢走
   const fade = Math.min(1, t / 6) * Math.min(1, Math.max(0, e.life - t) / 10), G0 = gy(e.z), cy = G0 - 105, r = 72;
   c.globalAlpha = A * fade * .9; c.strokeStyle = '#9fc4ff'; c.lineWidth = 2.5; c.beginPath(); c.arc(e.x, cy, r, 0, 7); c.stroke();
   c.lineWidth = 1.5; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; line(c, [e.x + Math.cos(a) * r * .86, cy + Math.sin(a) * r * .86], [e.x + Math.cos(a) * r, cy + Math.sin(a) * r]); }
@@ -5513,7 +5563,7 @@ NJ_DRAW.CH_YAN.rewind = (c, e, A, t) => {   // 时间倒回：原地一道往回
   c.globalAlpha = A * k * .7; const gr = c.createLinearGradient(0, G0 - 200, 0, G0); gr.addColorStop(0, 'rgba(233,242,255,0)'); gr.addColorStop(.4, 'rgba(159,196,255,.45)'); gr.addColorStop(1, 'rgba(159,196,255,.05)');
   c.fillStyle = gr; c.beginPath(); c.ellipse(e.x, G0 - 96, 24, 96, 0, 0, 7); c.fill(); c.globalAlpha = A;
 };
-NJ_ULT.CH_YAN = (c, q, t, X, cy, G0) => {   // 拨转四盘：天、地、人、神四个盘一圈圈转开，八门围住
+NJ_ULT.CH_YAN = (c, q, t, X, cy, G0) => {   // 四纬合盘：天、地、人、神四个盘一圈圈转开，八门围住
   if (t < 6) return;
   const out = clamp((q.dur - t) / 10, 0, 1), u = clamp((t - 6) / 26, 0, 1), cols = ['#f2cf78', '#d8c49a', '#9fc4ff', '#e9f2ff'], names = ['天', '地', '人', '神'];
   for (let i = 0; i < 4; i++) {
@@ -5945,7 +5995,7 @@ const TIDE_MAP = { L: 'WL', L2: 'WL2', L3: 'WL3', H: 'WH', S: 'WS', FS: 'WFS', B
 const PAN_MAP = { L: 'YL', L2: 'YL2', L3: 'YL3', L4: 'YL4', H: 'YH', S: 'YS', FS: 'YFS', BS: 'YBS' };   // 衍逆盘
 const altKey = (f, k) => (f.tide && f.ch.sigAct === 'tide' && TIDE_MAP[k]) || (f.pan && f.ch.dual && PAN_MAP[k]) || k;
 /* 影：影印。专属键放下 / 换位；挨一下就碎 */
-const SIGACT = { ju: f => yanSig(f) };   // 衍：九宫局（布局 / 挪移），见「新英雄 · 衍」
+const SIGACT = { ju: f => yanSig(f) };   // 衍：观星局（布局 / 挪移），见「新英雄 · 衍」
 function tideFlip(f, manual) {
   f.tide = f.tide ? 0 : 1; f.tideT = 0; if (manual) f.cd.T = CFG.TIDE_CD;
   if (f.chain) { f.chain.last = null; f.chain.rep = 0; }
@@ -7131,7 +7181,7 @@ function equippedDragonHead(c,t,light,dark,hi) {
 }
 
 // 有厚度的脊线带。每段共用相邻截面，避免转弯时露出一串圆珠。
-function dragonSpine(c,path,count,radius,t,body,light,dark,hi,headScale) {
+function dragonSpine(c,path,count,radius,t,body,light,dark,hi,headScale,drawHead = equippedDragonHead) {
   const ribs=[];
   for(let i=0;i<=count;i++){
     const u=i/count, [x,y,back]=path(u);
@@ -7167,7 +7217,7 @@ function dragonSpine(c,path,count,radius,t,body,light,dark,hi,headScale) {
   }
   const h=ribs[count],face=h.dx<0?-1:1;
   c.translate(h.x,h.y);c.scale(face,1);c.rotate(Math.atan2(h.dy,Math.max(1,Math.abs(h.dx)))*.62);
-  c.scale(headScale,headScale);equippedDragonHead(c,t,light,dark,hi);c.restore();
+  c.scale(headScale,headScale);drawHead(c,t,light,dark,hi);c.restore();
 }
 
 
@@ -7234,7 +7284,7 @@ function drawEquippedDragon(c, q, x, center, ground) {
 
 function drawFighterAt(c, f) {
   const k = zs(f.z); c.save(); c.translate(f.x, f.y); c.scale(k, k); c.translate(-f.x, -f.y);
-  if (f.burnT > 0 || f.berserk > 0) drawAura(c, f); drawGhosts(c, f); drawSwoosh(c, f); if (!drawEquippedFighter(c, f)) drawFighter(c, f); drawStone(c, f); njOver(c, f); drawEquippedInk(c, f); c.restore();
+  if (f.burnT > 0 || f.berserk > 0) drawAura(c, f); drawGhosts(c, f); drawSwoosh(c, f); if (!drawYanEquipped(c,f) && !drawEquippedFighter(c, f)) drawFighter(c, f); drawStone(c, f); njOver(c, f); drawEquippedInk(c, f); c.restore();
 }
 function drawShadow(c, f) {
   const g = gy(f.z), h = clamp((g - f.y) / 300, 0, .7), k = zs(f.z), rx = 46 * k * (1 - h * .5), ry = 9 * k;
@@ -7351,7 +7401,7 @@ function mechText(f) {
   switch (f.ch.mech.id) {
     case 'MECH_EMBER': return f.berserk > 0 ? `暴走 ${(f.berserk / 60).toFixed(1)} 秒` : `热量 ${Math.round(f.heat)}`;
     case 'MECH_FLOW': return `潮汐 · ${f.tide ? '涨潮' : '退潮'}`;
-    case 'MECH_JU': return `风后奇门 · ${f.pan ? '逆盘' : '顺盘'}`;
+    case 'MECH_JU': return `观星推历 · ${f.pan ? '逆盘' : '顺盘'}`;
     case 'MECH_ARMOR': return '不动 · 贴身特技 = 崩山投';
     case 'MECH_SHADOW': return f.mark ? '影印 · 专属键换位' : '影印 · 专属键放下';
     case 'MECH_BELL': return '节拍 · 踩拍出招';
@@ -7671,7 +7721,7 @@ function render(motion = 1) {
   G.cam.z += (tz - G.cam.z) * (1 - .92 ** motion);
   G.cam.x += (tx - G.cam.x) * (1 - .86 ** motion);
   G.cam.ly += ((G.demo || G.f.length < 2 ? 0 : G.liftT) - G.cam.ly) * (1 - .85 ** motion);
-  const z = G.cam.z, half = W / (2 * z), cx = clamp(G.cam.x, half, Math.max(half, CFG.STAGE_W - half)), fy = H * .62, ly = G.cam.ly;
+  const z = G.cam.z, half = W / (2 * z), cx = clamp(G.cam.x, half, Math.max(half, CFG.STAGE_W - half)), fy = H * .62, ly = G.cam.ly + yanCinemaLift(G.cine);
   G.camT = { cx, z, fy, ly };
   c.translate(W / 2, fy - ly); c.scale(z, z); c.translate(-cx, -fy);
   drawStage(c, motion); drawDuelLighting(c); drawZones(c); drawBounds(c); drawDim(c); njCineBack(c);
@@ -8876,6 +8926,11 @@ const SHOP_PORTRAITS = {
 };
 const SHOP_PACK = 'SHOP_PORTRAITS';
 const EDITION_SKU = 'SHOP_PORTRAIT_EDITION';
+const YAN_SKU = 'SHOP_YAN_OBSERVATORY';
+const YAN_SKIN_DIR = 'shop/yan-observatory/v1/';
+const skinSKU = id => id === 'CH_YAN' ? YAN_SKU : CHAR[id]?.noSkin ? null : EDITION_SKU;
+const yanShopItem = () => SHOP.items.find(row => row.id === YAN_SKU && row.kind === 'bundle');
+
 let wardrobeHero = 'CH_JIN', wardrobeSaving = null, portraitAssets = null, portraitRequest = null;
 const outfitAtlases = new Map(), outfitPlates = new Map();
 
@@ -8887,7 +8942,7 @@ function editionURL() {
    Codex 更新立绘时把 PORTRAIT_REV 加一，本机旧缓存就作废、重新下载。下载中 portraitGot 记已下载的字节，英雄页显示进度。 */
 const PORTRAIT_REV = 1, PORTRAIT_CACHE = 'duanlian-portraits';
 let portraitGot = 0;
-const portraitIds = () => CHARS.filter(ch => !ch.noSkin).map(ch => ch.id);   // 有立绘的英雄（新英雄在 Codex 画好之前标 noSkin）
+const portraitIds = () => CHARS.filter(ch => skinSKU(ch.id) === EDITION_SKU).map(ch => ch.id);   // 有立绘的英雄（新英雄在 Codex 画好之前标 noSkin）
 async function portraitCacheGet(key) { try { const r = await (await caches.open(PORTRAIT_CACHE)).match(key); return r ? await r.text() : null; } catch (e) { return null; } }
 async function portraitCachePut(key, text) {
   try { const c = await caches.open(PORTRAIT_CACHE); await c.put(key, new Response(text, { headers: { 'content-type': 'application/json' } })); for (const k of await c.keys()) if (k.url !== key) c.delete(k); } catch (e) { /* 存不了就下次再下 */ }
@@ -8941,11 +8996,11 @@ function loadPortraitAssets() {
   return portraitRequest;
 }
 function skinKey(id) { return 'duanlian_skin_' + id; }
-function skinOwned() {
+function skinOwned(id) {
   const uid = ACC.user?.id;
-  return !!(ACC.state === 'in' && uid && SHOP.inventoryUid === uid && !SHOP.inventoryError && SHOP.owned.has(EDITION_SKU));
+  return !!(ACC.state === 'in' && uid && SHOP.inventoryUid === uid && !SHOP.inventoryError && SHOP.owned.has(skinSKU(id)));
 }
-function skinEquipped(id) { return skinOwned() && ACC.user.user_metadata?.[skinKey(id)] === true; }
+function skinEquipped(id) { return skinOwned(id) && ACC.user.user_metadata?.[skinKey(id)] === true; }
 function skinSide(n) { return G.mode === 'online' ? n === (LS.on ? LS.me : ROOM.host ? 0 : 1) : n === 0; }
 function wearingPortrait(f) { return !G.demo && skinSide(f.idx) && skinEquipped(f.ch.id); }
 function artImage(encoded) {
@@ -8955,6 +9010,7 @@ function artImage(encoded) {
   return image;
 }
 function portraitPlate(id) {
+  if (id === 'CH_YAN') return skinOwned(id) ? yanArtImage('plate') : null;
   if (!portraitAssets?.[id]) return null;
   if (!outfitPlates.has(id)) outfitPlates.set(id, artImage(portraitAssets[id].portrait));
   return outfitPlates.get(id);
@@ -8971,6 +9027,7 @@ function comicAtlas(id) {
   return outfitAtlases.get(id);
 }
 async function warmPortrait(id) {
+  if (id === 'CH_YAN') return warmYanPortrait();
   await loadPortraitAssets();
   const a = comicAtlas(id);
   await Promise.all([portraitPlate(id), a.image, a.motion?.image, a.between?.image].filter(Boolean).map(image => image.decode()));
@@ -8993,9 +9050,10 @@ function buildBag() {
   const cached = new Map(SHOP.items.map(item => [item.id, item]));
   const content = [...SHOP.owned].map(id => {
     const item = cached.get(id);
-    const title = item?.name || ({ [EDITION_SKU]: '十一人立绘演武包', [SHOP_PACK]: '全角色立绘组合包' })[id] || id;
+    const title = item?.name || ({ [YAN_SKU]: '衍 · 观星台', [EDITION_SKU]: '十一人立绘演武包', [SHOP_PACK]: '全角色立绘组合包' })[id] || id;
     const descr = id === EDITION_SKU ? '十一名英雄的立绘皮肤，可按角色装备。' : item?.descr || '';
-    const action = id === EDITION_SKU ? '<button class="btn primary" data-go="PG_HEROES">去装备</button>'
+    const action = id === YAN_SKU ? '<button class="btn primary" data-go="PG_HEROES" data-yan-wardrobe>去装备</button>'
+      : id === EDITION_SKU ? '<button class="btn primary" data-go="PG_HEROES">去装备</button>'
       : SHOP_BY[id] && ACC.profile?.title !== id ? '<button class="btn" data-shopuse="' + esc(id) + '">设为称号</button>'
       : SHOP_BY[id] ? '<small class="mute">使用中</small>' : '';
     return '<article class="sitem bag-item"><div><b>' + esc(title) + '</b><p>' + esc(descr) + '</p></div>' + action + '</article>';
@@ -9004,7 +9062,7 @@ function buildBag() {
 }
 function buildHeroes() {
   const ch = CHAR[wardrobeHero];
-  const owned = skinOwned(), equipped = skinEquipped(ch.id);
+  const owned = skinOwned(ch.id), equipped = skinEquipped(ch.id);
   const state = gearStateHTML();
   $('#heroList').innerHTML = CHARS.map(hero =>
     '<button class="chip" data-wardrobe-hero="' + hero.id + '" aria-pressed="' + (hero === ch) + '">' +
@@ -9015,7 +9073,8 @@ function buildHeroes() {
     (state || (ch.noSkin ? '<p class="hint">这名英雄的立绘还在绘制中，敬请期待。</p>' : owned
       ? '<button class="btn ' + (equipped ? '' : 'primary') + '" data-wardrobe-equip="' + ch.id + '"' +
         (wardrobeSaving ? ' disabled' : '') + '>' + (equipped ? '卸下立绘' : '装备立绘') + '</button>'
-      : '<p class="hint">获得「十一人立绘演武包」后可装备。<button class="btn" data-go="PG_SHOP" data-shopwant="edition">查看商城</button></p>')) +
+      : '<p class="hint">获得「' + (ch.id === 'CH_YAN' ? '衍 · 观星台' : '十一人立绘演武包') +
+        '」后可装备。<button class="btn" data-go="PG_SHOP" data-shopwant="' + (ch.id === 'CH_YAN' ? 'yan' : 'edition') + '">查看商城</button></p>')) +
     '<p id="heroStatus" class="hint" role="status"></p><small id="heroDl" class="mute"></small></div>';
   paintHero(ch, owned);
   portraitTick();   // 下载可能早就开始了（重画页面时接着显示进度）
@@ -9024,11 +9083,11 @@ function paintHero(ch, owned) {
   const panel = $('#heroDetails .hero-plate'), cv = panel.querySelector('canvas');
   portrait(cv, ch, false);
   if (!owned || ch.noSkin) return;
-  loadPortraitAssets().then(() => {
-    if (!panel.isConnected || !skinOwned()) return;
+  (ch.id === 'CH_YAN' ? Promise.resolve() : loadPortraitAssets()).then(() => {
+    if (!panel.isConnected || !skinOwned(ch.id)) return;
     const image = portraitPlate(ch.id).cloneNode();
     image.alt = ch.name + '全身立绘';
-    image.decode().then(() => { if (panel.isConnected && skinOwned()) cv.replaceWith(image); }).catch(() => {});
+    image.decode().then(() => { if (panel.isConnected && skinOwned(ch.id)) cv.replaceWith(image); }).catch(() => {});
   }).catch(() => {});
 }
 function refreshGearPanels() {
@@ -9037,7 +9096,7 @@ function refreshGearPanels() {
 }
 /* v4.8：点了马上有反应——先把装备存进账号（只等这一次联网），立绘在后台下载并显示进度；两分钟内同步过背包就不再重查 */
 async function updateWardrobe(id) {
-  if (wardrobeSaving || !CHAR[id] || CHAR[id].noSkin || !skinOwned()) return;
+  if (wardrobeSaving || !CHAR[id] || CHAR[id].noSkin || !skinOwned(id)) return;
   const uid = ACC.user.id, pending = wardrobeSaving = {};
   const equip = !skinEquipped(id);
   const status = text => { const el = G.page === 'PG_HEROES' && $('#heroStatus'); if (el) el.textContent = text; };
@@ -9049,7 +9108,7 @@ async function updateWardrobe(id) {
     const fresh = SHOP.inventoryUid === uid && Date.now() - (SHOP.inventoryAt || 0) < 120000;
     const owned = fresh ? SHOP.owned : await syncInventory();
     if (ACC.user?.id !== uid) return;
-    if (!owned?.has(EDITION_SKU)) {
+    if (!owned?.has(skinSKU(id))) {
       message = owned ? '立绘包已从背包回收。' : '无法确认立绘包，请重试。';
       return;
     }
@@ -9057,7 +9116,7 @@ async function updateWardrobe(id) {
     if (ACC.user?.id !== uid) return;
     if (error || data?.user?.id !== uid) throw error || Error('user');
     ACC.user = data.user; saved = true;
-    message = !equip ? '已卸下，恢复默认外观。' : portraitAssets ? '已装备。选这名英雄开战即可使用。' : '已装备，立绘在后台下载（只需下载一次），下载完开战就能看到。';
+    message = !equip ? '已卸下，恢复默认外观。' : (id === 'CH_YAN' ? yanDressReady : portraitAssets) ? '已装备。选这名英雄开战即可使用。' : '已装备，立绘在后台下载（只需下载一次），下载完开战就能看到。';
   } catch {
     message = '装备保存失败，请检查网络后重试。';
   } finally {
@@ -9092,13 +9151,16 @@ $('#heroList').addEventListener('click', event => {
   $('#heroList [aria-pressed=true]').focus({ preventScroll: true });
 });
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-shopwant]'); if (b) SHOP.want = b.dataset.shopwant; }, true);
+document.addEventListener('click', event => {
+  if (event.target.closest?.('[data-yan-wardrobe]')) wardrobeHero = 'CH_YAN';
+}, true);
 $('#heroDetails').addEventListener('click', event => {
   const id = event.target.closest('[data-wardrobe-equip]')?.dataset.wardrobeEquip;
   if (id) updateWardrobe(id);
 });
 document.addEventListener('click', event => {
   if (event.target.closest('[data-inventory-refresh]')) {
-    if (ACC.state === 'in') shopLoad(true);
+    if (ACC.state === 'in') syncInventory(true).then(refreshGearPanels);
     else refreshGearPanels();
   }
 });
@@ -9163,10 +9225,10 @@ $('#shopBody').addEventListener('click',e=>{
   if(button) enterEdition(button.dataset.edition);
 });
 
-function syncInventory() {
+function syncInventory(force = false) {
   const uid = ACC.user?.id;
   if (!uid || !ACC.sb) return Promise.resolve(null);
-  if (SHOP.inventoryRequest?.uid === uid) return SHOP.inventoryRequest.promise;
+  if (!force && SHOP.inventoryRequest?.uid === uid) return SHOP.inventoryRequest.promise;
   const request = SHOP.inventoryRequest = { uid };
   request.promise = (async () => {
     const controller = new AbortController();
@@ -9216,10 +9278,10 @@ async function shopLoad(force = false) {
 }
 /* v5.1 商城分两步：先看货架（立绘演武包 / 全角色立绘 / 称号 / 我的订单），点进一类再看里面的商品。
    SHOP.cat 为空 = 货架；从标题页进来回到货架，去登录再回来停在原来那一类 */
-const SHOP_CATS = { edition: '立绘演武包', pack: '全角色立绘', titles: '称号', orders: '我的订单' };
+const SHOP_CATS = { yan: '衍 · 观星台', edition: '立绘演武包', pack: '全角色立绘', titles: '称号', orders: '我的订单' };
 function shopCats() {
   const edition = SHOP.items.find(row => row.id === EDITION_SKU && row.kind === 'bundle');
-  return Object.keys(SHOP_CATS).filter(k => k === 'edition' ? !!edition : k === 'orders' ? PAY.ok && ACC.state === 'in' && PAY.orders.length > 0 : true);
+  return Object.keys(SHOP_CATS).filter(k => k === 'yan' ? !!yanShopItem() : k === 'edition' ? !!edition : k === 'orders' ? PAY.ok && ACC.state === 'in' && PAY.orders.length > 0 : true);
 }
 function shopPayHint() {
   return PAY.ok && PAY.codes.length ? '<p class="hint qhint">扫码购买：用' + [...new Set(PAY.codes.map(c => PAY_CH[c.channel]))].join(' / ') + '付款，付款备注里填订单号；管理员核对账单后到账（一般 24 小时内），到账会发邮件通知。</p>' :
@@ -9231,6 +9293,9 @@ function shopShelfHTML(cats) {
   const ed = SHOP.items.find(row => row.id === EDITION_SKU && row.kind === 'bundle');
   const open = PAY.orders.filter(o => o.status === 'open').length;
   const card = {
+    yan: () => ['衍 · 观星台', SHOP.owned.has(YAN_SKU) ? '已拥有 · 去装备' :
+      payMoney(payPrice(yanShopItem())) + (payChannels(yanShopItem()).length ? '' : ' · 暂未开放购买'),
+      '<img loading="lazy" alt="" src="' + yanAssetURL('plate') + '">'],
     edition: () => ['十一人立绘演武包', ed ? (SHOP.owned.has(EDITION_SKU) ? '已拥有 · 去背包装备' : payButton(ed) ? '可扫码购买 · ' + payPriceHTML(ed) : '即将上线') : '', pics.slice(0, 3).map((id, k) => img(id, k)).join('')],
     pack: () => ['全角色立绘组合包', SHOP.owned.has(SHOP_PACK) ? '已拥有' : '即将上线 · 可先预览 ' + pics.length + ' 张立绘', pics.slice(3, 7).map((id, k) => img(id, k)).join('')],
     titles: () => ['称号', titles.length ? titles.length + ' 个称号' + (ownT ? ' · 已拥有 ' + ownT : '') : !SHOP.loaded && ACC.sb ? '正在加载…' : '暂时没有上架', titles.length ? titles.slice(0, 4).map(item => '<span class="ptitle">' + esc(item.name) + '</span>').join('') : '<span class="shop-glyph">号</span>'],
@@ -9238,6 +9303,17 @@ function shopShelfHTML(cats) {
   };
   return '<div class="shop-shelf">' + cats.map(k => { const [name, sub, art] = card[k](); return '<button type="button" class="shop-cat shop-cat-' + k + '" data-shopcat="' + k + '"><span class="shop-art" aria-hidden="true">' + art + '</span><b>' + name + '</b><small>' + sub + '</small></button>'; }).join('') + '</div>' + shopPayHint() +
     (SHOP.msg ? '<p class="hint">' + esc(SHOP.msg) + ' <button class="btn" data-shop-refresh>重试</button></p>' : '');
+}
+function yanProductCard() {
+  const item = yanShopItem();
+  if (!item) return '';
+  const owned = SHOP.owned.has(YAN_SKU);
+  return '<section class="shop-edition yan-product"><div class="yan-cover"><img alt="衍坐在观星台的石阶上" src="' +
+    yanAssetURL('plate') + '"></div><div><header><h3>' + esc(item.name) + '</h3></header><p>' + esc(item.descr) + '</p>' +
+    '<small class="shopsoon">' + (owned ? '已拥有' : payMoney(payPrice(item))) + '</small>' +
+    '<div class="actions"><button class="btn" data-shop-portrait="CH_YAN">预览立绘</button>' +
+    (owned ? '<button class="btn primary" data-go="PG_HEROES" data-yan-wardrobe>去装备</button>' :
+      payButton(item) || '<span class="hint">暂未开放购买</span>') + '</div></div></section>';
 }
 function buildShop() {
   const body = $('#shopBody'), cats = shopCats();
@@ -9265,6 +9341,7 @@ function buildShop() {
   if (cat) { back.textContent = '上一步'; back.removeAttribute('data-go'); } else { back.textContent = '返回'; back.dataset.go = 'PG_TITLE'; }
   body.dataset.cat = cat || 'shelf';
   body.innerHTML = !cat ? shopShelfHTML(cats)
+    : cat === 'yan' ? yanProductCard()
     : cat === 'edition' ? editionCard()
     : cat === 'pack' ? '<section class="portrait-pack" aria-label="全角色立绘组合包"><header><h3>全角色立绘组合包</h3><span class="shopsoon">即将上线</span></header>' +
       (SHOP.owned.has(SHOP_PACK) ? '<small class="mute">已拥有</small>' : '') + '<div class="shop-portraits">' + portraitCards + '</div></section>'
@@ -9357,7 +9434,7 @@ async function payShow(id) {
   const o = PAY.orders.find(x => x.id === +id); if (!o) return;
   const item = SHOP.items.find(i => i.id === o.item_id) || { name: o.item_id }, ch = PAY_CH[o.channel];
   let { data } = await ACC.sb.from('pay_codes').select('image').eq('channel', o.channel).eq('amount', o.amount).maybeSingle();
-  const any = !(data && data.image);
+  const any = !data?.image;
   if (any) ({ data } = await ACC.sb.from('pay_codes').select('image').eq('channel', o.channel).is('amount', null).maybeSingle());
   PAY.cur = o.id;
   const img = data && data.image;
@@ -9403,10 +9480,10 @@ document.addEventListener('click', event => {
   const button = event.target.closest?.('[data-shopuse],[data-shop-portrait],[data-shop-refresh]');
   if (!button) return;
   const id = button.dataset.shopPortrait;
-  if (id && SHOP_PORTRAITS[id]) {
+  if (id && (SHOP_PORTRAITS[id] || (id === 'CH_YAN' && yanShopItem()))) {
     const dialog = $('#shopPreview'), image = dialog.querySelector('img'), name = CHAR[id].name + ' · 角色立绘';
     $('#shopPreviewName').textContent = image.alt = name;
-    image.src = 'data:image/webp;base64,' + SHOP_PORTRAITS[id];
+    image.src = id === 'CH_YAN' ? yanAssetURL('plate') : 'data:image/webp;base64,' + SHOP_PORTRAITS[id];
     dialog.showModal();
   } else if (button.dataset.shopuse) shopUse(button.dataset.shopuse);
   else if (button.hasAttribute('data-shop-refresh')) shopLoad(true);
@@ -9634,7 +9711,7 @@ document.addEventListener('click', e => {
    ============================================================ */
 const NET = { lobby: null, members: [], status: 'idle', invite: null, invitePoll: 0, readingInvites: false, queue: null, leaving: null };
 const ROOM = { ch: null, code: '', host: false, peer: null, ready: [false, false], rtt: [], pulse: 0, joinedAt: 0, spar: false, rounds: 2 };
-const ONLINE_PROTOCOL = 28;   // 28：衍的普通攻击改成太极八法（四段轻击、云手化劲、搬拦捶拦）。27：衍重做（顺 / 逆盘、萤火流光、土河车、天机变、八门搬运、地龙游、乱金柝、时痕）。26：新英雄衍（九宫局、移步、回溯、乱金拆）。25：岳的专属键 = 崩山投；装填 / 散热按住方向不取消。24：傀、澜、弦调数值（双方要同一套数值）。23：傀缠丝（换手、傀儡、缠丝引爆）。22：隼踏风（跳跃、空中招、对空）。21：专属键与磐举盾。20（v4.0）：移动加减速、闪避键、大决斗场、新角色；开局带后台配置快照
+const ONLINE_PROTOCOL = 28;   // 28：衍的普通攻击改成太极八法（四段轻击、云手化劲、搬拦捶拦）。27：衍重做（顺 / 逆盘、散星点芒、地脉卷潮、移星换盘、换辰折步、岩脊巡迹、留辰回刻、时痕）。26：新英雄衍（观星局、移步、回溯、乱金拆）。25：岳的专属键 = 崩山投；装填 / 散热按住方向不取消。24：傀、澜、弦调数值（双方要同一套数值）。23：傀缠丝（换手、傀儡、缠丝引爆）。22：隼踏风（跳跃、空中招、对空）。21：专属键与磐举盾。20（v4.0）：移动加减速、闪避键、大决斗场、新角色；开局带后台配置快照
 // 位 4 在协议 20 起是闪避键（旧版的跳跃位）；位 5 在协议 21 起是专属键（旧版的防御位）。
 const KEYS12 = ['left', 'right', 'up', 'down', 'ev', 'sig', 'l', 'h', 's', 'brk', 'fin', 'ast'];
 const encIn = r => { let b = 0; KEYS12.forEach((k, i) => { if (!k) return; if (r.held[k]) b |= 1 << i; if (r.pressed[k]) b |= 1 << (i + 12); }); return b; };
@@ -10705,7 +10782,7 @@ const evNode = i => Object.assign({ clear: false, goals: [false, false, false] }
 const evCleared = i => !!evNode(i).clear;
 const evOpen = i => i === 0 || evCleared(i - 1);
 const evStars = () => EVT_NODES.reduce((s, n, i) => s + evNode(i).goals.filter(Boolean).length, 0);
-const evSeals = () => evStars() + EVT.daily.total * 2 + ((MAILS && MAILS.bonus) || 0);   // v4.5：邮箱里领的链印也算
+const evSeals = () => evStars() + EVT.daily.total * 2 + ((MAILS && MAILS.bonus) || 0) + stStars();   // v4.5：邮箱里领的链印也算；v5.3：剧情副本每颗星 1 枚
 const evNext = () => EVT_NODES.findIndex((n, i) => !evCleared(i));
 function evtLoad() {
   const o = storeRead(localStorage, EVT_KEY, {}) || {};
@@ -10965,89 +11042,140 @@ const STORY_KEY = 'duanlian.story.v1', MAIL_KEY = 'duanlian.mail.v1', NOTES_KEY 
 const STORY_WEB = 'https://duanliangame.github.io/story/';
 /* 网站和本地开发直接用相对路径；安装包（Capacitor）里没有影片文件，去网站拿 */
 const storySrc = f => (window.Capacitor ? STORY_WEB : 'story/') + f;
+/* v5.3：过场换成 v3 水墨版；每章（序章除外）在过场之后是一座「副本」：
+   几间房按顺序打——链影（一回合的影子对手）、试炼（达成目标就过）、遗物（二选一的行装，带进后面的战斗）、首领（原来的剧情战）。
+   每章三颗星：通关 / 一间不跳 / 首领战一回合不丢；每颗星 1 枚链印。副本打到一半退出，下次从副本里接着打。 */
 const STORY = [
-  { id: 'S0', name: '序章 · 铸链', sub: '三百年前', poster: 'forge', stage: 'STG_06', beats: [
-    { v: 'forge', subs: [[0.2, 3.4, '三百年前，七相之力在大地上横冲直撞。'], [3.4, 6.8, '镇链司以九座熔炉，铸出一条贯穿南北的铁链——天枢。'], [6.8, 10.1, '七相被锁进链身。有了链，才有了缚州。']] },
+  { id: 'S0', name: '序章 · 铸链', sub: '三百年前', poster: 'v3-forge', stage: 'STG_06', beats: [
+    { v: 'v3-forge', subs: [[0.2, 3.2, '三百年前，镇链司以九座熔炉铸出天枢。'], [3.2, 6.4, '七相之力被锁进链身——有了链，才有了缚州。']] },
     { n: ['天枢沿途立下七道链锁，把链钉死在大地上，每一道都有世代的看守。', '从此缚州有了规矩：武人交手，每一击都在两人之间结下一环。连段就是链，拆掉它就是断链。', '缚州人管这叫「链斗」。三百年来，天枢一次也没有断过。'] },
   ], mail: { from: '隼', title: '寄往缚州各处的信', body: '我是送信的隼。天枢一松，驿道上的信越来越急。以后缚州的消息，都会先送到这个信箱。', seals: 1 } },
-  { id: 'S1', name: '第一章 · 断桥', sub: '三个月前，链断了', poster: 'snap', stage: 'STG_01', beats: [
-    { v: 'snap', subs: [[0.2, 4.2, '三个月前的黄昏，断桥上的铁链无声断开。'], [4.6, 10.1, '断口里，七股光冲向了四面八方。']] },
-    { v: 'fall-a', subs: [[0, 3, '火，钻进了铸链学徒烬的拳套。'], [3, 5, '水，缠上了渡船人澜的长剑。'], [5, 7, '土，听从了守链人岳的巨锤。'], [7, 10.1, '影，从刺客影的脚下站了起来。']] },
-    { v: 'fall-b', subs: [[0, 3, '音，落进了行者铃的铜铃。'], [3, 7, '冰，一夜封住了霜脚下的寒江。'], [7, 10.1, '雷，劈在灯楼顶上雷的枪尖。']] },
-    { n: ['七相之力落到了七个人身上。天枢，开始松动了。', '三个月后。断桥。'] },
-    { fight: { p1: 'CH_JIN', p2: 'CH_PAN', stage: 'STG_01', ai: 0 },
-      pre: [['磐', '镇链司有令：断口三丈之内，谁也不许靠近。'], ['烬', '我在熔炉边长大，这条链就是我们铸的。让我看一眼断口。'], ['磐', '补链的，断链的，看热闹的——我一概不放。'], ['磐', '我不进，你也别过。']],
-      post: [['烬', '断口平得像一面镜子……不是烧断的，也不是砸断的。'], ['磐', '镇链司的仵作也这么说。只是没人敢把这句话写进卷宗。'], ['烬', '能把铁链切成这样的，缚州没几把刀。'], ['磐', '竹海里的那个影子？第二道链锁上，确实留着一枚指印。'], ['烬', '那就去竹海。']] },
+  { id: 'S1', name: '第一章 · 断桥', sub: '三个月前，链断了', poster: 'v3-snap', stage: 'STG_01', beats: [
+    { v: 'v3-snap', subs: [[0.2, 4.2, '三个月前的黄昏，断桥上的铁链无声断开。'], [4.4, 10.1, '断口里，七股光冲向了四面八方。']] },
+    { v: 'v3-fall', pic: 'v3-snap', subs: [[0, 2.875, '火，钻进了铸链学徒烬的拳套。'], [2.875, 5.125, '水，缠上了渡船人澜的长剑。'], [5.125, 6.834, '土，听从了守链人岳的巨锤。'], [6.834, 10, '影，从刺客影的脚下站了起来。'], [10, 12.875, '音，落进了行者铃的铜铃。'], [12.875, 15.834, '冰，一夜封住了霜脚下的寒江。'], [15.834, 20.1, '雷，劈在灯楼顶上雷的枪尖。']] },
+    { n: ['七相之力落到了七个人身上。天枢，开始松动了。', '三个月后。断桥。断口附近，链里漏出来的影子照着缚州人的样子长成了人形——镇链司管它们叫「链影」。'] },
+    { dun: { name: '断口', p1: 'CH_JIN', rooms: [
+      { k: 'foe', p2: 'CH_LAN', ai: 0, intro: '断口里漏出来的水相，在桥面上聚成了澜的样子。它不说话，只会出剑。' },
+      { k: 'trial', p2: 'CH_YUE', ai: 0, goal: ['hits', 5], intro: '土相凝成的岳，又慢又硬，正好拿来练手。' },
+      { k: 'relic', name: '桥栏下的旧物', pick: ['GR_JADE', 'GR_FAN'], intro: '桥栏下卡着两件镇链司的旧物。带上一件，去见守桥的磐。' },
+      { k: 'boss', p2: 'CH_PAN', ai: 0,
+        pre: [['磐', '镇链司有令：断口三丈之内，谁也不许靠近。'], ['烬', '我在熔炉边长大，这条链就是我们铸的。让我看一眼断口。'], ['磐', '补链的，断链的，看热闹的——我一概不放。'], ['磐', '我不进，你也别过。']],
+        post: [['烬', '断口平得像一面镜子……不是烧断的，也不是砸断的。'], ['磐', '镇链司的仵作也这么说。只是没人敢把这句话写进卷宗。'], ['烬', '能把铁链切成这样的，缚州没几把刀。'], ['磐', '竹海里的那个影子？第二道链锁上，确实留着一枚指印。'], ['烬', '那就去竹海。']] },
+    ] } },
   ], mail: { from: '磐', title: '断口的事', body: '你看过的那道断口，我替你瞒着。镇链司要是问起，就说你被我挡在了三丈之外。', seals: 2 } },
-  { id: 'S2', name: '第二章 · 竹海', sub: '第二道链锁', poster: 'bamboo', stage: 'STG_03', beats: [
-    { v: 'bamboo', subs: [[0.2, 2.6, '晨雾里的竹海，竹叶落地无声。'], [2.6, 5, '影从烬的影子里，站了起来。'], [5.2, 10.1, '影：「你们守的不是天下，是笼子。」']] },
-    { fight: { p1: 'CH_JIN', p2: 'CH_YING', stage: 'STG_03', ai: 1 },
-      pre: [['烬', '第二道链锁上的指印，是你的。'], ['影', '我碰过那道锁，没断它。'], ['影', '断桥那一下……比我的刀还快。'], ['烬', '那就让拳头来问。']],
-      post: [['影', '拳头不错，铸链的。'], ['影', '你想知道链为什么断？去雨庭找铃。链会说话，只有铃听得见。'], ['烬', '你又要去哪？'], ['影', '回影子里。']] },
+  { id: 'S2', name: '第二章 · 竹海', sub: '第二道链锁', poster: 'v3-bamboo', stage: 'STG_03', beats: [
+    { v: 'v3-bamboo', subs: [[0.2, 2.6, '晨雾里的竹海，竹叶落地无声。'], [2.6, 5.2, '影早就伏在竹影里。'], [5.4, 10.1, '影：「你们守的不是天下，是笼子。」']] },
+    { dun: { name: '竹影', p1: 'CH_JIN', rooms: [
+      { k: 'foe', p2: 'CH_YING', ai: 0, intro: '竹影一晃，就多出一个影。真的那个，还在竹海深处。' },
+      { k: 'trial', p2: 'CH_XIAN', ai: 0, goal: ['evade', 2], intro: '竹梢上有人放冷箭——是弦的影子。闪开它的箭，再往里走。' },
+      { k: 'relic', name: '竹根下的包袱', pick: ['GR_BOOTS', 'GR_BUCKLE'], intro: '不知谁埋在竹根下的包袱，里面是两件行装。' },
+      { k: 'boss', p2: 'CH_YING', ai: 1,
+        pre: [['烬', '第二道链锁上的指印，是你的。'], ['影', '我碰过那道锁，没断它。'], ['影', '断桥那一下……比我的刀还快。'], ['烬', '那就让拳头来问。']],
+        post: [['影', '拳头不错，铸链的。'], ['影', '你想知道链为什么断？去雨庭找铃。链会说话，只有铃听得见。'], ['烬', '你又要去哪？'], ['影', '回影子里。']] },
+    ] } },
   ], mail: { from: '影', title: '竹叶上的字', body: '别信镇链司的卷宗。卷宗上写着天枢有七道链锁，可从来没人说过第七道在哪。', seals: 2 } },
-  { id: 'S3', name: '第三章 · 雨庭', sub: '镇铃观', poster: 'bell', stage: 'STG_02', beats: [
-    { v: 'bell', subs: [[0.2, 3, '镇铃观前，雨从来没有停过。'], [3, 6.5, '铃摇响铜铃，半空浮起一口巨钟。'], [6.5, 10.1, '铃：「听，链在哭。」']] },
-    { fight: { p1: 'CH_LING', p2: 'CH_KUI', stage: 'STG_02', ai: 1 },
-      pre: [['铃', '烬，你拳上的火是从第一道链锁漏出来的。它在哭，哭得很急。'], ['烬', '火也会哭？'], ['傀', '好热闹。铃，我的木偶也在哭——要不要也替它们静一静？'], ['铃', '傀，你的丝线牵着的……不只是木头。'], ['傀', '线在我手里，你在线那头。']],
-      post: [['傀', '（木偶的嘴自己动了一下）第……七……'], ['傀', '……今晚散场了，诸位。'], ['铃', '七道链锁都在哭。最响的那一道，在雪寺的冰瀑里。'], ['烬', '寒江冻了三个月，没人过得去。'], ['铃', '澜的船过得去。']] },
+  { id: 'S3', name: '第三章 · 雨庭', sub: '镇铃观', poster: 'v3-bell', stage: 'STG_02', beats: [
+    { v: 'v3-bell', subs: [[0.2, 3, '镇铃观前，雨从来没有停过。'], [3, 6.5, '铃摇响铜铃，半空浮起一口巨钟。'], [6.6, 10.1, '铃：「听，链在哭。」']] },
+    { dun: { name: '镇铃观', p1: 'CH_LING', rooms: [
+      { k: 'foe', p2: 'CH_SUN', ai: 0, intro: '雨里有翅膀拍水的声音——隼的影子从檐角扑了下来。' },
+      { k: 'trial', p2: 'CH_JIN', ai: 0, goal: ['chai', 1], intro: '火相的影子出手又急又直。看准它出手前那一下，拆掉它一招。' },
+      { k: 'relic', name: '神龛上的供物', pick: ['GR_MIRROR', 'GR_GLASS'], intro: '神龛上供着两件旧物。铃说拿走一件，链不会怪你。' },
+      { k: 'boss', p2: 'CH_KUI', ai: 1,
+        pre: [['铃', '烬，你拳上的火是从第一道链锁漏出来的。它在哭，哭得很急。'], ['烬', '火也会哭？'], ['傀', '好热闹。铃，我的木偶也在哭——要不要也替它们静一静？'], ['铃', '傀，你的丝线牵着的……不只是木头。'], ['傀', '线在我手里，你在线那头。']],
+        post: [['傀', '（木偶的嘴自己动了一下）第……七……'], ['傀', '……今晚散场了，诸位。'], ['铃', '七道链锁都在哭。最响的那一道，在雪寺的冰瀑里。'], ['烬', '寒江冻了三个月，没人过得去。'], ['铃', '澜的船过得去。']] },
+    ] } },
   ], mail: { from: '铃', title: '雨声', body: '你拳上的火很吵。睡不着的时候，就听一听雨——雨里没有链。', seals: 2 } },
-  { id: 'S4', name: '第四章 · 寒江', sub: '第四道链锁', stage: 'STG_04', beats: [
-    { n: ['寒江冻了三个月，只剩澜的船还划得动。', '船头破开冰面，雪寺的灯在江的尽头亮着。'] },
-    { fight: { p1: 'CH_LAN', p2: 'CH_SHUANG', stage: 'STG_04', ai: 1 },
-      pre: [['澜', '坐稳了。水不跟链讲道理，也不跟冰讲。'], ['霜', '再往前一步，这条江就封你一辈子。'], ['澜', '霜，你每晚都去冰瀑。到底在守什么？'], ['霜', '刀比链快。也比你的嘴快。']],
-      post: [['霜', '……冰瀑后面没有人。只有一卷没烧完的残卷。'], ['弦', '（寺顶）霜，这些人迟早会知道的。'], ['霜', '那就让这些人自己去读。'], ['弦', '残卷上说：天枢的第七道链锁，不在任何一张地图上。'], ['烬', '第七道……傀的木偶，也念过这个数。']] },
+  { id: 'S4', name: '第四章 · 寒江', sub: '第四道链锁', poster: 'v3-ice', stage: 'STG_04', beats: [
+    { v: 'v3-ice', subs: [[0.2, 3, '雪寺前，寒江冻了三个月。'], [3, 6.5, '霜的刀一出鞘，冰龙从江面卷起。'], [6.6, 10.1, '澜：「水不跟链讲道理，也不跟冰讲。」']] },
+    { dun: { name: '冰瀑', p1: 'CH_LAN', rooms: [
+      { k: 'foe', p2: 'CH_SHUANG', ai: 0, intro: '冰面下浮着一个人影，刀已经出鞘了半寸。' },
+      { k: 'trial', p2: 'CH_PAN', ai: 0, goal: ['lv', 1], intro: '江心冻着一面会走的盾。把势推上去，压住它。' },
+      { k: 'relic', name: '船舱里的箱子', pick: ['GR_TALISMAN', 'GR_JADE'], intro: '澜的船舱里有只旧箱子：「拿一件，船钱另算。」' },
+      { k: 'boss', p2: 'CH_SHUANG', ai: 1,
+        pre: [['澜', '坐稳了。水不跟链讲道理，也不跟冰讲。'], ['霜', '再往前一步，这条江就封你一辈子。'], ['澜', '霜，你每晚都去冰瀑。到底在守什么？'], ['霜', '刀比链快。也比你的嘴快。']],
+        post: [['霜', '……冰瀑后面没有人。只有一卷没烧完的残卷。'], ['弦', '（寺顶）霜，这些人迟早会知道的。'], ['霜', '那就让这些人自己去读。'], ['弦', '残卷上说：天枢的第七道链锁，不在任何一张地图上。'], ['烬', '第七道……傀的木偶，也念过这个数。']] },
+    ] } },
   ], mail: { from: '澜', title: '船钱', body: '船钱免了。下回寒江再冻上，记得叫我。', seals: 2 } },
-  { id: 'S5', name: '第五章 · 灯市', sub: '第五道链锁', stage: 'STG_05', beats: [
-    { n: ['上元夜，灯市的烟花一朵接一朵。', '隼送来一封急信：「荒原的岳要见你。另外，第五道链锁烫得没人敢碰。」'] },
-    { fight: { p1: 'CH_JIN', p2: 'CH_LEI', stage: 'STG_05', ai: 1 },
-      pre: [['雷', '来得正好，今晚的烟花还差一声响。'], ['烬', '链锁烫成这样，你还在这儿看热闹？'], ['雷', '热闹越大，越要看清楚。'], ['雷', '打雷之前，总要先静一静。']],
-      post: [['雷', '好拳。我和岳有过约：谁先输，谁就替对方守一年链。'], ['雷', '今晚是我输了。替我去荒原告诉岳——雷认账。'], ['烬', '你要守哪道链？'], ['雷', '就这一道。它烫成这样，总得有人蹲在旁边。']] },
+  { id: 'S5', name: '第五章 · 灯市', sub: '第五道链锁', poster: 'v3-lantern', stage: 'STG_05', beats: [
+    { v: 'v3-lantern', subs: [[0.2, 3, '上元夜，灯市的烟花一朵接一朵。'], [3, 5.5, '雷从灯楼上一跃而下。'], [5.6, 10.1, '雷：「今晚的烟花，还差一声响。」']] },
+    { n: ['隼送来一封急信：「荒原的岳要见你。另外，第五道链锁烫得没人敢碰。」'] },
+    { dun: { name: '灯楼长街', p1: 'CH_JIN', rooms: [
+      { k: 'foe', p2: 'CH_LEI', ai: 0, arena: 'AR_GRAND', intro: '长街被清空了，雷光在街口聚成人形。街上立着石柱、散着道具，捡来就能用。' },
+      { k: 'trial', p2: 'CH_LING', ai: 0, goal: ['hits', 8], intro: '铜铃声从灯笼里传出来，铃的影子跟着节拍出手。' },
+      { k: 'relic', name: '灯楼上的彩头', pick: ['GR_FAN', 'GR_GLASS'], intro: '灯楼上挂着今晚的彩头，走到这里的人可以挑一件。' },
+      { k: 'boss', p2: 'CH_LEI', ai: 1,
+        pre: [['雷', '来得正好，今晚的烟花还差一声响。'], ['烬', '链锁烫成这样，你还在这儿看热闹？'], ['雷', '热闹越大，越要看清楚。'], ['雷', '打雷之前，总要先静一静。']],
+        post: [['雷', '好拳。我和岳有过约：谁先输，谁就替对方守一年链。'], ['雷', '今晚是我输了。替我去荒原告诉岳——雷认账。'], ['烬', '你要守哪道链？'], ['雷', '就这一道。它烫成这样，总得有人蹲在旁边。']] },
+    ] } },
   ], mail: { from: '雷', title: '灯楼上', body: '灯楼上看得见荒原。岳要是不认账，你替我揍。', seals: 2 } },
-  { id: 'S6', name: '第六章 · 荒原', sub: '第六道链锁', stage: 'STG_06', beats: [
-    { n: ['正午的荒原，风沙卷过断墙。', '墙上刻着雷和岳的旧约，一半已经被风磨平了。'] },
-    { fight: { p1: 'CH_JIN', p2: 'CH_YUE', stage: 'STG_06', ai: 2 },
-      pre: [['岳', '烬。你出走那天我说过——链在，人在。'], ['烬', '师兄，断桥的断口平得像镜子。镇链司里，谁有那样的刀？'], ['岳', '……'], ['岳', '要问，先赢我。']],
-      post: [['岳', '九座熔炉，如今只剩一座还在烧。'], ['岳', '那是第一代司主的炉。断桥断链的那天黄昏，它也亮了。'], ['烬', '第一代司主……三百年前就死了。'], ['岳', '卷宗上是这么写的。'], ['', '这时，七道链锁同时烫了起来。']] },
+  { id: 'S6', name: '第六章 · 荒原', sub: '第六道链锁', poster: 'v3-waste', stage: 'STG_06', beats: [
+    { v: 'v3-waste', subs: [[0.2, 4.5, '正午的荒原，风沙卷过断墙。'], [4.6, 10.1, '岳：「链在，人在。」']] },
+    { n: ['墙上刻着雷和岳的旧约，一半已经被风磨平了。'] },
+    { dun: { name: '旧约墙', p1: 'CH_JIN', rooms: [
+      { k: 'foe', p2: 'CH_YUE', ai: 1, intro: '风沙里站起一个拿锤的影子，比岳年轻，也比岳莽。' },
+      { k: 'trial', p2: 'CH_SHUANG', ai: 0, goal: ['lv', 2], intro: '霜的影子守得滴水不漏。把势推到「崩势」，破开它。' },
+      { k: 'relic', name: '断墙里的兵器架', pick: ['GR_BUCKLE', 'GR_JADE'], intro: '断墙里嵌着岳留下的兵器架，还剩两件。' },
+      { k: 'boss', p2: 'CH_YUE', ai: 2,
+        pre: [['岳', '烬。你出走那天我说过——链在，人在。'], ['烬', '师兄，断桥的断口平得像镜子。镇链司里，谁有那样的刀？'], ['岳', '……'], ['岳', '要问，先赢我。']],
+        post: [['岳', '九座熔炉，如今只剩一座还在烧。'], ['岳', '那是第一代司主的炉。断桥断链的那天黄昏，它也亮了。'], ['烬', '第一代司主……三百年前就死了。'], ['岳', '卷宗上是这么写的。'], ['', '这时，七道链锁同时烫了起来。']] },
+    ] } },
   ], mail: { from: '岳', title: '熔炉', body: '熔炉的事，别告诉镇链司。我会盯着那一座炉——你去断桥，别回头。', seals: 2 } },
-  { id: 'S7', name: '终章 · 天枢', sub: '裂链之夜', stage: 'STG_01', beats: [
-    { n: ['裂链之夜。', '六道链锁的光一齐涌向断桥。天枢在夜空中显出了原形，每一环都烧得通红。'] },
-    { fight: { p1: 'CH_JIN', p2: 'CH_PAN', stage: 'STG_01', ai: 2 },
-      pre: [['磐', '烬。镇链司有令：今夜谁碰天枢，谁就是缚州的罪人。'], ['影', '（桥下）补链也好，断链也好，总得有人先动手。'], ['烬', '这条链，我铸过。'], ['烬', '也该由我来断。'], ['磐', '我不进——'], ['磐', '你也别过。']],
-      post: [['', '烬一拳轰在天枢上。'], ['', '链环崩开的那一刻，四下一片死白。']] },
-    { eye: true },
+  { id: 'S7', name: '终章 · 天枢', sub: '裂链之夜', poster: 'v3-tianshu', stage: 'STG_01', beats: [
+    { v: 'v3-tianshu', subs: [[0.2, 2.9, '裂链之夜，天枢在断桥上空显出原形。'], [2.9, 6, '每一环都烧得通红。']] },
+    { dun: { name: '天枢', p1: 'CH_JIN', rooms: [
+      { k: 'foe', p2: 'CH_YING', ai: 1, intro: '六道链锁的光涌上断桥，第一个从光里走出来的，是影的样子。' },
+      { k: 'foe', elite: true, p2: 'CH_LEI', ai: 2, g2: 'GR_TALISMAN', a2: 'AS_FALCON', intro: '雷的影子带着血符，还叫来了猎鹰。这一间最难。' },
+      { k: 'trial', p2: 'CH_LAN', ai: 1, goal: ['noAssist'], intro: '桥上只剩你一个人了。' },
+      { k: 'relic', name: '六道链锁的余烬', pick: ['GR_MIRROR', 'GR_BOOTS'], intro: '六道链锁各留下一点东西，你只拿得动一件。' },
+      { k: 'boss', p2: 'CH_PAN', ai: 2,
+        pre: [['磐', '烬。镇链司有令：今夜谁碰天枢，谁就是缚州的罪人。'], ['影', '（桥下）补链也好，断链也好，总得有人先动手。'], ['烬', '这条链，我铸过。'], ['烬', '也该由我来断。'], ['磐', '我不进——'], ['磐', '你也别过。']],
+        post: [['磐', '……我挡不住你。'], ['磐', '去吧。']] },
+    ] } },
+    { v: 'v3-end', pic: 'v3-tianshu', subs: [[0.1, 2.5, '烬一拳轰在天枢上。'], [2.6, 4.4, '链环崩开，四下一片死白。'], [4.6, 7.6, '……第七道链锁，醒了。']] },
   ], mail: { from: '', title: '没有寄信人的信', body: '这是最后一封信。寄信人那一栏，是空的。信纸上只有一行字：「第七道链锁，醒了。」', seals: 3 } },
 ];
 const STORY_BY_NAME = Object.fromEntries(CHARS.map(c => [c.name, c]));
-let STS = { done: {}, last: null, mute: false };
+let STS = { done: {}, last: null, mute: false, stars: {}, run: null };
 try { STS = Object.assign(STS, JSON.parse(localStorage.getItem(STORY_KEY) || '{}')); } catch (e) { /* 坏数据就从头开始 */ }
+if (!STS.stars || typeof STS.stars !== 'object') STS.stars = {};
 const stSave = () => { try { localStorage.setItem(STORY_KEY, JSON.stringify(STS)); } catch (e) { /* 存不了就算了 */ } };
 const stOpen = i => i === 0 || !!STS.done[STORY[i - 1].id];
-const ST = { ch: -1, beat: -1, lines: null, line: 0, mode: '', losses: 0, retry: false, cues: null };
+const ST = { ch: -1, beat: -1, lines: null, line: 0, mode: '', losses: 0, retry: false, cues: null, dun: null, room: 0, relic: null, skip: false, flaw: false, failWon: false };
 const stL = id => $('#storyLayer').querySelector(id);
 function stLayer(on) { $('#storyLayer').hidden = !on; $('#wrap').classList.toggle('story', on); }   // 剧情层盖着的时候收起触屏按键
+/* 星：通关 / 一间不跳 / 首领战一回合不丢；每颗 1 枚链印（evSeals 在启动早期就会读，STS 还没声明时按 0 算） */
+const STAR_NAMES = ['通关', '一间不跳', '首领战一回合不丢'];
+function stStars() { try { return Object.values(STS.stars || {}).reduce((s, a) => s + (Array.isArray(a) ? a.filter(Boolean).length : 0), 0); } catch (e) { return 0; } }
+const stDunOf = c => (c.beats.find(b => b.dun) || {}).dun;
+const STAR_MAX = () => STORY.filter(c => stDunOf(c)).length * 3;
+const starStr = a => STAR_NAMES.map((n, i) => (a && a[i] ? '★' : '☆')).join('');
 
 function buildStory() {
   const done = STORY.filter(c => STS.done[c.id]).length;
-  $('#stProg').textContent = `卷一 · 裂链　${done} / ${STORY.length}`;
+  $('#stProg').textContent = `卷一 · 裂链　${done} / ${STORY.length}　★ ${stStars()} / ${STAR_MAX()}`;
   $('#stList').innerHTML = STORY.map((c, i) => {
-    const open = stOpen(i), clear = !!STS.done[c.id], next = open && !clear;
+    const open = stOpen(i), clear = !!STS.done[c.id], next = open && !clear, d = stDunOf(c), st = STS.stars[c.id] || [];
+    const run = d && STS.run && STS.run.ch === c.id ? `副本 ${Math.min(STS.run.room + 1, d.rooms.length)} / ${d.rooms.length}` : '';
+    const n = st.filter(Boolean).length;
     return `<button type="button" class="stc${clear ? ' clear' : ''}${next ? ' next' : ''}" data-story="${i}" ${open ? '' : 'disabled aria-disabled="true"'}>
       <span class="stp" style="--bg:url('${c.poster ? storySrc(c.poster + '.jpg') : ''}')">${c.poster ? '' : `<canvas data-stage="${c.stage}"></canvas>`}</span>
-      <b>${c.name}</b><small>${open ? c.sub : '通关上一章后解锁'}</small><i>${clear ? '已通关' : next ? '继续' : open ? '' : '未解锁'}</i></button>`;
+      <b>${c.name}</b><small>${open ? c.sub + (d ? `　<span class="sts" aria-label="三颗星得了 ${n} 颗">${starStr(st)}</span>` : '') : '通关上一章后解锁'}</small><i>${run || (clear ? '已通关' : next ? '继续' : open ? '' : '未解锁')}</i></button>`;
   }).join('');
   $$('#stList canvas[data-stage]').forEach(cv => { const w = cv.clientWidth || 200, h = cv.clientHeight || 112; cv.width = w * DPR; cv.height = h * DPR; cv.getContext('2d').drawImage(stageThumb(cv.dataset.stage), 0, 0, w * DPR, h * DPR); });
 }
 function storyStart(i) {
   if (!stOpen(i)) return;
   tryFullscreen();
-  Object.assign(ST, { ch: i, beat: -1, losses: 0, retry: false });
-  STS.last = STORY[i].id; stSave();
+  const c = STORY[i], di = c.beats.findIndex(b => b.dun), run = di >= 0 && STS.run && STS.run.ch === c.id ? STS.run : null;
+  /* 副本打到一半退出过：跳过前面的过场，直接回到副本里 */
+  Object.assign(ST, { ch: i, beat: run ? di - 1 : -1, losses: 0, retry: false, dun: null, room: run ? Math.max(0, +run.room || 0) : 0, relic: run && GEAR.some(g => g.id === run.relic) ? run.relic : null, skip: !!(run && run.skip), flaw: false, failWon: false });
+  STS.last = c.id; stSave();
   stLayer(true); $('#storyLayer').className = '';
   stNext();
 }
 function stHideAll() {
   const v = stL('#stVid'); v.pause(); v.removeAttribute('src'); v.load();
-  for (const id of ['#stVid', '#stSub', '#stNarr', '#stSay', '#stEye', '#stEnd']) stL(id).hidden = true;
+  for (const id of ['#stVid', '#stSub', '#stNarr', '#stSay', '#stEye', '#stEnd', '#stDun']) stL(id).hidden = true;
   stL('#stMute').hidden = true; ST.cues = null;
 }
 function stNext() {
@@ -11057,6 +11185,7 @@ function stNext() {
   const b = c.beats[ST.beat];
   if (b.v) return stVideo(b);
   if (b.n) return stNarr(b.n, c);
+  if (b.dun) return stDun(b);
   if (b.fight) return stFight(b);
   if (b.eye) return stEye();
   stNext();
@@ -11068,7 +11197,7 @@ function stVideo(b) {
   v.hidden = false; stL('#stSub').hidden = false; stL('#stSub').textContent = ''; stL('#stMute').hidden = false;
   v.muted = !!STS.mute; stMuteLabel();
   let started = false;
-  const fail = () => { if (ST.mode !== 'video' || ST.cues !== b.subs) return; v.pause(); ST.mode = ''; stNarr(b.subs.map(s => s[2]), STORY[ST.ch], b.v); };
+  const fail = () => { if (ST.mode !== 'video' || ST.cues !== b.subs) return; v.pause(); ST.mode = ''; stNarr(b.subs.map(s => s[2]), STORY[ST.ch], b.pic || b.v); };
   v.onerror = fail;
   v.onplaying = () => { started = true; };
   v.onended = () => { if (ST.cues === b.subs) stNext(); };
@@ -11112,21 +11241,123 @@ function stSkip() {
   else if (ST.mode === 'say') { stL('#stSay').hidden = true; ST.mode = ''; ST.after(); }
   else if (ST.mode === 'eye') stNext();
 }
+
+/* ---------- 副本：房间按顺序打，地图上一根链，打过的链环涂红 ---------- */
+const DUN_NUM = '壹贰叁肆伍陆柒';
+const DUN_TAG = { foe: '链影', trial: '试炼', relic: '遗物', boss: '首领' };
+const dunTag = r => r.elite ? '精英' : DUN_TAG[r.k];
+const dunTitle = r => r.k === 'relic' ? r.name : r.k === 'boss' ? `${chName(CHAR[r.p2])} · ${CHAR[r.p2].title}` : `链影 · ${chName(CHAR[r.p2])}`;
+const gearOf = id => GEAR.find(g => g.id === id);
+function dunMeta(r) {
+  const a = [r.k === 'boss' ? `先赢 ${CFG.ROUNDS_TO_WIN} 回合` : '一回合定胜负', `电脑${AI_LEVELS[r.ai].name}`];
+  if (r.goal) a.unshift('达成目标就算过');
+  if (r.arena === 'AR_GRAND') a.push('大决斗场');
+  if (r.g2 && r.g2 !== 'GR_NONE') a.push(`对手带着「${gearOf(r.g2).name}」`);
+  if (r.a2) a.push(`对手的外援：${ASSISTS.find(x => x.id === r.a2).name}`);
+  return a.join(' · ');
+}
+function stRunSave() { STS.run = { ch: STORY[ST.ch].id, room: ST.room, relic: ST.relic, skip: ST.skip }; stSave(); }
+function stDun(b) {
+  ST.dun = b.dun;
+  if (ST.room >= b.dun.rooms.length) return stNext();
+  stRunSave(); stDunShow();
+}
+function stDunShow() {
+  const d = ST.dun, c = STORY[ST.ch], r = d.rooms[ST.room], D = stL('#stDun');
+  ST.mode = 'dun'; $('#storyLayer').className = 'st-dark st-dun';
+  D.style.setProperty('--bg', c.poster ? `url('${storySrc(c.poster + '.jpg')}')` : 'none');
+  D.hidden = false;
+  D.querySelector('#dunCh').textContent = c.name;
+  D.querySelector('#dunName').textContent = `副本 · ${d.name}`;
+  const g = ST.relic && gearOf(ST.relic);
+  D.querySelector('#dunRelic').textContent = g ? `已带上「${g.name}」` : '';
+  D.querySelector('#dunPath').innerHTML = d.rooms.map((x, i) => {
+    const st = i < ST.room ? 'done' : i === ST.room ? 'now' : '';
+    return `<li class="${st}${x.k === 'boss' ? ' boss' : ''}"${i === ST.room ? ' aria-current="step"' : ''}><i>${DUN_NUM[i]}</i><span>${dunTag(x)}</span><em>${i < ST.room ? '已过' : i === ST.room ? '当前' : ''}</em></li>`;
+  }).join('');
+  const R = D.querySelector('#dunRoom');
+  if (r.k === 'relic') {
+    R.style.setProperty('--c', 'var(--bone)');
+    R.innerHTML = `<div class="dr-txt"><em>${dunTag(r)}</em><b>${r.name}</b><p>${r.intro}</p><p class="dr-meta">选一件带上：这一章后面的战斗都生效。</p><div class="dr-pick">${r.pick.map(id => { const x = gearOf(id); return `<button type="button" class="btn" data-relic="${id}"><b>带上「${x.name}」</b><small>${x.desc}</small></button>`; }).join('')}</div></div>`;
+  } else {
+    const ch = CHAR[r.p2];
+    R.style.setProperty('--c', ch.color);
+    R.innerHTML = `<canvas class="dr-face" aria-hidden="true"></canvas><div class="dr-txt"><em>${dunTag(r)}</em><b>${dunTitle(r)}</b><p>${r.intro || ''}</p>${r.goal ? `<p class="dr-goal">目标：${goalText(r.goal)}</p>` : ''}<p class="dr-meta">${dunMeta(r)}</p><button type="button" class="btn primary" data-dungo>${r.k === 'boss' ? '挑战首领' : '开战'}</button></div>`;
+    portrait(R.querySelector('canvas'), ch);
+  }
+  const btn = R.querySelector('button'); if (btn) btn.focus({ preventScroll: true });
+}
+function stRelic(id) {
+  if (!gearOf(id) || ST.dun.rooms[ST.room].k !== 'relic') return;
+  ST.relic = id; toast(`带上了「${gearOf(id).name}」`);
+  ST.room++; stRunSave(); stDunShow();
+}
+function stRoomGo() {
+  const c = STORY[ST.ch], d = ST.dun, r = d.rooms[ST.room], boss = r.k === 'boss';
+  stL('#stDun').hidden = true;
+  stFight({ fight: { p1: r.p1 || d.p1, p2: r.p2, stage: r.stage || c.stage, ai: r.ai, g2: r.g2, a2: r.a2, arena: r.arena, rounds: boss ? undefined : 1, name: `${c.name} · ${boss ? chName(CHAR[r.p2]) : dunTitle(r)}` }, pre: r.pre }, r);
+}
+/* 打过一间：小房间回地图；首领说完收尾，副本结束往下走 */
+function stRoomPass(flawless) {
+  const r = ST.dun.rooms[ST.room], boss = r.k === 'boss';
+  ST.losses = 0; stObj(null);
+  if (boss) ST.flaw = !!flawless;
+  setTimeout(() => {
+    G.banner = null;
+    if (boss) { stLayer(true); stSay(r.post, stDunEnd); return; }
+    ST.room++; stRunSave();
+    startDemo(); go('PG_STORY'); stLayer(true); stHideAll(); stDunShow();
+  }, 900);
+}
+function stDunEnd() { ST.room = ST.dun.rooms.length; stNext(); }
+/* 试炼目标：对战中实时显示进度，达成当场结束这一间 */
+let stObjT = 0;
+const GOAL_NOW = { hits: s => s.maxHits || 0, chai: s => s.breaks || 0, evade: s => s.parries || 0, fin: s => s.fins || 0, burn: s => s.burns || 0, throw: s => s.throws || 0 };
+function goalProg(g, s) {
+  if (g[0] === 'noAssist') return s.assists ? '已经叫过外援' : '没叫外援';
+  if (g[0] === 'lv') return `现在：${DROP_LEVELS[Math.min(s.maxLv || 0, DROP_LEVELS.length - 1)].name}`;
+  const f = GOAL_NOW[g[0]]; return f ? `${Math.min(f(s), g[1])} / ${g[1]}` : '';
+}
+function stObj(goal) {
+  clearInterval(stObjT); const el = $('#stObj'); el.hidden = !goal; el.classList.remove('ok'); el._h = ''; if (!goal) return;
+  const tick = () => {
+    const me = G.f[0]; if (!me || !G.lastOpts || G.lastOpts.room === undefined) return;
+    const ok = GOALS[goal[0]].ok({ win: false, st: me.stats, opWins: G.f[1].wins }, goal[1]);
+    const h = `<em>试炼</em><span>${goalText(goal)}</span><b>${ok ? '达成' : goalProg(goal, me.stats)}</b>`;
+    if (el._h !== h) { el.innerHTML = h; el._h = h; }   // 只在进度变了才改，读屏不会每 0.2 秒念一遍
+    el.classList.toggle('ok', ok);
+    if (ok && G.running && !G.paused && G.page === 'PG_BATTLE') stTrialDone(goal);
+  };
+  tick(); stObjT = setInterval(tick, 200);
+}
+function stTrialDone(goal) {
+  clearInterval(stObjT); G.running = false;   // 不进结算、不记战绩：试炼只是这一间的关卡
+  banner('试炼达成', goalText(goal), '#7fe0a8', 60);
+  stRoomPass(false);
+}
 /* 剧情战：开局后先停住说完开场白，再开打；赢了说完收尾再往下走，输了由结算页接手 */
-function stFight(b) {
+function stFight(b, room) {
   const f = b.fight, c = STORY[ST.ch];
   ST.mode = 'fight';
-  startMatch({ mode: 'cpu', p1: f.p1, p2: f.p2, stage: f.stage, ai: f.ai, g1: 'GR_NONE', g2: 'GR_NONE', a1: G.sel.a1 || 'AS_ARCHER', a2: 'AS_ARCHER', story: c.id, evName: c.name });
+  startMatch({ mode: 'cpu', p1: f.p1, p2: f.p2, stage: f.stage, ai: f.ai, g1: ST.relic || 'GR_NONE', g2: f.g2 || 'GR_NONE', a1: G.sel.a1 || 'AS_ARCHER', a2: f.a2 || 'AS_ARCHER', arena: f.arena, roundsToWin: f.rounds, story: c.id, room: room ? ST.room : undefined, evName: f.name || c.name });
+  stObj(room && room.goal);
   G.paused = true; ST.banner = G.banner; G.banner = null;   // 说开场白时先收起「第 1 回合」，开打再亮
-  if (ST.retry) { ST.retry = false; stFightGo(); return; }
+  if (ST.retry || !b.pre) { ST.retry = false; stFightGo(); return; }
   stSay(b.pre, stFightGo);
 }
 function stFightGo() { stLayer(false); if (ST.banner) { G.banner = ST.banner; ST.banner = null; } G.paused = false; }
 /* endMatch 里调用：剧情战返回 'win' / 'lose'，别的对战返回 '' */
 function storyAfterMatch(w) {
   const o = G.lastOpts; if (!o || !o.story || G.mode !== 'cpu' || ST.ch < 0 || STORY[ST.ch].id !== o.story) return '';
-  const b = STORY[ST.ch].beats[ST.beat];
-  if (w && w === G.f[0]) {
+  stObj(null);
+  const b = STORY[ST.ch].beats[ST.beat], won = !!w && w === G.f[0];
+  if (b && b.dun && o.room === ST.room) {
+    const r = ST.dun.rooms[ST.room], ok = r.goal ? !!GOALS[r.goal[0]].ok({ win: won, st: G.f[0].stats, opWins: G.f[1].wins }, r.goal[1]) : won;
+    ST.failWon = won && !ok;
+    if (ok) { stRoomPass(won && G.f[1].wins === 0); return 'win'; }
+    ST.losses++; return 'lose';
+  }
+  if (won) {
     ST.losses = 0;
     setTimeout(() => { G.banner = null; stLayer(true); stSay(b.post, stNext); }, 900);
     return 'win';
@@ -11134,33 +11365,60 @@ function storyAfterMatch(w) {
   ST.losses++;
   return 'lose';
 }
-function stRetry() { ST.retry = true; ST.beat--; stLayer(true); stNext(); }
-function stSkipFight() { const b = STORY[ST.ch].beats[ST.beat]; startDemo(); go('PG_STORY'); stLayer(true); stHideAll(); stSay(b.post, stNext, true); }
-/* 剧情战输了：结算页上说明，连输两场以后可以跳过这一战 */
+function stRetry() {
+  const b = STORY[ST.ch].beats[ST.beat];
+  ST.retry = true;
+  if (b && b.dun) { stLayer(true); stRoomGo(); return; }   // 副本里再战：直接重打这一间
+  ST.beat--; stLayer(true); stNext();
+}
+function stSkipFight() {
+  const b = STORY[ST.ch].beats[ST.beat];
+  startDemo(); go('PG_STORY'); stLayer(true); stHideAll(); stObj(null);
+  if (b.dun) {
+    const r = ST.dun.rooms[ST.room]; ST.skip = true; ST.losses = 0;
+    if (r.k === 'boss') { stSay(r.post, stDunEnd, true); return; }
+    ST.room++; stRunSave(); stDunShow(); return;
+  }
+  stSay(b.post, stNext, true);
+}
+/* 剧情战输了：结算页上说明，连输两场以后可以跳过 */
 function stLoseUI() {
-  const c = STORY[ST.ch];
-  $('#resEvent').innerHTML = `<div class="evres"><h3>剧情 · ${c.name}</h3><p>没赢下来。点「再战」重打这一场${ST.losses >= 2 ? '；也可以跳过这一战，直接看后面的剧情' : ''}。</p>${ST.losses >= 2 ? '<div class="actions" style="justify-content:flex-start"><button class="btn" data-stskip>跳过这一战</button></div>' : ''}</div>`;
+  const c = STORY[ST.ch], b = c.beats[ST.beat], r = b && b.dun ? ST.dun.rooms[ST.room] : null;
+  const what = r && r.k !== 'boss' ? '这一间' : '这一战';
+  const why = r && r.goal ? `试炼目标「${goalText(r.goal)}」没达成${ST.failWon ? '——赢了也不算' : ''}。` : '没赢下来。';
+  const can = ST.losses >= 2;
+  $('#resEvent').innerHTML = `<div class="evres"><h3>剧情 · ${c.name}${r ? ' · ' + dunTitle(r) : ''}</h3><p>${why}点「再战」重打${what}${can ? `；也可以跳过${what}，直接往下走${r ? '（这一章就拿不到「一间不跳」那颗星）' : ''}` : ''}。</p>${can ? `<div class="actions" style="justify-content:flex-start"><button class="btn" data-stskip>跳过${what}</button></div>` : ''}</div>`;
 }
 $('#resEvent').addEventListener('click', e => { if (e.target.closest('[data-stskip]')) stSkipFight(); });
-/* 终章尾钩：极暗处，一只眼睛睁开 */
+/* 终章尾钩（v5.3 起由影片收尾，留着兼容）：极暗处，一只眼睛睁开 */
 function stEye() {
   ST.mode = 'eye'; $('#storyLayer').className = 'st-dark';
   const E = stL('#stEye'); E.hidden = false; E.classList.remove('open'); void E.offsetWidth; E.classList.add('open');
 }
 function stChapterDone() {
-  const c = STORY[ST.ch], fresh = !STS.done[c.id];
-  STS.done[c.id] = true; stSave();
+  const c = STORY[ST.ch], fresh = !STS.done[c.id], d = stDunOf(c);
+  STS.done[c.id] = true;
+  let stars = '';
+  if (d) {
+    const old = (STS.stars[c.id] || [0, 0, 0]).map(v => v ? 1 : 0), now = [1, ST.skip ? 0 : 1, ST.flaw ? 1 : 0];
+    const best = old.map((v, i) => v || now[i] ? 1 : 0), gain = best.filter(Boolean).length - old.filter(Boolean).length;
+    STS.stars[c.id] = best;
+    stars = `这一次：${STAR_NAMES.map((n, i) => `${now[i] ? '★' : '☆'} ${n}`).join('　')}${gain ? `<br>新得 ${gain} 颗星，链印 +${gain}` : ''}`;
+  }
+  if (STS.run && STS.run.ch === c.id) STS.run = null;
+  stSave();
   if (fresh && c.mail) mailAddLocal({ id: 'story-' + c.id, from: c.mail.from, title: c.mail.title, body: c.mail.body, gift: c.mail.seals ? { seals: c.mail.seals } : null });
   startDemo(); go('PG_STORY');
   const L = $('#storyLayer'), E = stL('#stEnd'), nx = STORY[ST.ch + 1];
-  stLayer(true); L.className = 'st-dark'; ST.mode = 'end';
+  stLayer(true); L.className = 'st-dark st-fin'; ST.mode = 'end';   // 章末没有可跳过的东西，收起「跳过」
   E.querySelector('h3').textContent = `${c.name}　完`;
   E.querySelector('p').textContent = fresh && c.mail ? `收到一封信：「${c.mail.title}」${c.mail.from ? '——' + c.mail.from : ''}　在邮箱里领取链印 ×${c.mail.seals}` : ST.ch === STORY.length - 1 ? '卷一 · 裂链　完。链的尽头，锁着什么？' : '';
+  const S = E.querySelector('.st-stars'); S.innerHTML = stars; S.hidden = !stars;
   E.querySelector('[data-stnext]').hidden = !nx;
   E.hidden = false;
   mailBadge();
 }
-function storyClose() { stHideAll(); stLayer(false); ST.mode = ''; ST.ch = -1; if (G.page !== 'PG_STORY') { startDemo(); go('PG_STORY'); } else buildStory(); }
+function storyClose() { stHideAll(); stObj(null); stLayer(false); ST.mode = ''; ST.ch = -1; if (G.page !== 'PG_STORY') { startDemo(); go('PG_STORY'); } else buildStory(); }
 $('#storyLayer').addEventListener('click', e => {
   const t = e.target.closest('button');
   if (t) {
@@ -11170,12 +11428,15 @@ $('#storyLayer').addEventListener('click', e => {
     else if (t.dataset.stnext !== undefined) { stLayer(false); storyStart(ST.ch + 1); }
     else if (t.dataset.stback !== undefined) storyClose();
     else if (t.dataset.stmail !== undefined) { storyClose(); go('PG_MAIL'); }
+    else if (t.dataset.dungo !== undefined) stRoomGo();
+    else if (t.dataset.relic) stRelic(t.dataset.relic);
     return;
   }
   stAdvance();
 });
 addEventListener('keydown', e => {
   if ($('#storyLayer').hidden || e.repeat) return;
+  if (ST.mode === 'dun' || ST.mode === 'end') { if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); } return; }   // 副本地图和章末：空格 / 回车直接按当前按钮
   if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); e.stopPropagation(); stAdvance(); }
   else if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); stSkip(); }
 }, true);
@@ -11286,11 +11547,17 @@ function goMail(tab) { MAILNET.tab = tab || 'in'; MAILNET.open = null; go('PG_MA
 
 /* ---------- 公告：每个版本的更新要点 + 后台发布的公告 ---------- */
 const PATCH_NOTES = [
-  { v: 'v5.2', d: '2026-12-04', title: '标题页分组', items: [
+  { v: 'v5.4', d: '2026-12-04', title: '标题页分组', items: [
     '标题页的按钮分成四组：出战（联机、双人、训练）、江湖（剧情、裂链之夜、世界观）、行囊（商城、背包、英雄）、系统（设置、招式与系统、观战）。「对战电脑」还在最上面，一点就开打。',
     '点一组再展开组里的按钮，点顶上的「分组」或按 Esc 回来；去别的页再回来，还停在原来那一组。换的时候走设置里的「界面过渡」。',
     '分组卡上写着组里有什么；好友有新请求时「出战」亮一个点，活动开着时「江湖」标着「活动」。',
   ] },
+  { v: 'v5.3', d: '2026-12-04', title: '断链纪 · 副本', items: [
+    '剧情过场换成新的水墨版影片：铸链、断桥、七相落地、竹海、雨庭、寒江、灯市、荒原、天枢，每章一段。',
+    '每章看完过场是一座副本，几间房按顺序打：链影（一回合的影子对手）→ 试炼（达成目标就过，屏幕上方显示进度）→ 遗物（两件行装选一件，带进后面的战斗）→ 首领。终章多一间精英。',
+    '每章三颗星：通关、一间不跳、首领战一回合不丢，每颗星 1 枚链印。副本打到一半退出，下次直接回到副本里接着打。',
+  ] },
+  { v:'v5.2', d:'2026-12-04', title:'衍 · 观星台', items:['衍的角色说明和招式名统一到观星台设定，原战斗时序和联机协议沿用。', '新增独立立绘的商城预览和背包装备入口，支付以商城实际开放状态为准。'] },
   { v: 'v5.1', d: '2026-12-04', title: '备战分步 · 界面过渡', items: [
     '备战改成一步一步来：先挑英雄，再配行装，再挑对手，最后定场地；选好的收进顶上的链节里，点链节就能回到那一步改。想直接开打，哪一步都能按「开战」。',
     '双人对战按 1P、2P 轮流挑；联机房间里只挑自己的，对手的英雄放在旁边一张卡上。',
@@ -11301,20 +11568,20 @@ const PATCH_NOTES = [
   ] },
   { v: 'v5.0', d: '2026-12-04', title: '衍的普通攻击：太极八法', items: [
     '衍的普通攻击按太极八法重做，和别的角色不再一个打法：轻击连按是四段（别人都是三段），每一招都有自己的手法弧光，打中留一枚太极印（顺盘金、逆盘银蓝）。',
-    '顺盘四正手「掤、捋、挤、按」：捋把人带近，最后一按整劲发出，把人推出一大截，正好接萤火流光。重击「云手」：两手轮转，出手前能化掉正面打来的一招（近身招式和飞行物），化开后对手失衡、云手正好打上。',
+    '顺盘四正手「掤、捋、挤、按」：捋把人带近，最后一按整劲发出，把人推出一大截，正好接散星点芒。重击「云手」：两手轮转，出手前能化掉正面打来的一招（近身招式和飞行物），化开后对手失衡、云手正好打上。',
     '逆盘四隅手「采、挒、肘、靠」：采往下带、肘拉回身边、靠把人撞飞。重击「搬拦捶」：出手前能硬吃一下（拦），吃下也照样打出去。',
     '对战规则有改动（联机协议 28），联机双方都要更新到 v5.0。',
   ] },
-  { v: 'v4.9', d: '2026-12-03', title: '衍（王也·联）重做', items: [
-    '衍按原作王也的风后奇门重做：自己的太极招式、姿势、手上的炁、特效和奥义，不再借别的角色。',
-    '顺盘「太极阳手」掤捋挤按，第三下挑飞；逆盘「太极阴手」采挒肘，第三下把人拉回身边。后 + 特技切换：顺盘「天机变」入逆盘，逆盘「乱金柝」回顺盘。',
-    '顺盘技能：萤火流光（短程火星）、土河车（地面涌浪，把对手卷回身边）；逆盘技能：八门搬运（局里闪到对手身后）、地龙游（钻地前游，出土地刺）。',
-    '乱金柝：把对手拉到身前、让对手的时间慢一半；在自己的九宫局里还会把自己的时间倒回两秒。专属键起局 / 收局；每回合一次，在局里挨了致命一击会时间倒回。',
+  { v: 'v4.9', d: '2026-12-03', title: '衍重做', items: [
+    '衍重做了掌法、姿势、手上炁痕、特效和奥义。',
+    '顺盘「太极阳手」掤捋挤按，第三下挑飞；逆盘「太极阴手」采挒肘，第三下把人拉回身边。后 + 特技切换：顺盘「移星换盘」入逆盘，逆盘「留辰回刻」回顺盘。',
+    '顺盘技能：散星点芒（短程火星）、地脉卷潮（地面涌浪，把对手卷回身边）；逆盘技能：换辰折步（局里闪到对手身后）、岩脊巡迹（钻地前游，出土地刺）。',
+    '留辰回刻：把对手拉到身前、让对手的时间慢一半；在自己的观星局里还会把自己的时间倒回两秒。专属键起局 / 收局；每回合一次，在局里挨了致命一击会时间倒回。',
     '对战规则有改动（联机协议 27），联机双方都要更新到 v4.9。',
   ] },
   { v: 'v4.8', d: '2026-12-03', title: '新英雄「衍」· 装立绘不再卡 · 网址变短', items: [
     '网页版搬到新网址 duanliangame.github.io（原来的太长）。旧网址、旧书签会自动跳过来，并带上本机存档；账号要重新登录一次，云端的战绩、背包、好友都在。安卓安装包不受影响。',
-    '新英雄「衍（王也·联）· 问局道人」：专属键布下九宫局，局里对手走得慢；局在时再按一次「挪移」，把对手挪到身前。',
+    '新英雄「衍· 观星司历」：专属键布下观星局，局里对手走得慢；局在时再按一次「挪移」，把对手挪到身前。',
     '衍的技能：「移步」瞬移（局里直接闪到对手身后）、「回溯」回到 1.7 秒前并找回六成掉血（时痕在时挨了致命一击也不倒）、「乱金拆」架手拆招，近身接住就打出一串金掌，远处的飞行物原路弹回去。',
     '装立绘点了马上有反应：先保存装备，立绘在后台下载并显示进度；下过一次以后存在本机，不用再下。',
     '对战规则有改动（联机协议 26），联机双方都要更新到 v4.8。',
@@ -11460,8 +11727,644 @@ buildTitle();
 setInterval(titleTick, 9000);
 
 accInit();
+const yanArt = new Map();
+let yanDressReady = false, yanDressRequest = null, yanImpact = null, yanBreakEffect = null;
+function yanAssetURL(name) {
+  const root = window.Capacitor && window.__HOT?.on ? 'https://duanliangame.github.io/' : './';
+  return root + YAN_SKIN_DIR + name + '.webp';
+}
+function yanArtImage(name) {
+  if (!yanArt.has(name)) {
+    const image = new Image();
+    image.decoding = 'async';
+    image.src = yanAssetURL(name);
+    yanArt.set(name,image);
+  }
+  return yanArt.get(name);
+}
+function warmYanPortrait() {
+  if (!skinOwned('CH_YAN')) return Promise.reject(Error('portrait unavailable'));
+  if (yanDressReady) return Promise.resolve();
+  if (!yanDressRequest) {
+    yanDressRequest = Promise.all(['motion','technique','palms','between','plate'].map(name => yanArtImage(name).decode()))
+      .then(() => { yanDressReady = true; })
+      .catch(error => { yanArt.clear(); throw error; })
+      .finally(() => { yanDressRequest = null; });
+  }
+  return yanDressRequest;
+}
+
+// Canvas presentation for the locally rehearsed Observatory skin.
+const YAN_PAPERS = [
+  { metal:'#526784', trim:'#d8e7f5', shadow:'#263145', light:'#8ea8c8' },
+  { metal:'#896643', trim:'#eed5a2', shadow:'#3b2c36', light:'#c39c69' }
+];
+const yanTitlePath = new Path2D('M-28 18V-19H13 M-16 27V-7H25 M4-20l3-6 3 6-3 6Z M16 3l3-6 3 6-3 6Z M25 20l3-6 3 6-3 6Z');
+const yanTrailPaths = {
+  L:[21,-82, 65,-132, 114,-139], L2:[137,-108, 89,-85, 33,-102],
+  L3:[30,-102, 77,-122, 113,-117], L4:[29,-95, 83,-119, 172,-65],
+  YL:[86,-154, 117,-125, 59,-56], YL2:[-51,-111, 27,-156, 134,-103],
+  YL3:[137,-123, 81,-150, 36,-100], YL4:[11,-80, 59,-127, 126,-144],
+  H:[56,-62, 161,-94, 75,-163], YH:[44,-149, 106,-143, 176,-108]
+};
+
+function yanQuadratic(v, t) {
+  const back = 1 - t;
+  return [
+    back * back * v[0] + 2 * t * back * v[2] + t * t * v[4],
+    back * back * v[1] + 2 * t * back * v[3] + t * t * v[5]
+  ];
+}
+
+function yanBadge(c, x, y, scale, color) {
+  c.save(); c.translate(x,y); c.scale(scale,scale);
+  c.lineWidth = 2.1;
+  c.strokeStyle = color;
+  c.stroke(yanTitlePath);
+  c.restore();
+}
+
+function yanBrush(c, curve, width, paper, progress) {
+  const count = yanMotionLite() ? 5 : 9;
+  const start = clamp(progress - .65, 0, .96), end = Math.max(start + .04, progress);
+  const core = [], edge = [], reverse = [];
+  for(let i = 0; i <= count; i++) {
+    const u = i / count, t = lerp(start, end, u);
+    const [x,y] = yanQuadratic(curve, t);
+    const [nx,ny] = yanQuadratic(curve, Math.min(1, t+.015));
+    const len = Math.hypot(nx-x,ny-y) || 1;
+    const taper = width * Math.sin(Math.PI * u) * (.42 + .58 * u);
+    core.push([x,y]);
+    edge.push([x-(ny-y)/len*taper,y+(nx-x)/len*taper]);
+    reverse.push([x+(ny-y)/len*taper*.63,y-(nx-x)/len*taper*.63]);
+  }
+  portraitPoly(c, edge.concat(reverse.reverse()), paper.shadow, paper.light, 1);
+  yanTrace(c, core, paper.trim, width > 13 ? 3.2 : 2);
+  if (!yanMotionLite()) yanTrace(c, edge.slice(2, -1), paper.light, 1.25);
+}
+
+function yanAttackInk(c, slot, u) {
+  const curve = yanTrailPaths[slot];
+  if (!curve) return;
+  const strong = slot.endsWith('4') || slot.endsWith('H');
+  const paper = YAN_PAPERS[slot.startsWith('Y') ? 0 : 1];
+  const progress = Math.min(.999, .24 + u * 1.08);
+  yanBrush(c, curve, strong ? 24 : 13, paper, progress);
+  if (!yanMotionLite() && strong) {
+    yanBadge(c, curve[4] - 14, curve[5] + 25, .55, paper.light);
+    c.save();
+    c.globalAlpha *= .37;
+    c.translate(-13, 11);
+    yanBrush(c, curve, 10, paper, progress);
+    c.restore();
+  }
+}
+
+function yanRimBand(c, rx, ry, tilt, phase, paper, front) {
+  const count = yanMotionLite() ? 8 : 16;
+  const point = (angle, r, height = 0) => {
+    const x = Math.cos(angle) * rx * r, y = Math.sin(angle) * ry * r;
+    return [x - y * tilt, y + x * tilt + height];
+  };
+  for (let i = 0; i < count; i++) {
+    const a = phase + i / count * Math.PI * 2, b = a + .82 * Math.PI * 2 / count;
+    if ((point((a+b)/2,1)[1] > 0) !== front) continue;
+    portraitPoly(c, [point(a,1),point(b,1),point(b,1,8),point(a,1,8)], paper.shadow, paper.light, .9);
+    portraitPoly(c, [point(a,1),point(b,1),point(b,.89),point(a,.89)], paper.metal, paper.trim, 1.2);
+    if (!yanMotionLite()) {
+      const middle = (a+b)/2;
+      yanTrace(c, [point(middle,.95),point(middle,.87)], paper.trim, 1.4);
+    }
+  }
+}
+
+function yanSkyDial(c,q,open,fade) {
+  const radius = (96 + 72*open)*open;
+  const phase = (q.t - 18)*.018;
+  const point = (angle, extent) => [
+    Math.cos(angle)*radius*extent,
+    Math.sin(angle)*radius*extent*.81
+  ];
+  c.save();
+  c.translate(q.x-75,gy(q.z)-285);
+  c.globalAlpha *= fade*.71;
+  // Leave the lower opening where the fighters cross the instrument.
+  for (let i=0; i<9; i++) {
+    const a = -Math.PI + i*Math.PI/5.4 + phase, b = a+.44;
+    if (Math.sin((a+b)/2)>.38) continue;
+    const paper = YAN_PAPERS[i%2], notch = .73 + i%3*.031;
+    const ends = [point(a,1),point(a+.1,1.11),point(b-.08,1.11),point(b,1),
+      point(b,notch),point(a,notch)];
+    portraitPoly(c,ends,paper.shadow,paper.trim,1.65);
+    const inner = point((a+b)/2,notch-.06);
+    const outer = point((a+b)/2,1.04);
+    yanTrace(c,[inner,outer],paper.light,1.15);
+    if (i%2===0) yanStar(c,outer[0],outer[1],6.5,paper.trim);
+  }
+  c.globalAlpha *= .88;
+  const segments = [[-.56,.32],[-.31,-.34],[.01,-.17],[.30,-.56],[.65,-.23]];
+  const chart = segments.map(([x,y]) => [x*radius,y*radius]);
+  yanTrace(c,chart,'#e8d6a9',2.3);
+  for(const [x,y] of chart) yanStar(c,x,y,8,'#e5d4ad');
+  yanBadge(c,15,-7,1.2*open,'#d6dfee');
+  c.restore();
+}
+
+function yanAstrolabe(c,q,front) {
+  const open = clamp((q.t - 7) / 23,0,1), shut = clamp((q.dur-q.t)/18,0,1);
+  if (!open || !shut) return;
+  const release = clamp((q.t-49)/21,0,1);
+  const floor = gy(q.z);
+  c.save();
+  c.globalAlpha *= shut * (front ? .84 : .96);
+  for(let i = 3; i >= 0; i--) {
+    const stage = clamp(open*(1.36 - i*.10),0,1);
+    const dir = i % 2 ? -1 : 1, radius = (108 + i * 62) * stage + release * (30 + i * 10);
+    const paper = YAN_PAPERS[i % 2];
+    c.save();
+    c.translate(q.x, floor - 29 - i * 25);
+    yanRimBand(c, radius, radius * (.19+i*.029), dir * (.14 + release * .10), dir*(q.t*.023+i*.43), paper, front);
+    c.restore();
+    if (!front && stage > .70) {
+      const side = dir * (radius + 17);
+      njText(c, ['天','地','人','神'][i], q.x+side, floor-32-i*25, 20, paper.trim);
+    }
+  }
+  if (!front && !yanMotionLite()) {
+    yanSkyDial(c,q,open,shut);
+    const reach = 80 + 260*open;
+    const tint = q.t < 48 ? '#d0b383' : '#d7e6f8';
+    c.globalAlpha *= .46;
+    yanTrace(c, [[q.x-reach,floor-165],[q.x-reach*.62,floor-255],[q.x,floor-296],
+      [q.x+reach*.62,floor-255],[q.x+reach,floor-165]], tint, 2);
+    for (const side of [-1,1]) {
+      yanBadge(c,q.x+side*reach*.76,floor-235,.79,tint);
+      yanStar(c,q.x+side*reach,floor-165,12,tint);
+    }
+  }
+  if (front && q.t >= 48 && q.t < 68) {
+    const v = 1 - (q.t-48)/20;
+    c.globalAlpha *= v;
+    for (const side of [-1,1]) {
+      const x = q.x + side*(113 + release*124), y = floor-54;
+      portraitPoly(c, [[x,y],[x+side*106,y-89],[x+side*84,y-36],[x+side*156,y-50],[x+side*72,y+10]],
+        YAN_PAPERS[side < 0 ? 0 : 1].shadow,'#fff0d1',2.5);
+      yanStar(c, x+side*84, y-36, 14*v,'#fff0d1');
+    }
+  }
+  c.restore();
+}
+
+function yanPortraitPanel(c, q, plate) {
+  if (!plate.naturalWidth || yanMotionLite()) return;
+  const enter = clamp((q.t-2)/11,0,1), exit = clamp((q.t-24)/14,0,1);
+  if (enter <= 0 || exit >= 1) return;
+  const left = W*.707 + (1-enter)**2*230 + exit*218;
+  const top = H*.112, bottom = H*.85;
+  const facet = [[left+94,top],[W+12,top],[W+12,bottom],[left-48,bottom]];
+  c.save();
+  c.globalAlpha = .97*enter*(1-exit);
+  portraitPoly(c,facet,'#131d2c',null);
+  c.save();
+  c.clip();
+  c.drawImage(plate, 82, 24, 500, 598, left-11, top+9, 489, bottom-top+54);
+  c.fillStyle = '#27385135';
+  c.fillRect(left-48,top,W,bottom-top);
+  c.restore();
+  portraitPoly(c,facet,null,'#daceb1',3);
+  yanTrace(c, [[left+103,top+9],[left-44,bottom-15]], '#ac8a61',1.8);
+  yanBadge(c,left+28,bottom*.76,1.38,'#f5dfb0');
+  c.restore();
+}
+
+function yanCinemaLift(q) {
+  if (!q || !yanProxyFor(q.a) || !CFG.CAMERA) return 0;
+  const ease = t => t*t*(3-2*t);
+  const enter = ease(clamp((q.t-2)/14,0,1));
+  const leave = ease(clamp((q.dur-q.t)/14,0,1));
+  return 64*enter*leave;
+}
+
+function drawYanBurrow(c,f) {
+  const {t,dur} = f.burrow;
+  const phase = t/dur, depth = zs(f.z), size = yanMotionLite() ? 3 : 5;
+  c.save();
+  c.translate(f.x,gy(f.z)+1);
+  c.scale(f.face*depth,depth);
+  c.globalAlpha *= .9;
+  for(let i=size-1;i>=0;i--) {
+    const step = 15+i*21, crest = (24-i*2+(i%2)*7)*Math.sin(Math.PI*(phase+.08)/(1.08));
+    const x = -step, y = Math.sin(t*.55+i)*3;
+    portraitPoly(c,[[x-22,y+3],[x+3,y-crest],[x+22,y+1],[x+12,y+8],[x-7,y+10]],
+      i%2?'#333c50':'#424b63','#a39375',1.2);
+    yanTrace(c,[[x-9,y-1],[x+5,y-crest+1],[x+14,y]],'#cfb992',1.1);
+  }
+  const tip = 26+phase*26;
+  yanTrace(c,[[tip-17,2],[tip,-17],[tip+13,-8],[tip+25,-5]],'#c9d9e9',1.8);
+  c.restore();
+}
+
+function yanDragonHead(c,t,light,dark,hi) {
+  const rock = '#415474', shell = '#7893af', edge = '#ccdaea';
+  const gape = Math.max(0,Math.sin(Math.min(1,(t+1)/13)*Math.PI));
+  c.save();
+  c.lineJoin = 'round';
+  // Back horn uses the same joint as the angular skull.
+  portraitPoly(c,[[-23,-17],[-35,-54],[-19,-38],[-10,-26],[-8,-12]],dark,light,1.6);
+  portraitPoly(c,[[-26,-10],[-44,-39],[-24,-31],[-10,-17],[-14,-4]],rock,edge,1.25);
+  c.save();
+  c.translate(-16,1);
+  c.rotate(.11+.40*gape);
+  portraitPoly(c,[[-11,0],[18,4],[44,2],[28,16],[4,19],[-4,12]],dark,edge,1.65);
+  portraitPoly(c,[[1,4],[13,5],[4,-1]],hi,null);
+  portraitPoly(c,[[18,6],[27,6],[20,0]],hi,null);
+  c.restore();
+  portraitPoly(c,[[-32,-5],[-26,-21],[-7,-27],[11,-21],[20,-14],[38,-10],[49,-2],[39,7],
+    [12,7],[-4,17],[-28,11]],rock,edge,2.1);
+  portraitPoly(c,[[-21,-15],[-7,-23],[9,-18],[21,-10],[39,-8],[48,-2],[25,1],[5,-6],[-15,1]],
+    shell,light,1.35);
+  portraitPoly(c,[[-19,0],[-5,-7],[7,-4],[-2,2],[-13,4]],'#121b2c',null);
+  portraitPoly(c,[[-8,-6],[3,-4],[-5,0]],hi,null);
+  yanTrace(c,[[-26,8],[-12,8],[1,2],[26,3],[42,1]],light,1.35);
+  portraitPoly(c,[[18,6],[26,6],[22,12]],'#d9e3ef',null);
+  if (!yanMotionLite()) {
+    yanTrace(c,[[-5,8],[-20,20],[-33,17],[-51,32]],'#e9c487',1.25);
+    yanTrace(c,[[20,-6],[37,-20],[51,-17],[66,-23]],light,1.1);
+    yanBadge(c,-21,-4,.23,hi);
+  }
+  c.restore();
+}
+
+function yanEarthSlabs(c,t,rise,decay) {
+  const count = yanMotionLite() ? 3 : 6;
+  c.save();
+  c.globalAlpha *= decay;
+  for(let i=0;i<count;i++) {
+    const fade = Math.max(0,1 - (t+i)/20), x = -100+i*32, depth = (i%3)*8;
+    const y = 2-(15+depth)*rise*fade, w = 8 + i%3*3;
+    portraitPoly(c,[[x-w,y],[x+5,y-11],[x+w,y-4],[x+1,y+5]],'#5a6074','#bbac90',1.15);
+    if (!yanMotionLite()) yanStar(c,x-9,y-10,4+fade*3,'#d5c197');
+  }
+  c.restore();
+}
+
+function yanFracture(c,fx,u) {
+  c.save();
+  c.translate(fx.x, fx.y);
+  c.globalAlpha = (1-u)**.64;
+  for (const side of [-1,1]) {
+    const x = side*(40+u*159), paper = YAN_PAPERS[side < 0 ? 0 : 1];
+    const face = [[x,-5],[x+side*54,-36],[x+side*44,-12],[x+side*118,-39],
+      [x+side*155,-20],[x+side*88,0],[x+side*52,14],[x+side*33,9]];
+    portraitPoly(c,face,paper.shadow,paper.trim,2.1);
+    yanTrace(c,[[x,-5],[x+side*60,-21],[x+side*102,-8],[x+side*142,-25]],paper.light,3);
+    for (let i=0;i<(yanMotionLite()?2:4);i++) {
+      const sx=x+side*(45+i*25), sy=-24-i*9-u*39;
+      yanStar(c,sx,sy,(13-i*2)*(1-u*.6),paper.trim);
+    }
+  }
+  c.restore();
+}
+
+// Alpha bounds and hip anchors are local to each of the six 512px source cells.
+const yanFrames = {
+  ready:   ['motion', 0, 140, 17, 403, 491, 251, 204],
+  contact: ['motion', 1, 114, 19, 396, 491, 225, 203],
+  pushOff: ['motion', 2, 111, 18, 374, 490, 246, 202],
+  passing: ['motion', 3, 127, 17, 359, 491, 235, 203],
+  palm:    ['motion', 4, 38, 28, 450, 485, 279, 196],
+  crouch:  ['motion', 5, 124, 60, 365, 490, 233, 178],
+  coil:    ['technique', 0, 104, 65, 411, 479, 256, 181],
+  drive:   ['technique', 1, 15, 61, 460, 475, 258, 182],
+  circle:  ['technique', 2, 104, 37, 397, 477, 201, 200],
+  cast:    ['technique', 3, 142, 17, 428, 476, 235, 199],
+  shoulder:['technique', 4, 59, 28, 429, 476, 275, 191],
+  recoil:  ['technique', 5, 85, 29, 412, 476, 190, 197],
+  drawIn:  ['palms', 0, 84, 17, 445, 490, 247, 194],
+  press:   ['palms', 1, 84, 23, 419, 490, 244, 194],
+  push:    ['palms', 2, 56, 17, 466, 490, 235, 194],
+  pluck:   ['palms', 3, 61, 21, 454, 489, 237, 176],
+  split:   ['palms', 4, 24, 22, 469, 489, 239, 192],
+  elbow:   ['palms', 5, 74, 28, 461, 491, 233, 193],
+  strideLoad:   ['between', 0, 106, 21, 380, 491, 249, 199],
+  otherPassing: ['between', 1, 123, 14, 353, 490, 215, 203],
+  otherContact: ['between', 2, 77, 24, 401, 491, 223, 202],
+  retreat:      ['between', 3, 90, 13, 376, 486, 232, 200],
+  retract:      ['between', 4, 60, 13, 385, 487, 229, 200],
+  rebound:      ['between', 5, 20, 51, 383, 486, 249, 188]
+};
+const yanMovement = ['contact','strideLoad','passing','pushOff','otherContact','strideLoad','otherPassing','pushOff'];
+const yanRetreat = ['retreat','strideLoad','contact','otherPassing','retreat','strideLoad','otherContact','passing'];
+const yanStrikes = {
+  L:['ready','palm',.03], L2:['palm','drawIn',-.09], L3:['circle','press',.06], L4:['coil','push',.10],
+  YL:['circle','pluck',.12], YL2:['coil','split',-.09], YL3:['palm','elbow',.08], YL4:['crouch','shoulder',-.12],
+  H:['circle','palm',-.09], YH:['coil','drive',.12],
+  S:['ready','palm',-.04], FS:['coil','cast',.16], BS:['circle','cast',-.08],
+  YS:['crouch','circle',.06], YFS:['crouch','shoulder',-.13], YBS:['coil','cast',-.05], FIN:['coil','drive',.05]
+};
+const yanGold = '#f5d890', yanBlue = '#bfdbff';
+const yanMotionLite = () => CFG.GRAPHICS === 'low' || REDUCED;
+function yanProxyFor(f) { return f?.ch?.id === 'CH_YAN' && yanDressReady && wearingPortrait(f); }
+
+function yanPose(f) {
+  if (G.cine?.a === f) return { name:G.cine.t < 16 ? 'coil' : 'cast', x:0, scale:1, turn:0 };
+  if (f.state === 'ST_WALK') {
+    const cycle = ((f.walkPh / (Math.PI * 2)) % 1 + 1) % 1;
+    const i = Math.floor(cycle * 8);
+    const gait = Math.sin(cycle * Math.PI * 2);
+    const steps = f.wv * f.face < -.15 ? yanRetreat : yanMovement;
+    return { name:steps[i], x:gait * 3, scale:1 - gait * gait * .022, turn:gait * .03 };
+  }
+  if (f.state === 'ST_ATTACK' && f.move) {
+    const m = f.move;
+    if (m.side || m.teleport || m.dash) return { name:'crouch', x:0, scale:.95, turn:.05 };
+    const [wind, strike, lean] = yanStrikes[m.slot] || yanStrikes.L;
+    const age = f.mt - m.startup;
+    const warm = clamp(f.mt / Math.max(1, m.startup), 0, 1);
+    const recover = clamp((age - m.active) / Math.max(1, m.recovery), 0, 1);
+    const follow = m.sk ? 'cast' : ['L4','YL4','H','YH','FIN'].includes(m.slot) ? 'rebound' : 'retract';
+    const name = age < 0 ? (warm < .32 ? 'ready' : wind) :
+      age <= m.active || recover < .15 ? strike : recover < .67 ? follow : 'ready';
+    const reach = age < 0 ? -4 * Math.sin(warm * Math.PI) : 8 * (1 - recover);
+    return { name, x:reach, scale:1 - .035 * Math.sin(recover * Math.PI), turn:lean * (1 - recover) };
+  }
+  if (f.state === 'ST_KO' || f.state === 'ST_KNOCKDOWN') return { name:'recoil', x:0, scale:.86, turn:-1.17 };
+  if (COMIC_HURT.has(f.state)) return { name:'recoil', x:0, scale:1, turn:-.10 };
+  if (f.state === 'ST_BREAK') return { name:f.t <= 8 ? 'circle' : 'recoil', x:0, scale:1, turn:-.05 };
+  if (f.state === 'ST_GUARD') return { name:'circle', x:0, scale:1, turn:0 };
+  if (['ST_AIR','ST_WAKEUP','ST_LAND'].includes(f.state)) return { name:'crouch', x:0, scale:1, turn:.05 };
+  return { name:'ready', x:0, scale:1 + Math.sin(f.t * .11) * .007, turn:0 };
+}
+
+function yanDrawBody(c, pose, x = 0, y = 0, opacity = 1) {
+  const [source, cell, left, top, right, bottom, hip, height] = yanFrames[pose.name];
+  const sw = right - left, sh = bottom - top, h = height * pose.scale;
+  const scale = h / sh;
+  c.save();
+  c.globalAlpha *= opacity;
+  c.translate(x + pose.x, y + 81 * (1 - Math.cos(pose.turn)));
+  c.translate(0, -81);
+  c.rotate(pose.turn);
+  c.translate(0, 81);
+  c.drawImage(yanArtImage(source), cell % 3 * 512 + left, Math.floor(cell / 3) * 512 + top, sw, sh,
+    (left - hip) * scale, -h + 1, sw * scale, h);
+  c.restore();
+}
+
+function yanTrace(c, points, color, width = 2) {
+  c.strokeStyle = color;
+  c.lineWidth = width;
+  c.beginPath();
+  c.moveTo(...points[0]);
+  for (const point of points.slice(1)) c.lineTo(...point);
+  c.stroke();
+}
+
+function yanStar(c, x, y, size, color) {
+  c.fillStyle = color;
+  c.beginPath();
+  c.moveTo(x, y - size);
+  c.lineTo(x + size * .25, y - size * .23);
+  c.lineTo(x + size * .68, y);
+  c.lineTo(x + size * .25, y + size * .23);
+  c.lineTo(x, y + size);
+  c.lineTo(x - size * .25, y + size * .23);
+  c.lineTo(x - size * .68, y);
+  c.lineTo(x - size * .25, y - size * .23);
+  c.fill();
+}
+
+function yanFloor(c, radius, sweep, color, inwards = false) {
+  if (radius < 1) return;
+  const marks = yanMotionLite() ? 4 : 8;
+  for (let i = 0; i < marks; i++) {
+    const a = (i / marks + sweep) * Math.PI * 2;
+    c.lineWidth = i % 2 ? 2 : 3;
+    c.strokeStyle = color;
+    c.beginPath();
+    c.ellipse(0, 0, radius, radius * .19, 0, a, a + .36);
+    c.stroke();
+    const x = radius * Math.cos(a), y = radius * .19 * Math.sin(a);
+    const reach = inwards ? -.13 : .10;
+    yanTrace(c, [[x, y], [x * (1 + reach), y * (1 + reach)]], color, 1.5);
+    if (!yanMotionLite() && i % 2 === 0) yanStar(c, x, y, 5, color);
+  }
+}
+
+function yanBodyFx(c, f, pose) {
+  const m = f.move, color = f.pan ? yanBlue : yanGold;
+  const age = m && f.mt - m.startup;
+  if (f.state !== 'ST_ATTACK' || !m || f.burrow || G.cine || age > m.active + 5) return;
+  const slot = m.slot || '', inverse = slot.startsWith('Y'), heavy = slot.endsWith('H');
+  if (age < -3) {
+    const cloudWindow = slot === 'H' && f.mt > 0 && f.mt <= m.hua;
+    const intercept = slot === 'YH' && age >= -7;
+    if (cloudWindow || intercept) {
+      c.save();
+      c.globalAlpha *= .87;
+      yanAttackInk(c,slot,Math.min(.48,f.mt/m.startup*.58));
+      c.restore();
+    }
+    return;
+  }
+  const u = clamp((age + 3) / (m.active + 8), 0, 1);
+  c.save();
+  c.globalAlpha *= 1 - u * .88;
+  c.translate(pose.x, 0);
+  if (!m.sk) {
+    yanAttackInk(c, slot, u);
+  }
+  if (m.sk || heavy) {
+    c.save();
+    c.translate(35, -14);
+    yanFloor(c, 68 + u * 53, inverse ? -.10 - u * .17 : u * .17, color, inverse);
+    c.restore();
+  }
+  c.restore();
+}
+
+function drawYanEquipped(c, f) {
+  if (!yanProxyFor(f)) return false;
+  const pose = yanPose(f);
+  c.save();
+  c.translate(f.x, f.y);
+  c.scale(skFv(f) * f.ch.scale, f.ch.scale);
+  if (!yanMotionLite() && f.state === 'ST_ATTACK' && f.mt > f.move?.startup &&
+      f.mt <= f.move.startup + f.move.active + 1) {
+    yanDrawBody(c, { name:yanStrikes[f.move.slot]?.[0] || 'ready', x:0, scale:.97, turn:0 }, -12, -2, .22);
+  }
+  yanDrawBody(c, pose);
+  yanBodyFx(c, f, pose);
+  c.restore();
+  return true;
+}
+
+function yanDragon(c, e, alpha, t) {
+  const floor = gy(e.z) + 4, facing = e.owner.face;
+  const rise = Math.min(1, (t + 2) / 6), decay = clamp((e.life - t) / 8, 0, 1);
+  const crest = rise * (.63+.37*decay), fall = 1-decay;
+  const joints = yanMotionLite() ? 7 : 13;
+  c.save();
+  c.globalAlpha *= alpha * decay;
+  c.translate(e.x, floor);
+  c.scale(facing, 1);
+  const path = u => [
+    -222+u*(245+140*rise)+fall*43,
+    -5-(12+u*105+Math.sin(u*8-t*.26)*25)*crest,
+    u < .36
+  ];
+  c.save();
+  c.globalAlpha *= .58;
+  yanBrush(c,[-226,-4,-124,-65,-17,-38],29,YAN_PAPERS[0],.92);
+  c.restore();
+  dragonSpine(c,path,joints,19,t,'#617d9d','#c5d8ef','#202b3e','#ffe2a5',1.13,yanDragonHead);
+  yanEarthSlabs(c,t,rise,decay);
+  if (!yanMotionLite()) for (let i = 1; i <= 5; i++) {
+    const [x,y] = path(i / 6);
+    yanStar(c, x, y - 17, 6 + i, i % 2 ? yanBlue : yanGold);
+  }
+  yanFloor(c, 63 + 65 * rise, .06 + t * .015, yanBlue, true);
+  c.restore();
+}
+
+function installYanEffects() {
+  const art = NJ_DRAW.CH_YAN, oldRing = art.ring, oldJu = art.ju, oldUltimate = NJ_ULT.CH_YAN;
+  const oldProj = art.proj, oldGate = art.gate, oldChrono = art.chrono, oldRewind = art.rewind;
+  const oldBack = njCineBack;
+  const oldScreen = njCineScreen;
+  const oldEmblem = PDRAW.yTaiji;
+  PDRAW.yTaiji = (c,p,alpha) => {
+    if (!G.f.some(yanProxyFor)) return oldEmblem(c,p,alpha);
+    if (G.cine) return;
+    c.save();
+    c.globalAlpha = clamp(alpha,0,1)*.78;
+    const base = p.r < 18 ? .47 : .69;
+    yanBadge(c,p.x,p.y+13,base+(1-alpha)*.18,p.c1);
+    c.restore();
+  };
+  njCineBack = c => {
+    oldBack(c);
+    const q = G.cine;
+    if (q && yanProxyFor(q.a)) yanAstrolabe(c,q,false);
+  };
+  njCineScreen = c => {
+    oldScreen(c);
+    const q = G.cine;
+    if (q && yanProxyFor(q.a)) yanPortraitPanel(c,q,yanArtImage('plate'));
+  };
+  art.proj = (c, e, alpha, t) => {
+    if (!yanProxyFor(e.owner)) return oldProj(c, e, alpha, t);
+    c.save(); c.translate(e.x, e.hm?.pullIn ? gy(e.z) - 7 : e.y); c.scale(Math.sign(e.vx) || 1, 1);
+    c.globalAlpha = alpha;
+    if (e.hm?.pullIn) {
+      const lip = Math.sin(t * .3) * 7;
+      yanTrace(c, [[-79,3],[-50,-9],[-32,-4],[-11,-21 + lip],[14,-8],[33,0]], yanGold, 4);
+      yanTrace(c, [[-54,7],[-29,2],[-11,11],[15,4]], '#ac8b59', 2);
+    } else {
+      const count = yanMotionLite() ? 3 : 6;
+      for (let i = 0; i < count; i++) {
+        const y = Math.sin(t * .5 + i * 1.8) * (i + 3);
+        yanStar(c, -i * 14, y, 9 - i, i % 2 ? '#f69a63' : yanGold);
+      }
+    }
+    c.restore();
+  };
+  art.gate = (c, e, alpha, t) => {
+    if (!yanProxyFor(e.owner)) return oldGate(c, e, alpha, t);
+    c.save(); c.translate(e.x, gy(e.z) - 8); c.globalAlpha = alpha * Math.max(0, 1 - t / e.life);
+    for (const side of [-1, 1]) {
+      const x = side * (32 + t * .7);
+      yanTrace(c, [[x,0],[x,-151],[x+side*18,-163],[x+side*18,-123]], yanBlue, 2.6);
+      yanStar(c, x, -153, 8, yanGold);
+    }
+    c.restore();
+  };
+  art.chrono = (c, e, alpha, t) => {
+    if (!yanProxyFor(e.owner)) return oldChrono(c, e, alpha, t);
+    c.save(); c.translate(e.x, gy(e.z) - 21); c.globalAlpha = alpha * Math.min(1,t/6,Math.max(0,e.life-t)/10);
+    yanFloor(c, 106, .14 - t * .003, yanBlue, true);
+    const x = Math.cos(t * .026) * 81;
+    yanTrace(c, [[0,0],[x,-22],[x * 1.16,-47]], yanGold, 2);
+    yanStar(c, x * 1.16, -47, 7, yanGold);
+    c.restore();
+  };
+  art.rewind = (c, e, alpha, t) => {
+    if (!yanProxyFor(e.owner)) return oldRewind(c, e, alpha, t);
+    const fade = Math.max(0, 1 - t / e.life);
+    c.save(); c.translate(e.x, gy(e.z)); c.scale(e.owner.face, 1);
+    if (!yanMotionLite()) {
+      const delta = (e.tx - e.x) * e.owner.face;
+      yanDrawBody(c,{name:'ready',x:0,scale:.98,turn:0}, delta * (1 - fade), 0, alpha * fade * .38);
+    }
+    c.globalAlpha = alpha * fade;
+    yanFloor(c, 80 * fade, -.14 - t * .014, yanBlue, true);
+    c.restore();
+  };
+  art.ring = (c, e, alpha, t) => {
+    if (!yanProxyFor(e.owner)) return oldRing(c, e, alpha, t);
+    if (e.spike) return yanDragon(c, e, alpha, t);
+    const u = clamp(t / e.dur, 0, 1);
+    c.save(); c.translate(e.x, gy(e.z) - 24); c.globalAlpha = alpha * (1 - u) * .95;
+    yanFloor(c, lerp(e.r0, e.r1, u), .25 + u * .22, e.owner.pan ? yanBlue : yanGold, !!e.owner.pan);
+    c.restore();
+  };
+  art.ju = (c, e, alpha, t) => {
+    if (!yanProxyFor(e.owner)) return oldJu(c, e, alpha, t);
+    const r = CFG.YAN_JU_R, x = e.x, y = gy(e.z);
+    const h = Math.max(16, (gy(clamp(e.z + CFG.YAN_JU_ZR,0,CFG.Z_MAX)) - gy(clamp(e.z - CFG.YAN_JU_ZR,0,CFG.Z_MAX))) / 2);
+    c.save(); c.translate(x, y);
+    c.globalAlpha = alpha * Math.min(1, t / 8, Math.max(0, e.life - t) / 12);
+    const tint = e.owner.pan ? yanBlue : yanGold;
+    for (const s of [-1, 1]) for (const k of [-1, 1]) {
+      yanTrace(c, [[s * r * .70,k*h], [s*r,k*h], [s*r,k*h*.52]], tint, 2.5);
+      if (!yanMotionLite()) yanStar(c, s*r*.85, k*h, 5, tint);
+    }
+    c.globalAlpha *= .62;
+    yanFloor(c, r * .62, t * .0015, tint, !!e.owner.pan);
+    c.restore();
+  };
+  NJ_ULT.CH_YAN = (c, q, t, x, cy, ground) => {
+    if (!yanProxyFor(q.a)) return oldUltimate(c, q, t, x, cy, ground);
+    yanAstrolabe(c,q,true);
+  };
+  const oldParticles = drawParts;
+  drawParts = c => {
+    oldParticles(c);
+    const fracture = yanBreakEffect;
+    if (fracture?.match === G.f && yanProxyFor(fracture.f)) {
+      const u = (G.frame - fracture.frame) / 36;
+      if (u >= 0 && u < 1) yanFracture(c,fracture,u);
+    }
+    const hit = yanImpact;
+    if (hit?.match !== G.f || !yanProxyFor(hit.f) || G.cine) return;
+    const u = (G.frame - hit.frame) / 12;
+    if (u < 0 || u >= 1) return;
+    c.save();
+    c.translate(hit.x, hit.y);
+    c.globalAlpha = 1 - u;
+    const size = hit.heavy ? 23 : 13;
+    yanTrace(c, [[-size,-4],[-4,-size],[4,-2],[size,4],[4,size]], hit.tint, 3);
+    yanStar(c, 0, 0, size * .64, '#fff5da');
+    c.restore();
+  };
+}
+
+
+on('EV_CHAIN_HIT', data => {
+  const f = G.f[data.who], opponent = G.f[1 - data.who];
+  if (yanProxyFor(f)) yanImpact = {
+    f, frame:G.frame, match:G.f, x:opponent.x - f.face * 17, y:opponent.y - 102 * opponent.ch.scale,
+    tint:f.pan ? yanBlue : yanGold, heavy:!!(f.move?.sk || f.move?.slot?.endsWith('H') || f.move?.slot?.endsWith('4'))
+  };
+});
+on('EV_BREAK', data => {
+  const f = G.f[data.who];
+  if (yanProxyFor(f)) yanBreakEffect = { f, frame:G.frame, match:G.f, x:f.x, y:f.y - 83 };
+});
+
+installYanEffects();
 window.DUANLIAN = { G, CFG, DROP_LEVELS, CHARS, STAGES, KEYMAP, EVENTS, on, startMatch, step, simStep, render, skel, hurtRect, go, callAssist, tryBurn, SUPA, ACC, REC, ROOM, NET, get LS() { return LS; }, accInit, recMatch, lsHashOf, Input, AI, accSignUp, roomJoin,
-  endMatch, EVT, EVT_NODES, WORLD, THEMES, evStart, evSeals, dailyOf,
+  endMatch, EVT, EVT_NODES, WORLD, THEMES, evStart, evSeals, dailyOf, STORY, ST, stStars, get STS() { return STS; },
   applyRules, applyArena, CONF, confLoad, ARENAS, ITEMS, NEW_IDS, RULE_BASE, RULE_FLAGS, RULE_GLOBAL, RULE_MECH, RULE_ARENA, RULE_CHAR, bgWarm, stageBG };
 startDemo();
 try { const n = localStorage.getItem('dl-imported'); if (n != null) { localStorage.removeItem('dl-imported'); setTimeout(() => toast(+n ? `断链搬到新网址了：已带来旧网址上的本机存档（${n} 项），账号需要重新登录一次` : '断链搬到新网址了：账号需要重新登录一次', 6000), 1200); } } catch (e) { /* ignore */ }
