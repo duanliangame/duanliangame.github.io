@@ -13,6 +13,18 @@ URL = os.environ.get("URL", "http://127.0.0.1:8765/index.html")
 SHOTS = os.environ.get("SHOTS")
 
 
+def title_open(page, sel):
+    """v5.2 标题页分组：除了「对战电脑」，其余按钮在四组里（出战 / 江湖 / 行囊 / 系统），先点开按钮所在的那一组"""
+    g = page.evaluate("s => document.querySelector(s)?.closest('.t-gbtns')?.dataset.tgrp || ''", sel)
+    if not g or page.locator(f'#tGPane:not([hidden]) .t-gbtns.g-on[data-tgrp="{g}"]').count():
+        return
+    if page.locator("#tGPane:not([hidden])").count():
+        page.locator("#tGBack").click()
+        page.wait_for_function("!document.querySelector('.fx-ghost, .fx-fly')")
+    page.locator(f'#tGroups [data-tgrp="{g}"]').click()
+    page.wait_for_function("!document.querySelector('.fx-ghost, .fx-fly')")   # 过渡残影带原 class，收掉再点
+
+
 def shot(page, name):
     if SHOTS:
         page.wait_for_timeout(600)   # 等淡入和翻页动画走完
@@ -60,6 +72,8 @@ def main():
         expect(page.locator("#mailBadge")).to_have_text("1")   # 欢迎信
         page.reload(); page.wait_for_selector("#tSpot canvas"); page.wait_for_timeout(1200)
         expect(page.locator("#modal")).to_be_hidden()          # 公告只弹一次
+
+        title_open(page, "#PG_TITLE .sh-story")
 
         page.locator("#PG_TITLE .sh-story").click()
         cards = page.locator("#stList .stc")
@@ -164,6 +178,7 @@ def main():
         page.evaluate("v => { localStorage.setItem('duanlian.notes.v1', v); localStorage.setItem('duanlian.story.v1', JSON.stringify({ done: { S0: true, S1: true } })); }", VER)
         page.reload(); page.wait_for_selector("#tSpot canvas"); page.wait_for_timeout(800)
         shot(page, "m1_title")
+        title_open(page, "#PG_TITLE .sh-story")
         page.locator("#PG_TITLE .sh-story").click()
         shot(page, "m2_list")
         page.locator("#stList .stc").nth(2).click()

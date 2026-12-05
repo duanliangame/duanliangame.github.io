@@ -21,6 +21,17 @@ async def local_only(route):
         await route.fulfill(status=200, body="")
 
 
+async def open_title_settings(page):
+    """v5.2 标题页分组：「设置」在「系统」组里，先点开这一组（等过渡残影收掉再点，残影带原属性）"""
+    if not await page.locator('#tGPane:not([hidden]) .t-gbtns.g-on[data-tgrp="sys"]').count():
+        if await page.locator("#tGPane:not([hidden])").count():
+            await page.click("#tGBack")
+            await page.wait_for_function("!document.querySelector('.fx-ghost, .fx-fly')")
+        await page.click('#tGroups [data-tgrp="sys"]')
+        await page.wait_for_function("!document.querySelector('.fx-ghost, .fx-fly')")
+    await page.click('#PG_TITLE [data-go="PG_SETTINGS"]')
+
+
 async def verify(browser, width, height):
     context = await browser.new_context(
         viewport={"width": width, "height": height}, has_touch=width < 1000, service_workers="block"
@@ -32,7 +43,7 @@ async def verify(browser, width, height):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     await page.goto(URL)
-    await page.click('#PG_TITLE [data-go="PG_SETTINGS"]')
+    await open_title_settings(page)
     assert await page.locator("#setTabs button").evaluate_all(
         "(buttons) => buttons.map(button => button.dataset.settab)"
     ) == ["account", "video", "audio", "controls"]

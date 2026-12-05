@@ -19,6 +19,21 @@ async def ev(pg, js):
     return await pg.evaluate(js)
 
 
+NO_GHOST = "!document.querySelector('.fx-ghost, .fx-fly')"   # 过渡残影带原 class，等它收掉再按 class 点
+
+
+async def title_open(pg, sel):
+    """v5.2 标题页分组：除了「对战电脑」，其余按钮在四组里，先点开按钮所在的那一组"""
+    g = await pg.evaluate("s => document.querySelector(s)?.closest('.t-gbtns')?.dataset.tgrp || ''", sel)
+    if not g or await pg.locator(f'#tGPane:not([hidden]) .t-gbtns.g-on[data-tgrp="{g}"]').count():
+        return
+    if await pg.locator("#tGPane:not([hidden])").count():
+        await pg.click("#tGBack")
+        await pg.wait_for_function(NO_GHOST)
+    await pg.click(f'#tGroups [data-tgrp="{g}"]')
+    await pg.wait_for_function(NO_GHOST)
+
+
 async def finish(pg, mine, theirs, stats):
     """把当前对局直接判成 mine : theirs，并写入 1P 的本场统计，然后结算"""
     await pg.wait_for_function("DUANLIAN.G.page === 'PG_BATTLE'")
@@ -39,7 +54,16 @@ async def desktop(b):
     # 标题页：版本号、旧测试依赖的入口都在
     ver = await ev(pg, "document.querySelector('meta[name=dl-ver]').content")   # 版本号两处一致（不写死，升版本不用改测试）
     assert (await pg.text_content(".ver")).split(" ")[0] == "v" + ver, ver
-    assert await pg.locator("#tShards button").count() == 13   # v4.5：加了剧情、背包、英雄
+    assert await pg.locator("#tShards :is(.sh-main, .t-gbtns > button)").count() == 13   # v4.5：加了剧情、背包、英雄
+    # v5.2：「对战电脑」 + 四组（出战 / 江湖 / 行囊 / 系统），点一组再展开，链节「分组」回来
+    assert await ev(pg, "[...document.querySelectorAll('#tShards button')].filter(b => b.offsetParent).map(b => b.dataset.mode || b.dataset.tgrp).join()") == "cpu,duel,lore,bag,sys"
+    for g, n in (("duel", 3), ("lore", 3), ("bag", 3), ("sys", 3)):
+        await title_open(pg, f'#tGPane .t-gbtns[data-tgrp="{g}"] > button')
+        assert await pg.locator("#tGPane .t-gbtns.g-on > button:visible").count() == n, g
+        assert await pg.text_content("#tGName") == {"duel": "出战", "lore": "江湖", "bag": "行囊", "sys": "系统"}[g]
+    await pg.keyboard.press("Escape")
+    await pg.wait_for_function(NO_GHOST)
+    assert await pg.locator("#tGroups:not([hidden])").count() == 1 and await ev(pg, "DUANLIAN.G.page") == "PG_TITLE"
     for sel in ('#PG_TITLE [data-go="PG_SETTINGS"]', "#accChip", "#tShards #frBadge", "#btnVx", "#tShards [data-mode=cpu]", "#tShards [data-go=PG_STORY]", "#mailChip"):
         assert await pg.locator(sel).count() == 1, sel
     assert await ev(pg, "document.activeElement === document.body || !!document.activeElement")
@@ -63,6 +87,7 @@ async def desktop(b):
     # 点空白处出裂纹；观战隐藏界面，按键恢复
     await pg.mouse.click(700, 200)
     await pg.wait_for_selector("#tCrack .ck")
+    await title_open(pg, "#tWatch")
     await pg.click("#tWatch")
     await pg.wait_for_selector("#PG_TITLE.watch")
     assert "观战" in await pg.text_content("#tWatchHint")
@@ -70,6 +95,7 @@ async def desktop(b):
     await pg.wait_for_selector("#PG_TITLE:not(.watch)")
 
     # 世界观：五个分页、人物档案、地图开战
+    await title_open(pg, '#tShards [data-go="PG_WORLD"]')
     await pg.click('#tShards [data-go="PG_WORLD"]')
     await pg.wait_for_selector("#PG_WORLD.on #wTabs button")
     for tab in ("chars", "map", "time", "frag", "intro"):
@@ -164,15 +190,21 @@ async def phone(b):
     await pg.goto(URL)
     await pg.wait_for_selector("#tSpot canvas")
     # 标题页所有可见元素都在 16:9 舞台里，左栏、碎片和右栏不互相压住
-    out = await ev(pg, """(() => { const app = document.querySelector('#app').getBoundingClientRect(), bad = [];
+    OVER = """(() => { const app = document.querySelector('#app').getBoundingClientRect(), bad = [];
       for (const el of document.querySelectorAll('#PG_TITLE *')) { if (!el.offsetParent) continue; const r = el.getBoundingClientRect(); if (!r.width) continue;
         if (r.left < app.left - 1 || r.right > app.right + 1 || r.top < app.top - 1 || r.bottom > app.bottom + 1) bad.push(el.id || el.className); }
       const L = document.querySelector('.t-left').getBoundingClientRect(), S = document.querySelector('.t-side').getBoundingClientRect(), T = document.querySelector('#titleTools').getBoundingClientRect();
       if (L.right > S.left) bad.push('left/side'); if (S.top < T.bottom) bad.push('side/tools');
-      for (const b of document.querySelectorAll('#tShards button')) if (b.scrollWidth > b.clientWidth + 1) bad.push('shard text ' + b.textContent);
-      return bad; })()""")
+      for (const b of document.querySelectorAll('#tShards button')) if (b.offsetParent && b.scrollWidth > b.clientWidth + 1) bad.push('shard text ' + b.textContent);
+      return bad; })()"""
+    out = await ev(pg, OVER)
     assert not out, out
+    for g in ("duel", "lore", "bag", "sys"):   # v5.2：每一组展开后也都放得下
+        await title_open(pg, f'#tGPane .t-gbtns[data-tgrp="{g}"] > button')
+        out = await ev(pg, OVER)
+        assert not out, (g, out)
     await pg.screenshot(path=f"{OUT}/v39_title_phone.png")
+    await title_open(pg, '#tShards [data-go="PG_EVENT"]')
     await pg.tap('#tShards [data-go="PG_EVENT"]')
     await pg.wait_for_selector("#PG_EVENT.on .evn")
     await pg.screenshot(path=f"{OUT}/v39_event_phone.png")

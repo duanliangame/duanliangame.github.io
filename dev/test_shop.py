@@ -8,6 +8,18 @@ URL = os.environ.get("URL", "http://127.0.0.1:8765/index.html")
 MOCK = Path(__file__).with_name("mock-supabase.js")
 
 
+def title_open(page, sel):
+    """v5.2 标题页分组：除了「对战电脑」，其余按钮在四组里（出战 / 江湖 / 行囊 / 系统），先点开按钮所在的那一组"""
+    g = page.evaluate("s => document.querySelector(s)?.closest('.t-gbtns')?.dataset.tgrp || ''", sel)
+    if not g or page.locator(f'#tGPane:not([hidden]) .t-gbtns.g-on[data-tgrp="{g}"]').count():
+        return
+    if page.locator("#tGPane:not([hidden])").count():
+        page.locator("#tGBack").click()
+        page.wait_for_function("!document.querySelector('.fx-ghost, .fx-fly')")
+    page.locator(f'#tGroups [data-tgrp="{g}"]').click()
+    page.wait_for_function("!document.querySelector('.fx-ghost, .fx-fly')")   # 过渡残影带原 class，收掉再点
+
+
 def main():
     with sync_playwright() as p:
         chrome = os.environ.get("CHROME")
@@ -30,9 +42,11 @@ def main():
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(URL)
         page.wait_for_function("DUANLIAN.ACC.state === 'out'")
+        title_open(page, "#PG_TITLE [data-go=PG_BAG]")
         page.locator("#PG_TITLE [data-go=PG_BAG]").click()
         expect(page.locator("#bagBody").get_by_text("登录后查看账户道具")).to_be_visible()
         page.locator("#PG_BAG [data-go=PG_TITLE]").click()
+        title_open(page, "#PG_TITLE [data-go=PG_SHOP]")
         page.locator("#PG_TITLE [data-go=PG_SHOP]").click()
         expect(page.get_by_role("button", name="支付宝 · 即将上线")).to_be_disabled()
         expect(page.get_by_role("button", name="微信支付 · 即将上线")).to_be_disabled()
@@ -88,11 +102,13 @@ def main():
         expect(heroes.locator(".hero-plate img")).to_be_visible()
         page.reload()
         page.wait_for_function("DUANLIAN.ACC.state === 'in'")
+        title_open(page, "#PG_TITLE [data-go=PG_HEROES]")
         page.locator("#PG_TITLE [data-go=PG_HEROES]").click()
         expect(heroes.get_by_role("button", name="卸下立绘")).to_be_visible()
         heroes.locator("[data-wardrobe-hero=CH_LAN]").click()
         expect(heroes.get_by_role("button", name="装备立绘", exact=True)).to_be_visible()
         heroes.locator("#heroesBack").click()
+        title_open(page, "#PG_TITLE [data-mode=train]")
         page.locator("#PG_TITLE [data-mode=train]").click()
         page.locator("#sideP1 [data-id=CH_JIN]").click()
         expect(page.locator("#selectOutfit")).to_have_text("立绘已装备")
@@ -100,6 +116,7 @@ def main():
         page.wait_for_function("DUANLIAN.G.page === 'PG_BATTLE' && window.portraitDraws > 0")
         page.keyboard.press("Escape")   # 像玩家一样退出对局：暂停 → 返回标题，再进英雄页
         page.locator("#btnQuit").click()
+        title_open(page, "#PG_TITLE [data-go=PG_HEROES]")
         page.locator("#PG_TITLE [data-go=PG_HEROES]").click()
         heroes.locator("[data-wardrobe-hero=CH_JIN]").click()
         heroes.get_by_role("button", name="卸下立绘").click()

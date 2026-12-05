@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="5.1">
+<meta name="dl-ver" content="5.2">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -336,7 +336,39 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .t-lore.fade{opacity:0}
 #PG_TITLE .sponsor{order:3;flex:none;margin-top:0;max-width:none;font-size:.84em;background:rgba(13,10,9,.78);border:1px solid var(--line);padding:.45em .7em .45em .85em}
 #PG_TITLE .sponsor b{font-size:1.25em}
-.t-shards{order:2;flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.4fr 1.25fr repeat(5,1fr);gap:.3em}
+.t-shards{order:2;flex:1;min-height:0;display:flex;flex-direction:column;gap:.32em}
+#PG_TITLE .t-shards .sh-main{flex:1.25 1 0;min-height:0}
+/* v5.2 分组：分组卡（.t-gcard）和组里的按钮（.t-gbtns）轮流占同一块地方 #tGArea */
+.t-garea{flex:4.7 1 0;min-height:0;display:flex;flex-direction:column}
+.t-groups{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:.32em}
+.t-gpane{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:.32em}
+.t-gbtns{flex:1 1 0;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:.3em}
+.t-gbtns:not(.g-on){display:none}
+#PG_TITLE .t-shards .t-gbtns>button{grid-column:auto!important;font:400 1.7em/1 "Ma Shan Zheng",serif;padding:.12em .9em .12em 1.1em}
+#PG_TITLE .t-shards .t-gbtns>button small{font:500 .33em/1.3 "Noto Sans SC",sans-serif;color:#d9cfc4;margin-top:.3em}
+#PG_TITLE .t-shards .t-gbtns .badge{font-size:.36em;right:1.2em;top:1em}
+#PG_TITLE .t-shards .t-gbtns>button:nth-child(1){--tr:.25em;--bl:.5em}
+#PG_TITLE .t-shards .t-gbtns>button:nth-child(2){--tl:.3em;--br:.45em}
+#PG_TITLE .t-shards .t-gbtns>button:nth-child(3){--br:.6em;--tl:.15em}
+#PG_TITLE .t-shards .t-gcard{font:400 2.05em/1 "Ma Shan Zheng",serif;justify-content:flex-end;padding:.3em .9em .36em 1em}
+#PG_TITLE .t-shards .t-gcard small{font:500 .3em/1.35 "Noto Sans SC",sans-serif;color:#d9cfc4;margin-top:.35em}
+#PG_TITLE .t-shards .t-gcard::after{content:attr(data-glyph);position:absolute;right:.12em;bottom:-.22em;font-size:2.3em;line-height:1;color:color-mix(in srgb,var(--acc) 18%,transparent);pointer-events:none;transition:transform .3s,color .3s}
+#PG_TITLE .t-shards .t-gcard:hover::after,#PG_TITLE .t-shards .t-gcard:focus-visible::after{color:color-mix(in srgb,var(--acc) 36%,transparent);transform:translate(-.06em,-.05em) rotate(-4deg)}
+#PG_TITLE .t-shards .t-gcard:nth-child(1){--tr:.3em;--bl:.55em;background:linear-gradient(115deg,rgba(16,13,12,.86) 42%,color-mix(in srgb,var(--acc) 32%,transparent))}
+#PG_TITLE .t-shards .t-gcard:nth-child(2){--tl:.35em;--br:.6em;background:linear-gradient(115deg,rgba(16,13,12,.86) 42%,rgba(131,153,222,.34))}
+#PG_TITLE .t-shards .t-gcard:nth-child(3){--br:.45em;--tl:.2em;background:linear-gradient(115deg,rgba(16,13,12,.86) 42%,rgba(224,166,58,.28))}
+#PG_TITLE .t-shards .t-gcard:nth-child(4){--tr:.25em;--bl:.6em;background:linear-gradient(115deg,rgba(16,13,12,.86) 42%,rgba(239,233,223,.14))}
+.t-gcard b{font-weight:400;position:relative;z-index:1}
+.t-gcard small{position:relative;z-index:1}
+.t-gmark{position:absolute;right:.55em;top:.45em;z-index:1;min-width:.32em;height:.32em;border-radius:99em;background:var(--acc);font-style:normal;box-shadow:0 0 0 .1em color-mix(in srgb,var(--acc) 25%,transparent)}
+.t-gmark:not(:empty){height:auto;font:700 .3em/1.6 "Noto Sans SC",sans-serif;color:#fff;padding:0 .75em;animation:tTag 1.8s ease-in-out infinite}
+/* 链节「分组 › 出战」：标题页的碎片按钮样式不要套到它身上（两个 id 的选择器压过 #PG_TITLE .t-shards button） */
+#PG_TITLE #tGChain{flex:none;justify-content:flex-start;font-size:.86em}
+#PG_TITLE #tGChain .sf-link{display:grid;flex-direction:row;min-height:2.75em;margin:0;font-size:1em;font-weight:500;line-height:1.2;padding:.22em 1em .26em .28em;border:1px solid var(--line);border-radius:99em;clip-path:none;transform:none;background:rgba(13,10,9,.55);color:var(--mute);overflow:visible}
+#PG_TITLE #tGChain .sf-link::before{display:none}
+#PG_TITLE #tGChain .sf-link.done{color:var(--bone)}
+#PG_TITLE #tGChain .sf-link[aria-current]{color:#fff;border-color:var(--red);background:rgba(232,67,43,.18)}
+#PG_TITLE #tGChain button.sf-link:hover,#PG_TITLE #tGChain button.sf-link:focus-visible{border-color:var(--bone);background:rgba(40,30,26,.92);transform:none}
 #PG_TITLE .t-shards button{position:relative;width:auto;min-height:0;margin:0;font-size:1.2em;font-weight:700;line-height:1.15;text-align:left;padding:.2em .8em .2em 1.05em;border:0;color:var(--bone);background:rgba(16,13,12,.8);clip-path:polygon(0 var(--tl,0),100% var(--tr,0),calc(100% - var(--br,0px)) 100%,var(--bl,0px) 100%);display:flex;flex-direction:column;justify-content:center;transition:transform .16s,background .16s,filter .16s;overflow:hidden}
 #PG_TITLE .t-shards button small{font-size:.56em;font-weight:500;color:var(--mute);margin-top:.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #PG_TITLE .t-shards button::before{content:'';position:absolute;left:0;top:0;bottom:0;width:.22em;background:var(--acc);transform:scaleY(0);transition:transform .16s}
@@ -351,14 +383,6 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 #PG_TITLE .t-shards .sh-ev small{font:500 .3em "Noto Sans SC",sans-serif;color:#e7ddd2}
 #PG_TITLE .t-shards .tag{position:absolute;right:1.4em;top:.85em;font:700 .34em/1.6 "Noto Sans SC",sans-serif;font-style:normal;background:var(--acc);color:#fff;padding:0 .7em;border-radius:99em;animation:tTag 1.8s ease-in-out infinite}
 @keyframes tTag{50%{box-shadow:0 0 0 .4em color-mix(in srgb,var(--acc) 25%,transparent)}}
-#PG_TITLE .t-shards button:nth-child(3){--tr:.25em;--bl:.5em}
-#PG_TITLE .t-shards button:nth-child(4){--tl:.3em;--br:.4em}
-#PG_TITLE .t-shards button:nth-child(5){--br:.6em}
-#PG_TITLE .t-shards button:nth-child(6){--tl:.2em;--tr:.45em}
-#PG_TITLE .t-shards button:nth-child(7){--bl:.45em;--tr:.2em}
-#PG_TITLE .t-shards button:nth-child(8){--tl:.35em}
-#PG_TITLE .t-shards button:nth-child(9){--br:.5em;--tl:.15em}
-#PG_TITLE .t-shards button:nth-child(10){--tr:.4em;--bl:.3em;color:var(--mute);font-size:1em}
 #PG_TITLE .t-shards .badge{position:absolute;right:.8em;top:.45em;margin:0;vertical-align:0}
 .t-side{position:absolute;right:2.2%;top:14%;bottom:8.5%;width:27.5%;display:flex;flex-direction:column;justify-content:flex-end;gap:.42em}
 .t-card{position:relative;background:rgba(16,13,12,.82);border:1px solid var(--line);border-top:.2em solid var(--acc);padding:.5em .7em .55em;font-size:.84em;line-height:1.4}
@@ -401,6 +425,9 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
   #PG_TITLE .sponsor small{display:none}
   #PG_TITLE .sponsor{padding:.25em .6em;row-gap:0}
   #PG_TITLE .t-shards button small{display:none}
+  #PG_TITLE .t-shards .t-gcard{font-size:1.8em;justify-content:center}
+  #PG_TITLE .t-shards .t-gbtns>button{font-size:1.5em}
+  #PG_TITLE #tGChain{font-size:.92em}
   .t-side{top:13%;bottom:7%;gap:.3em}
   .t-card{padding:.35em .55em .4em;font-size:.8em}
   .sp-i q{display:none}
@@ -763,18 +790,38 @@ html:not([data-uifx=off]) .page.on:has(>.panel){animation:none}
   <div class="t-left">
     <nav class="menu t-shards" aria-label="模式" id="tShards">
       <button data-mode="cpu" class="sh-main">对战电脑<small>1P 对 CPU · 选角色、道具、外援</small></button>
-      <button data-go="PG_STORY" class="sh-story">剧情<small id="tStorySub">断链纪 · 卷一</small></button>
-      <button data-go="PG_EVENT" class="sh-ev">裂链之夜<small id="tEvSub">活动 · 天枢七链</small><i class="tag">活动</i></button>
-      <button data-go="PG_ONLINE">联机对战<b class="badge" id="frBadge" hidden></b><small>在线对战 · 好友切磋</small></button>
-      <button data-mode="pvp">双人对战<small>同一键盘 1P 对 2P</small></button>
-      <button data-mode="train">训练模式<small>木桩练连段与拆招</small></button>
-      <button data-go="PG_WORLD">世界观<small>缚州 · 七相 · 编年</small></button>
-      <button data-go="PG_MOVES">招式与系统<small>规则 · 招式表 · 按键</small></button>
-      <button data-go="PG_SHOP">商城<small>立绘 · 称号</small></button>
-      <button data-go="PG_BAG">背包<small>已领取的道具</small></button>
-      <button data-go="PG_HEROES">英雄<small>角色 · 立绘装备</small></button>
-      <button data-go="PG_SETTINGS">设置<small>画面 · 声音 · 操作</small></button>
-      <button id="tWatch" type="button">观战<small>隐藏界面看电脑对打</small></button>
+      <!-- v5.2 其余按钮分四组：先看分组，点一组再展开组里的按钮；点链节「分组」或按 Esc 回来（TG / titleGroupGo） -->
+      <div class="t-garea" id="tGArea">
+        <div class="t-groups" id="tGroups" role="group" aria-label="分组">
+          <button type="button" class="t-gcard" data-tgrp="duel" data-glyph="战"><b>出战</b><small></small><i class="t-gmark" hidden></i></button>
+          <button type="button" class="t-gcard" data-tgrp="lore" data-glyph="湖"><b>江湖</b><small></small><i class="t-gmark" hidden></i></button>
+          <button type="button" class="t-gcard" data-tgrp="bag" data-glyph="囊"><b>行囊</b><small></small><i class="t-gmark" hidden></i></button>
+          <button type="button" class="t-gcard" data-tgrp="sys" data-glyph="枢"><b>系统</b><small></small><i class="t-gmark" hidden></i></button>
+        </div>
+        <div class="t-gpane" id="tGPane" hidden>
+          <nav class="sf-chain t-gchain" id="tGChain" aria-label="标题页位置"><button type="button" class="sf-link done" id="tGBack" data-selstep="0"><i>壹</i><span>分组</span><b>四组</b></button><span class="sf-joint" aria-hidden="true"></span><span class="sf-link" data-selstep="1" aria-current="step"><i>贰</i><span id="tGName">出战</span><b id="tGSum"></b></span></nav>
+          <div class="t-gbtns" data-tgrp="duel">
+            <button data-go="PG_ONLINE">联机对战<b class="badge" id="frBadge" hidden></b><small>在线对战 · 好友切磋</small></button>
+            <button data-mode="pvp">双人对战<small>同一键盘 1P 对 2P</small></button>
+            <button data-mode="train">训练模式<small>木桩练连段与拆招</small></button>
+          </div>
+          <div class="t-gbtns" data-tgrp="lore">
+            <button data-go="PG_STORY" class="sh-story">剧情<small id="tStorySub">断链纪 · 卷一</small></button>
+            <button data-go="PG_EVENT" class="sh-ev">裂链之夜<small id="tEvSub">活动 · 天枢七链</small><i class="tag">活动</i></button>
+            <button data-go="PG_WORLD">世界观<small>缚州 · 七相 · 编年</small></button>
+          </div>
+          <div class="t-gbtns" data-tgrp="bag">
+            <button data-go="PG_SHOP">商城<small>立绘 · 称号</small></button>
+            <button data-go="PG_BAG">背包<small>已领取的道具</small></button>
+            <button data-go="PG_HEROES">英雄<small>角色 · 立绘装备</small></button>
+          </div>
+          <div class="t-gbtns" data-tgrp="sys">
+            <button data-go="PG_SETTINGS">设置<small>画面 · 声音 · 操作</small></button>
+            <button data-go="PG_MOVES">招式与系统<small>规则 · 招式表 · 按键</small></button>
+            <button id="tWatch" type="button">观战<small>隐藏界面看电脑对打</small></button>
+          </div>
+        </div>
+      </div>
     </nav>
     <div class="t-logo">
       <svg class="t-chain" id="tChain" viewBox="0 0 700 80" role="group" aria-label="天枢七链：点一节把它打断"></svg>
@@ -790,7 +837,7 @@ html:not([data-uifx=off]) .page.on:has(>.panel){animation:none}
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v5.1 · 背景为电脑自动对战演示</div>
+  <div class="ver">v5.2 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="mailChip" type="button" aria-label="邮箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.8"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>邮箱</span><b class="badge" id="mailBadge" hidden></b></button><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://duanliangame.github.io/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -1586,7 +1633,7 @@ function drawIc(c, id, x, y, size, badge = true, grey = false) {
 for (const id of Object.keys(ICONS)) { icCanvas(id); icCanvas(id, true, true); }
 
 const PAGES = [
-  { id: 'PG_TITLE', name: '标题 / 模式选择', desc: '碎片式模式按钮、可打断的天枢七链、角色展台、今日试炼、战绩与配色；左上是赞助作者；背景是电脑自动对战演示，可隐藏界面观战' },
+  { id: 'PG_TITLE', name: '标题 / 模式选择', desc: '碎片式模式按钮（对战电脑在最上面，其余分出战 / 江湖 / 行囊 / 系统四组，点一组再展开）、可打断的天枢七链、角色展台、今日试炼、战绩与配色；左上是赞助作者；背景是电脑自动对战演示，可隐藏界面观战' },
   { id: 'PG_WORLD', name: '世界观', desc: '缚州与天枢链：概述与势力、七相人物档案、地图（可直接在该场景开战）、编年、残卷' },
   { id: 'PG_EVENT', name: '裂链之夜（活动）', desc: '天枢七链：七场剧情人机战，每场三个目标（★），通关解锁残卷；每日试炼；链印解锁标题页配色。进度存在本机' },
   { id: 'PG_STORY', name: '剧情 · 断链纪', desc: '卷一 · 裂链：八章，过场影片 + 场景对话 + 剧情战；进度存本机' },
@@ -8370,7 +8417,7 @@ addEventListener('keydown', e => {
   if (/^(ArrowDown|ArrowRight)$/.test(e.code)) { e.preventDefault(); (items[i + 1] || items[0])?.focus(); }
   else if (/^(ArrowUp|ArrowLeft)$/.test(e.code)) { e.preventDefault(); (items[i - 1] || items[items.length - 1])?.focus(); }
   else if (e.code === 'KeyJ') document.activeElement?.click?.();
-  else if (e.code === 'Escape') (page.querySelector('[data-back]') || page.querySelector('[data-go="PG_TITLE"]') || page.querySelector('#btnSelBack, #onBack, #accBack, #shopBack'))?.click();
+  else if (e.code === 'Escape') (page.querySelector('[data-back]') || page.querySelector('[data-go="PG_TITLE"]') || page.querySelector('#btnSelBack, #onBack, #accBack, #shopBack, #tGBack'))?.click();
 });
 addEventListener('keyup', e => Input.held.delete(e.code));
 addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); });
@@ -10745,7 +10792,7 @@ function spotDraw(cv, ch, pose, dark) {
 /* ---------- 标题页 ---------- */
 const TT = { spot: 0, pose: 0, lore: 0, broken: new Set(), timers: {}, idle: 0, tick: 0, split: 0 };
 const SPOT_POSES = [['guard', ''], ['punch', 'L'], ['kick', 'H'], ['palm', 'S'], ['lunge', 'FS'], ['upper', 'FIN'], ['win', '']];
-function buildTitle() { titleWatch(false); titleSpot(); titleDaily(); titleRec(); titleEv(); applyTheme(); $('#tShards .sh-ev').hidden = !ruleFlag('event'); $('#tDaily').hidden = !ruleFlag('daily'); titleStory(); mailWelcome(); mailBadge(); mailFetch(); notesPopup(); }
+function buildTitle() { titleWatch(false); titleSpot(); titleDaily(); titleRec(); titleEv(); applyTheme(); $('#tShards .sh-ev').hidden = !ruleFlag('event'); $('#tDaily').hidden = !ruleFlag('daily'); titleStory(); titleGroupApply(); mailWelcome(); mailBadge(); mailFetch(); notesPopup(); }
 function titleEv() {
   const n = evNext();
   $('#tEvSub').textContent = `活动 · ★ ${evStars()}/${EVT_NODES.length * 3} · ${n < 0 ? '七链已断' : EVT_NODES[n].name.split(' · ')[0]}`;
@@ -11239,6 +11286,11 @@ function goMail(tab) { MAILNET.tab = tab || 'in'; MAILNET.open = null; go('PG_MA
 
 /* ---------- 公告：每个版本的更新要点 + 后台发布的公告 ---------- */
 const PATCH_NOTES = [
+  { v: 'v5.2', d: '2026-12-04', title: '标题页分组', items: [
+    '标题页的按钮分成四组：出战（联机、双人、训练）、江湖（剧情、裂链之夜、世界观）、行囊（商城、背包、英雄）、系统（设置、招式与系统、观战）。「对战电脑」还在最上面，一点就开打。',
+    '点一组再展开组里的按钮，点顶上的「分组」或按 Esc 回来；去别的页再回来，还停在原来那一组。换的时候走设置里的「界面过渡」。',
+    '分组卡上写着组里有什么；好友有新请求时「出战」亮一个点，活动开着时「江湖」标着「活动」。',
+  ] },
   { v: 'v5.1', d: '2026-12-04', title: '备战分步 · 界面过渡', items: [
     '备战改成一步一步来：先挑英雄，再配行装，再挑对手，最后定场地；选好的收进顶上的链节里，点链节就能回到那一步改。想直接开打，哪一步都能按「开战」。',
     '双人对战按 1P、2P 轮流挑；联机房间里只挑自己的，对手的英雄放在旁边一张卡上。',
@@ -11336,6 +11388,41 @@ function titleStory() {
   $('#tStorySub').textContent = n < 0 ? '断链纪 · 卷一已通关' : `断链纪 · 卷一 · ${STORY[n].name.split(' · ')[0]}`;
   sh.classList.toggle('wide', !!$('#tShards .sh-ev')?.hidden);
 }
+/* v5.2 标题页分组：「对战电脑」一直在最上面，其余按钮分四组（出战 / 江湖 / 行囊 / 系统）。
+   先看分组，点一组再展开组里的按钮（换法跟设置里的「界面过渡」走），点链节「分组」或按 Esc 回来。
+   TG.grp 为空 = 看分组；去了别的页再回标题页，停在原来那一组（刷新后回到分组） */
+const TG = { grp: '' };
+const TG_NAME = { duel: '出战', lore: '江湖', bag: '行囊', sys: '系统' };
+const tgLabel = b => (b.firstChild?.nodeType === 3 ? b.firstChild.nodeValue : b.textContent).trim();
+function titleGroupMarks() {   // 分组卡上的小字：组里还显示的按钮；好友有新请求时亮一个点，活动开着时标「活动」
+  for (const card of $$('#tGroups [data-tgrp]')) {
+    const box = $(`#tGPane .t-gbtns[data-tgrp="${card.dataset.tgrp}"]`), btns = [...box.querySelectorAll(':scope>button')].filter(b => !b.hidden);
+    card.querySelector('small').textContent = btns.map(tgLabel).join(' · ');
+    const dot = !!box.querySelector('.badge:not([hidden])'), tag = btns.some(b => b.querySelector('.tag')), mark = card.querySelector('.t-gmark');
+    mark.textContent = tag ? '活动' : ''; mark.hidden = !dot && !tag;
+  }
+}
+function titleGroupApply() {
+  const g = TG_NAME[TG.grp] ? TG.grp : '';
+  TG.grp = g;
+  $('#tGroups').hidden = !!g; $('#tGPane').hidden = !g;
+  for (const box of $$('#tGPane .t-gbtns')) box.classList.toggle('g-on', box.dataset.tgrp === g);
+  if (g) { $('#tGName').textContent = TG_NAME[g]; $('#tGSum').textContent = $$(`#tGPane .t-gbtns[data-tgrp="${g}"]>button`).filter(b => !b.hidden).length + ' 项'; }
+  titleGroupMarks();
+}
+function titleGroupGo(g, from) {   // 分组 ↔ 组里：点中的分组卡飞进链节
+  g = TG_NAME[g] ? g : '';
+  if (g === TG.grp || G.page !== 'PG_TITLE') return;
+  const back = TG.grp, fly = g && from ? fxFlyer(from) : null;
+  fxSwap($('#tGArea'), () => { TG.grp = g; titleGroupApply(); }, g ? 1 : -1);
+  if (g) fxChainHit($('#tGChain'), 1, 0, fly);
+  requestAnimationFrame(() => (g ? $('#tGPane .t-gbtns.g-on>button:not([hidden])') : $(`#tGroups [data-tgrp="${back}"]`))?.focus({ preventScroll: true }));
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest?.('#tGroups [data-tgrp], #tGBack'); if (!c) return;
+  if (c.id === 'tGBack') titleGroupGo(''); else titleGroupGo(c.dataset.tgrp, c);
+});
+new MutationObserver(() => titleGroupMarks()).observe($('#tGPane'), { subtree: true, attributes: true, attributeFilter: ['hidden'] });   // 好友角标、活动开关变了，分组卡跟着变
 $('#mailChip').addEventListener('click', () => goMail('in'));
 
 /* ---------- 这三页的点击 ---------- */
