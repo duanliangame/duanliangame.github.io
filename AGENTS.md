@@ -199,9 +199,12 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - 铃没有专属键：键盘按了提示踩拍，触屏不显示按钮。
 - 测试：`python3 dev/test_sig_keys.py`（真实键盘 + 触屏按钮，十一人都要有反应；按住方向装填 / 散热；岳贴身崩山投；确定性）。
 
-## 新英雄 · 衍（王也·联）（v4.8 上线，v4.9 重做，v5.0 普通攻击改太极八法，协议 28）
+## 衍 · 观星台（协议 28）
 
-- **制作标准**（和磐 / 隼 / 傀一样）：`NEW_DEFS` 里用 `own` 自己的招式表，姿势 `POSES.y*`（`c.poseSet.idle = yIdle`），手上的炁 `SK_PROP.CH_YAN`，挥招特效 `SK.CH_YAN.tick`，技能画面 `NJ_DRAW.CH_YAN.*`，施术 `NJ_CAST`，奥义 `NJ_ULT` + `njCineTick`。**不要再借别的角色**（`base` 只给图标兜底）。名字后的「（王也·联）」是 `ch.tag`，`chName()` 负责显示。立绘归 Codex（`noSkin`）。
+- v5.2 的公开文案沿用《断链》观星台人物档案。角色 ID、输入、判定和联机协议沿用既有实现。招式显示名见当前 `index.html`，以下保留早期实现记录。
+- 独立服装 SKU `SHOP_YAN_OBSERVATORY` 的资产位于 `shop/yan-observatory/v1/`，通过独立背包权益装备。十一人组合包仍按其原有角色范围发放。商品默认下架，服务器只接受对应渠道已启用的 ¥2.99 固定收款码。
+
+- **制作标准**（和磐 / 隼 / 傀一样）：`NEW_DEFS` 里用 `own` 自己的招式表，姿势 `POSES.y*`（`c.poseSet.idle = yIdle`），手上的炁 `SK_PROP.CH_YAN`，挥招特效 `SK.CH_YAN.tick`，技能画面 `NJ_DRAW.CH_YAN.*`，施术 `NJ_CAST`，奥义 `NJ_ULT` + `njCineTick`。`base` 只给图标兜底。
 - **原作对照**：王也（《一人之下》）的风后奇门——以自身定中宫起局，局里的空间、时间、方位都能拨动；乱金柝是其中控制时间的术（暂停、减速、快进）；八门搬运在局里的门之间穿梭；土河车（坤字）让大地像河水一样流动；地龙游（艮字）钻地游走；萤火流光（离字）指尖弹出火星；太极阳手挑飞、阴手往回拉（手游）。浦式 / 团藏的时间倒回放在乱金柝和「时痕」里。
 - **顺盘 / 逆盘**（`f.pan`，`PAN_MAP` → `YL…YBS`，`altKey(f, k)` 给出招、电脑、HUD、触屏用）：顺盘 + 萤火流光（短程 proj）/ 土河车（地面 proj，`hm.pullIn` 打中卷回身边，`skHitE` 外包）/ 天机变（ring，`panTo: 1`）；逆盘 + 八门搬运（`blink`）/ 地龙游（`burrow`：`f.burrow` 前游、无敌，出土推一个带 `spike` 的 ring）/ 乱金柝（`chrono`，`panTo: 0`）。逆盘技能 `cdSlot` 和顺盘同格（S / FS / BS 共用冷却）。
 - **普通攻击 = 太极八法**（v5.0，作者要求「每个角色的攻击方式都要不同」）：轻击四段——`NEW_DEFS` 循环认 `own.L4`（`L3.next = 'L4'`，`PAN_MAP` 里 `L4 → YL4`），别的角色还是三段。顺盘四正手 掤 / 捋（`reach: 82` 带近）/ 挤 / 按（`reach: 210` 把人锁到远处，接萤火流光）；重击云手 `hua: 7`：出手前 7 帧里正面打来的一招（近身招式、飞行物，不含投 / 终结技）在 `tryGuard` 开头交给 `yanHua`——不掉血、近身的对手失衡 `YAN_HUA_STUN` 帧，飞行物散掉，每招一次（`huaSer`）。逆盘四隅手 采（`reach: 86`）/ 挒 / 肘（`reach: 70`）/ 靠（`lift`）；重击搬拦捶 `armor` + `armorText: '拦'`（`armorHit` 的字）。连段中守方被锁在攻方身前 `c.reach` 的距离（默认 `CHAIN_DIST` 100），所以推远 / 拉近靠 `reach`，光加 `cpush` 没用。画面：`SK.CH_YAN.tick` 每招一条弧光（`wpArc`）+ 手走过的炁痕，`hit` 留太极印（`PDRAW.yTaiji`），按的炁浪是 `PDRAW.yWave`。
