@@ -59,7 +59,7 @@ async def main():
             await page.evaluate("([k,codes]) => localStorage.setItem(k,JSON.stringify(codes))", [PAY_CODES, codes])
             await open_shop()
 
-        await fixture_shop([{"channel": "wechat", "amount": None, "image": PIXEL}])
+        await fixture_shop([])
         await expect(page.locator("#shopBody")).to_contain_text("¥2.99")
         await expect(page.locator("#shopBody")).to_contain_text("暂未开放购买")
         assert await page.locator(f"[data-qrbuy={SKU}]").count() == 0
@@ -69,7 +69,7 @@ async def main():
         await page.get_by_role("button", name="关闭预览").click()
 
         await fixture_shop([
-            {"channel": "wechat", "amount": 2.99, "image": PIXEL},
+            {"channel": "wechat", "amount": None, "image": PIXEL},
             {"channel": "alipay", "amount": None, "image": PIXEL},
         ])
         buy = page.locator(f"[data-qrbuy={SKU}]")
@@ -81,8 +81,9 @@ async def main():
             await expect(page.locator("#toast")).not_to_have_class("on")
             await page.locator("#PG_SHOP").screenshot(path=output/"观星台-独立商品-模拟商城.png")
         await buy.click()
+        await page.locator("#modal [data-qrch=wechat]").click()
         await expect(page.locator("#modal .qamt")).to_contain_text("¥2.99 · 微信")
-        await expect(page.locator("#modal ol")).not_to_contain_text("金额填")
+        await expect(page.locator("#modal ol")).to_contain_text("金额填 ¥2.99")
         await page.locator("#modal [data-qrclaim]").click()
         await expect(page.locator("#modal")).to_contain_text("核对账单后")
         await page.locator("#modal [data-qrlater]").click()
@@ -128,7 +129,7 @@ async def main():
         assert await page.evaluate("window.yanDraws") == 0
         assert not errors, errors
         await browser.close()
-    print("standalone shop passed: fixed price, claim isolation, own-only skin, revoke and mobile viewport")
+    print("standalone shop passed: generic QR and fixed order price, claim isolation, owned-only skin, revoke and mobile viewport")
 
 
 if __name__ == "__main__":

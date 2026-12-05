@@ -9300,7 +9300,7 @@ async function payLoad() {
   } catch { PAY.ok = false; PAY.codes = []; PAY.orders = []; }
 }
 /* 能用的渠道：有这个金额的固定码，或这个渠道的通用码（amount 为空，玩家扫码后自己输金额） */
-const payChannels = item => { const p = payPrice(item); return p == null ? [] : [...new Set(PAY.codes.filter(c => (item.id !== YAN_SKU && c.amount == null) || (c.amount != null && +c.amount === p)).map(c => c.channel))]; };
+const payChannels = item => { const p = payPrice(item); return p == null ? [] : [...new Set(PAY.codes.filter(c => c.amount == null || +c.amount === p).map(c => c.channel))]; };
 const payOpenOrder = id => PAY.orders.find(o => o.item_id === id && o.status === 'open');
 /* 商品卡上的按钮：已拥有不显示；有对应金额的收款码才显示 */
 function payButton(item) {
@@ -9342,7 +9342,7 @@ async function payShow(id) {
   const o = PAY.orders.find(x => x.id === +id); if (!o) return;
   const item = SHOP.items.find(i => i.id === o.item_id) || { name: o.item_id }, ch = PAY_CH[o.channel];
   let { data } = await ACC.sb.from('pay_codes').select('image').eq('channel', o.channel).eq('amount', o.amount).maybeSingle();
-  const any = o.item_id !== YAN_SKU && !data?.image;
+  const any = !data?.image;
   if (any) ({ data } = await ACC.sb.from('pay_codes').select('image').eq('channel', o.channel).is('amount', null).maybeSingle());
   PAY.cur = o.id;
   const img = data && data.image;

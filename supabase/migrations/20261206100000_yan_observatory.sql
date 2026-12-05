@@ -42,7 +42,7 @@ begin
   end if;
   if new.amount <> 2.99 or not exists (
     select 1 from public.pay_codes
-    where channel = new.channel and amount = 2.99 and active
+    where channel = new.channel and (amount = 2.99 or amount is null) and active
   ) then
     raise exception 'no_code';
   end if;
