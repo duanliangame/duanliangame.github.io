@@ -69,14 +69,22 @@ def main():
         page.locator("#shopBody [data-shopcat=edition]").click()
         edition = page.locator(".shop-edition")
         expect(edition.get_by_role("heading", name="十一人立绘演武包")).to_be_visible()
-        expect(edition.locator("[data-edition=cpu]")).to_have_count(0)
-        edition.get_by_role("button", name="进入试招").click()
-        arena = page.frame_locator("#editionTrial iframe")
-        expect(arena.locator("#sideP1 .pc")).to_have_count(11)   # 试招窗口是立绘包自带的十一人版本
-        arena.get_by_role("button", name="演示奥义").click()
-        expect(arena.locator("#PG_BATTLE")).to_have_class("page on")
-        page.locator("#trialClose").click()
-        expect(page.locator("#editionTrial iframe")).to_have_count(0)
+        expect(page.locator("[data-edition], #editionTrial")).to_have_count(0)   # v5.9：试招已删掉，改成实战演示影片
+        demo, video = page.locator("#editionDemo"), page.locator("#editionDemoVideo")
+        assert not video.evaluate("v => v.getAttribute('src')")   # 没点之前不下载影片
+        edition.get_by_role("button", name="观看演示").click()
+        expect(demo).to_be_visible()
+        expect(demo.get_by_text("实战演示")).to_be_visible()
+        assert video.evaluate("v => v.src").endswith("/shop/demo/edition-demo.mp4")
+        page.wait_for_function("document.querySelector('#editionDemoVideo').readyState >= 1")   # 影片真的能加载
+        assert video.evaluate("v => v.duration") > 10
+        page.keyboard.press("Escape")   # Esc 只关演示，不退出分区
+        expect(demo).not_to_be_visible()
+        expect(edition.get_by_role("heading", name="十一人立绘演武包")).to_be_visible()
+        page.wait_for_function("document.querySelector('#editionDemoVideo').paused", timeout=3000)   # 关掉就暂停（close 事件稍后才到）
+        edition.get_by_role("button", name="观看演示").click()
+        demo.get_by_role("button", name="返回商城").click()
+        expect(demo).not_to_be_visible()
         page.keyboard.press("Escape")   # 分区里按 Esc 回货架
         expect(page.locator("#shopBody [data-shopcat=titles]")).to_be_visible()
 
@@ -125,20 +133,15 @@ def main():
         expect(heroes.get_by_role("button", name="卸下立绘")).to_be_enabled()
         page.evaluate("DUANLIAN.go('PG_SHOP')")
         page.locator("#shopBody [data-shopcat=edition]").click()
-        for mode in ("cpu", "pvp"):
-            edition.locator(f"[data-edition={mode}]").click()
-            expect(arena.locator("#sideP1 .pc")).to_have_count(11)   # 试招窗口是立绘包自带的十一人版本
-            frame = page.locator("#editionTrial iframe").element_handle().content_frame()
-            assert frame.evaluate("DUANLIAN.G.mode") == mode
-            arena.locator("#btnSelBack").click()
-            expect(page.locator("#editionTrial")).not_to_be_visible()
+        expect(edition.get_by_role("button", name="观看演示")).to_be_visible()   # 已拥有也只看演示，装备走背包 / 英雄页
+        expect(edition.locator("[data-edition]")).to_have_count(0)
         page.evaluate("""() => {
           const items = JSON.parse(localStorage.getItem('mock.t.inventory'));
           localStorage.setItem('mock.t.inventory', JSON.stringify(items.filter(i => i.item_id !== 'SHOP_PORTRAIT_EDITION')));
           DUANLIAN.go('PG_TITLE'); DUANLIAN.go('PG_SHOP');
         }""")
         page.locator("#shopBody [data-shopcat=edition]").click()
-        expect(edition.locator("[data-edition=cpu]")).to_have_count(0)
+        expect(edition.get_by_role("button", name="观看演示")).to_be_visible()
         page.locator("#shopBack").click()
         page.locator("#shopBody [data-shopcat=titles]").click()
         page.get_by_role("button", name="设为称号").click()
