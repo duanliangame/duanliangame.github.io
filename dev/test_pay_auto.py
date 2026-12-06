@@ -162,6 +162,23 @@ async def main():
         assert await pg.evaluate("__GM_DB.log[0].action === 'pay_auto_set' && __GM_DB.log[0].reason === '修改自动审批条件'")
         await pg.wait_for_selector("#autoCard")
         assert await pg.input_value("#autoCard [name=max_amount]") == "12.5"
+        # v5.8 付款限时：默认 10 分钟；填错范围就地提示；改成 5 分钟后，下单 7 分钟才点「我已付款」的不自动发（宽限 60 秒）
+        assert await pg.input_value("#autoCard [name=max_minutes]") == "10"
+        await pg.fill("#autoCard [name=max_minutes]", "0"); await pg.click("#autosave"); await toast(pg, "付款限时填 1～120 的整数（分钟）")
+        assert await pg.evaluate("__GM_DB.auto.max_minutes") == 10
+        await pg.fill("#autoCard [name=max_minutes]", "5"); await pg.click("#autosave"); await toast(pg, "自动审批条件已保存")
+        assert await pg.evaluate("__GM_DB.auto.max_minutes === 5 && __GM_DB.log[0].detail.max_minutes === 5")
+        await pg.evaluate(order(16, '810016', 'u4', 'SHOP_DUANLIAN', 6, 420))
+        await pg.evaluate("__GM_CLAIM(16, '阿丁')")
+        assert await pg.evaluate("__GM_DB.orders.find(o => o.id === 16).status") == "open"
+        assert "下单 7 分钟后才点「我已付款」（限时 5 分钟）" in await pg.evaluate("__GM_DB.autoLog[16].fails"), await pg.evaluate("__GM_DB.autoLog[16].fails")
+        await pg.evaluate("__GM_DB.orders.find(o => o.id === 16).status = 'cancelled'")
+        # 服务器还没跑 v5.8 迁移（返回里没有 max_minutes）：不显示这一项，保存时也不带
+        await pg.evaluate("__GM_DB.auto.max_minutes = undefined"); await pay_page(pg, "open")
+        await pg.wait_for_function("!document.querySelector('#autoCard [name=max_minutes]')")
+        await pg.click("#autosave"); await toast(pg, "自动审批条件已保存")
+        await pg.evaluate("__GM_DB.auto.max_minutes = 5"); await pay_page(pg, "open")
+        await pg.wait_for_selector("#autoCard [name=max_minutes]")
         # 关闭：新订单不审，全部留给人工
         await pg.click("#autoflip"); await toast(pg, "已关闭自动审批")
         await has(pg, "#autoCard h2", "已关闭")
@@ -228,6 +245,6 @@ async def main():
             assert not errs, errs
             await ctx.close()
         await b.close()
-    print("pay auto passed: auto ship + push, manual with reasons, overview todo, check one / all, revoke (reason, item back, no more auto), owner settings + validation, disable, admin read-only, old server, phone")
+    print("pay auto passed: auto ship + push, manual with reasons, v5.8 time limit (validate, save, slow claim stays manual, old server hides it), overview todo, check one / all, revoke (reason, item back, no more auto), owner settings + validation, disable, admin read-only, old server, phone")
 
 asyncio.run(main())

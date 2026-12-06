@@ -178,7 +178,7 @@
       if (read('inventory').some(r => r.uid === uid && r.item_id === it.id)) return { data: null, error: { message: 'already_owned' } };
       if (!codes.some(c => c.channel === a.p_channel && (c.amount == null || +c.amount === +price) && c.active !== false)) return { data: null, error: { message: 'no_code' } };
       let o = orders.find(r => r.uid === uid && r.item_id === it.id && r.status === 'open');
-      if (o) { if (!o.claimed_at) { o.channel = a.p_channel; o.amount = price; } }
+      if (o) { if (!o.claimed_at) { o.channel = a.p_channel; o.amount = price; o.created_at = new Date().toISOString(); } }   // v5.8：重新出码，限时重新算
       else {
         if (orders.filter(r => r.uid === uid && r.status === 'open').length >= 5) return { data: null, error: { message: 'too_many_open' } };
         let code; do code = String(Math.floor(Math.random() * 1e6)).padStart(6, '0'); while (orders.some(r => r.code === code));
@@ -186,14 +186,17 @@
         orders.push(o);
       }
       save('pay_orders', orders);
-      return { data: { id: o.id, code: o.code, item_id: o.item_id, amount: o.amount, channel: o.channel, claimed_at: o.claimed_at }, error: null };
+      // v5.8 付款限时（同 20261209000000_pay_limit.sql）：测试用 localStorage 'mock.t.pay_limit' 改限时秒数（默认 600）
+      return { data: { id: o.id, code: o.code, item_id: o.item_id, amount: o.amount, channel: o.channel, claimed_at: o.claimed_at, created_at: o.created_at, limit_s: LS_.get('t.pay_limit', 600), auto: !!LS_.get('t.pay_auto', false) }, error: null };
     }
     if (name === 'pay_order_claim' || name === 'pay_order_cancel') {
       const orders = read('pay_orders'), o = orders.find(r => r.id === a.p_id && r.uid === uid && r.status === 'open');
       if (!o) return { data: null, error: { message: name === 'pay_order_claim' ? 'not_open' : 'not_cancellable' } };
       if (name === 'pay_order_claim') { const first = !o.claimed_at; o.claimed_at = new Date().toISOString(); o.payer_note = String(a.p_note || '').trim().slice(0, 40);
         // v5.7 自动审批（同 20261208000000_pay_auto.sql）：测试写 localStorage 'mock.t.pay_auto' = true 时，第一次点就当场发货、寄到账信
-        if (first && LS_.get('t.pay_auto', false)) {
+        // v5.8：超过限时（再宽限 'mock.t.pay_grace' 秒，默认 60）才点的不自动发
+        const secs = (Date.now() - new Date(o.created_at).getTime()) / 1000;
+        if (first && LS_.get('t.pay_auto', false) && secs <= LS_.get('t.pay_limit', 600) + LS_.get('t.pay_grace', 60)) {
           o.status = 'paid'; o.reason = '自动审批：订单对得上，自动发货';
           const inv = read('inventory'); if (!inv.some(r => r.uid === uid && r.item_id === o.item_id)) inv.push({ uid, item_id: o.item_id }); save('inventory', inv);
           const mail = read('mail'); mail.push({ id: mail.reduce((x, r) => Math.max(x, r.id), 0) + 1, recipient: uid, sender: null, sender_nick: '断链官方', kind: 'system', subject: '到账通知', body: '订单 ' + o.code + ' 已到账', created_at: new Date().toISOString(), read_at: null }); save('mail', mail);
