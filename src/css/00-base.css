@@ -1,0 +1,244 @@
+/* VOICE: 冷硬、利落的武斗——像一册朱印拳谱
+   IDEA: 一根铁链：连段是链，破链是断
+   PICTURE: 画布上的整场对战；标题页是暮色断桥上的电脑自动对打
+   COLOUR/TYPE: 墨 #141110 + 朱 #e8432b + 骨白 #efe9df；马善政毛笔字 / Noto Sans SC / Oswald 数字
+   LAYOUT: 16:9 舞台按窗口等比缩放，各页面是叠在画布上的面板 */
+:root{--ink:#141110;--ink2:#1f1a18;--red:#e8432b;--red-fill:#c53925;--red-ink:#ef6650;--bone:#efe9df;--mute:#a39a8f;--line:rgba(239,233,223,.16);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0a0807;color:var(--bone);font:16px/1.5 "Noto Sans SC",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-touch-callout:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app{position:relative;width:min(100vw - env(safe-area-inset-left) - env(safe-area-inset-right),(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9);aspect-ratio:16/9;container-type:size;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.page{position:absolute;inset:0;display:none;font-size:max(11px,1.25cqw)}
+#PG_PAUSE{background:rgba(13,10,9,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.page.on{display:flex}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--bone);outline-offset:2px}
+.panel{margin:auto;width:min(94%,74em);max-height:92%;overflow:auto;background:rgba(20,17,16,.95);border-top:.35em solid var(--red);padding:1.4em 1.9em 1.3em;box-shadow:0 1em 3em #000a}
+.panel.narrow{width:min(90%,30em)}
+h2{font:400 2.5em/1.05 "Ma Shan Zheng","Noto Sans SC",serif;margin:0 0 .45em}
+h2 small{font:500 .36em "Noto Sans SC",sans-serif;color:var(--mute);margin-left:.7em;vertical-align:middle}
+h3{font-size:1.05em;margin:1em 0 .4em;color:var(--red-ink)}
+p{margin:.35em 0;color:#d9d1c6}
+b{color:var(--bone)}
+.actions{display:flex;gap:.7em;justify-content:flex-end;margin-top:1.1em;flex-wrap:wrap}
+.btn{background:transparent;border:1px solid var(--line);padding:.5em 1.3em;min-height:2.6em;border-radius:.2em}
+.btn:hover,.btn:focus-visible{border-color:var(--bone);background:rgba(239,233,223,.06)}
+.btn.primary{background:var(--red-fill);border-color:var(--red-fill);color:#fff;font-weight:700}
+.btn.primary:hover{background:#d23c25}
+/* 标题页（v3.9 重做）见文末「标题页 · 世界观 · 裂链之夜」 */
+.menu button{background:none;border:0;border-left:.22em solid transparent;text-align:left;padding:.4em 1em;font-size:1.65em;font-weight:500;width:fit-content;min-height:2em}
+.menu button small{display:block;font-size:.5em;color:var(--mute);font-weight:400;line-height:1.3}
+.menu button:hover,.menu button:focus-visible{border-left-color:var(--red);background:linear-gradient(90deg,rgba(232,67,43,.25),transparent);outline:none}
+.menu.col{display:flex;flex-direction:column}
+.ver{position:absolute;right:1.2em;bottom:.9em;color:var(--mute);font-size:.78em}
+/* 选择页 */
+.selrow{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:1em;align-items:center;margin:.65em 0}
+.who{font:400 1.8em/1 "Ma Shan Zheng",serif;color:var(--red-ink)}
+.cards{display:flex;gap:.7em;flex-wrap:wrap}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.1em .8em;align-items:center;background:rgba(239,233,223,.04);border:1px solid var(--line);padding:.45em .9em .45em .45em;border-radius:.2em;text-align:left;flex:1 1 12em}
+.card canvas{width:4.4em;height:5.4em;grid-row:span 3;display:block}
+.card b{font:400 1.75em/1 "Ma Shan Zheng",serif}
+.card .t{font-size:.82em;color:var(--mute)}
+.card .st{font-size:.75em;color:var(--mute);display:flex;flex-wrap:wrap;gap:0 .7em}
+.card .st i{font-style:normal;color:var(--bone)}
+.card.stage canvas{width:8em;height:4.5em}
+.card.small{flex:0 1 auto;padding:.5em 1em;grid-template-columns:1fr}
+.card[aria-pressed=true]{border-color:var(--red);background:rgba(232,67,43,.15);box-shadow:inset 0 -.2em 0 var(--red)}
+/* 表格页 */
+.cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:2em}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88em}
+th,td{padding:.32em .55em;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mute);font-weight:500}
+td.w{white-space:normal;min-width:14em}
+td code{font:600 .95em "Oswald","Noto Sans SC",sans-serif;color:var(--bone);letter-spacing:.02em}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px solid var(--line);border-bottom-width:2px;padding:0 .45em;border-radius:.2em}
+.tabs{display:flex;gap:.35em;flex-wrap:wrap;margin:.1em 0 .7em}
+.tabs button{background:none;border:1px solid var(--line);padding:.25em .9em;border-radius:99em;font-size:.88em;min-height:2.2em}
+.tabs button[aria-selected=true]{background:var(--bone);color:var(--ink);border-color:var(--bone)}
+.dlbar{display:flex;height:2.6em;margin:.6em 0 .3em;border:1px solid var(--line)}
+.dlbar div{display:flex;flex-direction:column;justify-content:center;padding:0 .5em;color:var(--ink);font-size:.8em;line-height:1.15;overflow:hidden}
+.dlbar div b{color:inherit;font-size:1.15em}
+/* 设置 */
+.set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.55em 1.2em;align-items:center}
+.set small{display:block;color:var(--mute);font-size:.8em}
+.set select{background:var(--ink2);border:1px solid var(--line);padding:.3em .6em;min-height:2.3em;border-radius:.2em}
+.settings-panel{display:flex;flex-direction:column;width:min(94%,46em)}
+.settings-panel .actions{flex:none}
+.settings-body{overflow:auto;overscroll-behavior:contain;min-height:0;padding:.35em .4em .35em 0}
+#setTabs{flex:none;margin-bottom:.7em}
+#setTabs button{min-height:2.6em}
+#setTabs [aria-pressed=true]{color:var(--bone);border-color:var(--red);background:rgba(232,67,43,.17)}
+.set .slider{display:flex;gap:.65em;align-items:center}
+.set input[type=range]{width:min(22cqw,12em);accent-color:var(--red)}
+.set output{min-width:3.5em;text-align:right;font-variant-numeric:tabular-nums}
+.set-account{display:flex;gap:.75em 1.5em;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.set-account[hidden]{display:none}
+.set-account p{overflow-wrap:anywhere}
+/* 对战页（触屏） */
+#PG_BATTLE{pointer-events:none}
+#touch{display:none;position:absolute;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none;z-index:3;font-size:clamp(9px,2.9vmin,15px);color:var(--bone)}
+#wrap.battle #touch{display:block}
+#stickZone{position:absolute;left:0;bottom:0;width:46%;height:78%;pointer-events:auto;touch-action:none}
+#stick{position:absolute;left:0;top:0;width:10em;height:10em;margin:-5em 0 0 -5em;pointer-events:none;--kx:0px;--ky:0px;opacity:.6;transition:opacity .18s}
+#stick.on{opacity:1}
+#stick.thru:not(.on){opacity:.2}
+#stick .ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(239,233,223,.42);background:radial-gradient(circle,rgba(20,17,16,.06) 0 37%,rgba(20,17,16,.26) 38%)}
+#stick .ring i{position:absolute;font-style:normal;font-weight:700;font-size:.85em;line-height:1;color:rgba(239,233,223,.7);text-shadow:0 1px 3px #000}
+#stick .u{top:.55em;left:50%;transform:translateX(-50%)}#stick .d{bottom:.55em;left:50%;transform:translateX(-50%)}
+#stick .l{left:.6em;top:50%;transform:translateY(-50%)}#stick .r{right:.6em;top:50%;transform:translateY(-50%)}
+#stick .ring i.on{color:var(--red)}
+#stick .knob{position:absolute;left:50%;top:50%;width:3.9em;height:3.9em;margin:-1.95em 0 0 -1.95em;border-radius:50%;background:rgba(239,233,223,.78);box-shadow:0 0 0 3px rgba(13,10,9,.45),0 .3em .8em rgba(0,0,0,.4);transform:translate(var(--kx),var(--ky))}
+#touch .pad.r{position:absolute;right:0;bottom:0;width:16.4em;height:13.4em;pointer-events:none}
+#touch .pad.r button{position:absolute;border-radius:50%;border:2px solid rgba(239,233,223,.45);background:rgba(20,17,16,.28);color:var(--bone);font-size:1em;font-weight:700;text-shadow:0 1px 3px #000;touch-action:none;pointer-events:auto;padding:0;opacity:.9;transition:opacity .18s}
+#touch .pad.r button.on{background:rgba(232,67,43,.7);border-color:var(--bone);opacity:1}
+#touch .pad.r button.thru:not(.on){opacity:.2}
+#touch .pad.r button .ic{position:absolute;left:17%;top:10%;width:66%;height:66%;pointer-events:none}
+#touch .pad.r button b{position:absolute;left:0;right:0;bottom:9%;font-size:.62em;line-height:1;letter-spacing:.04em;pointer-events:none;text-shadow:0 1px 2px #000,0 0 3px #000}
+#touch .pad.r button i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:1.25em;pointer-events:none;text-shadow:0 1px 3px #000}
+#touch .pad.r button::after{content:'';position:absolute;inset:-2px;border-radius:50%;pointer-events:none;background:conic-gradient(rgba(13,10,9,.68) calc(var(--cd,0) * 1turn),transparent 0)}
+#touch .pad.r button.b-brk::after{inset:-5px;background:conic-gradient(var(--red) calc(var(--bk,0) * 1turn),rgba(239,233,223,.12) 0);-webkit-mask:radial-gradient(circle,transparent 64%,#000 65%);mask:radial-gradient(circle,transparent 64%,#000 65%)}
+#touch .pad.r button.rdy{box-shadow:0 0 0 2px var(--rc,#efe9df),0 0 .9em var(--rc,#efe9df);opacity:1}
+#touch .pad.r button.hot{animation:hot .5s ease-in-out infinite alternate}
+@keyframes hot{to{box-shadow:0 0 0 3px var(--rc),0 0 1.6em var(--rc);transform:scale(1.07)}}
+#touch .pad.r button.off{filter:grayscale(.9);opacity:.42}
+.ic{width:1.6em;height:1.6em;vertical-align:middle;flex:none}
+.chip .ic{width:1.55em;height:1.55em;margin:-.25em .3em -.2em -.5em}
+.chip{display:inline-flex;align-items:center}
+.detail .mech .ic{width:1.5em;height:1.5em;margin:-.2em .25em 0 0}
+.mvn{white-space:nowrap}.mvn .ic{width:1.9em;height:1.9em;margin:-.3em .45em -.25em 0}
+#cxTable code .ic{width:1.7em;height:1.7em;margin:-.3em .45em -.25em 0}
+#sysText .ic{width:1.45em;height:1.45em;margin:-.2em .3em 0 0}
+.icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.2em,1fr));gap:.6em;padding:.3em 0}
+.icgrid figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:.3em;padding:.6em .3em;background:rgba(239,233,223,.04);border-radius:.6em}
+.icgrid .ic{width:3.4em;height:3.4em}.icgrid figcaption{font-size:.72em;text-align:center;line-height:1.35}.icgrid code{font-size:.9em;color:var(--mute)}
+/* 右手拇指布局：「轻」在右下角，重 / 特 / 闪 / 破链围成一圈弧线（离「轻」同样远）；专属键、外援、终结在外圈 */
+#touch .b-l{right:.6em;bottom:.6em;width:5.4em;height:5.4em}
+#touch .b-h{right:8.25em;bottom:1.35em;width:3.9em;height:3.9em}
+#touch .b-s{right:7.16em;bottom:5.13em;width:3.85em;height:3.85em}
+#touch .b-ev{right:4.18em;bottom:7.68em;width:3.85em;height:3.85em;border-color:rgba(143,230,220,.85)!important;color:#c8f4ee}
+#touch .b-brk{right:.3em;bottom:8.2em;width:3.85em;height:3.85em;border-color:rgba(232,67,43,.85)!important;color:#ffb8a8}
+#touch .b-sig{right:11.3em;bottom:5.3em;width:4em;height:4em;border-color:rgba(169,191,204,.95)!important;color:#e6f2f8}
+#touch .b-ast{right:12.45em;bottom:.95em;width:3.5em;height:3.5em;border-color:rgba(214,164,74,.9)!important;color:#ffe2a8}
+#touch .b-fin{right:8.6em;bottom:9.4em;width:3.6em;height:3.6em}
+/* 不能闪避的角色（磐）：举盾换到「闪」的位置，变灰的「闪」挪到外圈 */
+#touch .pad.r.noev .b-sig{right:4.18em;bottom:7.68em;width:3.85em;height:3.85em}
+#touch .pad.r.noev .b-ev{right:11.3em;bottom:5.3em;width:4em;height:4em}
+#touch .pad.r button.b-sig[hidden]{display:none}
+#wrap:fullscreen{background:#0a0807}#wrap:-webkit-full-screen{background:#0a0807}
+.hudbtn{position:absolute;top:2.4%;width:2.9cqw;height:2.9cqw;min-width:28px;min-height:28px;display:grid;place-items:center;padding:0;pointer-events:auto;background:rgba(13,10,9,.75);border:1px solid rgba(239,233,223,.3);border-radius:.25em;color:var(--bone)}
+.hudbtn:hover{border-color:var(--bone)}.hudbtn svg{width:62%;height:62%}
+#tPause{left:42.9%}#bFs{left:54.3%}
+#titleTools{position:absolute;top:1.1em;right:1.2em;display:flex;gap:.6em}
+#accChip{display:flex;align-items:center;gap:.5em;background:rgba(13,10,9,.6);border:1px solid var(--line);border-radius:.25em;padding:.3em .9em .3em .4em;min-height:2.4em;max-width:14em}
+#accChip span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#accChip svg{width:1.2em;height:1.2em;margin-left:.4em}#accChip:hover{border-color:var(--bone)}
+.av{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--c);color:#fff;font:400 1em/1 "Ma Shan Zheng",serif;flex:none;box-shadow:inset 0 0 0 2px rgba(13,10,9,.35)}
+.av.sm{width:1.35em;height:1.35em;font-size:.9em;margin-right:.35em;vertical-align:-.3em}.av.lg{width:3.2em;height:3.2em;font-size:1.7em}
+.form{display:grid;gap:.6em;max-width:34em}.form label{display:grid;grid-template-columns:4.2em minmax(0,1fr);align-items:center;gap:.8em}.form label span{color:var(--mute)}
+.form input,.join input{font:inherit;color:var(--bone);background:rgba(239,233,223,.06);border:1px solid var(--line);border-radius:.2em;padding:.5em .7em;min-height:2.5em;min-width:0;user-select:text;-webkit-user-select:text}
+.form input:focus,.join input:focus{outline:2px solid var(--red);outline-offset:0;border-color:transparent}
+.err{color:#ff8f7a;min-height:1.2em;margin:0}.hint{color:var(--mute);font-size:.88em}.mute{color:var(--mute);font-weight:400;font-size:.85em}
+.prof{display:flex;align-items:center;gap:1em;flex-wrap:wrap;padding:.4em 0 .2em}.pinfo{display:grid;gap:.1em;flex:1;min-width:12em}.pnick{font-size:1.5em}
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14em,1fr));gap:.6em;margin:.6em 0}
+.sitem{border:1px solid var(--line);padding:.7em .8em;display:flex;flex-direction:column;gap:.35em;background:rgba(239,233,223,.03)}
+.sitem .ptitle{margin-left:0;align-self:flex-start}.sitem .sp{font:600 1.25em "Oswald",sans-serif}.sitem .btn{align-self:flex-start;text-decoration:none}
+.shopchannels{display:flex;align-items:center;gap:.6em;flex-wrap:wrap;margin:.4em 0 .9em}
+.shopchannels .btn,.shopsoon{font-size:.88em;color:var(--bone);border-color:var(--line)}
+.shopsoon{display:inline-block;align-self:flex-start;padding:.25em .5em;border:1px solid var(--line)}
+.gear-heading{display:flex;justify-content:space-between;align-items:center;gap:.6em}
+.gear-heading>.btn{margin-bottom:.75em}
+.gear-panel{width:min(92%,58em)}
+.gear-panel #bagBody{grid-template-columns:1fr}
+.bag-item{display:flex;align-items:center;justify-content:space-between;gap:.8em}
+.bag-item .btn{flex:none}
+.hero-details{display:grid;grid-template-columns:minmax(8em,35%) minmax(0,1fr);align-items:center;gap:1.2em;margin-top:.8em}
+.hero-details h3{margin-top:0;font-size:1.4em;color:var(--bone)}
+.hero-details .hero-role{margin-bottom:.7em}
+.hero-plate{background:radial-gradient(ellipse at 55% 78%,#6c483957,#191315);border:1px solid var(--line);height:clamp(8em,39cqh,25em);display:grid;place-items:center}
+.hero-plate img,.hero-plate canvas{display:block;max-width:100%;width:100%;height:100%;object-fit:contain;min-height:0}
+#heroList{margin:0;gap:.35em}#heroList small{color:#efd9a3}
+#heroStatus{min-height:1.4em}
+.portrait-pack{border:1px solid var(--line);background:rgba(239,233,223,.03);padding:.75em}
+.portrait-pack header{display:flex;align-items:baseline;justify-content:space-between;gap:.6em;flex-wrap:wrap}
+.portrait-pack h3{margin:0}.shop-portraits{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.4em,1fr));gap:.4em;margin-top:.6em}
+.shop-portrait{display:grid;justify-items:center;gap:.2em;min-width:0;background:#1c1512;border:1px solid var(--line);color:var(--bone);padding:.2em;font:inherit;cursor:pointer}
+.shop-portrait img{width:100%;height:clamp(4.5rem,13vh,8rem);object-fit:contain}
+#shopPreview{max-width:90vw;max-height:94vh;padding:.65em;color:var(--bone);background:#1c1512;border:1px solid var(--line);margin:auto;text-align:center}
+#editionDemo{width:min(94vw,58em);max-height:96vh;padding:.8em;color:var(--bone);background:#1c1512;border:1px solid var(--line);margin:auto}
+#editionDemo::backdrop{background:#0a0807e6}#editionDemo form{display:grid;gap:.55em}
+#editionDemo header{display:flex;align-items:baseline;justify-content:space-between;gap:.8em;flex-wrap:wrap}#editionDemo header b{font-size:1.05em}
+#editionDemo video{display:block;width:100%;max-height:calc(96vh - 8.5em);aspect-ratio:16/9;background:#000;object-fit:contain}
+#editionDemo small{color:var(--mute);font-size:max(11px,.85em);line-height:1.5}#editionDemo .actions{margin:0}
+.shop-edition{padding:.8em;margin:.6em 0;border:1px solid #796445;background:linear-gradient(115deg,#332820,#17151b)}
+.shop-edition .actions{justify-content:flex-start;margin-top:.5em}
+.yan-product{display:grid;grid-template-columns:minmax(7em,26%) minmax(0,1fr);gap:1em;align-items:center}
+.yan-cover{overflow:hidden;aspect-ratio:4/5;max-height:13em;border:1px solid #796445;background:#211e24}
+.yan-cover img{display:block;width:230%;height:100%;max-width:none;object-fit:cover;object-position:left top}
+@media(max-width:480px){.yan-product{grid-template-columns:1fr}.yan-cover{width:9em}}
+#shopPreview::backdrop{background:#0a0807d9}#shopPreview img{display:block;max-width:85vw;max-height:68vh;object-fit:contain;margin:auto}
+.ptitle{display:inline-block;margin-left:.5em;font-size:.78em;color:#fff;background:var(--red-fill);padding:.05em .55em;border-radius:99em;vertical-align:.25em}.pinfo small,.prow small{color:var(--mute)}.pinfo .ptitle,.prow .ptitle,.ibox .ptitle{justify-self:start;width:fit-content;margin:.1em 0}.pbtn{display:flex;gap:.5em}
+.statgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.45em}.statgrid div{background:rgba(239,233,223,.05);border:1px solid var(--line);padding:.45em .7em;display:grid}.statgrid b{font:600 1.45em/1.2 "Oswald","Noto Sans SC",sans-serif}.statgrid small{color:var(--mute);font-size:.8em}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:1.3em}
+.achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:.4em}.ach{display:grid;grid-template-columns:2.4em minmax(0,1fr);grid-template-rows:auto auto;column-gap:.5em;align-items:center;padding:.35em .5em;border:1px solid var(--line);opacity:.5}
+.ach.on{opacity:1;border-color:rgba(232,67,43,.55);background:rgba(232,67,43,.07)}.ach .ic{grid-row:span 2;width:2.4em;height:2.4em}.ach b{font-size:.92em}.ach small{color:var(--mute);font-size:.75em;line-height:1.3}
+.res{display:inline-block;width:1.7em;text-align:center;font-weight:700;border-radius:.2em}.res.w{background:var(--red-fill);color:#fff}.res.l{background:#3a3330}.res.d{background:#5a524b}
+.onact{display:flex;flex-wrap:wrap;gap:.6em;align-items:center}.join{display:flex;gap:.4em}.join input{width:7em;text-align:center;letter-spacing:.2em}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(17em,1fr));gap:.45em}.prow{display:flex;align-items:center;gap:.7em;border:1px solid var(--line);padding:.45em .6em;background:rgba(239,233,223,.03)}.prow>div{flex:1;display:grid;min-width:0}.prow .btn{min-height:2.2em;padding:.3em .9em}
+.badge{display:inline-block;min-width:1.4em;padding:0 .4em;margin-left:.45em;border-radius:99em;background:var(--red-fill);color:#fff;font:700 .7em/1.5 "Oswald",sans-serif;text-align:center;vertical-align:.35em;font-style:normal}
+.pbtns{display:flex;gap:.35em;flex-wrap:wrap;justify-content:flex-end}.btn.ghost{background:none;border-color:transparent;color:var(--mute)}.btn.ghost:hover{color:var(--bone);border-color:var(--line)}
+.dot{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#5a524b;margin-right:.35em;vertical-align:.05em}.dot.on{background:#3fbf6f;box-shadow:0 0 .4em #3fbf6f}.plist.small{grid-template-columns:repeat(auto-fill,minmax(14em,1fr))}.hint.err{color:#f2b09a}.ontabs{margin-bottom:.9em}
+#frName{width:11em;text-align:left;letter-spacing:0}.plist.fr{grid-template-columns:repeat(auto-fill,minmax(23em,1fr))}.prow small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rdy{font-style:normal;font-size:.75em;color:#fff;background:#2f8f5b;padding:.05em .5em;border-radius:99em;margin-left:.5em}.code{font:600 1.3em "Oswald",sans-serif;color:var(--red-ink);letter-spacing:.12em}
+.btn:disabled,.chip:disabled,.pc:disabled,.card:disabled{opacity:.45;cursor:default}
+#modal{position:absolute;inset:0;z-index:30;background:rgba(10,8,7,.72);display:grid;place-items:center;font-size:max(12px,1.35cqw)}#modal[hidden]{display:none}
+.ibox{background:#1a1614;border-top:.3em solid var(--red);padding:1.2em 1.5em;display:flex;flex-wrap:wrap;align-items:center;gap:1em;max-width:min(90%,32em);box-shadow:0 1em 3em #000c}.ibox p{margin:.2em 0 0}.ibtn{display:flex;gap:.6em;width:100%;justify-content:flex-end}
+@media(max-width:700px){.statgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.cols2{grid-template-columns:1fr}}
+#dlTitle{display:flex;align-items:center;gap:.45em;background:rgba(232,67,43,.85);border:1px solid var(--red);border-radius:.25em;padding:.35em .9em;min-height:2.4em;color:#fff;text-decoration:none;font-weight:700}
+#dlTitle svg{width:1.1em;height:1.1em}#dlTitle:hover{border-color:var(--bone)}
+.mvd{font-size:.86em;color:var(--mute);min-width:13em;line-height:1.45}
+#updBtn{display:flex;align-items:center;gap:.45em;background:rgba(232,67,43,.9);border:1px solid var(--red);border-radius:.25em;padding:.35em .9em;min-height:2.4em;color:#fff;font:inherit;font-weight:700;cursor:pointer;animation:updPulse 1.6s ease-in-out infinite}#updBtn:hover{border-color:var(--bone)}
+@keyframes updPulse{50%{box-shadow:0 0 0 .35em rgba(232,67,43,.25)}}
+#fsTitle{display:flex;align-items:center;gap:.45em;background:rgba(13,10,9,.6);border:1px solid var(--line);border-radius:.25em;padding:.35em .9em;min-height:2.4em}
+#fsTitle svg{width:1.1em;height:1.1em}#fsTitle:hover{border-color:var(--bone)}
+[hidden]{display:none!important}
+#toast{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);max-width:80%;background:rgba(13,10,9,.94);border:1px solid var(--red);padding:.6em 1.1em;border-radius:.25em;font-size:max(12px,1.2cqw);text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}
+#toast.on{opacity:1}
+#rotate{display:none;position:fixed;inset:0;place-items:center;background:#0a0807;z-index:9;font-size:18px;text-align:center;padding:2em}
+@media (orientation:portrait) and (max-width:820px) and (pointer:coarse){#rotate{display:grid}}
+.page.on{animation:pgIn .22s ease-out}
+@keyframes pgIn{from{opacity:0;transform:scale(1.012)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.page.on{animation:none}}
+.sponsor{margin-top:1.1em;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2em .9em;align-items:center;background:var(--ink);color:var(--bone);padding:.65em .8em .65em 1em;border-radius:.2em;max-width:24em}
+.sponsor b{font:400 1.45em/1 "Ma Shan Zheng",serif;color:var(--bone)}
+.sponsor .vx{font:600 1.08em "Oswald","Noto Sans SC",sans-serif;letter-spacing:.03em;user-select:text;-webkit-user-select:text}
+.sponsor .vx i{font:500 .78em "Noto Sans SC",sans-serif;font-style:normal;color:var(--mute);margin-right:.4em}
+.sponsor small{grid-column:1/-1;color:var(--mute);font-size:.76em;line-height:1.35}
+.sponsor button{grid-row:1/3;grid-column:2;background:var(--red-fill);border:0;color:#fff;border-radius:.2em;padding:.35em 1em;min-height:2.4em;font-weight:700}
+.sponsor button:hover{background:#d23c25}
+.panel.wide{width:min(96%,82em)}
+.sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.1em;margin-bottom:.4em}
+.side{border:1px solid var(--line);padding:.6em .85em .7em;background:rgba(239,233,223,.025)}
+.side h3{margin:0 0 .45em;display:flex;align-items:baseline;gap:.6em;color:var(--bone);font-size:1em}
+.side h3 b{font:400 1.7em/1 "Ma Shan Zheng",serif;color:var(--red-ink)}
+.side h3 span{color:var(--mute);font-weight:500}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.85em,1fr));gap:.3em}
+#PG_SELECT .pc canvas{height:3.7em}
+#PG_SELECT .panel>.actions{position:sticky;bottom:-1.3em;z-index:2;margin:.6em -1.9em -1.3em;padding:.7em 1.9em .9em;background:linear-gradient(rgba(20,17,16,0),rgba(20,17,16,.97) 30%)}
+.mvrow{display:flex;flex-wrap:wrap;gap:.25em;margin:.15em 0 .45em}.mvrow .ic{width:1.95em;height:1.95em}
+.best{display:grid;gap:.45em;margin:.7em 0 .2em}.best div{display:flex;flex-wrap:wrap;align-items:center;gap:.2em}.best b{margin-right:.5em;color:var(--bone)}.best .ic{width:1.7em;height:1.7em}.best small{color:var(--mute);margin-right:.5em}
+.pc{display:grid;justify-items:center;gap:.05em;padding:.25em .15em .3em;background:rgba(239,233,223,.04);border:1px solid var(--line);border-radius:.2em}
+.pc canvas{width:100%;height:4.4em;display:block}
+.pc b{font:400 1.35em/1 "Ma Shan Zheng",serif}
+.pc[aria-pressed=true]{border-color:var(--red);background:rgba(232,67,43,.16);box-shadow:inset 0 -.2em 0 var(--red)}
+.detail{margin:.5em 0 .3em;font-size:.86em;line-height:1.5;color:#d9d1c6;min-height:4.4em}
+.detail .mech{color:var(--red-ink);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:.3em;margin:.25em 0 0;align-items:center}
+.chips .lab{color:var(--mute);font-size:.8em;width:2.8em}
+.chip{background:none;border:1px solid var(--line);border-radius:99em;padding:.15em .75em;min-height:2em;font-size:.84em}
+.chip[aria-pressed=true]{background:var(--bone);color:var(--ink);border-color:var(--bone)}
+.hint{font-size:.76em;color:var(--mute);min-height:1.3em;margin:.15em 0 0 3.1em}
+@media(max-width:700px){.sides{grid-template-columns:1fr}}
+@media (max-width:700px){.cols{grid-template-columns:1fr}}

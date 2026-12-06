@@ -58,6 +58,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
+/*@src css/00-base.css*/
 /* VOICE: 冷硬、利落的武斗——像一册朱印拳谱
    IDEA: 一根铁链：连段是链，破链是断
    PICTURE: 画布上的整场对战；标题页是暮色断桥上的电脑自动对打
@@ -302,6 +303,8 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .hint{font-size:.76em;color:var(--mute);min-height:1.3em;margin:.15em 0 0 3.1em}
 @media(max-width:700px){.sides{grid-template-columns:1fr}}
 @media (max-width:700px){.cols{grid-template-columns:1fr}}
+/*@end*/
+/*@src css/10-title-world.css*/
 /* ---------- 标题页 · 世界观 · 裂链之夜（v3.9）----------
    标题页像一面被打碎的镜子：背景还是电脑自动对打，模式按钮是一块块碎片；顶上的天枢七链可以一节节打断。
    --acc 是标题页 / 世界观 / 活动页的强调色，玩家用活动里攒的「链印」解锁别的配色；对战画面不受影响。 */
@@ -529,6 +532,8 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .evres h3{margin:0 0 .2em}
 .evres p{margin:.25em 0 0;font-size:.92em}
 @media (max-width:700px){.wchars,.wmap,.evgrid,.evlow,.wfac{grid-template-columns:1fr}}
+/*@end*/
+/*@src css/20-story-mail.css*/
 /* ---------- v4.5 剧情 · 邮箱 · 公告 ---------- */
 #PG_TITLE .t-shards .sh-ev{grid-column:span 1;font-size:1.75em;padding-left:1.1em}
 #PG_TITLE .t-shards .sh-story{grid-column:span 1;font:400 1.75em/1 "Ma Shan Zheng",serif;padding-left:1.1em;--bl:1.1em;background:linear-gradient(115deg,rgba(16,13,12,.86) 30%,rgba(131,153,222,.45))}
@@ -673,6 +678,8 @@ kbd{font:600 .9em "Oswald",sans-serif;background:rgba(239,233,223,.1);border:1px
 .qorders li.q-paid em{color:#7fe0a8}.qorders li.q-rejected em{color:#ff8f7a}.qorders li.q-cancelled{opacity:.55}
 .qorders li small{grid-column:2 / -1;color:var(--mute)}.qorders .qact{display:flex;gap:.4em;justify-content:flex-end}
 @media(max-width:700px){.qorders li{grid-template-columns:4.5em minmax(0,1fr) auto}.qorders li>span:nth-of-type(2){display:none}}
+/*@end*/
+/*@src css/30-steps-fx.css*/
 /* ---------- v5.1 分步选择（备战 / 商城）· 界面过渡（推进 / 刀光 / 断链）----------
    一次只摆当前要选的东西；选好的缩成上面的链节摘要，点链节回去改。过渡动画见 fxSwap / fxEnter（设置 → 画面 → 界面过渡） */
 .sf-panel{position:relative;display:flex;flex-direction:column;height:92%}
@@ -840,6 +847,8 @@ html:not([data-uifx=off]) .page.on:has(>.panel){animation:none}
 .fx-out.fx-fade>.fx-snap{animation:fxFadeOut .14s linear forwards}
 .fx-in.fx-fade>*,.fx-enter.fx-fade{animation:fxFadeIn .16s linear backwards}
 @media (prefers-reduced-motion:reduce){.sf-link.hit,.sf-joint.hit,.sf-stage .roster .pc{animation:none;transition:none}}
+/*@end*/
+/*@src css/40-a11y.css*/
 /* ---------- v5.4 无障碍底线（按 apple-design：手机上字最小 11px、能点的地方最小 28px、文字对比度 ≥ 4.5:1）----------
    朱红 --red 留给链子、描边、选中框这些「不是字」的地方；白字压在红底上用深一档的 --red-fill（5.3:1），红字压在深底上用浅一档的 --red-ink（≥ 5.4:1）。
    标题页强调色同理：--acc-fill / --acc-ink，六种配色都过 4.5:1。字号都写成 max(11px, 原来的 em)：大屏照旧，只有手机上被抬到 11px。 */
@@ -958,9 +967,11 @@ td code{font-size:max(11px,.95em)}
   .sp-b{grid-column:1/-1;flex-wrap:nowrap}
   .sp-b button:nth-child(n+3){flex:1}
 }
+/*@end*/
 </style>
 </head>
 <body>
+<!--@src html/body.html-->
 <div id="wrap"><div id="app">
 <canvas id="cv"></canvas>
 
@@ -1171,10 +1182,12 @@ td code{font-size:max(11px,.95em)}
     <div class="pad r"><button data-k="fin" class="b-fin">终结</button><button data-k="brk" class="b-brk">破链</button><button data-k="s" class="b-s">特</button><button data-k="h" class="b-h">重</button><button data-k="l" class="b-l">轻</button><button data-k="ast" class="b-ast">援</button><button data-k="ev" class="b-ev">闪</button><button data-k="sig" class="b-sig" hidden>专</button></div>
   </div>
 <div id="rotate">请把设备横过来游玩</div></div>
+<!--@end-->
 
 <script>
 {
 'use strict';
+/*@src js/010-cfg.js*/
 /* ============================================================
    《断链》1V1 无限连段格斗 —— 原型
    所有可调内容都在下面的数据表里（CFG / DROP_LEVELS / CHARS / …）
@@ -1258,6 +1271,8 @@ const CFG_DESC = {
   PUP_HP: '傀·傀儡耐久', PUP_SHARE: '傀·傀儡挨打时本体跟着掉血的比例', PUP_CUT: '傀·傀儡毁掉后「断线」帧数', THREAD_MAX: '傀·丝线最长（像素）', SILK_MUL: '傀·本体引爆缠丝的伤害倍率', PUP_SPEED: '傀·傀儡移动速度',
 };
 
+/*@end*/
+/*@src js/020-drop-levels-states.js*/
 /* ---------- 二、掉落阶段（连段阈值）DL ----------
    连段势 mom 越过 min 时：暂存伤害一次性结算（“掉落”）。
    gain = 守方在该阶段每受一击获得的破链能量；end/stun = 连段在该阶段结束时守方的状态与硬直。 */
@@ -1289,6 +1304,8 @@ const STATES = {
   ST_WIN: { name: '胜利', desc: '本回合获胜' },
 };
 
+/*@end*/
+/*@src js/030-chars-moves.js*/
 /* ---------- 四、角色与招式 CH / MV ----------
    招式字段：startup 发生帧 / active 持续帧 / recovery 收招帧 / dmg 伤害 / mom 连段势 / grd（旧的削护架，v1.4 起没有防御，不再使用）
    range 攻击距离 / hbY 判定中心离脚底的高度 / hbH 判定高度 / cpush 连段中击退 / lift 浮空 / advance 前冲距离 */
@@ -1429,6 +1446,8 @@ function canThrow(f) {
   return Math.abs(op.x - f.x) < CFG.THROW_RANGE * f.ch.scale && Math.abs(op.z - f.z) < 24 && !['ST_KNOCKDOWN', 'ST_WAKEUP', 'ST_KO', 'ST_BREAK'].includes(op.state) && op.inv <= 0;
 }
 
+/*@end*/
+/*@src js/040-stages-pages-events.js*/
 /* ---------- 五、场景 STG / 页面 PG / 事件 EV ---------- */
 const STAGES = [
   { id: 'STG_01', name: '断桥', desc: '暮色里断成两截的石桥，铁链悬在缺口上' },
@@ -1460,6 +1479,8 @@ const ASSISTS = [
 ];
 const AS_BY = Object.fromEntries(ASSISTS.map(a => [a.id, a]));
 
+/*@end*/
+/*@src js/050-icons.js*/
 /* ---------- 图标 IC：全部为原创矢量，按 ID 取用 ---------- */
 const IC_PAL = {
   CH_JIN:  { c: '#ef4a2e', d: '#2a0f0a', e: '#ffb347' },
@@ -1852,6 +1873,8 @@ const AI_LEVELS = [
 const HOOKS = {};
 const on = (ev, fn) => (HOOKS[ev] = HOOKS[ev] || []).push(fn);
 
+/*@end*/
+/*@src js/060-keys-settings.js*/
 /* ---------- 六、按键 ---------- */
 const ACTIONS = { left: '左移', right: '右移', up: '往里走（双击侧闪）', down: '往外走（双击侧闪）', l: '轻击', h: '重击（贴身+前 = 投）', s: '特技（+前 = 前冲技）', brk: '破链 / 燃链', fin: '终结技（连段达标）', ast: '呼叫外援', ev: '闪避（配合方向：前冲 / 后撤 / 侧闪）', sig: '专属键（磐举盾 · 隼跳 · 傀换手 · 雷蓄力 · 弦装填 · 烬散热 · 霜收刀 · 影影印 · 澜换潮）' };
 const KEYMAP = {
@@ -1886,6 +1909,8 @@ try {
 } catch (e) {}
 const saveSettings = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(Object.fromEntries(SETTINGS.map(s => [s.key, CFG[s.key]])))); } catch (e) {} };
 
+/*@end*/
+/*@src js/070-input-sfx.js*/
 /* ============================================================
    运行时
    ============================================================ */
@@ -1977,6 +2002,8 @@ const SFX = {
   },
 };
 
+/*@end*/
+/*@src js/080-poses-skeleton.js*/
 /* ---------- 姿势与骨架（角度：0 = 竖直向下，+π/2 = 面朝方向水平，π = 向上） ---------- */
 const PKEYS = ['lean', 'head', 'fT', 'fS', 'bT', 'bS', 'fU', 'fF', 'bU', 'bF', 'rot'];
 const P_ = (lean, head, fT, fS, bT, bS, fU, fF, bU, bF, rot = 0) => ({ lean, head, fT, fS, bT, bS, fU, fF, bU, bF, rot });
@@ -2021,6 +2048,8 @@ function toWorld(f, p) {
   return [f.x + skFv(f) * x, f.y + y];
 }
 
+/*@end*/
+/*@src js/090-fighter.js*/
 /* ---------- 角色实体 ---------- */
 let SERIAL = 0;
 function phys(f) {
@@ -2353,6 +2382,8 @@ class Fighter {
   }
 }
 
+/*@end*/
+/*@src js/100-hits.js*/
 /* ---------- 判定 ---------- */
 function hitRect(f) {
   const m = f.move, s = f.ch.scale, x1 = f.x + f.face * 14, x2 = f.x + f.face * m.range * s, cy = f.y - m.hbY * s;
@@ -2397,6 +2428,8 @@ function meleeHit(a, d, m) {
   if (m.dive) diveBounce(a);   // 隼下踢踩中：弹回空中
 }
 
+/*@end*/
+/*@src js/110-chain-core.js*/
 /* ---------- 核心：连段 / 暂存 / 掉落 / 破链 ---------- */
 function onHit(a, d, m) {
   if (a.chain && a.chain.target === d) return chainHit(a, d, m);
@@ -2581,6 +2614,8 @@ function evade(d, a) {
   pop('闪避', d.x, d.y - 245, '#bfe9ff', 40, FB); SFX.play('parry'); buzz([10, 20]); emit('EV_PARRY', { who: d.idx });
   if (d.gear === 'GR_MIRROR') { d.hp = Math.min(d.maxHp, d.hp + 40); d.trail = Math.max(d.trail, d.hp); a.brk = Math.max(0, a.brk - 15); pop('镜心 +40', d.x, d.y - 290, '#ffe2a8', 26, FB); }
 }
+/*@end*/
+/*@src js/120-tug.js*/
 /* ---------- v3.0 势：整局的拉锯条 G.tug（正数偏 1P，负数偏 2P），连段结束不清零，没人连段时慢慢回中 ---------- */
 const tsd = f => f.idx === 0 ? 1 : -1;
 const TUG_MAX = () => DROP_LEVELS[DROP_LEVELS.length - 1].min;
@@ -2633,6 +2668,8 @@ function timeUp() {
   G.rs = 'RS_KO'; G.rsT = 0; banner('时间到', G.winner ? `${G.winner.ch.name} 剩余生命更多` : '平手', BONE, 110); emit('EV_TIMEUP', {});
 }
 
+/*@end*/
+/*@src js/130-assists.js*/
 /* ---------- 外援 AS ---------- */
 const AS_MOVE = {
   ARROW: MV('MV_AS_ARROW', '弓手 · 一箭', 0, 1, 0, 30, 15, 10, 0, 120, 30, 6, 'punch', { assist: true, cpush: 4 }),
@@ -2738,6 +2775,8 @@ function updEnts() {
   G.ents = G.ents.filter(e => e.t < e.life);
 }
 
+/*@end*/
+/*@src js/140-ai.js*/
 /* ---------- AI ---------- */
 class AI {
   constructor(level) { this.P = AI_LEVELS[level]; this.cd = 40; this.link = 0; this.guardT = 0; this.seen = -1; this.seenBS = -1; this.plan = null; this.delay = 0; this.walkT = 0; this.walkDir = 1; this.dropAt = -1; }
@@ -2857,6 +2896,8 @@ function dummyInput(me, op) {
   return EMPTY;
 }
 
+/*@end*/
+/*@src js/150-fx-round-loop.js*/
 /* ---------- 特效 ---------- */
 const shake = v => { if (CFG.SHAKE) G.shake = Math.max(G.shake, v); };
 const buzz = p => { if (!CFG.VIBRATE || G.demo || !navigator.vibrate) return; try { navigator.vibrate(p); } catch (e) {} };
@@ -3006,6 +3047,8 @@ function clampAll() {
   for (const f of G.f) if (f.mark) f.mark.x = clamp(f.mark.x, CFG.WALL_L, CFG.WALL_R);
 }
 
+/*@end*/
+/*@src js/160-draw-stage.js*/
 /* ============================================================
    绘制
    ============================================================ */
@@ -3265,6 +3308,8 @@ function drawStage(c, motion) {
 }
 function line(c, a, b) { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
 const rgbp = hex => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},`; };
+/*@end*/
+/*@src js/170-sk-char-fx.js*/
 /* ---------- 角色专属技能表现 SK ----------
    每个角色一套自己的：武器 / 道具（prop）、挥招轨迹（trail）、出招特效（tick）、命中追加（hit）、终结技插画（motif）。
    这些全是画面效果：随机数只用 rand()，不改任何对战数值，联机双方各画各的也不会不同步。 */
@@ -3683,6 +3728,8 @@ function drawCutin(c) {
   txt(c, `${ch.title} · 奥义`, mx, E(mx, 0) + h / 2 + 50, 24, FU, 'rgba(239,233,223,.88)', 'center', 4, 600);
   c.restore();
 }
+/*@end*/
+/*@src js/180-skills.js*/
 /* ---------- 技能化：每人三个技能（特技 / 前+特技 / 后+特技）+ 终结技 ----------
    技能不再只是拳脚：飞行物、贴地冲击波、范围爆发、持续区域、陷阱、延时落雷、雷球、护体、穿身冲刺……
    有冷却；命中照样起手或接续连段。全部用确定的数值推进（不碰 rand），联机双方结果一致。 */
@@ -3852,6 +3899,8 @@ function skUpd(e, f, op) {
     if (e.t % e.every === 12 && pupInArea(op, e, e.r, 40)) pupStrike(f, op, e.hm, pupRect(op.pup), op.pup.z, e.x);
   }
 }
+/*@end*/
+/*@src js/190-ninjutsu.js*/
 /* ---------- 忍术化（v1.3）：结印 · 术名 · 遁术演出 · 奥义演出 · 替身术 ----------
    参照《火影忍者手游》的表现方式：
    · 出招前结印（双手合在胸前，手上亮起印纹），出手时在头顶亮出术名（「火遁 · 炎龙弹」）；
@@ -4316,6 +4365,8 @@ function drawStone(c, f) {
   c.restore();
 }
 
+/*@end*/
+/*@src js/200-ult-cine.js*/
 /* ---------- 奥义：命中后全屏演出（G.cine，定格 NJ_CINE 帧） ---------- */
 const NJ_CINE = 76;
 function njUltStart(a, d, m) {
@@ -4490,6 +4541,8 @@ function njCineScreen(c) {
 /* 霜「冰棱突」：出手时沿地面刺出一排冰棱；岳「山崩」冲撞时扬起碎石 */
 { const T = SK.CH_SHUANG.tick; SK.CH_SHUANG.tick = function (f, m, sl, t, act, first) { T.call(this, f, m, sl, t, act, first); if (sl === 'FS' && first) { const g = gy(f.z), s = f.ch.scale; for (let i = 0; i < 7; i++) skSpike(f.x + f.face * (34 + i * 28) * s, g + 2, (36 + i * 10) * s, (9 + i) * s, 'rgba(225,248,255,.95)', '#7fd0f0', i, 26, f.face * .3); skFlakes(f.x + f.face * 150 * s, f.y - 60 * s, 10, 4); } }; }
 { const T = SK.CH_YUE.tick; SK.CH_YUE.tick = function (f, m, sl, t, act, first) { T.call(this, f, m, sl, t, act, first); if (sl === 'FS' && act && t % 3 === 0) { skChips(f.x - f.face * 20, gy(f.z) - 10, 3, -f.face); dust(f.x, 2, gy(f.z)); } }; }
+/*@end*/
+/*@src js/210-weapons.js*/
 /* ---------- 兵器化（v1.4）：每人一件自己的兵器 · 轻击三段 · 重击 ----------
    烬「朱炎拳套」武术 · 澜「逐浪剑」剑术 · 岳「镇山锤」重兵 · 影「夜刃」双短刃
    铃「镇魂铃 + 符箓」法术 · 霜「寒江刀」刀术（居合）· 雷「惊雷枪」枪术
@@ -4865,6 +4918,8 @@ Object.assign(ICONS, {
 });
 for (const c of CHARS) for (const k of ['L2', 'L3']) ICONS[c.moves[k].id] = ICONS[c.moves.L.id];
 
+/*@end*/
+/*@src js/220-v4-new-chars.js*/
 /* ============================================================
    v4.0 新角色 · 决斗场 · 后台配置（RULES）· 手感 HUD
    全部对战逻辑都是确定的（只用 G.rng、不读时间），联机双方结果一致。
@@ -5040,6 +5095,8 @@ for (const def of NEW_DEFS) {
 }
 Object.assign(MOVE_INPUT, { L4: '轻击 · 第四段', YL: '逆盘 · 轻击', YL2: '逆盘 · 轻击第二段', YL3: '逆盘 · 轻击第三段', YL4: '逆盘 · 轻击第四段', YH: '逆盘 · 重击', YS: '逆盘 · 特技', YFS: '逆盘 · 前 + 特技', YBS: '逆盘 · 后 + 特技', GB: '举盾中按轻', AL: '空中 · 轻击', AH: '空中 · 重击', AS: '空中 · 特技', PL: '换手后 · 轻击', PL2: '换手后 · 轻击第二段', PH: '换手后 · 重击' });
 
+/*@end*/
+/*@src js/230-pan-draw.js*/
 /* ---------- 磐自己的画面：姿势、盾和短锤、特效、奥义（不再借岳 / 铃） ---------- */
 Object.assign(POSES, {
   pIdle: P_(.1, 0, .5, -.02, -.42, -.14, .72, 1.75, -.3, .55), pGuard: P_(.2, -.08, .78, -.18, -.62, -.34, 1.12, 1.85, .5, 1.6),
@@ -5139,6 +5196,8 @@ NJ_ULT.CH_PAN = (c, q, t, X, cy, G0) => {
 };
 CH_FX.CH_PAN = 'metal';
 
+/*@end*/
+/*@src js/240-sun-draw.js*/
 /* ---------- 隼自己的画面：姿势、羽刃、风刃、特效、奥义（不再借影） ---------- */
 Object.assign(POSES, {
   sIdle: P_(.2, -.08, .55, -.12, -.4, -.3, .55, 1.25, -.8, -.25), sJabW: P_(.05, 0, .5, -.1, -.4, -.3, .3, 1.9, -.6, 0), sJab: P_(.32, -.08, .75, .1, -.55, -.3, 1.55, 1.6, -.9, -.5),
@@ -5229,6 +5288,8 @@ NJ_ULT.CH_SUN = (c, q, t, X, cy, G0) => {
 };
 CH_FX.CH_SUN = 'wind';
 
+/*@end*/
+/*@src js/250-xian-draw.js*/
 /* ---------- 弦自己的画面：弓、月矢、月影阵、奥义（不再借铃） ---------- */
 Object.assign(POSES, {
   xIdle: P_(.04, 0, .34, -.02, -.3, -.12, 1.18, 1.52, .28, 1.55), xReload: P_(.12, .08, .7, -.3, -.45, -.6, .8, 1.3, 3.05, 3.95),
@@ -5332,6 +5393,8 @@ NJ_ULT.CH_XIAN = (c, q, t, X, cy, G0) => {
 };
 CH_FX.CH_XIAN = 'moon';
 
+/*@end*/
+/*@src js/260-kui-draw.js*/
 /* ---------- 傀自己的画面：提线姿势、木偶、丝线、奥义（不再借烬） ---------- */
 Object.assign(POSES, {
   kIdle: P_(.08, -.05, .3, -.05, -.3, -.18, 1.15, 2.2, .25, 1.55), kCtl: P_(-.06, -.1, .42, 0, -.4, -.2, 1.55, 2.45, 1.05, 2.3),
@@ -5413,6 +5476,8 @@ NJ_ULT.CH_KUI = (c, q, t, X, cy, G0) => {
 };
 CH_FX.CH_KUI = 'thread';
 
+/*@end*/
+/*@src js/270-yan.js*/
 /* ---------- 衍 · 风后奇门 ----------
    专属键「起局」：以自身为中宫布九宫局（G.ents 里 sk 'ju'，10 秒），局里对手走得慢（juSlow），衍站在局里技能冷却快；局在时「收局」把局里的对手挪到身前。
    普通攻击是太极八法（v5.0）：顺盘四正手 掤捋挤按（轻击四段，按 reach 210 推出去）+ 重击云手（hua：出手前化劲，tryGuard 里 yanHua）；逆盘四隅手 采挒肘靠（肘拉近、靠挑飞）+ 重击搬拦捶（armor，armorText「拦」）。
@@ -5739,6 +5804,8 @@ NJ_ULT.CH_YAN = (c, q, t, X, cy, G0) => {   // 拨转四盘：天、地、人、
 };
 for (const [id, from] of [['MV_YAN_L4', 'MV_YAN_L'], ['MV_YAN_YL4', 'MV_YAN_L'], ['MECH_JU', 'MECH_SHADOW'], ['MV_YAN_S', 'MV_JIN_S'], ['MV_YAN_FS', 'MV_YUE_S'], ['MV_YAN_BS', 'MECH_FLOW'], ['MV_YAN_YS', 'MV_YING_SWAP'], ['MV_YAN_YFS', 'MV_YUE_FS'], ['MV_YAN_YBS', 'MECH_BELL']]) if (ICONS[from]) ICONS[id] = { ...ICONS[from], fam: 'CH_YAN' };
 
+/*@end*/
+/*@src js/280-mech-hooks.js*/
 /* ---------- 新机制（每帧 / 命中 / 出招时的钩子） ---------- */
 function v4Tick(f, op) {
   if (f.evCD > 0) f.evCD--;
@@ -5757,6 +5824,8 @@ function v4OnHit(a, d, m) {
   if (m.iai && c) { emit('EV_MECH', { who: a.idx, text: '居合 · 拔刀命中' }); if (a.iaiK >= 1) { c.mom += 25; pop('一闪 +25 势', d.x, d.y - 285, '#e6f9ff', 30, FB); } }
   if (m.moon && c) { c.mom += CFG.LAST_MOM; pop(`满月 +${CFG.LAST_MOM} 势`, d.x, d.y - 285, '#c9d3ff', 30, FB); ring(d.x, d.y - 110, '#f4f6ff', 10, 150, 18); emit('EV_MECH', { who: a.idx, text: '箭袋 · 满月命中' }); }
 }
+/*@end*/
+/*@src js/290-pan-guard.js*/
 /* ---------- 专属键 · 磐举盾（协议 21） ----------
    举盾挡正面（含飞行物）；挡一下耗盾，打穿 → 长时间眩晕；刚举起的瞬间被打中 = 盾反。
    投技、背后、落雷、猎鹰和地上的阵法挡不住。全部确定性。 */
@@ -5837,6 +5906,8 @@ function wallPickup(f) {
 }
 function wallTick() { for (const w of [...(G.pillars || [])]) if (w.own !== undefined && ++w.t >= w.life) wallGone(w, false); }
 
+/*@end*/
+/*@src js/300-sun-wind.js*/
 /* ---------- 专属键 · 隼踏风（协议 22） ----------
    唯一能离地的人：起跳、二段跳、蹬墙 / 石柱、空中轻 / 重 / 特技、出手前取消（反拆招）。
    别人对付他：对手是腾空的隼时，重击自动打高处（antiAir）；落地有硬直、能抓。全部确定性。 */
@@ -5927,6 +5998,8 @@ function antiAir(f, m) {
   emit('EV_MECH', { who: f.idx, text: '对空重击' });
   return c.aaMove;
 }
+/*@end*/
+/*@src js/310-stances.js*/
 /* ---------- 专属键架势（按住）：每个角色在这里登记自己的架势 ----------
    walk 架势中走速（0 = 不能动，一动就结束）；chain 连段中能否进；can / enter / tick / release / act(招式键) */
 const STANCE = {};
@@ -6211,6 +6284,8 @@ STANCE.reload = {
   act: (f, a) => { f.reloadT = 0; f.setState('ST_IDLE'); return f.startMove(a); },
 };
 
+/*@end*/
+/*@src js/320-kui-silk.js*/
 /* ---------- 傀·缠丝（协议 23） ----------
    傀儡常驻在场上，专属键「换手」决定操作本体还是傀儡，没被控制的一方原地不动。
    傀儡打出的伤害缠在丝上（c.silk），本体打中时一次引爆；挣脱照常结算，拆招全部作废。
@@ -6386,6 +6461,8 @@ function silkBurst(a, d) {
   emit('EV_MECH', { who: a.idx, text: `缠丝 · 引爆 ${Math.round(n)}` });
 }
 
+/*@end*/
+/*@src js/330-arenas.js*/
 /* ---------- 决斗场：经典擂台 / 大决斗场（石柱、疾风道、聚气阵、定时道具） ---------- */
 const ARENAS = {
   AR_CLASSIC: { id: 'AR_CLASSIC', name: '经典擂台', desc: '原版场地：没有障碍和道具，联机排位的默认规则' },
@@ -6452,6 +6529,8 @@ function pillarPush() {
   }
 }
 
+/*@end*/
+/*@src js/340-rules.js*/
 /* ---------- 后台配置 RULES：后台改、前端读；联机开局时把配置快照写进 setup.cfg，双方用同一份 ---------- */
 const RULE_FLAGS = { grand: '大决斗场模式', items: '决斗场道具刷新', obstacles: '决斗场石柱掩体', zones: '决斗场地形（疾风道 / 聚气阵）', newChars: '新角色（隼 / 磐 / 弦 / 傀）', evadeKey: '独立闪避键', keyHints: '对战键位提示', event: '裂链之夜活动', daily: '今日试炼' };
 const RULE_GLOBAL = { MOVE_MUL: [.6, 2.4, '全局移动速度倍率'], BUFFER: [2, 20, '预输入缓存（帧）'], DOUBLE_TAP: [6, 24, '双击方向判定间隔（帧）'], EVADE_CD: [0, 120, '闪避冷却（帧）'], HP: [600, 4000, '默认生命'], ROUND_TIME: [30, 199, '每回合秒数'], ASSIST_CD: [120, 1800, '外援冷却（帧）'] };
@@ -6517,6 +6596,8 @@ async function confLoad(force = false) {
 }
 setInterval(() => { if (!G.running && !document.hidden) confLoad(); }, 300000);
 
+/*@end*/
+/*@src js/350-draw-arena.js*/
 /* ---------- 画：地形区、石柱、道具、边界 ---------- */
 function drawZones(c) {
   for (const z of G.zones || []) {
@@ -6784,6 +6865,8 @@ function aiVsPup(ai, me, op, dist) {
   return null;
 }
 
+/*@end*/
+/*@src js/360-ai-arena.js*/
 /* ---------- AI：会躲石柱、捡道具，新角色会用自己的机制 ---------- */
 function aiV4(ai, me, op, dist, dz, tw, aw) {
   const P = ai.P, o = { held: {}, pressed: {} };
@@ -6805,6 +6888,8 @@ function aiV4(ai, me, op, dist, dz, tw, aw) {
 
 ICONS.MECH_WEAPON = ICONS.MV_LAN_L;
 
+/*@end*/
+/*@src js/370-swoosh-trail.js*/
 /* ---- 挥招拖尾：刃尖的轨迹绕肩膀按角度插值，画成弧线（不再是折线） ---- */
 function wpSmooth(s0) {
   const out = [s0[0]];
@@ -6827,6 +6912,8 @@ drawSwoosh = function (c, f) {
   c.restore();
 };
 
+/*@end*/
+/*@src js/380-hud-skills-hitfx.js*/
 /* HUD：技能冷却（每人三格） */
 function skillRow(c, f, x, s) {   // 和外援 / 特性同一行，放在血条下方靠中间（不挡连段数字）
   const y = 119, x0 = s > 0 ? 302 : W - 302;
@@ -6915,6 +7002,8 @@ function drawFalcon(c, e) {
   c.restore();
 }
 function drawFighter(c, f) { return CFG.SKETCH ? drawFighterSketch(c, f) : drawFighterFlat(c, f); }
+/*@end*/
+/*@src js/390-outfit.js*/
 /* 普通外观的衣摆和护具跟着骨架走，高低画质共用轮廓。 */
 const DUEL_GARMENT = {
   CH_JIN: [21, 0], CH_LAN: [37, 0], CH_YUE: [31, 3], CH_YING: [25, 0], CH_LING: [39, 0], CH_SHUANG: [42, 0],
@@ -6947,6 +7036,8 @@ function drawDuelGarment(c, f, k) {
   c.restore();
 }
 function hr32(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 10007) / 10007; }; }
+/*@end*/
+/*@src js/400-fighter-sketch.js*/
 /* 手绘风：毛笔锥形肢体 + 双层墨线 + 套色错位 + 背侧排线；墨线每 5 帧轻微抖动（像逐帧手绘） */
 function drawFighterSketch(c, f) {
   const k = skel(f), s = k.s, ch = f.ch, white = f.flash > 0;
@@ -7066,6 +7157,8 @@ function drawFighterFlat(c, f) {
   }
   c.restore(); c.globalAlpha = A0;
 }
+/*@end*/
+/*@src js/410-puppet-mark-draw.js*/
 /* 傀儡：木偶身子 + 关节钉 + 白面具 */
 function drawPuppet(c, f) {
   const q = f.pup, z = zs(q.z);
@@ -7129,6 +7222,8 @@ function drawParts(c) {
   }
   c.globalAlpha = 1;
 }
+/*@end*/
+/*@src js/420-portrait-battle.js*/
 const COMIC_POSE = {
   ready: 0, step: 1, wind: 2, strike: 3, focus: 4, recoil: 5,
   nearContact: 6, farPass: 7, farContact: 8, nearPass: 9, evade: 10, recover: 11
@@ -7266,6 +7361,8 @@ function drawComicMark(c, mark, phase, strength) {
   c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(mark.lines);
   c.restore();
 }
+/*@end*/
+/*@src js/430-portrait-fx.js*/
 /* Local-draft combat effects. Timing and placement come from the actual move and entity. */
 function portraitPoly(c, points, fill, stroke, width = 1) {
   c.beginPath();
@@ -7344,6 +7441,8 @@ function equippedDragonHead(c,t,light,dark,hi) {
   c.restore();
 }
 
+/*@end*/
+/*@src js/440-portrait-ink.js*/
 // 有厚度的脊线带。每段共用相邻截面，避免转弯时露出一串圆珠。
 function dragonSpine(c,path,count,radius,t,body,light,dark,hi,headScale,drawHead = equippedDragonHead) {
   const ribs=[];
@@ -7446,6 +7545,8 @@ function drawEquippedDragon(c, q, x, center, ground) {
 }
 
 
+/*@end*/
+/*@src js/450-draw-fighter-hud.js*/
 function drawFighterAt(c, f) {
   const k = zs(f.z); c.save(); c.translate(f.x, f.y); c.scale(k, k); c.translate(-f.x, -f.y);
   if (f.burnT > 0 || f.berserk > 0) drawAura(c, f); drawGhosts(c, f); drawSwoosh(c, f); if (!drawYanEquipped(c,f) && !drawEquippedFighter(c, f)) drawFighter(c, f); drawStone(c, f); njOver(c, f); drawEquippedInk(c, f); c.restore();
@@ -7684,6 +7785,8 @@ function chainHUD(c, a) {
   c.font = `500 12px ${FU}`; c.textAlign = al; c.fillStyle = MUTE; c.fillText('对手挣脱倒计时 · 接不上就断', x, 386);
   c.restore();
 }
+/*@end*/
+/*@src js/460-hud-tug.js*/
 /* v3.0 势拉锯条：屏幕上方中间，分界线越往对方那头推，自己的阶段越高；推到头进入终焉 */
 function tugHUD(c) {
   const [A, B] = G.f, max = TUG_MAX(), t = clamp((G.tug || 0) / max, -1, 1), bx = 390, bw = 500, by = 102, bh = 12, mx = bx + bw / 2 + t * bw / 2;
@@ -7786,6 +7889,8 @@ function drawBanner(c) {
   if (b.sub) txt(c, b.sub, 0, 92 / sc, 26, FU, BONE, 'center', 5, 500);
   c.restore();
 }
+/*@end*/
+/*@src js/470-render.js*/
 /* 场景调光与打击取景，使用已结算的状态，只在绘制时运行。 */
 const DUEL_LIGHT = {
   STG_01: ['#f4a963', '#6b2835', '#1e0e1b'],
@@ -7928,6 +8033,8 @@ function drawPaper(c) {
   c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .24; c.fillStyle = PAPER_PAT; c.fillRect(0, 0, W, H); c.restore();
 }
 if (window.Capacitor || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) $('#dlTitle').remove();
+/*@end*/
+/*@src js/480-app-update.js*/
 /* 安装包内：启动时查一下有没有新版本，有就在标题页右上角给一个“更新”按钮（直接下载新安装包） */
 const APP_REPO = 'duanliangame/duanliangame.github.io', APP_VER = (($('.ver') || {}).textContent || '').trim().split(' ')[0];
 const verNum = s => (String(s).match(/\d+(\.\d+)*/) || ['0'])[0].split('.').map(Number);
@@ -8002,6 +8109,8 @@ function loop(now) {
   if (fighting && lastPaint) dynRes(Math.min(100, now - lastPaint), period);
   lastPaint = now;
 }
+/*@end*/
+/*@src js/490-auto-quality.js*/
 /* 自动画质：对战中实际帧间隔持续比目标慢三成以上（约 2 秒），分辨率降一档；换画质设置时复位 */
 let dynEMA = 0, dynSlow = 0;
 function dynRes(dt, period) {
@@ -8011,6 +8120,8 @@ function dynRes(dt, period) {
   else dynSlow = Math.max(0, dynSlow - 2);
 }
 
+/*@end*/
+/*@src js/500-gfx-hi.js*/
 /* ============================================================
    v4.4 画面精度：发光火花、三层冲击环、刀光斩痕、命中闪光与星芒、飞行物光晕拖尾、刀光弧外晕
    只动画面（G.parts 和绘制），随机数用 rand()，不碰对战状态；联机两边各画各的。低画质保持原样。
@@ -8118,6 +8229,8 @@ const AIR_TRAIL = new WeakMap();
 /* 刀光弧：先铺一层更宽更淡的外晕，再画原来的弧 */
 { const A0 = PDRAW.arc; PDRAW.arc = function (c, p, a) { if (FXHI()) A0(c, { ...p, w: p.w * 1.9, r: p.r + p.w * .45 }, a * .22); A0(c, p, a); }; }
 
+/*@end*/
+/*@src js/510-ui-fx.js*/
 /* ============================================================
    v5.1 界面过渡：推进 / 刀光 / 断链（设置 → 画面 → 界面过渡）
    只是界面，不进 simStep、不碰对战状态。系统开了「减少动画」时只淡入淡出。
@@ -8233,6 +8346,8 @@ function fxChainHit(nav, from, to, fly) {
   setTimeout(land, 700);
 }
 
+/*@end*/
+/*@src js/520-pages.js*/
 /* ============================================================
    页面
    ============================================================ */
@@ -8507,6 +8622,8 @@ function applySettings() {
   saveSettings();
 }
 
+/*@end*/
+/*@src js/530-events-fullscreen.js*/
 /* ---------- 事件绑定 ---------- */
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -8645,6 +8762,8 @@ $$('#touch button').forEach(b => {
   const up = () => { Input.touchHeld[k] = false; b.classList.remove('on'); };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, up));
 });
+/*@end*/
+/*@src js/540-touch-stick.js*/
 /* ---------- 虚拟摇杆：八向移动（上下 = 纵深 Z 轴）· 快速拨两下冲刺 / 侧闪 ---------- */
 const STK = { id: null, cx: 0, cy: 0 };
 const zone = $('#stickZone'), stick = $('#stick');
@@ -8761,6 +8880,8 @@ function touchDim() {
   for (const el of DIM_ELS) { const r = el.getBoundingClientRect(); el.classList.toggle('thru', fr.some(q => q[0] < r.right && q[2] > r.left && q[1] < r.bottom && q[3] > r.top)); }
 }
 
+/*@end*/
+/*@src js/550-account.js*/
 /* ============================================================
    账户 · 战绩 · 成就 · 联机（Supabase）
    SUPA 填好项目网址和公开 key（anon / publishable）即可启用；留空时这些功能显示为「未开通」。
@@ -8924,6 +9045,8 @@ async function accVerify(code, password) {
   } finally { await auth.signOut({ scope: 'local' }).catch(() => {}); }
 }
 
+/*@end*/
+/*@src js/560-records.js*/
 /* ---------- 战绩与成就：联机由服务器结算，离线记录保存在设备上 ---------- */
 const STAT0 = () => ({ games: 0, wins: 0, losses: 0, draws: 0, chars: {}, maxHits: 0, maxLv: 0, fins: 0, breaks: 0, parries: 0, burns: 0, sides: 0, throws: 0, perfects: 0, onG: 0, onW: 0, cpu2: 0 });
 const REC = { stats: STAT0(), ach: {} };
@@ -9076,6 +9199,8 @@ function onlineResult(winner) {
 }
 
 
+/*@end*/
+/*@src js/570-account-ui.js*/
 /* ---------- 界面：标题页账户入口 · 账户页 ---------- */
 const avHTML = (id, cls = '') => { const ch = CHAR[id] || CHARS[0]; return `<span class="av ${cls}" style="--c:${ch.color}">${esc(ch.name[0])}</span>`; };
 const titleOf = p => !p || !p.title ? '' : ACH_BY[p.title] ? ACH_BY[p.title].name : SHOP_BY[p.title] ? SHOP_BY[p.title].name : '';
@@ -9496,6 +9621,8 @@ document.addEventListener('click', e => {
   if (b.id === 'shopBack') { shopGo('', null); return; }
   shopGo(b.dataset.shopcat, b.closest('#shopBody') ? b : null);
 });
+/*@end*/
+/*@src js/580-qrpay.js*/
 /* ---------- v4.6 扫码购买：作者的收款码 + 订单号备注 ----------
    个人收款码不会通知服务器：玩家付款后点「我已付款」。v5.7 起服务器当场把订单审一遍（20261208000000_pay_auto.sql），对得上就发货、寄到账信，
    订单直接变成 paid；审不过（或作者关了自动审批）的照旧等管理员在后台「订单」页核对账单再确认。
@@ -9896,6 +10023,8 @@ document.addEventListener('click', e => {
   if (b.id === 'accRetry') { accInit(); return; }
 });
 
+/*@end*/
+/*@src js/590-online-lobby.js*/
 /* ============================================================
    联机：大厅（在线玩家、快速匹配、邀请）· 房间 · 帧同步对战
    ============================================================ */
@@ -10055,6 +10184,8 @@ function lsQuit() {
   lsForfeit(1 - LS.me);
 }
 
+/*@end*/
+/*@src js/600-rooms.js*/
 /* ---------- 房间 ---------- */
 const roomErrors = {
   version_mismatch: '房间版本不同，请双方更新游戏后重新开房',
@@ -10286,6 +10417,8 @@ async function roomAcceptStart(id) {
   finally { if (ROOM.accepting === id) ROOM.accepting = null; }
 }
 
+/*@end*/
+/*@src js/610-lockstep.js*/
 /* ---------- 帧同步：固定节拍批量发送，按连续帧确认，回放从同一种子开始 ---------- */
 function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function lsPack(inputs, start, end) {
@@ -10468,6 +10601,8 @@ function lsRecv(p) {
     }
   }
 }
+/*@end*/
+/*@src js/620-rtc.js*/
 /* ---------- 直连（v1.8）：WebRTC DataChannel（P2P、UDP、不经服务器）----------
    房主在对局频道里用广播事件 'rtc' 牵线（offer / answer / ice），打通后双方每秒 30 包直发输入；
    Supabase 广播降到每秒 2 包兜底（免费版整个项目每秒最多 100 条实时消息，一条广播按“1 发 + 每个接收者 1 收”计）。
@@ -10665,6 +10800,8 @@ function lsHUD(c) {
   }
 }
 
+/*@end*/
+/*@src js/630-online-ui.js*/
 /* ---------- 联机大厅界面 ---------- */
 function buildOnline() {
   const B = $('#onBody'), sub = $('#onSub'); if (!B) return;
@@ -10729,6 +10866,8 @@ async function copyRoom() {
   try { await navigator.clipboard.writeText(ROOM.code); toast('房间号已复制'); }
   catch (e) { toast(`房间号 ${ROOM.code}`); }
 }
+/*@end*/
+/*@src js/640-friends.js*/
 /* ---------- 好友：加好友、好友列表（在线状态）、邀请切磋、加入好友的房间 ----------
    好友关系存在 friendships 表（见 supabase_setup.sql）；在线状态来自大厅 presence。
    好友切磋（ROOM.spar）不计战绩，房主可以选一局定胜负 / 三局两胜 / 五局三胜。 */
@@ -10861,6 +11000,8 @@ document.addEventListener('keydown', e => {
 });
 function netLeaveAll() { roomLeave(true); lobbyLeave(); hideInvite(); NET.fr = { rows: [], prof: {}, loaded: false, busy: false }; frBadge(); }
 
+/*@end*/
+/*@src js/650-world-event.js*/
 /* ============================================================
    世界观 · 裂链之夜（活动）· 标题页（v3.9）
    全部是界面：不进 simStep、不改对战规则，联机协议不变。
@@ -11056,6 +11197,8 @@ function spotDraw(cv, ch, pose, dark) {
   c.fillStyle = g; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over';
 }
 
+/*@end*/
+/*@src js/660-title.js*/
 /* ---------- 标题页 ---------- */
 const TT = { spot: 0, pose: 0, lore: 0, broken: new Set(), timers: {}, idle: 0, tick: 0, split: 0 };
 const SPOT_POSES = [['guard', ''], ['punch', 'L'], ['kick', 'H'], ['palm', 'S'], ['lunge', 'FS'], ['upper', 'FIN'], ['win', '']];
@@ -11168,6 +11311,8 @@ $('#PG_TITLE').addEventListener('pointerdown', e => {
   crackAt((e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H); SFX.init(); SFX.play('hit');
 });
 
+/*@end*/
+/*@src js/670-world-event-pages.js*/
 /* ---------- 世界观页 ---------- */
 const W8 = { tab: 'intro', char: 'CH_JIN', place: 'STG_01', open: 4 };
 const WTABS = [['intro', '天枢'], ['chars', '七相'], ['map', '地图'], ['time', '编年'], ['frag', '残卷']];
@@ -11236,6 +11381,8 @@ function buildEvent() {
   requestAnimationFrame(() => spotDraw($('#evOppCv'), opp, open ? 'guard' : 'idle', !open));
 }
 
+/*@end*/
+/*@src js/680-story.js*/
 /* ============================================================
    v4.5 剧情 · 邮箱 · 公告
    剧情「断链纪」：过场影片 + 场景对话 + 剧情战，进度存在本机；影片从网站加载（安装包不带影片，断网时改成文字）。
@@ -11446,6 +11593,8 @@ function stSkip() {
   else if (ST.mode === 'eye') stNext();
 }
 
+/*@end*/
+/*@src js/690-dungeon.js*/
 /* ---------- 副本：房间按顺序打，地图上一根链，打过的链环涂红 ---------- */
 const DUN_NUM = '壹贰叁肆伍陆柒';
 const DUN_TAG = { foe: '链影', trial: '试炼', relic: '遗物', boss: '首领' };
@@ -11646,6 +11795,8 @@ addEventListener('keydown', e => {
 }, true);
 $('#stList').addEventListener('click', e => { const b = e.target.closest('[data-story]'); if (b && !b.disabled) storyStart(+b.dataset.story); });
 
+/*@end*/
+/*@src js/700-mail.js*/
 /* ---------- 邮箱：本机信件 + 联网信件 ---------- */
 var MAILS = { list: [], bonus: 0 };   // var：链印统计 evSeals 在启动早期就会读它
 try { MAILS = Object.assign(MAILS, JSON.parse(localStorage.getItem(MAIL_KEY) || '{}')); } catch (e) { /* 坏数据就当空信箱 */ }
@@ -11749,6 +11900,8 @@ $('#PG_MAIL').addEventListener('click', e => {
 $('#PG_MAIL').addEventListener('submit', e => { if (e.target.id === 'mailForm') { e.preventDefault(); mailSend(e.target); } });
 function goMail(tab) { MAILNET.tab = tab || 'in'; MAILNET.open = null; go('PG_MAIL'); }
 
+/*@end*/
+/*@src js/710-notes.js*/
 /* ---------- 公告：每个版本的更新要点 + 后台发布的公告 ---------- */
 const PATCH_NOTES = [
   { v: 'v5.9', d: '2026-12-06', title: '会跑了 · 大决斗场更宽阔', items: [
@@ -11917,6 +12070,8 @@ document.addEventListener('click', e => {
 new MutationObserver(() => titleGroupMarks()).observe($('#tGPane'), { subtree: true, attributes: true, attributeFilter: ['hidden'] });   // 好友角标、活动开关变了，分组卡跟着变
 $('#mailChip').addEventListener('click', () => goMail('in'));
 
+/*@end*/
+/*@src js/720-story-clicks.js*/
 /* ---------- 这三页的点击 ---------- */
 const refocus = sel => requestAnimationFrame(() => { const n = $(sel); n && n.focus({ preventScroll: true }); });
 document.addEventListener('click', e => {
@@ -11952,6 +12107,8 @@ buildTitle();
 setInterval(titleTick, 9000);
 
 accInit();
+/*@end*/
+/*@src js/730-yan-skin-assets.js*/
 const yanArt = new Map();
 let yanDressReady = false, yanDressRequest = null, yanImpact = null, yanBreakEffect = null;
 function yanAssetURL(name) {
@@ -11979,6 +12136,8 @@ function warmYanPortrait() {
   return yanDressRequest;
 }
 
+/*@end*/
+/*@src js/740-yan-skin-draw.js*/
 // Canvas presentation for the locally rehearsed Observatory skin.
 const YAN_PAPERS = [
   { metal:'#526784', trim:'#d8e7f5', shadow:'#263145', light:'#8ea8c8' },
@@ -12251,6 +12410,8 @@ function yanFracture(c,fx,u) {
   c.restore();
 }
 
+/*@end*/
+/*@src js/750-yan-skin-motion.js*/
 // Alpha bounds and hip anchors are local to each of the six 512px source cells.
 const yanFrames = {
   ready:   ['motion', 0, 140, 17, 403, 491, 251, 204],
@@ -12597,6 +12758,7 @@ if(new URLSearchParams(location.search).get('shop')==='portrait-edition') go('PG
 resizeBattleCanvas();
 if ('ResizeObserver' in window) new ResizeObserver(resizeBattleCanvas).observe(cv);
 addEventListener('resize', resizeBattleCanvas);
+/*@end*/
 requestAnimationFrame(loop);
 }
 </script>

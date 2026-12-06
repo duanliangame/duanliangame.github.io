@@ -5,7 +5,8 @@
 
 - 网页：https://duanliangame.github.io/
 - 安装包：https://github.com/duanliangame/duanliangame.github.io/releases/latest/download/duanlian.apk
-- 后端设计、部署和流量估算见 **docs/BACKEND.md**；上一轮任务记录在 CODEX_TASK.md（后端 v2，已在 v1.2 合并）。
+- 后端设计、部署和流量估算见 **docs/BACKEND.md**；代码结构见 **docs/ARCH.md**，美术方向见 **docs/ART.md**。
+- 当前交给 Codex 的任务在 **CODEX_TASK.md**（纸偶部件试点：烬）。
 
 ## 网址搬家（v4.8）
 
@@ -19,7 +20,10 @@
 
 | 文件 | 作用 |
 |---|---|
-| `index.html` | **整个游戏**（约 4900 行，HTML + CSS + JS 都在里面，没有构建步骤） |
+| `index.html` | **整个游戏的发布产物**（约 12,800 行，HTML + CSS + JS 都在里面；Pages、安装包热更新、旧网址副本都只认这一个文件） |
+| `src/` / `tools/build.py` | 源码分段（v5.9 起）：`src/js/010-cfg.js … 750-yan-skin-motion.js` 75 段、`src/css/` 5 段、`src/html/body.html`、外壳 `src/shell.html`；`python tools/build.py` 拼回 `index.html`，`split` 反向写回，`check` 查两边一致（只用 Python 标准库）。见 docs/ARCH.md |
+| `docs/ARCH.md` / `docs/ART.md` | 代码结构 / 美术方向（2026-12-06 起 Claude 统筹）：分段规则、合并冲突怎么办、往后的步骤；颜色表、线面、剪影、纸偶部件规范 |
+| `.github/workflows/check.yml` | PR 和 main 上跑 `python3 tools/build.py check`：`src/` 和 `index.html` 不一致就变红 |
 | `sw.js` / `manifest.webmanifest` / `icon-*.png` | PWA |
 | `download.html` | 安装包下载页（二维码） |
 | `supabase_setup.sql` | 完整建库 / 升级脚本（可重复运行）：资料、战绩、服务器结算与 Elo、匹配、限流、私有对局频道、好友、服务器房间与邀请。按时间戳拼接 `supabase/migrations/` 下的迁移，增量 SQL 和完整脚本保持一致 |
@@ -39,6 +43,9 @@
 
 ## index.html 分区（按出现顺序，搜索注释标题即可定位）
 
+v5.9 起每个分区也是 `src/` 里的一个文件（文件名前面的数字就是先后顺序），`index.html` 里用 `/*@src js/090-fighter.js*/ … /*@end*/` 这样的注释标出每一段。
+
+
 - `一、全局参数 CFG` … `七、设置项 SET`：全部数值、角色招式表（`CHARS` / `MV()` / `COMMON`）、场景、图标、按键、设置
 - `输入` / `音效` / `姿势与骨架`（`POSES`、`skel`、`toWorld`）
 - `角色实体`（`class Fighter`：`update` / `neutral` / `startMove` / `updMove`）
@@ -57,7 +64,7 @@
 
 ## 硬性规则
 
-1. **保持单文件**：游戏代码都留在 `index.html`，不要引入打包工具；Pages 直接发布仓库根目录。
+1. **产物保持单文件**：发布的仍是一个 `index.html`（Pages 直接发布仓库根目录，安装包热更新、旧网址副本都只认它），不要引入 npm / 打包工具。源码可以改 `src/` 再跑 `python tools/build.py` 拼回，也可以直接改 `index.html` 再跑 `python tools/build.py split`；**提交前 `python tools/build.py check` 必须通过**（CI 也查）。合并冲突在 `src/` 里解决后重新 build，详见 docs/ARCH.md。
 2. **确定性**：`simStep` 里调用到的一切（对战逻辑）只能用 `grand()` / `G.rng` 取随机数；`rand()` / `Math.random()` 只能用于画面（粒子、震屏）。对战逻辑里不要读 `Date.now()` / `performance.now()`。联机是 lockstep，双方各自模拟，`lsHashOf()` 每 60 帧对一次 x / y / z / hp / 护架 / 破链 / 胜场 / 状态 / 连段。
 3. **离线必须能玩**：`SUPA.URL` 为空时 `ACC.state === 'off'`，账户和联机显示「未开通」，其它模式完全不受影响。
 4. **不要提交任何密钥**：客户端只用 anon / publishable key。`service_role`、数据库密码、签名证书一律不进仓库（用 Supabase 后台或 GitHub Secrets）。
@@ -69,11 +76,23 @@
 8. **在分支上验证并通过 PR 发布，不要直接推 main**。以最新主线为基线，避免覆盖作者同时进行的玩法和画面改动。通过验收后直接发布正式版，作者指定保留草稿时再停在草稿。
 9. 联机战绩只能由数据库认定：客户端不写 `profiles.stats / achievements / rating`，也不直接插 `matches`（权限已收紧）。
 
+## 分工（2026-12-06 起）
+
+作者把**代码结构**和**美术**两块交给 Claude 统筹，Claude 可以给 Codex 派活、验收 Codex 的改动。以前「立绘 / 角色美术归 Codex、Claude 不改」的约定到此为止。
+
+| 谁 | 做什么 |
+|---|---|
+| Claude | 代码结构（docs/ARCH.md：分段、往后的拆分步骤、CI 检查）；美术方向（docs/ART.md）；对战画面、特效、界面的程序画法；纸偶接入、预览和验收；写 CODEX_TASK.md 派活并验收 |
+| Codex | 做 CODEX_TASK.md 里的当前任务；按 docs/ART.md 出图（立绘、纸偶部件、剪影稿、过场图），放在 `shop/` 下；改代码时按 docs/ARCH.md 放到对的分段；每批在 PR 描述里交接给 Claude |
+| 作者 | 拍板方向；发布、合并、正式库迁移都要作者点头；玩法和画面照常改（改 `index.html` 或 `src/` 都行，提交前跑 `check`） |
+
+冲突时以作者的话为准，再回来改这一节和两份文档。
+
 ## 设计理念：按 apple-design skill（作者要求，所有代理都适用）
 
 做界面、视觉、交互、动效、界面文案时，部分设计理念按 apple-design skill 来：https://github.com/dickwu/apple-design-skill （MIT，基于苹果《人机界面指南》）。Claude 已装在作者电脑的 `~/.claude/skills/apple-design`；Codex 可以 `npx skills add dickwu/apple-design-skill -a codex`，或直接读仓库里的 `SKILL.md`，按需打开 `references/hig/*.md`。
 
-- **本文件和作者的话优先**：和上面的硬性规则、各节说明冲突时按本项目来。立绘 / 角色美术仍归 Codex，战斗画面和特效的分工不变。
+- **本文件和作者的话优先**：和上面的硬性规则、各节说明冲突时按本项目来。美术方向以 docs/ART.md 为准（分工见下一节）。
 - **《断链》是网页游戏**：只用原则和基础部分（无障碍、颜色、字体、布局、文案、动效），不硬套 iOS / macOS 的控件惯例（标签栏、菜单栏、系统设置窗口等）。
 - **八条原则当第一道检查**：目的、自主、负责、熟悉、灵活、简洁、手艺、愉悦（愉悦不等于装饰）。
 - **无障碍是硬指标**（不达标算严重问题）：文字对比度 ≥ 4.5:1（18pt 以上或粗体 ≥ 3:1）；手机横屏（844×390）上正文尽量 ≥ 11pt、可点区域不小于 28×28（默认 44×44）；不只靠颜色传达信息（比如血条、冷却、阵营还要有形状 / 文字区别）；动画可关、不是唯一的信息来源——设置「界面过渡」可选「关」，系统「减少动画」时只淡入淡出（v5.1 已做，新界面照这个来）。
@@ -145,7 +164,7 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - **对战规则变了，联机协议 20**（数据库从 `20261124000000_protocol_range.sql` 起接受 14–30，新旧客户端在大厅、房间、匹配里自动隔开）。
 - **走路加减速**：`Fighter.neutral` 里的 `wv` / `wz` 是走路速度，按机动档位 `MOB[ch.mob]`（灵动 / 均衡 / 沉重：起步 `acc`、刹车 `dec`、反向 `turn` 帧数，冲刺距离倍率 `dash`）逼近目标速度；进入非行走状态时 `setState` 清零。
 - **闪避**：后撤步 / 侧闪共用冷却 `CFG.EVADE_CD`（`f.evCD`，在 `startMove` 里拦；冲刺不算），脚下画冷却圈。独立闪避键 `ev`（1P 空格，2P 回车 / 小键盘 0，触屏「闪」）：按住的方向决定前冲 / 后撤 / 侧闪，不按方向 = 后撤步。后撤步的无敌帧过后可以直接出招（`updMove`）。左右或上下同时按住时，后按下的算数（`Input.read` 按 `Input.at` 记的按下顺序）。
-- **新角色**（`NEW_DEFS`，紧跟兵器化之后加进 `CHARS` / `CHAR`）：隼 `CH_SUN`（疾羽）、磐 `CH_PAN`（磐盾 / 盾反）、弦 `CH_XIAN`（望月：远射加成、站定满弦）、傀 `CH_KUI`（缠丝：两个身体，见下文「专属键 · 傀缠丝」）。兵器和技能画法借原角色 `base`（`SK*` / `NJ_*` / `WP_*` 表直接引用），图标换成自己的配色和徽章（`IC_PAL` / `IC_FRAME`）。**立绘仍归 Codex**，新角色没有立绘。机制钩子：`v4Tick`（每帧）、`v4DmgMul` / `v4OnHit`（`chainHit` 里）。成就「七人众」固定看原七人 `ORIG7`；头像仍只能选原七人（`profiles` 的头像约束没改）。
+- **新角色**（`NEW_DEFS`，紧跟兵器化之后加进 `CHARS` / `CHAR`）：隼 `CH_SUN`（疾羽）、磐 `CH_PAN`（磐盾 / 盾反）、弦 `CH_XIAN`（望月：远射加成、站定满弦）、傀 `CH_KUI`（缠丝：两个身体，见下文「专属键 · 傀缠丝」）。兵器和技能画法借原角色 `base`（`SK*` / `NJ_*` / `WP_*` 表直接引用），图标换成自己的配色和徽章（`IC_PAL` / `IC_FRAME`）。新角色还没有立绘（以后由 Codex 按 docs/ART.md 画）。机制钩子：`v4Tick`（每帧）、`v4DmgMul` / `v4OnHit`（`chainHit` 里）。成就「七人众」固定看原七人 `ORIG7`；头像仍只能选原七人（`profiles` 的头像约束没改）。
 - **大决斗场**（`ARENAS` / `applyArena` / `arenaTick`）：宽 3600、两人最远 1500，镜头按两人距离拉远（最远 `CFG.ZOOM_MIN`），背景四边拉伸补满；场景背景按 `(场景, 宽度)` 缓存多份（`BGC`），备战页提前画好（`bgWarm`），开打第一帧不再卡。石柱 `G.pillars`（`pillarPush` 推人，挡飞行物和弓手的箭）、疾风道 / 聚气阵 `G.zones`、道具 `G.items`（只用 `G.rng` 刷新，联机一致）。经典擂台保持原规则（2400 宽，没有障碍和道具）。擂台在备战页选（`G.sel.arena`），联机由房主选（`mySlots` / `PICK_OPTIONS.arena`）；人机难度也在备战页选（`G.sel.ai` → `startMatch({ ai })`）。
 - **后台配置**（`RULE_*` / `applyRules` / `CONF` / `confLoad`）：配置分 `flags`（功能开关）、`global`（全局与操作）、`mech`（机制参数）、`arena`（决斗场、道具开关、默认擂台）、`chars`（每个角色：启用、生命、走速、攻击、受伤、三个技能冷却）。`applyRules` 把任意输入整理成完整、在范围内的规则并写进 `CFG` 和角色表；**每次 `startMatch` 都重新应用**：离线用 `CONF.data`（服务器最新一版，缓存在 `localStorage['duanlian.config.v1']`），联机从服务器保存的 `setup.cfg` 读取开局配置，客机和重连都沿用同一份规则。`confLoad` 在进标题页 / 备战页时读 `public.game_config`（最多每分钟一次，另外每 5 分钟一次），表不存在或断网就用缓存 / 默认值。生命上限现在按角色（`f.maxHp`）。
 - **改规则表时**：改 `RULE_*` 的范围、`RULE_BASE` 的默认值或 `applyRules` 的整理方式都算改对战规则，要递增 `ONLINE_PROTOCOL`（双方按同一份 `setup.cfg` 整理出的规则必须一样）。后台 `admin/index.html` 的 `CFG_SCHEMA` 是从游戏的 `RULE_*` 生成的。改了 `RULE_*`、新增角色或改默认值，要重新生成（生成脚本是 `dev/test_v40.py` 里的 `SCHEMA_JS`；不一致时这个测试会失败）。
@@ -231,7 +250,7 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 ## 装立绘提速（v4.8）
 
 - 立绘数据在 `shop/portrait-edition.html` 里（约 7 MB）。`loadPortraitAssets` 先查本机 Cache Storage `duanlian-portraits`（键带 `PORTRAIT_REV`，Codex 改立绘时加一），没有再下载：安装包先读包里自带的一份，网页版读网站上的；下载中英雄页 `#heroDl` 显示已下载多少 MB。`sw.js` 不再把这 7 MB 存进离线包，也不会在升级时删掉 `duanlian-portraits`。
-- **商城不再试招**（v5.9，作者要求删掉试招、改成演示）：立绘包卡片上只有「观看演示」（`data-edition-demo` → `openEditionDemo`），弹窗 `#editionDemo` 播放 `shop/demo/edition-demo.mp4`（Codex 做的七人奥义 + 七人专属断链实战动图按原帧时长转成的影片，约 17 秒、2.2 MB，封面 `edition-demo.jpg`；点了才加载，系统「减少动画」时不自动播放，关掉就暂停）。原来的 `#editionTrial` iframe 和已拥有时的人机 / 双人入口都删了，装备立绘走背包 / 英雄页。`sw.js` 不缓存 `shop/demo/*.mp4`；安装包热更新到新版时影片从网站读（`demoURL` 用 `HOT_SRC[0]`）。`portrait-edition.html` 仍是立绘数据来源（`editionURL` / `loadPortraitAssets`），归 Codex。有弹窗打开时全局键盘处理直接让给弹窗（Esc 只关弹窗，不会连页面一起退）。
+- **商城不再试招**（v5.9，作者要求删掉试招、改成演示）：立绘包卡片上只有「观看演示」（`data-edition-demo` → `openEditionDemo`），弹窗 `#editionDemo` 播放 `shop/demo/edition-demo.mp4`（Codex 做的七人奥义 + 七人专属断链实战动图按原帧时长转成的影片，约 17 秒、2.2 MB，封面 `edition-demo.jpg`；点了才加载，系统「减少动画」时不自动播放，关掉就暂停）。原来的 `#editionTrial` iframe 和已拥有时的人机 / 双人入口都删了，装备立绘走背包 / 英雄页。`sw.js` 不缓存 `shop/demo/*.mp4`；安装包热更新到新版时影片从网站读（`demoURL` 用 `HOT_SRC[0]`）。`portrait-edition.html` 仍是立绘数据来源（`editionURL` / `loadPortraitAssets`），由 Codex 按 docs/ART.md 出图。有弹窗打开时全局键盘处理直接让给弹窗（Esc 只关弹窗，不会连页面一起退）。
 - `updateWardrobe` 只等保存到账号这一次联网（两分钟内同步过背包就不再重查），立绘在后台下载；开战前 `warmPortrait` 会再等一次。
 - 测试：`dev/test_skin_speed.py`（下载放慢 4 秒时点装备 2.5 秒内显示「已装备」、显示进度、刷新后不再下载、开战画立绘）。
 
@@ -299,6 +318,7 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 
 ## 待办（给 Codex）
 
+- **当前任务**：见 CODEX_TASK.md（纸偶部件试点：烬）。下面是更早的后端待办，状态不变。
 - **v4.0 后端（作者要求：Codex 先优化、确认后端，再商量上正式服；在那之前不合并、不在正式库跑迁移）**：
   1. `dev/test_gm.sql` 覆盖管理权限、原因、字节上限、审计、版本变更、联机快照和新角色。正式部署前在目标 Supabase 测试项目复验。
   2. 生产库有仓库外的改动（见交接文档）：上线前只读确认 `online_open` / `record_cpu_match` 的名单与 `room_start` 的开局路径。迁移仅替换现有 RPC 中两处完全匹配的角色白名单。
@@ -316,6 +336,7 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 ## 本地运行与测试
 
 ```bash
+python3 tools/build.py check          # src/ 和 index.html 一致（改了 src/ 先跑 python3 tools/build.py）
 python3 -m http.server 8765          # 在仓库根目录
 # 浏览器打开 http://localhost:8765/index.html
 pip install playwright && playwright install chromium

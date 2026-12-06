@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="dl-ver" content="5.9">
+<meta name="dl-shell" content="1">
+<script>
+/* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
+   下次启动在这里直接换成新版，不用重新装 APK。连续两次没启动成功就退回安装包自带的版本。
+   dl-ver 必须和下面 .ver 的版本号一致；dl-shell 是安装包外壳版本，新版需要新的安装包文件 / 插件时加一，旧安装包就不会套用它。
+   只在安卓安装包（https://localhost）里生效；网页版本来就是最新的。 */
+(function () {
+  var W = window, K = 'dl-hot';
+  if (W.__HOT_APPLIED) return;   // 已经换成新版：新版里的这段不再执行
+  W.__HOT = { native: (location.hostname === 'localhost' && !location.port) || !!W.__HOT_FORCE, on: false };
+  if (!W.__HOT.native) return;
+  try {
+    var num = function (v) { return String(v || '0').split('.').map(Number); };
+    var newer = function (a, b) { a = num(a); b = num(b); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0; } return false; };
+    var meta = function (n) { var m = document.querySelector('meta[name="' + n + '"]'); return m ? m.content : '0'; };
+    var self = meta('dl-ver'), shell = +meta('dl-shell'), ls = localStorage;
+    var ver = ls.getItem(K + '-ver'), need = +(ls.getItem(K + '-shell') || 0), tries = +(ls.getItem(K + '-try') || 0);
+    if (!ver) return;
+    if (!newer(ver, self) || need > shell || tries >= 2) { ls.removeItem(K + '-html'); ls.removeItem(K + '-ver'); ls.removeItem(K + '-shell'); ls.removeItem(K + '-try'); return; }
+    var html = ls.getItem(K + '-html'), at = html ? html.search(/<meta charset="utf-8">/i) : -1;
+    if (at < 0 || html.indexOf('</html>') < 0) return;
+    ls.setItem(K + '-try', tries + 1);
+    W.__HOT_APPLIED = true; W.__HOT.on = true; W.__HOT.bundled = self;
+    // 把新版接在这里继续解析；原文件剩下的部分变成看不见的纯文本，不再执行
+    document.write(html.slice(at + 22) + '<plaintext style="display:none">');
+  } catch (e) { /* 存储不可用：用安装包自带版本 */ }
+})();
+</script>
+<script>
+/* v4.8 网址搬家：从旧网址（lianyingxue37-coder.github.io 下的 /yingxuelian/）跳过来时，地址后面带着旧网址的本机存档（#dl-import=…）。
+   网页的本机存档按网址分开存，换网址就看不到了，所以由旧网址的跳转页（dev/old-url/404.html）打包带过来；只补新网址上还没有的项，不带登录信息。 */
+(function () {
+  try {
+    var h = location.hash; if (h.indexOf('#dl-import=') !== 0) return;
+    var d = JSON.parse(decodeURIComponent(h.slice(11))), n = 0;
+    for (var k in d) if (Object.prototype.hasOwnProperty.call(d, k) && typeof d[k] === 'string' && /^(duanlian\.|dl-ann-seen$|dl-portrait-edition-ready$)/.test(k) && k !== 'duanlian.auth' && localStorage.getItem(k) == null) { localStorage.setItem(k, d[k]); n++; }
+    localStorage.setItem('dl-imported', String(n));
+  } catch (e) { /* 带过来的数据坏了就算了，照常开始 */ }
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a0807">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="断链">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>断链 · 1V1 格斗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/*@src css/00-base.css*/
+/*@end*/
+/*@src css/10-title-world.css*/
+/*@end*/
+/*@src css/20-story-mail.css*/
+/*@end*/
+/*@src css/30-steps-fx.css*/
+/*@end*/
+/*@src css/40-a11y.css*/
+/*@end*/
+</style>
+</head>
+<body>
+<!--@src html/body.html-->
+<!--@end-->
+
+<script>
+{
+'use strict';
+/*@src js/010-cfg.js*/
+/*@end*/
+/*@src js/020-drop-levels-states.js*/
+/*@end*/
+/*@src js/030-chars-moves.js*/
+/*@end*/
+/*@src js/040-stages-pages-events.js*/
+/*@end*/
+/*@src js/050-icons.js*/
+/*@end*/
+/*@src js/060-keys-settings.js*/
+/*@end*/
+/*@src js/070-input-sfx.js*/
+/*@end*/
+/*@src js/080-poses-skeleton.js*/
+/*@end*/
+/*@src js/090-fighter.js*/
+/*@end*/
+/*@src js/100-hits.js*/
+/*@end*/
+/*@src js/110-chain-core.js*/
+/*@end*/
+/*@src js/120-tug.js*/
+/*@end*/
+/*@src js/130-assists.js*/
+/*@end*/
+/*@src js/140-ai.js*/
+/*@end*/
+/*@src js/150-fx-round-loop.js*/
+/*@end*/
+/*@src js/160-draw-stage.js*/
+/*@end*/
+/*@src js/170-sk-char-fx.js*/
+/*@end*/
+/*@src js/180-skills.js*/
+/*@end*/
+/*@src js/190-ninjutsu.js*/
+/*@end*/
+/*@src js/200-ult-cine.js*/
+/*@end*/
+/*@src js/210-weapons.js*/
+/*@end*/
+/*@src js/220-v4-new-chars.js*/
+/*@end*/
+/*@src js/230-pan-draw.js*/
+/*@end*/
+/*@src js/240-sun-draw.js*/
+/*@end*/
+/*@src js/250-xian-draw.js*/
+/*@end*/
+/*@src js/260-kui-draw.js*/
+/*@end*/
+/*@src js/270-yan.js*/
+/*@end*/
+/*@src js/280-mech-hooks.js*/
+/*@end*/
+/*@src js/290-pan-guard.js*/
+/*@end*/
+/*@src js/300-sun-wind.js*/
+/*@end*/
+/*@src js/310-stances.js*/
+/*@end*/
+/*@src js/320-kui-silk.js*/
+/*@end*/
+/*@src js/330-arenas.js*/
+/*@end*/
+/*@src js/340-rules.js*/
+/*@end*/
+/*@src js/350-draw-arena.js*/
+/*@end*/
+/*@src js/360-ai-arena.js*/
+/*@end*/
+/*@src js/370-swoosh-trail.js*/
+/*@end*/
+/*@src js/380-hud-skills-hitfx.js*/
+/*@end*/
+/*@src js/390-outfit.js*/
+/*@end*/
+/*@src js/400-fighter-sketch.js*/
+/*@end*/
+/*@src js/410-puppet-mark-draw.js*/
+/*@end*/
+/*@src js/420-portrait-battle.js*/
+/*@end*/
+/*@src js/430-portrait-fx.js*/
+/*@end*/
+/*@src js/440-portrait-ink.js*/
+/*@end*/
+/*@src js/450-draw-fighter-hud.js*/
+/*@end*/
+/*@src js/460-hud-tug.js*/
+/*@end*/
+/*@src js/470-render.js*/
+/*@end*/
+/*@src js/480-app-update.js*/
+/*@end*/
+/*@src js/490-auto-quality.js*/
+/*@end*/
+/*@src js/500-gfx-hi.js*/
+/*@end*/
+/*@src js/510-ui-fx.js*/
+/*@end*/
+/*@src js/520-pages.js*/
+/*@end*/
+/*@src js/530-events-fullscreen.js*/
+/*@end*/
+/*@src js/540-touch-stick.js*/
+/*@end*/
+/*@src js/550-account.js*/
+/*@end*/
+/*@src js/560-records.js*/
+/*@end*/
+/*@src js/570-account-ui.js*/
+/*@end*/
+/*@src js/580-qrpay.js*/
+/*@end*/
+/*@src js/590-online-lobby.js*/
+/*@end*/
+/*@src js/600-rooms.js*/
+/*@end*/
+/*@src js/610-lockstep.js*/
+/*@end*/
+/*@src js/620-rtc.js*/
+/*@end*/
+/*@src js/630-online-ui.js*/
+/*@end*/
+/*@src js/640-friends.js*/
+/*@end*/
+/*@src js/650-world-event.js*/
+/*@end*/
+/*@src js/660-title.js*/
+/*@end*/
+/*@src js/670-world-event-pages.js*/
+/*@end*/
+/*@src js/680-story.js*/
+/*@end*/
+/*@src js/690-dungeon.js*/
+/*@end*/
+/*@src js/700-mail.js*/
+/*@end*/
+/*@src js/710-notes.js*/
+/*@end*/
+/*@src js/720-story-clicks.js*/
+/*@end*/
+/*@src js/730-yan-skin-assets.js*/
+/*@end*/
+/*@src js/740-yan-skin-draw.js*/
+/*@end*/
+/*@src js/750-yan-skin-motion.js*/
+/*@end*/
+requestAnimationFrame(loop);
+}
+</script>
+<script>
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>

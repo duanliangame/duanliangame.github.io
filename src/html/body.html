@@ -1,0 +1,210 @@
+<div id="wrap"><div id="app">
+<canvas id="cv"></canvas>
+
+<section class="page on" id="PG_TITLE">
+  <svg class="t-crack" id="tCrack" viewBox="0 0 1280 720" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="t-left">
+    <nav class="menu t-shards" aria-label="模式" id="tShards">
+      <button data-mode="cpu" class="sh-main">对战电脑<small>1P 对 CPU · 选角色、道具、外援</small></button>
+      <!-- v5.2 其余按钮分四组：先看分组，点一组再展开组里的按钮；点链节「分组」或按 Esc 回来（TG / titleGroupGo） -->
+      <div class="t-garea" id="tGArea">
+        <div class="t-groups" id="tGroups" role="group" aria-label="分组">
+          <button type="button" class="t-gcard" data-tgrp="duel" data-glyph="战"><b>出战</b><small></small><i class="t-gmark" hidden></i></button>
+          <button type="button" class="t-gcard" data-tgrp="lore" data-glyph="湖"><b>江湖</b><small></small><i class="t-gmark" hidden></i></button>
+          <button type="button" class="t-gcard" data-tgrp="bag" data-glyph="囊"><b>行囊</b><small></small><i class="t-gmark" hidden></i></button>
+          <button type="button" class="t-gcard" data-tgrp="sys" data-glyph="枢"><b>系统</b><small></small><i class="t-gmark" hidden></i></button>
+        </div>
+        <div class="t-gpane" id="tGPane" hidden>
+          <nav class="sf-chain t-gchain" id="tGChain" aria-label="标题页位置"><button type="button" class="sf-link done" id="tGBack" data-selstep="0"><i>壹</i><span>分组</span><b>四组</b></button><span class="sf-joint" aria-hidden="true"></span><span class="sf-link" data-selstep="1" aria-current="step"><i>贰</i><span id="tGName">出战</span><b id="tGSum"></b></span></nav>
+          <div class="t-gbtns" data-tgrp="duel">
+            <button data-go="PG_ONLINE">联机对战<b class="badge" id="frBadge" hidden></b><small>在线对战 · 好友切磋</small></button>
+            <button data-mode="pvp">双人对战<small>同一键盘 1P 对 2P</small></button>
+            <button data-mode="train">训练模式<small>木桩练连段与拆招</small></button>
+          </div>
+          <div class="t-gbtns" data-tgrp="lore">
+            <button data-go="PG_STORY" class="sh-story">剧情<small id="tStorySub">断链纪 · 卷一</small></button>
+            <button data-go="PG_EVENT" class="sh-ev">裂链之夜<small id="tEvSub">活动 · 天枢七链</small><i class="tag">活动</i></button>
+            <button data-go="PG_WORLD">世界观<small>缚州 · 七相 · 编年</small></button>
+          </div>
+          <div class="t-gbtns" data-tgrp="bag">
+            <button data-go="PG_SHOP">商城<small>立绘 · 称号</small></button>
+            <button data-go="PG_BAG">背包<small>已领取的道具</small></button>
+            <button data-go="PG_HEROES">英雄<small>角色 · 立绘装备</small></button>
+          </div>
+          <div class="t-gbtns" data-tgrp="sys">
+            <button data-go="PG_SETTINGS">设置<small>画面 · 声音 · 操作</small></button>
+            <button data-go="PG_MOVES">招式与系统<small>规则 · 招式表 · 按键</small></button>
+            <button id="tWatch" type="button">观战<small>隐藏界面看电脑对打</small></button>
+          </div>
+        </div>
+      </div>
+    </nav>
+    <div class="t-logo">
+      <svg class="t-chain" id="tChain" viewBox="0 0 700 80" role="group" aria-label="天枢七链：点一节把它打断"></svg>
+      <h1 id="tLogo" aria-label="断链"><span class="gl"><i>断</i><i aria-hidden="true">断</i></span><span class="gl"><i>链</i><i aria-hidden="true">链</i></span></h1>
+      <div class="sub">1V1 无限连段格斗 <span>· 天枢裂变</span></div>
+      <p class="t-lore" id="tLore" title="点一下换一句"></p>
+    </div>
+    <div class="sponsor" id="sponsor"><b>赞助作者</b><button id="btnVx" type="button">复制</button><span class="vx"><i>微信</i><span class="vxn">18530993088</span></span><small>喜欢这个游戏，欢迎请作者喝杯茶，支持后续更新</small></div>
+  </div>
+  <aside class="t-side" aria-label="角色 · 今日试炼 · 战绩">
+    <div class="t-card t-spot" id="tSpot"></div>
+    <div class="t-card t-daily" id="tDaily"></div>
+    <div class="t-card t-rec" id="tRec"></div>
+  </aside>
+  <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
+  <div class="ver">v5.9 · 背景为电脑自动对战演示</div>
+  <div id="titleTools"><button id="mailChip" type="button" aria-label="邮箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.8"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>邮箱</span><b class="badge" id="mailBadge" hidden></b></button><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://duanliangame.github.io/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
+  <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
+</section>
+
+<section class="page" id="PG_SELECT"><div class="panel wide sf-panel">
+  <div class="sf-top"><h2>备战 <small id="selMode"></small></h2><nav class="sf-chain" id="selSteps" aria-label="备战步骤"></nav></div>
+  <div class="sf-foe" id="foeCard" hidden></div>
+  <!-- v5.1 分步备战：一次只显示一步，选好的缩进上面的链节摘要（点链节可以回去改）。每一步显示哪些块见 selSteps() -->
+  <div class="sf-stage" id="selStage">
+    <div class="selrow" id="aiRow"><div class="who">难度</div><div class="chips" id="pickAi"></div></div>
+    <div class="selrow" id="dummyRow"><div class="who">木桩</div><div class="cards" id="pickDummy"></div></div>
+    <div class="side" id="sideP1"></div>
+    <div class="side" id="sideP2"></div>
+    <div class="sf-kit" id="kitP1"></div>
+    <div class="sf-kit" id="kitP2"></div>
+    <div class="selrow" id="stageRow"><div class="who">场景</div><div class="cards" id="pickStage"></div></div>
+    <div class="selrow" id="arenaRow"><div class="who">擂台</div><div><div class="chips" id="pickArena"></div><p class="hint" id="arenaHint" style="margin-left:0"></p></div></div>
+    <div class="selrow" id="roundRow" hidden><div class="who">切磋</div><div class="chips" id="pickRounds"></div></div>
+    <div class="sf-vs" id="selVs"></div>
+  </div>
+  <div class="actions"><button class="btn" id="btnSelBack">返回</button><button class="btn" id="selectOutfit">立绘装备</button><button class="btn" id="btnFight">开战</button><button class="btn primary" id="selNext">下一步</button></div>
+</div></section>
+
+<section class="page" id="PG_BATTLE">
+  <button class="hudbtn" id="tPause" aria-label="暂停"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8.5 5v14M15.5 5v14"/></svg></button>
+  <div id="stObj" hidden aria-live="polite"></div>
+  <button class="hudbtn" id="bFs" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg></button>
+</section>
+
+<section class="page" id="PG_PAUSE"><div class="panel narrow">
+  <h2>暂停</h2>
+  <nav class="menu col"><button id="btnResume">继续<small>Esc / P</small></button><button data-fs><span class="lbl">全屏</span><small>F 键</small></button><button data-go="PG_SETTINGS">设置</button><button data-go="PG_MOVES">招式与系统</button><button id="btnRestart">重新开始本场</button><button id="btnQuit">返回标题</button></nav>
+</div></section>
+
+<section class="page" id="PG_RESULT"><div class="panel narrow">
+  <h2 id="resTitle"></h2><p id="resSub"></p>
+  <div class="tablewrap"><table id="resTable"></table></div>
+  <div class="best" id="resBest"></div>
+  <p class="hint" id="resVerify" role="status" hidden></p>
+  <div id="resEvent"></div>
+  <div id="resAch"></div>
+  <div class="actions"><button class="btn" id="btnToTitle">返回标题</button><button class="btn" id="btnReselect">重选角色</button><button class="btn primary" id="btnRematch">再战</button></div>
+</div></section>
+
+<section class="page" id="PG_ACCOUNT"><div class="panel">
+  <h2>账户 <small id="accSub"></small></h2>
+  <div id="accBody"></div>
+  <div class="actions"><button class="btn" id="accBack" data-go="PG_TITLE">返回</button></div>
+</div></section>
+
+<section class="page" id="PG_BAG"><div class="panel gear-panel">
+  <div class="gear-heading"><h2>背包</h2><button class="btn" data-inventory-refresh>同步道具</button></div>
+  <div id="bagBody" class="shopgrid"></div>
+  <div class="actions"><button class="btn" data-go="PG_SHOP">商城</button><button class="btn" data-go="PG_TITLE">返回</button></div>
+</div></section>
+<section class="page" id="PG_HEROES"><div class="panel gear-panel">
+  <div class="gear-heading"><h2>英雄</h2><button class="btn" data-inventory-refresh>同步道具</button></div>
+  <nav id="heroList" class="chips" aria-label="英雄列表"></nav>
+  <div id="heroDetails" class="hero-details"></div>
+  <div class="actions"><button class="btn" data-go="PG_BAG">背包</button><button class="btn" id="heroesBack">返回</button></div>
+</div></section>
+<section class="page" id="PG_SHOP"><div class="panel sf-panel shop-panel">
+  <div class="sf-top"><h2>商城 <small>外观预览</small></h2><nav class="sf-chain" id="shopSteps" aria-label="商城位置"></nav></div>
+  <div id="shopBody"></div>
+  <div class="actions"><button class="btn" id="shopBack" data-go="PG_TITLE">返回</button></div>
+</div></section>
+<dialog id="editionDemo" aria-labelledby="editionDemoName"><form method="dialog"><header><b id="editionDemoName">十一人立绘演武包 · 实战演示</b><small>七人奥义 · 七人专属断链（实机画面，约 17 秒）</small></header>
+  <video id="editionDemoVideo" controls playsinline muted loop preload="none" aria-describedby="editionDemoNote"></video>
+  <small id="editionDemoNote">装备立绘后，对战里自己这边的角色换成立绘形象；只改画面，不影响招式和数值。</small>
+  <div class="actions"><button class="btn primary" value="close">返回商城</button></div></form></dialog>
+<dialog id="shopPreview" aria-labelledby="shopPreviewName"><form method="dialog"><b id="shopPreviewName"></b><img alt=""><button class="btn">关闭预览</button></form></dialog>
+<section class="page" id="PG_ONLINE"><div class="panel">
+  <h2>联机对战 <small id="onSub"></small></h2>
+  <div id="onBody"></div>
+  <div class="actions"><button class="btn" data-go="PG_ACCOUNT">我的账户</button><button class="btn" id="onRank" data-go="PG_RANK" hidden>排行榜</button><button class="btn" id="onBack">返回</button></div>
+</div></section>
+
+<section class="page" id="PG_RANK"><div class="panel">
+  <h2>排行榜</h2>
+  <div id="rankBody"></div>
+  <div class="actions"><button class="btn" data-back>返回</button></div>
+</div></section>
+
+<section class="page" id="PG_MOVES"><div class="panel">
+  <h2>招式与系统</h2>
+  <div class="cols">
+    <div id="sysText"></div>
+    <div><h3>招式表</h3><div class="tabs" id="mvTabs"></div><div class="tablewrap"><table id="mvTable"></table></div>
+      <h3>操作</h3><div class="tablewrap"><table id="keyTable"></table></div></div>
+  </div>
+  <div class="actions"><button class="btn" data-go="PG_CODEX">设定 ID 表</button><button class="btn" data-back>返回</button></div>
+</div></section>
+
+<section class="page" id="PG_CODEX"><div class="panel">
+  <h2>设定 ID 表 <small>由代码里的数据表直接生成，改数据后这里自动同步</small></h2>
+  <div class="tabs" id="cxTabs"></div>
+  <p id="cxNote"></p>
+  <div class="tablewrap"><table id="cxTable"></table></div>
+  <div class="actions"><button class="btn" data-back>返回</button></div>
+</div></section>
+
+<section class="page" id="PG_WORLD"><div class="panel wpanel">
+  <h2>世界观 <small>缚州 · 天枢链 · 七相</small></h2>
+  <div class="tabs" id="wTabs" role="tablist"></div>
+  <div id="wBody"></div>
+  <div class="actions"><button class="btn" data-go="PG_EVENT">裂链之夜</button><button class="btn" data-go="PG_TITLE">返回</button></div>
+</div></section>
+
+<section class="page" id="PG_EVENT"><div class="panel epanel">
+  <h2>裂链之夜 <small>活动 · 天枢七链</small></h2>
+  <div id="evBody"></div>
+  <div class="actions"><button class="btn" data-go="PG_WORLD">世界观</button><button class="btn" data-go="PG_TITLE">返回</button></div>
+</div></section>
+
+<section class="page" id="PG_SETTINGS"><div class="panel settings-panel">
+  <h2>设置</h2>
+  <nav class="tabs" id="setTabs" aria-label="设置分类"></nav>
+  <div class="settings-body">
+    <div class="set-account" id="setAccount" hidden><p id="setAccountStatus"></p><button class="btn" data-go="PG_ACCOUNT">管理账户</button></div>
+    <div id="setList"></div>
+  </div>
+  <div class="actions"><button class="btn" id="setReset">恢复本页默认</button><button class="btn primary" data-back>完成</button></div>
+</div></section>
+<section class="page" id="PG_STORY"><div class="panel spanel">
+  <h2>剧情 · 断链纪 <small id="stProg"></small></h2>
+  <p class="hint">天枢锁住七相三百年。三个月前，断桥上的铁链断了——断口平得像一面镜子。</p>
+  <div id="stList"></div>
+  <div class="actions"><button class="btn" data-go="PG_WORLD">世界观</button><button class="btn" data-go="PG_TITLE">返回</button></div>
+</div></section>
+
+<section class="page" id="PG_MAIL"><div class="panel mpanel">
+  <h2>邮箱</h2>
+  <nav class="tabs" id="mailTabs" aria-label="邮箱分类"><button type="button" data-mtab="in" aria-pressed="true">信件</button><button type="button" data-mtab="notes" aria-pressed="false">公告</button><button type="button" data-mtab="write" aria-pressed="false" hidden>写信</button></nav>
+  <div id="mailBody"></div>
+  <div class="actions"><button class="btn" data-go="PG_TITLE">返回</button></div>
+</div></section>
+<div id="storyLayer" hidden>
+  <video id="stVid" playsinline preload="auto" hidden></video>
+  <div id="stSub" hidden></div>
+  <div id="stNarr" hidden><p></p><small></small></div>
+  <div id="stSay" hidden><canvas id="stFace"></canvas><div><b id="stWho"></b><p id="stTxt"></p></div></div>
+  <div id="stEye" hidden><svg viewBox="0 0 240 140" aria-hidden="true"><g fill="none" stroke="#3a2a24" stroke-width="7" stroke-dasharray="18 7" opacity=".7"><path d="M-30 20 L270 120"/><path d="M-30 120 L270 20"/><path d="M-30 72 L270 66"/></g><g class="lid"><path d="M40 70 Q120 12 200 70 Q120 128 40 70Z" fill="#e9dccb"/><circle cx="120" cy="70" r="26" fill="#7a1a10"/><circle cx="120" cy="70" r="11" fill="#0a0303"/><circle cx="112" cy="62" r="4" fill="#fff" opacity=".7"/></g><path d="M40 70 Q120 12 200 70 Q120 128 40 70Z" fill="none" stroke="#120806" stroke-width="5"/></svg><p>卷一 · 裂链　完<br>链的尽头，锁着什么？</p></div>
+  <div id="stDun" hidden><header><small id="dunCh"></small><h3 id="dunName"></h3><span id="dunRelic"></span></header><ol id="dunPath" aria-label="副本里的房间"></ol><div id="dunRoom"></div></div>
+  <div id="stEnd" hidden><h3></h3><p></p><div class="st-stars" hidden></div><div class="actions"><button class="btn" type="button" data-stmail>去邮箱</button><button class="btn" type="button" data-stback>返回章节</button><button class="btn primary" type="button" data-stnext>下一章</button></div></div>
+  <div class="st-ctl"><button id="stMute" type="button" hidden>声音 · 开</button><button id="stSkip" type="button">跳过</button><button id="stQuit" type="button">退出剧情</button></div>
+</div>
+<div id="toast" role="status"></div>
+<div id="modal" role="dialog" aria-modal="true" hidden></div>
+</div>
+  <div id="touch">
+    <div id="stickZone"><div id="stick"><div class="ring"><i class="u">▲</i><i class="d">▼</i><i class="l">◀</i><i class="r">▶</i></div><div class="knob"></div></div></div>
+    <div class="pad r"><button data-k="fin" class="b-fin">终结</button><button data-k="brk" class="b-brk">破链</button><button data-k="s" class="b-s">特</button><button data-k="h" class="b-h">重</button><button data-k="l" class="b-l">轻</button><button data-k="ast" class="b-ast">援</button><button data-k="ev" class="b-ev">闪</button><button data-k="sig" class="b-sig" hidden>专</button></div>
+  </div>
+<div id="rotate">请把设备横过来游玩</div></div>

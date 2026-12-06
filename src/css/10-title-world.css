@@ -1,0 +1,227 @@
+/* ---------- 标题页 · 世界观 · 裂链之夜（v3.9）----------
+   标题页像一面被打碎的镜子：背景还是电脑自动对打，模式按钮是一块块碎片；顶上的天枢七链可以一节节打断。
+   --acc 是标题页 / 世界观 / 活动页的强调色，玩家用活动里攒的「链印」解锁别的配色；对战画面不受影响。 */
+#app{--acc:var(--red);--acc-fill:var(--acc);--acc-ink:var(--acc)}
+@supports (color:color-mix(in srgb,red,blue)){#app{--acc-fill:color-mix(in srgb,var(--acc) 85%,#000);--acc-ink:color-mix(in srgb,var(--acc) 70%,#fff)}}
+#PG_TITLE.on{display:block}
+#PG_TITLE::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(110% 95% at 56% 40%,transparent 30%,rgba(10,8,7,.5) 72%,rgba(10,8,7,.88)),linear-gradient(90deg,rgba(10,8,7,.82),rgba(10,8,7,.25) 44%,transparent 58%,rgba(10,8,7,.6))}
+#PG_TITLE>*{transition:opacity .35s}
+.t-crack{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.t-crack path{fill:none;stroke:rgba(239,233,223,.16);stroke-width:1.3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:tDraw 1.4s ease-out forwards}
+.t-crack .ck path{stroke:var(--acc);stroke-width:2;animation:tDraw .35s ease-out forwards,tFade 1.6s .5s forwards}
+.t-crack .ck circle{fill:none;stroke:var(--bone);stroke-width:2;animation:tRing .6s ease-out forwards}
+@keyframes tDraw{to{stroke-dashoffset:0}}@keyframes tFade{to{opacity:0}}@keyframes tRing{from{r:2;opacity:.9}to{r:46;opacity:0}}
+.t-left{position:absolute;left:3%;top:4.2%;bottom:4%;width:35.5%;display:flex;flex-direction:column;gap:.45em}
+.t-logo{order:1;flex:none}
+.t-chain{display:block;width:88%;height:auto;margin:0 0 -.15em -.2em;overflow:visible}
+.t-chain .lk{cursor:pointer;outline:none}
+.t-chain .lk rect{fill:transparent}
+.t-chain .lk path{fill:none;stroke:var(--bone);stroke-width:9;stroke-linecap:round;transform-box:fill-box;transform-origin:center;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s,stroke .2s}
+.t-chain .lk.thin path{stroke:#9c9288;stroke-width:8}
+.t-chain .lk:hover path,.t-chain .lk:focus-visible path{stroke:var(--c)}
+.t-chain .lk.cut .hl{transform:translate(-9px,7px) rotate(-16deg);opacity:.3;stroke:var(--c)}
+.t-chain .lk.cut .hr{transform:translate(9px,-5px) rotate(13deg);opacity:.3;stroke:var(--c)}
+.t-chain.all .lk path{animation:tAll .7s ease-in-out 2 alternate}
+@keyframes tAll{to{stroke:var(--acc);opacity:1}}
+#tLogo{font:400 8.2cqw/.92 "Ma Shan Zheng",serif;margin:0;color:var(--bone);display:flex;gap:.02em;cursor:pointer;width:fit-content;text-shadow:0 .03em .1em #000}
+.gl{position:relative;display:block}
+.gl i{font-style:normal;display:block;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.gl i:first-child{clip-path:polygon(0 0,100% 0,100% 40%,0 61%)}
+.gl i+i{position:absolute;inset:0;clip-path:polygon(0 61%,100% 40%,100% 100%,0 100%)}
+.gl:first-child i+i{color:var(--acc)}
+#tLogo:hover .gl:first-child i:first-child{transform:translate(-.02em,-.03em) rotate(-2deg)}
+#tLogo.split .gl i:first-child{transform:translate(-.07em,-.09em) rotate(-7deg)}
+#tLogo.split .gl i+i{transform:translate(.05em,.07em) rotate(5deg)}
+.t-logo .sub{font-weight:900;font-size:1.22em;letter-spacing:.06em;margin:.35em 0 .15em}
+.t-logo .sub span{color:var(--acc-ink);text-shadow:0 0 .3em #000,0 1px 2px #000}
+.t-lore{font-size:.9em;line-height:1.5;color:#d9d1c6;max-width:31em;min-height:3em;margin:.2em 0 0;padding-left:.7em;border-left:.2em solid var(--acc);cursor:pointer;transition:opacity .35s}
+.t-lore.fade{opacity:0}
+#PG_TITLE .sponsor{order:3;flex:none;margin-top:0;max-width:none;font-size:.84em;background:rgba(13,10,9,.78);border:1px solid var(--line);padding:.45em .7em .45em .85em}
+#PG_TITLE .sponsor b{font-size:1.25em}
+.t-shards{order:2;flex:1;min-height:0;display:flex;flex-direction:column;gap:.32em}
+#PG_TITLE .t-shards .sh-main{flex:1.25 1 0;min-height:0}
+/* v5.2 分组：分组卡（.t-gcard）和组里的按钮（.t-gbtns）轮流占同一块地方 #tGArea */
+.t-garea{flex:4.7 1 0;min-height:0;display:flex;flex-direction:column}
+.t-groups{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:.32em}
+.t-gpane{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:.32em}
+.t-gbtns{flex:1 1 0;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:.3em}
+.t-gbtns:not(.g-on){display:none}
+#PG_TITLE .t-shards .t-gbtns>button{grid-column:auto!important;font:400 1.7em/1 "Ma Shan Zheng",serif;padding:.12em .9em .12em 1.1em}
+#PG_TITLE .t-shards .t-gbtns>button small{font:500 .33em/1.3 "Noto Sans SC",sans-serif;color:#d9cfc4;margin-top:.3em}
+#PG_TITLE .t-shards .t-gbtns .badge{font-size:.36em;right:1.2em;top:1em}
+#PG_TITLE .t-shards .t-gbtns>button:nth-child(1){--tr:.25em;--bl:.5em}
+#PG_TITLE .t-shards .t-gbtns>button:nth-child(2){--tl:.3em;--br:.45em}
+#PG_TITLE .t-shards .t-gbtns>button:nth-child(3){--br:.6em;--tl:.15em}
+#PG_TITLE .t-shards .t-gcard{font:400 2.05em/1 "Ma Shan Zheng",serif;justify-content:flex-end;padding:.3em .9em .36em 1em}
+#PG_TITLE .t-shards .t-gcard small{font:500 .3em/1.35 "Noto Sans SC",sans-serif;color:#d9cfc4;margin-top:.35em}
+#PG_TITLE .t-shards .t-gcard::after{content:attr(data-glyph);position:absolute;right:.12em;bottom:-.22em;font-size:2.3em;line-height:1;color:color-mix(in srgb,var(--acc) 18%,transparent);pointer-events:none;transition:transform .3s,color .3s}
+#PG_TITLE .t-shards .t-gcard:hover::after,#PG_TITLE .t-shards .t-gcard:focus-visible::after{color:color-mix(in srgb,var(--acc) 36%,transparent);transform:translate(-.06em,-.05em) rotate(-4deg)}
+#PG_TITLE .t-shards .t-gcard:nth-child(1){--tr:.3em;--bl:.55em;background:linear-gradient(115deg,rgba(16,13,12,.86) 42%,color-mix(in srgb,var(--acc) 32%,transparent))}
+#PG_TITLE .t-shards .t-gcard:nth-child(2){--tl:.35em;--br:.6em;background:linear-gradient(115deg,rgba(16,13,12,.86) 42%,rgba(131,153,222,.34))}
+#PG_TITLE .t-shards .t-gcard:nth-child(3){--br:.45em;--tl:.2em;background:linear-gradient(115deg,rgba(16,13,12,.86) 42%,rgba(224,166,58,.28))}
+#PG_TITLE .t-shards .t-gcard:nth-child(4){--tr:.25em;--bl:.6em;background:linear-gradient(115deg,rgba(16,13,12,.86) 42%,rgba(239,233,223,.14))}
+.t-gcard b{font-weight:400;position:relative;z-index:1}
+.t-gcard small{position:relative;z-index:1}
+.t-gmark{position:absolute;right:.55em;top:.45em;z-index:1;min-width:.32em;height:.32em;border-radius:99em;background:var(--acc-fill);font-style:normal;box-shadow:0 0 0 .1em color-mix(in srgb,var(--acc) 25%,transparent)}
+.t-gmark:not(:empty){height:auto;font:700 .3em/1.6 "Noto Sans SC",sans-serif;color:#fff;padding:0 .75em;animation:tTag 1.8s ease-in-out infinite}
+/* 链节「分组 › 出战」：标题页的碎片按钮样式不要套到它身上（两个 id 的选择器压过 #PG_TITLE .t-shards button） */
+#PG_TITLE #tGChain{flex:none;justify-content:flex-start;font-size:.86em}
+#PG_TITLE #tGChain .sf-link{display:grid;flex-direction:row;min-height:2.75em;margin:0;font-size:1em;font-weight:500;line-height:1.2;padding:.22em 1em .26em .28em;border:1px solid var(--line);border-radius:99em;clip-path:none;transform:none;background:rgba(13,10,9,.55);color:var(--mute);overflow:visible}
+#PG_TITLE #tGChain .sf-link::before{display:none}
+#PG_TITLE #tGChain .sf-link.done{color:var(--bone)}
+#PG_TITLE #tGChain .sf-link[aria-current]{color:#fff;border-color:var(--red);background:rgba(232,67,43,.18)}
+#PG_TITLE #tGChain button.sf-link:hover,#PG_TITLE #tGChain button.sf-link:focus-visible{border-color:var(--bone);background:rgba(40,30,26,.92);transform:none}
+#PG_TITLE .t-shards button{position:relative;width:auto;min-height:0;margin:0;font-size:1.2em;font-weight:700;line-height:1.15;text-align:left;padding:.2em .8em .2em 1.05em;border:0;color:var(--bone);background:rgba(16,13,12,.8);clip-path:polygon(0 var(--tl,0),100% var(--tr,0),calc(100% - var(--br,0px)) 100%,var(--bl,0px) 100%);display:flex;flex-direction:column;justify-content:center;transition:transform .16s,background .16s,filter .16s;overflow:hidden}
+#PG_TITLE .t-shards button small{font-size:.56em;font-weight:500;color:var(--mute);margin-top:.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#PG_TITLE .t-shards button::before{content:'';position:absolute;left:0;top:0;bottom:0;width:.22em;background:var(--acc);transform:scaleY(0);transition:transform .16s}
+#PG_TITLE .t-shards button:hover,#PG_TITLE .t-shards button:focus-visible{background:rgba(40,30,26,.92);transform:translate(.12em,-.1em);outline:none}
+#PG_TITLE .t-shards button:hover::before,#PG_TITLE .t-shards button:focus-visible::before{transform:none}
+#PG_TITLE .t-shards button:active{transform:translate(.05em,.05em) scale(.98)}
+#PG_TITLE .t-shards .sh-main{grid-column:span 2;font:400 2.15em/1 "Ma Shan Zheng",serif;background:var(--acc-fill);color:#fff;--br:1.1em}
+#PG_TITLE .t-shards .sh-main small{font:500 .3em "Noto Sans SC",sans-serif;color:rgba(255,255,255,.94)}
+#PG_TITLE .t-shards .sh-main::before{background:var(--bone)}
+#PG_TITLE .t-shards .sh-main:hover,#PG_TITLE .t-shards .sh-main:focus-visible{background:var(--acc-fill);filter:brightness(1.08)}
+#PG_TITLE .t-shards .sh-ev{grid-column:span 2;font:400 2em/1 "Ma Shan Zheng",serif;--bl:1.1em;--tr:.35em;padding-left:1.7em;background:linear-gradient(115deg,rgba(16,13,12,.86) 40%,color-mix(in srgb,var(--acc) 45%,transparent))}
+#PG_TITLE .t-shards .sh-ev small{font:500 .3em "Noto Sans SC",sans-serif;color:#e7ddd2}
+#PG_TITLE .t-shards .tag{position:absolute;right:1.4em;top:.85em;font:700 .34em/1.6 "Noto Sans SC",sans-serif;font-style:normal;background:var(--acc-fill);color:#fff;padding:0 .7em;border-radius:99em;animation:tTag 1.8s ease-in-out infinite}
+@keyframes tTag{50%{box-shadow:0 0 0 .4em color-mix(in srgb,var(--acc) 25%,transparent)}}
+#PG_TITLE .t-shards .badge{position:absolute;right:.8em;top:.45em;margin:0;vertical-align:0}
+.t-side{position:absolute;right:2.2%;top:14%;bottom:8.5%;width:27.5%;display:flex;flex-direction:column;justify-content:flex-end;gap:.42em}
+.t-card{position:relative;background:rgba(16,13,12,.82);border:1px solid var(--line);border-top:.2em solid var(--acc);padding:.5em .7em .55em;font-size:.84em;line-height:1.4}
+@supports (backdrop-filter:blur(4px)){@media (pointer:fine){.t-card,#PG_TITLE .t-shards button:not(.sh-main){backdrop-filter:blur(5px)}}}
+.t-card h4{margin:0 0 .2em;font-size:1em;display:flex;justify-content:space-between;gap:.5em;color:var(--bone)}
+.t-card h4 span{color:var(--mute);font-weight:500;font-size:.86em}
+.t-card p{margin:.1em 0;font-size:.95em}
+.t-card button{background:none;border:1px solid var(--line);border-radius:.2em;padding:.2em .7em;min-height:2.2em;font-size:.92em}
+.t-card button:hover,.t-card button:focus-visible{border-color:var(--bone);outline:none}
+.t-card button.hot{background:var(--acc-fill);border-color:var(--acc-fill);color:#fff;font-weight:700}
+.t-spot{display:grid;grid-template-columns:6.4em minmax(0,1fr);grid-template-rows:auto auto;gap:.2em .7em;align-items:start}
+.t-spot canvas{width:6.4em;height:8.2em;display:block;grid-row:span 2;cursor:pointer}
+.sp-i{display:grid;gap:.05em;min-width:0}
+.sp-i b{font:400 2.1em/1 "Ma Shan Zheng",serif}
+.sp-i span{color:var(--mute);font-size:.9em}
+.sp-i q{font-size:.92em;color:#e7ddd2;quotes:'「' '」'}
+.sp-i small{color:var(--mute);font-size:.85em;display:flex;align-items:center;gap:.3em;min-height:1.6em}.sp-i small .ic{width:1.5em;height:1.5em}
+.sp-b{display:flex;gap:.3em;flex-wrap:wrap;align-self:end}
+.t-daily .g{color:var(--acc-ink);font-weight:700}
+.t-daily .t-go{margin-top:.3em;width:100%;background:color-mix(in srgb,var(--acc) 22%,transparent);border-color:var(--acc)}
+.t-rec .rs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3em;text-align:center}
+.t-rec .rs span{display:grid;color:var(--mute);font-size:.8em;line-height:1.2}
+.t-rec .rs b{font:600 1.45em/1.15 "Oswald","Noto Sans SC",sans-serif;color:var(--bone)}
+.themes{display:flex;gap:.45em;align-items:center;margin-top:.4em}
+.themes::before{content:'配色';color:var(--mute);font-size:.8em;margin-right:.1em}
+.t-card .themes button,.themes button{width:1.5em;height:1.5em;min-height:0;padding:0;border-radius:50%;background:var(--c);border:2px solid transparent;position:relative}
+.themes button[aria-pressed=true]{border-color:var(--bone);box-shadow:0 0 0 2px #000}
+.themes button[aria-disabled=true]{filter:grayscale(.85) brightness(.45)}
+.themes button[aria-disabled=true]::after{content:'锁';position:absolute;inset:0;display:grid;place-items:center;font-size:.6em;color:var(--bone)}
+.t-watchhint{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);margin:0;padding:.45em 1.2em;background:rgba(13,10,9,.8);border:1px solid var(--line);border-radius:99em;font-size:.9em;opacity:0;pointer-events:none;white-space:nowrap}
+#PG_TITLE.watch>:not(.t-watchhint):not(.t-crack){opacity:0;pointer-events:none}
+#PG_TITLE.watch::before{opacity:.15}
+#PG_TITLE.watch .t-watchhint{opacity:1}
+#PG_TITLE.flash::after{content:'天枢 · 断';position:absolute;inset:0;display:grid;place-items:center;font:400 13cqw/1 "Ma Shan Zheng",serif;color:var(--acc);text-shadow:0 0 .2em #000;background:radial-gradient(circle,rgba(232,67,43,.18),transparent 60%);pointer-events:none;animation:tFlash 1.6s ease-out forwards}
+@keyframes tFlash{0%{opacity:0;transform:scale(1.25)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
+@container (max-height:460px){
+  #tLogo{font-size:7cqw}
+  .t-left{top:3%;bottom:3%;gap:.3em}
+  .t-lore{min-height:0;font-size:.82em;-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;margin:.15em 0 .35em}
+  #PG_TITLE .sponsor small{display:none}
+  #PG_TITLE .sponsor{padding:.25em .6em;row-gap:0}
+  #PG_TITLE .t-shards button small{display:none}
+  #PG_TITLE .t-shards .t-gcard{font-size:1.8em;justify-content:center}
+  #PG_TITLE .t-shards .t-gbtns>button{font-size:1.5em}
+  #PG_TITLE #tGChain{font-size:.92em}
+  .t-side{top:13%;bottom:7%;gap:.3em}
+  .t-card{padding:.35em .55em .4em;font-size:.8em}
+  .sp-i q{display:none}
+  .t-spot canvas{height:6.6em;width:5.4em}.t-spot{grid-template-columns:5.4em minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.t-crack path,.t-crack .ck path,.t-crack .ck circle,#PG_TITLE .t-shards .tag{animation:none;stroke-dashoffset:0}}
+/* 世界观 */
+.wpanel{width:min(96%,84em)}
+.wintro p{max-width:58em}
+.wfac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em;margin:.8em 0}
+.wfac div{border:1px solid var(--line);border-top:.2em solid var(--fc);padding:.55em .8em;background:rgba(239,233,223,.03)}
+.wfac b{font:400 1.5em/1.1 "Ma Shan Zheng",serif;color:var(--fc)}
+.wfac small{display:block;color:var(--mute);font-size:.8em;margin:.1em 0 .3em}
+.welems{display:flex;flex-wrap:wrap;gap:.4em;margin:.5em 0}
+.welems button{display:flex;align-items:center;gap:.35em;background:rgba(239,233,223,.04);border:1px solid var(--line);border-radius:99em;padding:.2em .8em .2em .3em;min-height:2.2em}
+.welems button:hover{border-color:var(--bone)}
+.welems i{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--c);color:#fff;font:400 1em/1 "Ma Shan Zheng",serif;font-style:normal}
+.wchars{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:1.2em}
+.wroster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35em;align-content:start}
+.wdos{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:.3em 1em;align-items:start}
+.wdos canvas{width:8.5em;height:11em;display:block;grid-row:span 2}
+.wdos h3{margin:0;font:400 2.4em/1 "Ma Shan Zheng",serif;color:var(--cc)}
+.wdos h3 small{font:500 .36em "Noto Sans SC",sans-serif;color:var(--mute);margin-left:.6em}
+.wdos dl{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:.25em .7em;margin:.4em 0;font-size:.92em}
+.wdos dt{color:var(--mute)}.wdos dd{margin:0;color:#e2d9ce}
+.wdos q{display:block;font:400 1.35em/1.3 "Ma Shan Zheng",serif;color:var(--bone);quotes:'「' '」';margin:.2em 0 .4em}
+.wmap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1.1em;align-items:start}
+.wmap svg{width:100%;height:auto;display:block;background:radial-gradient(ellipse at 50% 45%,#2a221d,#14100e 75%);border:1px solid var(--line)}
+.wmap .pl{cursor:pointer}
+.wmap .pl circle{fill:#14100e;stroke:var(--bone);stroke-width:3;transition:r .15s}
+.wmap .pl text{fill:var(--bone);font:400 30px "Ma Shan Zheng",serif;paint-order:stroke;stroke:#14100e;stroke-width:6px}
+.wmap .pl:hover circle,.wmap .pl.on circle{fill:var(--acc);r:16}
+.wmap .pl.done circle{stroke:var(--acc)}
+.wmap .route{fill:none;stroke:rgba(239,233,223,.32);stroke-width:5;stroke-dasharray:14 9;stroke-linecap:round}
+.wmap .route.on{stroke:var(--acc)}
+.wmap .river{fill:none;stroke:rgba(127,208,238,.35);stroke-width:9;stroke-linecap:round}
+.wmap .mt{fill:none;stroke:rgba(239,233,223,.22);stroke-width:3;stroke-linejoin:round}
+.wmap .lbl{fill:var(--mute);font:500 17px "Noto Sans SC",sans-serif}
+.wplace canvas{width:100%;aspect-ratio:16/9;height:auto;display:block;margin-bottom:.4em;border:1px solid var(--line)}
+.wplace h3{margin:.1em 0 .2em;color:var(--bone);font:400 1.8em/1.1 "Ma Shan Zheng",serif}
+.wplace .lk{color:var(--acc-ink);font-weight:700;font-size:.88em}
+.wtime{display:grid;gap:.35em;position:relative;padding-left:1.4em}
+.wtime::before{content:'';position:absolute;left:.45em;top:.5em;bottom:.5em;width:2px;background:var(--line)}
+.wtime button{position:relative;display:block;width:100%;text-align:left;background:rgba(239,233,223,.03);border:1px solid var(--line);padding:.45em .8em;border-radius:.2em}
+.wtime button::before{content:'';position:absolute;left:-1.25em;top:.85em;width:.7em;height:.7em;border-radius:50%;background:var(--ink);border:2px solid var(--acc)}
+.wtime button[aria-expanded=true]{border-color:var(--acc)}
+.wtime b{color:var(--acc-ink);margin-right:.7em;font-weight:700}
+.wtime p{margin:.35em 0 0;font-size:.92em}
+.wfrag{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:.6em}
+.wfrag div{border:1px solid var(--line);padding:.6em .8em;background:rgba(239,233,223,.03);min-height:6em}
+.wfrag div.lock{opacity:.5;border-style:dashed}
+.wfrag b{font:400 1.35em/1.2 "Ma Shan Zheng",serif;color:var(--acc-ink)}
+.wfrag small{display:block;color:var(--mute);font-size:.78em}
+/* 裂链之夜 */
+.epanel{width:min(96%,84em)}
+.evintro{max-width:60em;color:#d9d1c6}
+.evbar{position:relative;height:1.5em;margin:.6em 0 .9em;background:rgba(239,233,223,.06);border:1px solid var(--line)}
+.evfill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 55%,transparent),var(--acc))}
+.evbar i{position:absolute;top:-.25em;bottom:-.25em;width:2px;background:var(--mute)}
+.evbar i.on{background:var(--bone)}
+.evbar span{position:absolute;right:.6em;top:0;font:600 .85em/1.75 "Oswald","Noto Sans SC",sans-serif}
+.evgrid{display:grid;grid-template-columns:minmax(0,13.5em) minmax(0,1fr);gap:1.1em}
+.evpath{display:grid;gap:.25em;position:relative}
+.evn{display:grid;grid-template-columns:2.1em minmax(0,1fr) auto;align-items:center;gap:.5em;text-align:left;background:rgba(239,233,223,.03);border:1px solid var(--line);padding:.3em .6em .3em .35em;min-height:2.7em;border-radius:.2em}
+.evn b{display:grid;place-items:center;width:2.1em;height:2.1em;border-radius:50%;border:2px solid var(--mute);font:400 1.15em/1 "Ma Shan Zheng",serif}
+.evn em{font-style:normal;color:var(--acc-ink);letter-spacing:.05em;font-size:.9em}
+.evn.clear b{border-color:var(--acc-fill);background:var(--acc-fill);color:#fff}
+.evn.next b{border-color:var(--acc);animation:tTag 1.6s infinite}
+.evn[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.evn[aria-disabled=true]{opacity:.45}
+.evdet{border:1px solid var(--line);padding:.7em .9em;background:rgba(239,233,223,.025)}
+.evdet header{display:flex;justify-content:space-between;align-items:baseline;gap:.8em;flex-wrap:wrap}
+.evdet h3{margin:0;font:400 1.9em/1.1 "Ma Shan Zheng",serif;color:var(--bone)}
+.evdet header span{color:var(--mute);font-size:.88em}
+.evvs{display:grid;grid-template-columns:7em minmax(0,1fr);gap:.9em;margin:.5em 0}
+.evvs canvas{width:7em;height:9em;display:block}
+.story{font-size:1em;color:#e7ddd2;border-left:.2em solid var(--acc);padding-left:.7em;margin:.1em 0 .5em}
+.goals{list-style:none;margin:.2em 0;padding:0;display:grid;gap:.2em}
+.goals li{display:flex;align-items:center;gap:.5em;font-size:.95em;color:var(--mute)}
+.goals li::before{content:'☆';color:var(--mute);font-size:1.1em}
+.goals li.ok{color:var(--bone)}.goals li.ok::before{content:'★';color:var(--acc)}
+.goals em{font-style:normal;font-size:.75em;background:var(--acc);color:#fff;padding:0 .5em;border-radius:99em}
+.evpick{display:flex;flex-wrap:wrap;gap:.3em;align-items:center;margin:.5em 0 0}
+.evpick span{color:var(--mute);font-size:.85em;margin-right:.3em}
+.evlow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.1em;margin-top:1em}
+.evlow>div{border:1px solid var(--line);padding:.6em .85em;background:rgba(239,233,223,.025)}
+.evlow h3{margin:0 0 .3em}
+.evrew{display:grid;gap:.3em}
+.evrew .row{display:flex;align-items:center;gap:.6em}
+.evrew .row i{width:1.3em;height:1.3em;border-radius:50%;background:var(--c);flex:none}
+.evrew .row span{flex:1}.evrew .row small{color:var(--mute)}
+.evres{border:1px solid var(--acc);padding:.5em .8em;margin:.7em 0 .2em;background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.evres h3{margin:0 0 .2em}
+.evres p{margin:.25em 0 0;font-size:.92em}
+@media (max-width:700px){.wchars,.wmap,.evgrid,.evlow,.wfac{grid-template-columns:1fr}}

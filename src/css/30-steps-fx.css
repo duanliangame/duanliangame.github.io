@@ -1,0 +1,167 @@
+/* ---------- v5.1 分步选择（备战 / 商城）· 界面过渡（推进 / 刀光 / 断链）----------
+   一次只摆当前要选的东西；选好的缩成上面的链节摘要，点链节回去改。过渡动画见 fxSwap / fxEnter（设置 → 画面 → 界面过渡） */
+.sf-panel{position:relative;display:flex;flex-direction:column;height:92%}
+.sf-panel>.sf-stage{flex:1 0 auto;align-content:start}
+.sf-panel>.actions{margin-top:auto}
+.sf-top{display:flex;align-items:center;gap:.6em 1.4em;flex-wrap:wrap;margin-bottom:.8em}
+.sf-top h2{margin:0;white-space:nowrap}
+.sf-chain{display:flex;align-items:center;flex:1 1 auto;justify-content:flex-end;min-width:0}
+.sf-link{display:grid;grid-template-columns:auto minmax(0,auto);grid-template-rows:auto auto;column-gap:.5em;align-items:center;text-align:left;background:rgba(13,10,9,.5);border:1px solid var(--line);border-radius:99em;padding:.22em 1em .26em .28em;min-height:2.75em;max-width:13.5em;color:var(--mute);flex:0 1 auto;transition:color .2s,border-color .2s,background .2s}
+.sf-link i{grid-row:1/3;width:2.05em;height:2.05em;border-radius:50%;display:grid;place-items:center;font:400 1.15em/1 "Ma Shan Zheng",serif;font-style:normal;border:1px solid currentColor;transition:inherit}
+.sf-link span{font-size:.7em;line-height:1.15;letter-spacing:.06em}
+.sf-link b{font-weight:500;font-size:.9em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit}
+.sf-link:hover,.sf-link:focus-visible{border-color:var(--bone);color:var(--bone)}
+.sf-link.done{color:var(--bone)}
+.sf-link.done i{background:var(--bone);border-color:var(--bone);color:var(--ink)}
+.sf-link[aria-current]{color:#fff;border-color:var(--red);background:rgba(232,67,43,.18)}
+.sf-link[aria-current] i{background:var(--red-fill);border-color:var(--red-fill);color:#fff}
+.sf-joint{flex:none;width:1.35em;height:.62em;margin:0 -.18em;border:2px solid rgba(239,233,223,.22);border-radius:99em;position:relative;z-index:1}
+.sf-link.done+.sf-joint{border-color:var(--bone)}
+.sf-link[aria-current]+.sf-joint{border-style:dashed}
+.sf-link.hit{animation:sfHit .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes sfHit{0%{transform:scale(.92)}45%{transform:scale(1.07);box-shadow:0 0 0 .28em rgba(232,67,43,.28)}100%{transform:none}}
+.sf-joint.hit{animation:sfClink .46s ease-out}
+@keyframes sfClink{0%{transform:scaleX(.5);border-color:var(--red)}40%{transform:rotate(-16deg) scaleX(1.18);border-color:#fff}100%{transform:none}}
+[data-fx=chain] .sf-joint.hit{animation:sfSnap .54s ease-out}
+@keyframes sfSnap{0%{transform:scaleX(.35);border-color:#fff;box-shadow:0 0 .6em var(--red)}30%{transform:scaleX(1.3) rotate(10deg)}60%{transform:scaleX(.9) rotate(-6deg)}100%{transform:none}}
+.sf-stage{display:grid;gap:.75em;min-height:0}
+.sf-stage>:not(.sf-on){display:none!important}
+.sf-stage .selrow{margin:0}
+.sf-stage .side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:1.1em;border:0;background:none;padding:0;align-items:stretch}
+.sf-show{display:grid;grid-template-columns:minmax(7em,38%) minmax(0,1fr);gap:.3em 1em;align-items:end;padding:.5em .9em .7em .4em;background:radial-gradient(ellipse 55% 80% at 20% 82%,color-mix(in srgb,var(--hc) 38%,transparent),transparent 72%),linear-gradient(180deg,rgba(239,233,223,.04),rgba(239,233,223,0) 60%);border:1px solid var(--line);border-top:2px solid var(--hc);min-width:0}
+.sf-big{width:100%;height:clamp(9em,40cqh,18.5em);display:block}
+.sf-flip{transform:scaleX(-1)}
+.sf-info{min-width:0;padding-bottom:.2em}
+.sf-info h3{margin:0;font-size:.82em;font-weight:500;color:var(--red-ink);letter-spacing:.12em;display:flex;align-items:center;gap:.2em}
+.sf-name{font:400 3.1em/1 "Ma Shan Zheng",serif;color:var(--bone);margin:.08em 0 .14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf-name small{font:500 .3em "Noto Sans SC",sans-serif;color:var(--mute);margin-left:.7em;vertical-align:middle;letter-spacing:.05em}
+.sf-stats{display:flex;flex-wrap:wrap;gap:.2em 1em;font-size:.8em;color:var(--mute)}
+.sf-stats i{display:inline-block;width:3.4em;height:.38em;margin-left:.4em;border-radius:99em;vertical-align:.12em;background:linear-gradient(90deg,var(--hc) calc(var(--v) * 20%),rgba(239,233,223,.14) 0)}
+.sf-show .detail{min-height:0;margin:.5em 0 .35em;font-size:.82em}
+.sf-show .mvrow{margin:0}
+.sf-stage .roster{grid-template-columns:repeat(4,minmax(0,1fr));gap:.4em;align-content:start}
+.sf-stage .roster .pc canvas{height:4.6em}
+.sf-stage .roster .pc{transition:transform .15s,border-color .15s,background .15s}
+.sf-stage .roster .pc:hover:not(:disabled){transform:translateY(-.12em);border-color:var(--bone)}
+.sf-for{margin:0 0 .6em;color:var(--mute)}
+.sf-for b{font:400 1.5em/1 "Ma Shan Zheng",serif;margin-right:.2em}
+.sf-kitrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4em}
+.sf-kitcol h4{margin:0 0 .5em;font:400 1.55em/1 "Ma Shan Zheng",serif;color:var(--red-ink)}
+.sf-kitcol h4 small{font:500 .46em "Noto Sans SC",sans-serif;color:var(--mute);margin-left:.8em;vertical-align:middle}
+.sf-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.4em,1fr));gap:.4em}
+.sf-opt{display:flex;align-items:center;gap:.5em;padding:.45em .7em .45em .55em;border:1px solid var(--line);background:rgba(239,233,223,.035);border-radius:.25em;min-height:3.3em;text-align:left;transition:border-color .15s,background .15s}
+.sf-opt .ic{width:1.9em;height:1.9em}
+.sf-opt b{font-weight:500;font-size:.95em;color:inherit}
+.sf-opt:hover:not(:disabled){border-color:var(--bone)}
+.sf-opt[aria-pressed=true]{border-color:var(--red);background:rgba(232,67,43,.17);box-shadow:inset .22em 0 0 var(--red)}
+.sf-desc{min-height:2.7em;margin:.55em 0 0;font-size:.86em;color:#d9d1c6;border-left:2px solid var(--red);padding:.1em 0 .1em .7em}
+.sf-more{border:1px solid var(--line);background:rgba(239,233,223,.025)}
+.sf-more summary{cursor:pointer;padding:.5em .9em;color:var(--mute);font-size:.88em;list-style:none;display:flex;gap:.7em;align-items:center}
+.sf-more summary::-webkit-details-marker{display:none}
+.sf-more summary::before{content:'+';font:700 1.2em/1 "Oswald",sans-serif;color:var(--red);width:.8em}
+.sf-more[open] summary::before{content:'−'}
+.sf-more summary small{color:var(--bone);font-size:1em}
+.sf-more .sf-kitrow{padding:.2em .9em .8em}
+.sf-stage .cards#pickStage{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.5em}
+.sf-stage .card.stage{display:grid;grid-template-columns:1fr;gap:.2em;padding:.35em .35em .55em;align-content:start}
+.sf-stage .card.stage canvas{width:100%;height:auto;aspect-ratio:16/9;grid-row:auto}
+.sf-stage .card.stage b{font-size:1.45em;padding:.1em .15em 0}
+.sf-stage .card.stage .t{padding:0 .2em;line-height:1.35}
+.sf-stage .card.stage .t+.t{display:none}
+.sf-stage .card.stage:hover:not(:disabled){border-color:var(--bone)}
+.sf-vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.4em 1.2em;border-top:1px solid var(--line);padding-top:.7em}
+.sf-vs1,.sf-vs2{display:flex;align-items:center;gap:.7em;min-width:0}
+.sf-vs2{flex-direction:row-reverse;text-align:right}
+.sf-vs1 div,.sf-vs2 div{display:grid;min-width:0}
+.sf-vs canvas{width:3.3em;height:4.1em;flex:none}
+.sf-vs b{font:400 1.7em/1.05 "Ma Shan Zheng",serif}
+.sf-vs small{color:var(--mute);font-size:.78em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf-vsx{font:700 2em/1 "Oswald",sans-serif;font-style:italic;color:var(--red);letter-spacing:.04em;text-shadow:0 0 .5em rgba(232,67,43,.45)}
+.sf-vsf{grid-column:1/-1;text-align:center;margin:0;color:var(--mute);font-size:.8em}
+.sf-foe{display:flex;align-items:center;gap:.4em .65em;flex-wrap:wrap;padding:.45em .85em;margin:-.15em 0 .75em;border:1px dashed rgba(239,233,223,.22);background:rgba(239,233,223,.03);font-size:.92em}
+.sf-foe-l{color:var(--red-ink);font-weight:700;letter-spacing:.12em;margin-right:.2em}
+.sf-foe>span:not(.av):not(.sf-foe-l){color:var(--mute)}
+.sf-nrdy{font-style:normal;font-size:.75em;color:var(--mute);border:1px solid var(--line);padding:.05em .5em;border-radius:99em}
+.sf-wait{display:grid;gap:.25em}.sf-wait span{color:#d9d1c6}.sf-wait .btn{min-height:2em;padding:.15em .8em;margin:0 .3em}
+.sf-foe #frInvList{flex-basis:100%}.sf-foe #frInvList h4{margin:.3em 0}
+#PG_SELECT .actions #btnSelBack{margin-right:auto}
+@media (max-height:520px){
+  .sf-top{margin-bottom:.5em;gap:.4em 1em}
+  .sf-top h2{font-size:2.1em}
+  .sf-link{min-height:2.45em;padding-right:.8em;max-width:11.5em}
+  .sf-link i{width:1.8em;height:1.8em;font-size:1.05em}
+  .sf-big{height:clamp(8em,46cqh,13em)}
+  .sf-name{font-size:2.6em}
+  .sf-stage .roster{grid-template-columns:repeat(6,minmax(0,1fr));gap:.3em}
+  .sf-stage .roster .pc canvas{height:3.6em}
+  .sf-show .detail{font-size:.78em;line-height:1.42;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
+  .sf-show .mvrow{max-height:2.05em;overflow:hidden}
+  .sf-show .mvrow .ic{width:1.75em;height:1.75em}
+  .sf-stage .card.stage .t{display:none}
+  .sf-vs canvas{width:2.6em;height:3.2em}
+}
+.shop-panel{width:min(94%,66em)}
+.sf-panel>#shopBody{flex:1 0 auto}
+.shop-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:.7em;margin:.2em 0 .9em}
+.shop-cat{position:relative;display:grid;grid-template-rows:1fr auto auto;align-items:end;min-height:clamp(9em,40cqh,17em);padding:.8em 1em .85em;text-align:left;border:1px solid var(--line);border-top:2px solid var(--red);background:linear-gradient(180deg,rgba(239,233,223,.02),rgba(239,233,223,.06));overflow:hidden;transition:transform .18s,border-color .18s,background .18s}
+.shop-cat:hover,.shop-cat:focus-visible{transform:translateY(-.2em);border-color:var(--bone);background:linear-gradient(180deg,rgba(232,67,43,.06),rgba(232,67,43,.14))}
+.shop-cat b{font:400 1.75em/1.1 "Ma Shan Zheng",serif;position:relative;z-index:1}
+.shop-cat small{color:var(--mute);font-size:.82em;position:relative;z-index:1}
+.shop-art{position:absolute;inset:0 0 3.6em;display:flex;justify-content:center;align-items:flex-end;gap:.2em;padding:.6em .6em 0;pointer-events:none;flex-wrap:wrap;align-content:flex-end}
+.shop-art img{height:92%;max-height:12em;width:auto;object-fit:contain;margin:0 -1.1em;filter:drop-shadow(0 .3em .6em #000a);transform:translateY(calc(var(--k,0) * .3em))}
+.shop-cat-titles .shop-art,.shop-cat-orders .shop-art{align-items:center;align-content:center;gap:.4em;padding:1em}
+.shop-art .ptitle{margin:0;font-size:.9em}.shop-glyph{font:400 5.5em/1 "Ma Shan Zheng",serif;color:rgba(232,67,43,.16)}.shop-art .qcode{font:600 1.2em "Oswald",sans-serif;color:var(--red-ink);letter-spacing:.1em}
+#shopSteps .sf-link:disabled{opacity:.55;cursor:default}
+@media (max-height:520px){.shop-cat{min-height:14em}.shop-art img{max-height:10em}.shop-glyph{font-size:4.5em}}
+@media (max-width:700px){.sf-stage .side,.sf-kitrow{grid-template-columns:1fr}.sf-stage .cards#pickStage{grid-template-columns:repeat(3,minmax(0,1fr))}.sf-chain{justify-content:flex-start}}
+/* 过渡：旧副本（.fx-ghost，静态、不能点）退场，新内容（.fx-in 的子元素）进场；整块面板换页时 .fx-enter */
+html:not([data-uifx=off]) .page.on:has(>.panel){animation:none}
+.fx-ghost{position:absolute;z-index:1;pointer-events:none;overflow:clip}
+.fx-ghost>.fx-snap{position:absolute;left:0;top:0}
+.fx-in{overflow:clip;overflow-clip-margin:.5em}
+.fx-back{--d:-1}
+.fx-layer{position:absolute;z-index:6;pointer-events:none}
+.fx-fly>.fx-snap{position:absolute;left:0;top:0;box-shadow:0 0 1.2em rgba(232,67,43,.6);outline:1px solid var(--red)}
+.fx-over{overflow:clip}
+/* 推进：旧的一步往后退、新的一步从前面推上来 */
+@keyframes fxPushOut{to{opacity:0;transform:translateX(calc(-7% * var(--d,1))) scale(.95)}}
+@keyframes fxPushIn{from{opacity:0;transform:translateX(calc(9% * var(--d,1))) scale(1.02)}}
+@keyframes fxPanelPush{from{opacity:0;transform:translateX(calc(4% * var(--d,1))) scale(.985)}}
+.fx-out.fx-push>.fx-snap{animation:fxPushOut .26s cubic-bezier(.55,0,.8,.3) forwards}
+.fx-in.fx-push>*{animation:fxPushIn .38s .05s cubic-bezier(.16,.84,.3,1) backwards}
+.fx-enter.fx-push{animation:fxPanelPush .36s cubic-bezier(.16,.84,.3,1) backwards}
+/* 刀光：一道斜刀光扫过，旧的被切走，露出下面的新内容 */
+@keyframes fxBladeOut{from{clip-path:polygon(-5% 0,101% 0,101% 100%,-30% 100%)}to{clip-path:polygon(130% 0,101% 0,101% 100%,105% 100%)}}
+@keyframes fxBladeOutB{from{clip-path:polygon(-1% 0,130% 0,105% 100%,-1% 100%)}to{clip-path:polygon(-1% 0,-5% 0,-30% 100%,-1% 100%)}}
+@keyframes fxBladeIn{from{opacity:.3;transform:translateX(calc(1.6% * var(--d,1)))}}
+@keyframes fxBladeEnter{from{clip-path:polygon(-10% -10%,-5% -10%,-30% 110%,-10% 110%)}to{clip-path:polygon(-10% -10%,140% -10%,115% 110%,-10% 110%)}}
+@keyframes fxBladeEnterB{from{clip-path:polygon(140% -10%,110% -10%,110% 110%,115% 110%)}to{clip-path:polygon(-5% -10%,110% -10%,110% 110%,-30% 110%)}}
+@keyframes fxStreak{from{left:-5%;opacity:1}85%{opacity:1}to{left:130%;opacity:0}}
+@keyframes fxStreakB{from{left:130%;opacity:1}85%{opacity:1}to{left:-5%;opacity:0}}
+.fx-out.fx-blade>.fx-snap{animation:fxBladeOut .42s cubic-bezier(.7,0,.3,1) forwards}
+.fx-out.fx-blade.fx-back>.fx-snap{animation-name:fxBladeOutB}
+.fx-in.fx-blade>*{animation:fxBladeIn .42s cubic-bezier(.3,.6,.3,1) backwards}
+.fx-enter.fx-blade{animation:fxBladeEnter .42s cubic-bezier(.7,0,.3,1) backwards}
+.fx-enter.fx-blade.fx-back{animation-name:fxBladeEnterB}
+.fx-streak{position:absolute;top:0;bottom:0;left:-5%;width:7%;margin-left:-3.5%;transform-origin:0 0;transform:skewX(calc(-1 * var(--sk,30deg)));background:linear-gradient(90deg,transparent,rgba(255,232,206,.55) 38%,#fffaf2 50%,rgba(232,67,43,.95) 58%,transparent);filter:drop-shadow(0 0 .35em rgba(232,67,43,.85));animation:fxStreak .42s cubic-bezier(.7,0,.3,1) forwards}
+.fx-back .fx-streak{animation-name:fxStreakB}
+/* 断链：旧的一步沿裂口断成两截飞开，新的一步像挂上链子一样落下来、弹一下 */
+@keyframes fxCrackA{0%{transform:none}12%{transform:translate(-3px,1px)}22%{transform:translate(2px,-1px);opacity:1}100%{transform:translate(calc(-3% * var(--d,1)),-8%) rotate(calc(-2.4deg * var(--d,1)));opacity:0}}
+@keyframes fxCrackB{0%{transform:none}12%{transform:translate(3px,-1px)}22%{transform:translate(-2px,1px);opacity:1}100%{transform:translate(calc(3% * var(--d,1)),9%) rotate(calc(2deg * var(--d,1)));opacity:0}}
+@keyframes fxCrackLine{0%{stroke-dashoffset:1;opacity:1}22%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes fxChainIn{0%{opacity:0;transform:translateY(-1.1em) scale(.985)}55%{opacity:1;transform:translateY(.2em)}78%{transform:translateY(-.07em)}100%{transform:none}}
+@keyframes fxPanelChain{0%{opacity:0;transform:translateY(-3.5%)}55%{opacity:1;transform:translateY(.6%)}78%{transform:translateY(-.2%)}100%{transform:none}}
+@keyframes fxLinks{0%{transform:scaleX(.12);opacity:0}40%{transform:scaleX(1.02);opacity:1}62%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+.fx-out.fx-chain>.fx-a{animation:fxCrackA .46s cubic-bezier(.5,0,.75,.2) forwards}
+.fx-out.fx-chain>.fx-b{animation:fxCrackB .46s cubic-bezier(.5,0,.75,.2) forwards}
+.fx-crack{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.fx-crack polyline{fill:none;stroke:#fff3e6;stroke-width:3;stroke-linejoin:bevel;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 3px #e8432b) drop-shadow(0 0 8px rgba(232,67,43,.8));animation:fxCrackLine .46s ease-out forwards}
+.fx-in.fx-chain>*{animation:fxChainIn .46s .14s cubic-bezier(.3,.7,.4,1) backwards}
+.fx-enter.fx-chain{animation:fxPanelChain .5s cubic-bezier(.3,.7,.4,1) backwards}
+.fx-over.fx-chain .fx-links{position:absolute;left:0;right:0;top:-.05em;height:.5em;border-radius:99em;background:repeating-linear-gradient(90deg,#efe9df 0 1.1em,transparent 1.1em 1.5em);box-shadow:0 0 .6em rgba(232,67,43,.75);animation:fxLinks .52s cubic-bezier(.2,.8,.2,1) forwards}
+/* 系统「减少动画」：只淡入淡出 */
+@keyframes fxFadeOut{to{opacity:0}}
+@keyframes fxFadeIn{from{opacity:0}}
+.fx-out.fx-fade>.fx-snap{animation:fxFadeOut .14s linear forwards}
+.fx-in.fx-fade>*,.fx-enter.fx-fade{animation:fxFadeIn .16s linear backwards}
+@media (prefers-reduced-motion:reduce){.sf-link.hit,.sf-joint.hit,.sf-stage .roster .pc{animation:none;transition:none}}
