@@ -23,7 +23,7 @@
     orders: [{ id: 1, code: '204817', uid: 'u3', item_id: 'SHOP_PATRON', amount: 30, channel: 'wechat', status: 'open', payer_note: '阿乙', claimed_at: iso(now - 600e3), decided_at: null, reason: null, created_at: iso(now - 900e3) },
       { id: 2, code: '551203', uid: 'u4', item_id: 'SHOP_DUANLIAN', amount: 6, channel: 'alipay', status: 'open', payer_note: '', claimed_at: null, decided_at: null, reason: null, created_at: iso(now - 300e3) }],
     // 自动审批（同 20261208000000_pay_auto.sql）：auto = 设置；autoLog[订单 id] = 审核结果
-    auto: { enabled: true, max_amount: 30, user_day: 3, day_total: 300, min_seconds: 15, need_note: false, min_age_hours: 0, updated_at: null }, autoLog: {},
+    auto: { enabled: true, max_amount: 30, user_day: 3, day_total: 300, min_seconds: 15, max_minutes: 10, need_note: false, min_age_hours: 0, updated_at: null }, autoLog: {},
   };
   const ACH = /^ACH_(FIRST|WIN1|WIN10|WIN50|G100|HIT10|HIT25|LV3|LV4|FIN10|BRK10|PARRY20|BURN|AIR|SIDE|THROW|PERFECT|ALL|CPU2|ON1|ON10)$/;
   const fail = m => { throw new Error(m); };
@@ -58,6 +58,7 @@
     if (+o.amount > c.max_amount) add('max', `金额 ¥${+o.amount} 超过自动发货上限 ¥${c.max_amount}`);
     const secs = Math.floor((new Date(o.claimed_at) - new Date(o.created_at)) / 1000);
     if (secs < c.min_seconds) add('fast', `下单 ${Math.max(secs, 0)} 秒后就点了「我已付款」（至少 ${c.min_seconds} 秒）`);
+    if (c.max_minutes != null && secs > c.max_minutes * 60 + 60) add('slow', `下单 ${Math.ceil(secs / 60)} 分钟后才点「我已付款」（限时 ${c.max_minutes} 分钟）`);   // v5.8 付款限时，宽限 60 秒
     if (c.need_note && !String(o.payer_note || '').trim()) add('note', '没填付款人昵称');
     if (banned(u)) add('banned', '账号封禁中');
     if (c.min_age_hours > 0 && new Date(u.created_at) > Date.now() - c.min_age_hours * 3600e3) add('young', `账号注册不到 ${c.min_age_hours} 小时`);
@@ -147,9 +148,9 @@
       return { ...db.auto, today_n: t.length, today_sum: t.reduce((a, l) => a + +l.amount, 0), today_manual: Object.values(db.autoLog).filter(l => !l.ok && new Date(l.at) >= autoDay()).length, todo: autoTodo() }; },
     gm_pay_auto_set: a => { need(); noAuto('gm_pay_auto_set'); if (db.admins[db.me] !== 'owner') fail('not_admin');
       const bad = (v, ok) => v != null && !ok(v);
-      if (bad(a.p_max_amount, v => v > 0 && v <= 9999) || bad(a.p_user_day, v => v >= 1 && v <= 50) || bad(a.p_day_total, v => v > 0 && v <= 100000) || bad(a.p_min_seconds, v => v >= 0 && v <= 600) || bad(a.p_min_age_hours, v => v >= 0 && v <= 720)) fail('bad_value');
+      if (bad(a.p_max_amount, v => v > 0 && v <= 9999) || bad(a.p_user_day, v => v >= 1 && v <= 50) || bad(a.p_day_total, v => v > 0 && v <= 100000) || bad(a.p_min_seconds, v => v >= 0 && v <= 600) || bad(a.p_min_age_hours, v => v >= 0 && v <= 720) || bad(a.p_max_minutes, v => Number.isInteger(v) && v >= 1 && v <= 120)) fail('bad_value');
       const c = db.auto, was = c.enabled, pick = (k, v) => { if (v != null) c[k] = v; };
-      pick('enabled', a.p_enabled); pick('max_amount', a.p_max_amount); pick('user_day', a.p_user_day); pick('day_total', a.p_day_total); pick('min_seconds', a.p_min_seconds); pick('need_note', a.p_need_note); pick('min_age_hours', a.p_min_age_hours);
+      pick('enabled', a.p_enabled); pick('max_amount', a.p_max_amount); pick('user_day', a.p_user_day); pick('day_total', a.p_day_total); pick('min_seconds', a.p_min_seconds); pick('need_note', a.p_need_note); pick('min_age_hours', a.p_min_age_hours); pick('max_minutes', a.p_max_minutes);
       c.updated_at = iso(Date.now());
       const { updated_at, ...detail } = c; write('pay_auto_set', null, c.enabled && !was ? '开启自动审批' : was && !c.enabled ? '关闭自动审批' : '修改自动审批条件', detail); return F.gm_pay_auto_get(); },
     gm_pay_check: a => { need(); noAuto('gm_pay_check'); if (!a.p_ids || !a.p_ids.length || a.p_ids.length > 200) fail('bad_ids');

@@ -69,7 +69,7 @@ async def main():
         await fixture_shop([])
         await expect(page.locator("#shopBody")).to_contain_text("¥2.99")
         await expect(page.locator("#shopBody")).to_contain_text("暂未开放购买")
-        assert await page.locator(f"[data-qrbuy={SKU}]").count() == 0
+        assert await page.locator(f"[data-qrpick={SKU}]").count() == 0
         await page.get_by_role("button", name="预览立绘").click()
         await expect(page.locator("#shopPreview img")).to_be_visible()
         await expect(page.locator("#shopPreviewName")).to_have_text("衍 · 角色立绘")
@@ -80,16 +80,17 @@ async def main():
             {"channel": "wechat", "amount": None, "image": PIXEL},
             {"channel": "alipay", "amount": None, "image": PIXEL},
         ])
-        buy = page.locator(f"[data-qrbuy={SKU}]")
-        await expect(buy).to_have_text("扫码购买 ¥2.99")
+        buy = page.locator(f"[data-qrpick={SKU}]")
+        await expect(buy).to_have_text("购买 ¥2.99")
         assert await page.locator("#PG_SHOP .panel").evaluate("(p) => p.scrollWidth <= p.clientWidth + 1")
         if os.environ.get("YAN_SHOP_SHOTS"):
             output = Path(os.environ["YAN_SHOP_SHOTS"])
             output.mkdir(parents=True, exist_ok=True)
             await expect(page.locator("#toast")).not_to_have_class("on")
             await page.locator("#PG_SHOP").screenshot(path=output/"观星台-独立商品-模拟商城.png")
-        await buy.click()
-        await page.locator("#modal [data-qrch=wechat]").click()
+        await buy.click()   # v5.8：商品下面出现微信 / 支付宝，点了才弹收款码
+        await expect(page.locator(f".qpick [data-qritem={SKU}]")).to_have_text(["微信支付", "支付宝"])
+        await page.locator(f".qpick [data-qrch=wechat][data-qritem={SKU}]").click()
         await expect(page.locator("#modal .qamt")).to_contain_text("¥2.99 · 微信")
         await expect(page.locator("#modal ol")).to_contain_text("金额填 ¥2.99")
         await page.locator("#modal [data-qrclaim]").click()

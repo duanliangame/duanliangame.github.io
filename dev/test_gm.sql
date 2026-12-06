@@ -443,6 +443,48 @@ do $$ begin
   assert (select status from public.pay_orders where code = '910010') = 'open'
     and not exists (select 1 from duanlian_private.pay_auto_log a join public.pay_orders o on o.id = a.order_id where o.code = '910010'), 'disabled: no review';
 end $$;
+-- ---------- 付款限时（v5.8，20261209000000_pay_limit.sql）----------
+-- 下单（或重新出码）后超过限时 + 60 秒才点「我已付款」的不自动发（slow）；没付的订单再选一次付款方式 = 重新出码，下单时间改成现在；
+-- pay_order_create 返回限时秒数和自动审批开没开；限时只有站长能改（1～120 分钟），改了写日志。
+update public.pay_orders set status = 'cancelled' where uid = '6a000004-0000-0000-0000-000000000004' and status = 'open';
+update duanlian_private.pay_auto set enabled = true, max_minutes = 5, user_day = 50, day_total = 100000, min_seconds = 15, need_note = false, min_age_hours = 0 where id = 1;
+insert into public.shop_items (id, kind, name, descr, price_cny, sort, active) values
+  ('SHOP_AUTO_F', 'title', '自动审批己', '测试', 6, 996, true), ('SHOP_AUTO_G', 'title', '自动审批庚', '测试', 6, 997, true),
+  ('SHOP_AUTO_H', 'title', '自动审批辛', '测试', 6, 998, true);
+insert into public.pay_orders (code, uid, item_id, amount, channel, created_at) values
+  ('910011', '6a000004-0000-0000-0000-000000000004', 'SHOP_AUTO_F', 6, 'wechat', now() - interval '7 minutes'),
+  ('910012', '6a000004-0000-0000-0000-000000000004', 'SHOP_AUTO_G', 6, 'wechat', now() - interval '5 minutes'),
+  ('910013', '6a000004-0000-0000-0000-000000000004', 'SHOP_AUTO_H', 6, 'wechat', now() - interval '1 hour');
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '6a000004-0000-0000-0000-000000000004', true);
+do $$ declare r jsonb; begin
+  perform public.pay_order_claim((select id from public.pay_orders where code = '910011'), '');   -- 7 分钟 > 5 分钟 + 60 秒
+  perform public.pay_order_claim((select id from public.pay_orders where code = '910012'), '');   -- 5 分钟：还在宽限里
+  r := public.pay_order_create('SHOP_AUTO_H', 'wechat');   -- 一小时前下的单没付：沿用订单号，重新出码
+  assert r->>'code' = '910013' and (r->>'limit_s')::int = 300 and (r->>'auto')::boolean and (r->>'created_at')::timestamptz = now() and r->>'claimed_at' is null, 'reissue ' || r::text;
+end $$;
+reset role;
+do $$ declare f text; begin
+  select array_to_string(a.codes, ',') || ' / ' || array_to_string(a.fails, ' | ') into f from duanlian_private.pay_auto_log a join public.pay_orders o on o.id = a.order_id where o.code = '910011';
+  assert f like '%slow%' and f like '%下单 7 分钟后才点「我已付款」（限时 5 分钟）%', 'slow ' || coalesce(f, 'no review');
+  assert (select status from public.pay_orders where code = '910011') = 'open', 'slow stays manual';
+  assert (select not ('slow' = any(a.codes)) from duanlian_private.pay_auto_log a join public.pay_orders o on o.id = a.order_id where o.code = '910012'), 'within limit + grace';
+  assert (select created_at = now() and status = 'open' and claimed_at is null from public.pay_orders where code = '910013'), 'reissue resets created_at';
+end $$;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '6a000002-0000-0000-0000-000000000002', true);
+do $$ begin
+  begin perform public.gm_pay_auto_set(p_max_minutes => 20); raise exception 'admin changed limit'; exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub', '6a000001-0000-0000-0000-000000000001', true);
+do $$ declare r jsonb; begin
+  begin perform public.gm_pay_auto_set(p_max_minutes => 0); raise exception 'limit 0 accepted'; exception when invalid_parameter_value then null; end;
+  begin perform public.gm_pay_auto_set(p_max_minutes => 121); raise exception 'limit 121 accepted'; exception when invalid_parameter_value then null; end;
+  r := public.gm_pay_auto_set(p_max_minutes => 15); assert (r->>'max_minutes')::int = 15, 'limit set ' || r::text;
+  assert (public.gm_pay_auto_get()->>'max_minutes')::int = 15, 'limit get';
+  assert public.gm_log(null, 0)->0->'detail'->>'max_minutes' = '15', 'limit logged';
+end $$;
+reset role;
 -- 推送出错 / 自动审批出错（这里把两个函数都换成直接报错）也不能让玩家「我已付款」失败
 update duanlian_private.pay_notify set win_count = 0 where id = 1;
 create or replace function duanlian_private.pay_notify_send(p_title text, p_text text, p_kind text, p_order text, p_data jsonb)

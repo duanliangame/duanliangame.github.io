@@ -338,7 +338,7 @@ function autoCard(a) {
   return `<div class="card" id="autoCard"><h2>自动审批 ${a.enabled ? '<span class="tag ok">已开启</span>' : '<span class="tag">已关闭</span>'}</h2>
     <p class="lead">玩家第一次点「我已付款」时，服务器把订单审一遍：<b>对得上就直接发货</b>、寄到账信，不用你确认；审不过的留在「待处理」。<b>服务器看不到钱到没到账</b>，只核对订单本身——金额等于商品价格、有这张收款码、商品在售、玩家还没有这件、账号没封禁、没有被驳回或撤回过的订单——再加下面几条限制。</p>
     <p id="autoToday" style="margin:0 0 .8em">今天自动发了 <b>${+a.today_n}</b> 单，共 ${yuan(a.today_sum)}（全站每天上限 ${yuan(a.day_total)}）；${+a.today_manual} 单没过，留给你确认。${+a.todo ? `　<b>${+a.todo}</b> 单自动发货还没抽查 <button class="btn sm" data-pst="auto">去抽查</button>` : ''}</p>
-    <div class="grid autof">${f('max_amount', '单笔上限', '元以内自动发，更贵的留给你', 0.01, 9999, 0.01)}${f('user_day', '每个账号每天最多', '单', 1, 50, 1)}${f('day_total', '全站每天最多', '元', 0.01, 100000, 0.01)}${f('min_seconds', '下单后至少', '秒才能点「我已付款」', 0, 600, 1)}${f('min_age_hours', '账号注册满', '小时（0 = 不限）', 0, 720, 1)}</div>
+    <div class="grid autof">${f('max_amount', '单笔上限', '元以内自动发，更贵的留给你', 0.01, 9999, 0.01)}${f('user_day', '每个账号每天最多', '单', 1, 50, 1)}${f('day_total', '全站每天最多', '元', 0.01, 100000, 0.01)}${f('min_seconds', '下单后至少', '秒才能点「我已付款」', 0, 600, 1)}${a.max_minutes !== undefined ? f('max_minutes', '付款限时', '分钟内点「我已付款」才自动发；游戏里的收款码按它倒计时', 1, 120, 1) : ''}${f('min_age_hours', '账号注册满', '小时（0 = 不限）', 0, 720, 1)}</div>
     <label class="chk" style="margin-top:.5em"><input type="checkbox" name="need_note"${a.need_note ? ' checked' : ''}${dis}>填了付款人昵称才自动发</label>
     ${owner ? `<div class="row" style="margin-top:.6em"><button class="btn pri" id="autosave">保存条件</button><button class="btn" id="autoflip" data-on="${a.enabled ? 0 : 1}">${a.enabled ? '关闭自动审批' : '开启自动审批'}</button></div>` : '<p class="mute" style="margin:.5em 0 0">只有站长能改自动审批。</p>'}
     <p class="mute" style="margin:.7em 0 0">自动发出去的订单标「待抽查」：有空对一下账单，收到了点「对上了」；没收到就点「撤回」——收回道具、给玩家寄信，这个账号以后不再自动发货。</p></div>`;
@@ -535,7 +535,7 @@ function detailText(d) {
   if (d.test !== undefined) return d.test ? '设为测试账号' : '恢复为正式玩家';
   if (d.order) return `订单 ${d.order}${d.item ? ' · ' + d.item : ''}${d.amount != null ? ' · ¥' + (+d.amount) : ''}${d.removed === false ? ' · 背包里的不是这单发的，没收回' : ''}`;
   if (Array.isArray(d.orders)) return '订单 ' + d.orders.join('、');
-  if (d.max_amount !== undefined) return `${d.enabled ? '开启' : '关闭'} · 单笔 ≤ ¥${+d.max_amount} · 每个账号每天 ${d.user_day} 单 · 全站每天 ≤ ¥${+d.day_total} · 下单后 ≥ ${d.min_seconds} 秒${d.need_note ? ' · 要付款人昵称' : ''}${+d.min_age_hours ? ' · 注册满 ' + d.min_age_hours + ' 小时' : ''}`;
+  if (d.max_amount !== undefined) return `${d.enabled ? '开启' : '关闭'} · 单笔 ≤ ¥${+d.max_amount} · 每个账号每天 ${d.user_day} 单 · 全站每天 ≤ ¥${+d.day_total} · 下单后 ≥ ${d.min_seconds} 秒${d.max_minutes !== undefined ? ' · 限时 ' + d.max_minutes + ' 分钟' : ''}${d.need_note ? ' · 要付款人昵称' : ''}${+d.min_age_hours ? ' · 注册满 ' + d.min_age_hours + ' 小时' : ''}`;
   if (d.item) return '物品 ' + d.item; if (d.achievement) return '成就 ' + (ACH_NAME[d.achievement] || d.achievement);
   if (d.until !== undefined) return d.until ? '至 ' + dt(d.until) : '';
   if (d.after) return Object.entries(d.after).filter(([k, v]) => d.before && d.before[k] !== v).map(([k, v]) => `${k}: ${d.before[k] ?? '空'} → ${v ?? '空'}`).join('；');
@@ -721,9 +721,10 @@ document.addEventListener('click', async e => {
       const v = {}; document.querySelectorAll('#autoCard [name]').forEach(i => v[i.name] = i.type === 'checkbox' ? i.checked : i.value.trim() === '' ? NaN : +i.value);
       const bad = !(v.max_amount > 0 && v.max_amount <= 9999) ? '单笔上限填 0.01～9999 元' : !(Number.isInteger(v.user_day) && v.user_day >= 1 && v.user_day <= 50) ? '每个账号每天填 1～50 单'
         : !(v.day_total > 0 && v.day_total <= 100000) ? '全站每天填 0.01～100000 元' : !(Number.isInteger(v.min_seconds) && v.min_seconds >= 0 && v.min_seconds <= 600) ? '秒数填 0～600 的整数'
+        : 'max_minutes' in v && !(Number.isInteger(v.max_minutes) && v.max_minutes >= 1 && v.max_minutes <= 120) ? '付款限时填 1～120 的整数（分钟）'
         : !(Number.isInteger(v.min_age_hours) && v.min_age_hours >= 0 && v.min_age_hours <= 720) ? '注册时长填 0～720 的整数' : '';
       if (bad) return toast(bad, true);
-      await act('gm_pay_auto_set', { p_max_amount: v.max_amount, p_user_day: v.user_day, p_day_total: v.day_total, p_min_seconds: v.min_seconds, p_min_age_hours: v.min_age_hours, p_need_note: v.need_note }, '自动审批条件已保存'); show('pay');
+      await act('gm_pay_auto_set', { p_max_amount: v.max_amount, p_user_day: v.user_day, p_day_total: v.day_total, p_min_seconds: v.min_seconds, p_min_age_hours: v.min_age_hours, p_need_note: v.need_note, ...('max_minutes' in v ? { p_max_minutes: v.max_minutes } : {}) }, '自动审批条件已保存'); show('pay');
     } else if (t.id === 'ndesk') {
       if (deskOn()) { lsSet('gm.notify.desk', '0'); toast('已关闭桌面通知'); }
       else {
