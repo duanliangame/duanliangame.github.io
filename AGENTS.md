@@ -217,9 +217,21 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - **服务器**：v4.8 的 `20261205000000_char_yan.sql` 已放开 `CH_YAN`，重做不用再迁移（协议 28 在 20–30 内）。
 - 测试：`dev/test_redesign.py CH_YAN`（起局 / 收局、顺盘八法四段把人推远、云手化劲（近身 / 飞行物 / 出手后不化）、逆盘八法四段靠挑飞、搬拦捶拦、萤火射程、土河车卷回、天机变入逆盘、八门到身后、地龙游无敌和出土、乱金柝拉近 + 慢放 + 回顺盘 + 局里倒回、时痕一回合一次、确定性、电脑会用）、`dev/test_sig_keys.py`（十二人）。
 
+## 跑步 · 转身 · 大决斗场纵深（v5.9，协议 29）
+
+- 作者反馈：人物不会主动转身、没有跑步姿势、显得呆；大决斗场左右和上下的移动距离太不匹配。
+- **跑步**（`Fighter.neutral`）：按住同一方向 `CFG.RUN_DELAY`（16）帧后 `f.running`：向前 `RUN_MUL`（1.5）倍走速，往回 `RUN_BACK`（1.2；往回走仍是 0.8）；连段中（`f.chain`）和傀断线（`cutT`）不跑。冲刺 `MV_DASH` 结束时还按着前，直接接跑（`updMove` 末尾）。松开或跑着反向 → `f.skidT` 急停 `RUN_SKID` 帧（只影响姿势和尘土，减速照旧按 `MOB`）。`runDir / runT / running / skidT / look` 在 `setState` 进非走 / 站状态时清零。
+- **转身跑**：往回跑时 `f.look = 方向`，`update()` 里画面朝向 `fv` 转向 `look`；`face`（判定、出招方向、`hitRect / hurtRect`）仍对着对手，出招时 4 帧转回。骨架和立绘都按 `skFv(f)` 翻，围巾跟 `look || face`。短按往回仍是面朝对手退步。
+- **姿势**：`updPose` 的 `ST_WALK` 分三种——急停（后仰、前脚撑地）、跑步（前倾、大步、抬膝收小腿、曲臂和腿反向摆；磐举盾 `holdArms` 只动腿）、走路（原样）。
+- **大决斗场纵深**（`Z_CLASSIC` / `Z_GRAND`，`applyArena` 里 `Object.assign(CFG, …)`）：`Z_MAX` 200（原 100）、`Z_Y1` 780、缩放 0.84～1.1、`Z_SPEED` 3（原 2.3）。每单位仍是 0.9 像素，所以 `Z_HIT` 等判定宽度看上去不变。石柱、阵、道具点按 `Z_MAX / 100` 放；开局站 `Z_MAX / 2`；没有 z 的实体按 `Z_MAX / 2` 算（`zNear`、绘制、`dust`）；电脑侧闪按 `Z_MAX` 的比例判断靠里 / 靠外。**经典擂台不变**。
+- **镜头和地面**：大决斗场有人站到最外侧时 `render()` 把镜头往上抬（和触屏 `liftT` 取大的），脚不出画；地面压暗从 y 812 起（原来从 720），大决斗场的地面花纹铺到外侧。
+- 不是后台规则（`RULE_*` 没变，不用重新生成 `CFG_SCHEMA`），但改了对战逻辑，所以联机协议 29（数据库接受 20–30，不用迁移）。
+- 测试：`dev/test_run.py`（跑、退步、转身跑、出招转回、急停、冲刺接跑、两种擂台的纵深和横穿时间、石柱 / 阵 / 道具点、镜头上抬、同输入两遍哈希一致、844×390 最外侧脚在画面里）。
+
 ## 装立绘提速（v4.8）
 
 - 立绘数据在 `shop/portrait-edition.html` 里（约 7 MB）。`loadPortraitAssets` 先查本机 Cache Storage `duanlian-portraits`（键带 `PORTRAIT_REV`，Codex 改立绘时加一），没有再下载：安装包先读包里自带的一份，网页版读网站上的；下载中英雄页 `#heroDl` 显示已下载多少 MB。`sw.js` 不再把这 7 MB 存进离线包，也不会在升级时删掉 `duanlian-portraits`。
+- **商城不再试招**（v5.9，作者要求删掉试招、改成演示）：立绘包卡片上只有「观看演示」（`data-edition-demo` → `openEditionDemo`），弹窗 `#editionDemo` 播放 `shop/demo/edition-demo.mp4`（Codex 做的七人奥义 + 七人专属断链实战动图按原帧时长转成的影片，约 17 秒、2.2 MB，封面 `edition-demo.jpg`；点了才加载，系统「减少动画」时不自动播放，关掉就暂停）。原来的 `#editionTrial` iframe 和已拥有时的人机 / 双人入口都删了，装备立绘走背包 / 英雄页。`sw.js` 不缓存 `shop/demo/*.mp4`；安装包热更新到新版时影片从网站读（`demoURL` 用 `HOT_SRC[0]`）。`portrait-edition.html` 仍是立绘数据来源（`editionURL` / `loadPortraitAssets`），归 Codex。有弹窗打开时全局键盘处理直接让给弹窗（Esc 只关弹窗，不会连页面一起退）。
 - `updateWardrobe` 只等保存到账号这一次联网（两分钟内同步过背包就不再重查），立绘在后台下载；开战前 `warmPortrait` 会再等一次。
 - 测试：`dev/test_skin_speed.py`（下载放慢 4 秒时点装备 2.5 秒内显示「已装备」、显示进度、刷新后不再下载、开战画立绘）。
 
@@ -315,7 +327,7 @@ RTC=off python3 dev/test_online.py 100 40 no 0.1  # 直连打不通，只走服�
 python3 dev/test_friends.py
 python3 dev/test_accounts_rooms.py
 python3 dev/test_gm.py                   # 管理后台：登录权限、玩家、物品、成就、封号、公告、管理员；游戏标题页公告
-python3 dev/test_shop.py                 # 商城：通道未开通、充值付款码、余额不足、到账、解锁、设称号
+python3 dev/test_shop.py                 # 商城：通道未开通、充值付款码、余额不足、到账、解锁、设称号、立绘包实战演示
 python3 dev/test_skin_revoke.py          # 立绘演武包：装备后开局画立绘，后台回收后进备战恢复默认外观
 python3 dev/test_story.py                # 剧情「断链纪」：过场、副本（链影 / 试炼 / 遗物 / 首领、中途退出接着打、跳过、三颗星）、本机信件、更新公告（SHOTS=目录 时保存截图）
 python3 dev/test_mail.py                 # 联网邮箱：好友互寄、已读、回信、删除、官方群发、限流
@@ -329,6 +341,7 @@ python3 dev/test_online_skin.py 60 30    # 两边都装备立绘的联机：只�
 python3 dev/test_hot_update.py           # 安装包热更新：新版接管、坏版本退回、旧缓存清理
 python3 dev/test_world_event.py          # 标题页 · 世界观 · 裂链之夜：互动、活动进度、每日试炼、844×390
 python3 dev/test_v40.py                  # v4.0：手感、闪避、新角色、大决斗场、确定性、后台配置、手机横屏
+python3 dev/test_run.py                  # v5.9：跑步、转身跑、急停、冲刺接跑、大决斗场纵深、镜头上抬、确定性、手机横屏
 python3 dev/test_guard.py                # 专属键 · 磐举盾：格挡、盾反、破盾、盾击、盾推、立盾、确定性、手机按键
 python3 dev/test_jump.py                 # 专属键 · 隼踏风：起跳、二段跳、蹬墙、空中招、反拆招、对空、确定性、手机按键
 python3 dev/test_redesign.py             # 其余八人：蓄力、箭袋、过热、指令投、居合、影印、潮汐、节拍
