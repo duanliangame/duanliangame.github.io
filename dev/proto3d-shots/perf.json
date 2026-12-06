@@ -1,0 +1,222 @@
+{
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Laptop GPU (0x00002820) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "desktop_both_high": {
+  "fps": 58.81,
+  "p50": 16.7,
+  "p95": 16.8,
+  "slow": 0.0,
+  "ms3d": 0.44,
+  "ms3dP95": 0.7,
+  "sim": 51.98,
+  "calls": 30,
+  "tris": 10444,
+  "dpr": 1,
+  "size": [
+   1440,
+   426
+  ],
+  "match": {
+   "mode": "cpu",
+   "p1": "CH_JIN",
+   "p2": "CH_LAN",
+   "stage": "STG_01",
+   "arena": "AR_CLASSIC",
+   "a1": "AS_ARCHER",
+   "a2": "AS_HOUND",
+   "seed": 3
+  }
+ },
+ "desktop_both_low": {
+  "fps": 59.96,
+  "p50": 16.7,
+  "p95": 16.8,
+  "slow": 0,
+  "ms3d": 0.44,
+  "ms3dP95": 0.6,
+  "sim": 52.63,
+  "calls": 27,
+  "tris": 10268,
+  "dpr": 1,
+  "size": [
+   1440,
+   426
+  ],
+  "match": {
+   "mode": "cpu",
+   "p1": "CH_JIN",
+   "p2": "CH_LAN",
+   "stage": "STG_01",
+   "arena": "AR_CLASSIC",
+   "a1": "AS_ARCHER",
+   "a2": "AS_HOUND",
+   "seed": 3
+  }
+ },
+ "desktop_3d_only_high": {
+  "fps": 59.97,
+  "p50": 16.7,
+  "p95": 16.8,
+  "slow": 0,
+  "ms3d": 0.48,
+  "ms3dP95": 0.6,
+  "sim": 52.64,
+  "calls": 23,
+  "tris": 10380,
+  "dpr": 1,
+  "size": [
+   1440,
+   852
+  ],
+  "match": {
+   "mode": "cpu",
+   "p1": "CH_JIN",
+   "p2": "CH_LAN",
+   "stage": "STG_01",
+   "arena": "AR_CLASSIC",
+   "a1": "AS_ARCHER",
+   "a2": "AS_HOUND",
+   "seed": 3
+  }
+ },
+ "desktop_3d_only_low": {
+  "fps": 60.14,
+  "p50": 16.7,
+  "p95": 16.8,
+  "slow": 0,
+  "ms3d": 0.5,
+  "ms3dP95": 0.8,
+  "sim": 55.97,
+  "calls": 19,
+  "tris": 10860,
+  "dpr": 1,
+  "size": [
+   1440,
+   852
+  ],
+  "match": {
+   "mode": "cpu",
+   "p1": "CH_JIN",
+   "p2": "CH_LAN",
+   "stage": "STG_01",
+   "arena": "AR_CLASSIC",
+   "a1": "AS_ARCHER",
+   "a2": "AS_HOUND",
+   "seed": 3
+  }
+ },
+ "desktop_2d_only": {
+  "paint2d": 59.97,
+  "p95": 16.7,
+  "sim": 53.81
+ },
+ "phone_both_low": {
+  "fps": 58.72,
+  "p50": 16.7,
+  "p95": 20.8,
+  "slow": 0.01,
+  "ms3d": 1.47,
+  "ms3dP95": 2,
+  "sim": 56.23,
+  "calls": 19,
+  "tris": 11540,
+  "dpr": 1,
+  "size": [
+   422,
+   346
+  ],
+  "match": {
+   "mode": "cpu",
+   "p1": "CH_JIN",
+   "p2": "CH_LAN",
+   "stage": "STG_01",
+   "arena": "AR_CLASSIC",
+   "a1": "AS_ARCHER",
+   "a2": "AS_HOUND",
+   "seed": 3
+  }
+ },
+ "phone_3d_only_low": {
+  "fps": 58.98,
+  "p50": 16.7,
+  "p95": 16.8,
+  "slow": 0.01,
+  "ms3d": 1.97,
+  "ms3dP95": 3.2,
+  "sim": 56.81,
+  "calls": 26,
+  "tris": 10416,
+  "dpr": 1,
+  "size": [
+   844,
+   346
+  ],
+  "match": {
+   "mode": "cpu",
+   "p1": "CH_JIN",
+   "p2": "CH_LAN",
+   "stage": "STG_01",
+   "arena": "AR_CLASSIC",
+   "a1": "AS_ARCHER",
+   "a2": "AS_HOUND",
+   "seed": 3
+  }
+ },
+ "phone_3d_only_high": {
+  "fps": 59.3,
+  "p50": 16.7,
+  "p95": 16.8,
+  "slow": 0.02,
+  "ms3d": 1.52,
+  "ms3dP95": 2.2,
+  "sim": 52.81,
+  "calls": 24,
+  "tris": 10956,
+  "dpr": 2,
+  "size": [
+   844,
+   346
+  ],
+  "match": {
+   "mode": "cpu",
+   "p1": "CH_JIN",
+   "p2": "CH_LAN",
+   "stage": "STG_01",
+   "arena": "AR_CLASSIC",
+   "a1": "AS_ARCHER",
+   "a2": "AS_HOUND",
+   "seed": 3
+  }
+ },
+ "phone_2d_only": {
+  "paint2d": 58.77,
+  "p95": 16.8,
+  "sim": 53.78
+ },
+ "phone_3d_only_low_nothrottle": {
+  "fps": 59.99,
+  "p50": 16.7,
+  "p95": 16.8,
+  "slow": 0,
+  "ms3d": 0.34,
+  "ms3dP95": 0.5,
+  "sim": 55.99,
+  "calls": 23,
+  "tris": 10992,
+  "dpr": 1,
+  "size": [
+   844,
+   346
+  ],
+  "match": {
+   "mode": "cpu",
+   "p1": "CH_JIN",
+   "p2": "CH_LAN",
+   "stage": "STG_01",
+   "arena": "AR_CLASSIC",
+   "a1": "AS_ARCHER",
+   "a2": "AS_HOUND",
+   "seed": 3
+  }
+ },
+ "errors": []
+}
