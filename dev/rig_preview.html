@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>纸偶预览 · 断链</title>
+<!--
+  纸偶部件预览和验收（docs/ART.md「纸偶部件规范 v1」）。
+  用法：仓库根目录 python -m http.server 8765，打开 http://127.0.0.1:8765/dev/rig_preview.html?id=CH_JIN
+  参数：id = 角色 ID（读 shop/rig/<id>/）；z = 关键姿势的放大倍数（默认 1.6，3 = 部件原图 1:1）
+  骨架和姿势都来自游戏本身：页面里藏着一个 index.html（iframe），用 window.DUANLIAN 跑真实对局，
+  每帧读 skel(f) 的关节，再把部件按关节画出来。只读游戏状态，不改游戏。
+  自动截图和接缝检查：dev/rig_shots.py
+-->
+<style>
+  :root { --ink: #141110; --ink2: #1f1a18; --bone: #efe9df; --grey: #a39a8f; --cin: #e8432b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink); color: var(--bone); font: 14px/1.5 "Noto Sans SC", system-ui, sans-serif; }
+  header { padding: 12px 16px; display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; }
+  h1 { font-size: 17px; margin: 0 8px 0 0; font-weight: 600; }
+  label { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; }
+  input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--cin); }
+  button { min-height: 32px; padding: 0 14px; border-radius: 6px; border: 1px solid #5a514a; background: var(--ink2); color: var(--bone); font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--grey); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
+  #status { color: var(--grey); }
+  #status.bad { color: #ff8a73; }
+  #live { padding: 0 16px 12px; }
+  #cvLive { width: 100%; max-width: 960px; aspect-ratio: 960 / 380; display: block; background: var(--ink2); border-radius: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cell, 240px), 1fr)); gap: 12px; padding: 0 16px 16px; }
+  figure { margin: 0; background: var(--ink2); border-radius: 8px; padding: 8px; }
+  figure canvas { width: 100%; display: block; }
+  figcaption { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--grey); padding-top: 4px; }
+  figcaption b { color: var(--bone); font-weight: 600; }
+  .ok { color: #9fd3a8; }
+  .bad { color: #ff8a73; }
+  #game { position: absolute; left: -10000px; top: 0; width: 1280px; height: 720px; border: 0; }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>纸偶预览 · <span id="cid"></span></h1>
+  <label><input type="checkbox" id="bones"> 叠上骨架</label>
+  <label><input type="checkbox" id="light"> 浅色底</label>
+  <button id="play" type="button">播放动作</button>
+  <span id="status" role="status">正在加载游戏和部件…</span>
+</header>
+<section id="live" aria-label="动作连播"><canvas id="cvLive" width="960" height="380"></canvas></section>
+<div class="grid" id="grid" aria-label="十二个关键姿势"></div>
+<iframe id="game" src="../index.html" title="游戏（只用来算骨架）" aria-hidden="true" tabindex="-1"></iframe>
+<script>
+'use strict';
+const Q = new URLSearchParams(location.search);
+const ID = Q.get('id') || 'CH_JIN', ZOOM = +Q.get('z') || 1.6, BASE = `../shop/rig/${ID}/`;
+document.getElementById('cid').textContent = ID;
+// 画的先后（后面的盖住前面的）：飘带 → 后臂 → 后腿 → 躯干 → 前腿 → 下摆 → 头 → 前臂
+const ORDER = ['ribbon', 'armB_up', 'armB_low', 'handB', 'legB_up', 'legB_low', 'footB', 'torso', 'legF_up', 'legF_low', 'footF', 'skirt', 'head', 'armF_up', 'armF_low', 'handF'];
+const NEED = ['head', 'torso', 'armF_up', 'armF_low', 'handF', 'armB_up', 'armB_low', 'handB', 'legF_up', 'legF_low', 'footF', 'legB_up', 'legB_low', 'footB'];
+// 飘带挂在头上的点（头部图里的像素）：规格 v1.1 起写在 rig.json 的 parts.ribbon.anchor
+const RIBBON_ANCHOR = [28, 52];   // 旧文件没写 anchor 时的兜底（烬的头带结）
+const JOINT_CN = { sh: '肩', fe: '前肘', be: '后肘', fh: '前腕', bh: '后腕', hip: '髋', fk: '前膝', bk: '后膝', ff: '前踝', bf: '后踝', neck: '颈', head: '头' };
+const BONES = [['sh', 'fe'], ['fe', 'fh'], ['sh', 'be'], ['be', 'bh'], ['hip', 'fk'], ['fk', 'ff'], ['hip', 'bk'], ['bk', 'bf'], ['hip', 'neck'], ['neck', 'head']];
+const $ = s => document.querySelector(s), status = (t, bad) => { const e = $('#status'); e.textContent = t; e.classList.toggle('bad', !!bad); };
+let RIG, IMG = {}, D, G, CFG;
+
+function loadImg(src) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('读不到 ' + src)); im.src = src; }); }
+async function loadRig() {
+  const r = await fetch(BASE + 'rig.json'); if (!r.ok) throw new Error(`读不到 ${BASE}rig.json（${r.status}）`);
+  RIG = await r.json();
+  const miss = NEED.filter(n => !RIG.parts[n]); if (miss.length) throw new Error('rig.json 缺部件：' + miss.join('、'));
+  await Promise.all(Object.keys(RIG.parts).map(async n => { IMG[n] = await loadImg(BASE + n + '.png'); }));
+}
+function waitGame() {
+  return new Promise((res, rej) => {
+    const fr = $('#game'), t0 = Date.now();
+    const tick = () => {
+      try { const w = fr.contentWindow; if (w.DUANLIAN && w.document.querySelector('#tSpot canvas')) return res(w.DUANLIAN); } catch (e) { /* 还没加载 */ }
+      if (Date.now() - t0 > 30000) return rej(new Error('游戏 30 秒没加载完：用本地服务器打开（python -m http.server），不要直接双击文件'));
+      setTimeout(tick, 100);
+    };
+    tick();
+  });
+}
+
+/* ---------- 对局驱动（全部走游戏自己的 simStep） ---------- */
+const N0 = { held: {}, pressed: {} }, H = h => ({ held: h, pressed: {} }), Pr = p => ({ held: {}, pressed: p });
+function run(k, a = N0, b = N0) { for (let i = 0; i < k; i++) { G.frame++; D.simStep(a, b); } }
+function fight(x = 900) {
+  D.startMatch({ mode: 'pvp', stage: 'STG_01', seed: 7, p1: ID, p2: ID === 'CH_LAN' ? 'CH_JIN' : 'CH_LAN' }); G.paused = true; run(95);
+  const f = G.f[0]; f.x = x; G.f[1].x = x + 1100; G.f[1].z = f.z; run(2); return f;
+}
+function untilFrame(f, k) { let n = 0; while (f.state === 'ST_ATTACK' && f.mt < f.move.startup + k && n++ < 90) run(1); }
+const SCENES = [
+  ['站立', () => { const f = fight(); run(40); return f; }],
+  ['走', () => { const f = fight(); run(12, H({ right: true })); return f; }],
+  ['跑', () => { const f = fight(); run(40, H({ right: true })); return f; }],
+  ['急停', () => { const f = fight(); run(40, H({ right: true })); run(4); return f; }],
+  ['转身跑', () => { const f = fight(1500); G.f[1].x = 2100; run(40, H({ left: true })); return f; }],
+  ['出拳', () => { const f = fight(); run(1, Pr({ l: true })); untilFrame(f, 2); return f; }],
+  ['重击', () => { const f = fight(); run(1, Pr({ h: true })); untilFrame(f, 2); return f; }],
+  ['受击', () => { const f = fight(); const o = G.f[1]; o.x = f.x + 110; o.z = f.z; run(1, N0, Pr({ l: true })); let n = 0; while (f.state !== 'ST_CHAINED' && n++ < 60) run(1); run(4); return f; }],
+  ['倒地', () => { const f = fight(); f.setState('ST_KNOCKDOWN'); f.stun = 999; run(45); return f; }],
+  ['起身', () => { const f = fight(); f.setState('ST_KNOCKDOWN'); f.stun = 999; run(45); f.stun = 1; run(9); return f; }],
+  ['奥义起手（结印）', () => { const f = fight(); run(1, Pr({ s: true })); let n = 0; while (f.state === 'ST_ATTACK' && f.mt < f.move.startup && n++ < 90) run(1); return f; }],
+  ['胜利', () => { const f = fight(); f.setState('ST_WIN'); run(70); return f; }],
+];
+
+/* ---------- 画纸偶 ---------- */
+function partMatrix(ctx, name, A, B, K) {   // 从关节 A 指向 B，部件的 pivot 对 A、pivot→tip 的方向对 A→B
+  const p = RIG.parts[name], v = [p.tip[0] - p.pivot[0], p.tip[1] - p.pivot[1]], w = [B[0] - A[0], B[1] - A[1]];
+  ctx.translate(A[0], A[1]); ctx.rotate(Math.atan2(w[1], w[0]) - Math.atan2(v[1], v[0])); ctx.scale(K, K); ctx.translate(-p.pivot[0], -p.pivot[1]);
+}
+function drawPart(ctx, name, A, B, K) { if (!IMG[name]) return; ctx.save(); partMatrix(ctx, name, A, B, K); ctx.drawImage(IMG[name], 0, 0); ctx.restore(); }
+const along = (A, B, len) => { const dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy) || 1; return [A[0] + dx / d * len, A[1] + dy / d * len]; };
+const dirAt = (A, a, len) => [A[0] + Math.sin(a) * len, A[1] + Math.cos(a) * len];   // 游戏的角度：0 = 竖直向下，+π/2 = 面朝方向
+function localFrame(ctx, f, s) {   // 和游戏的 toWorld 一样：朝向翻转，倒地时整体旋转
+  const v = f.fv ?? f.face; ctx.scale(Math.abs(v) < .3 ? (v < 0 ? -.3 : .3) : v, 1);   // 同游戏的 skFv：转身时压扁再翻过去
+  const r = f.pose.rot; if (Math.abs(r) > .01) { ctx.translate(0, -9 * s); ctx.rotate(r); }
+}
+function drawRig(ctx, f, opt = {}) {
+  const k = D.skel(f), s = k.s, K = s / (RIG.unit || 3), P = f.pose;
+  ctx.save(); localFrame(ctx, f, s);
+  const top = f.ch.walk * CFG.MOVE_MUL, spd = Math.min(1, Math.abs(f.wv || 0) / (top * 1.5));
+  const footA = a => -a * .6;   // 脚：跟着小腿转六成（脚踝缓冲），站着时脚掌平
+  const J = {
+    ribbon: () => {   // 挂点跟着头走；方向按画面的「下」垂（扣掉倒地时身体的旋转），跑起来往后飘平
+      const h = RIG.parts.head, an = RIG.parts.ribbon.anchor || RIBBON_ANCHOR, rb = RIG.parts.ribbon;
+      const a = Math.atan2(k.head[1] - k.neck[1], k.head[0] - k.neck[0]) - Math.atan2(h.tip[1] - h.pivot[1], h.tip[0] - h.pivot[0]);
+      const dx = (an[0] - h.pivot[0]) * K, dy = (an[1] - h.pivot[1]) * K, at = [k.neck[0] + dx * Math.cos(a) - dy * Math.sin(a), k.neck[1] + dx * Math.sin(a) + dy * Math.cos(a)];
+      const lying = Math.abs(P.rot || 0) > .01, droop = lying ? -.08 : -.55 + spd * .45;
+      ctx.save(); ctx.translate(at[0], at[1]); ctx.rotate(droop + Math.sin(G.frame * .12) * .06 - (P.rot || 0)); ctx.scale(K, K); ctx.translate(-rb.pivot[0], -rb.pivot[1]);
+      ctx.drawImage(IMG.ribbon, 0, 0); ctx.restore();
+    },
+    armB_up: () => drawPart(ctx, 'armB_up', k.sh, k.be, K), armB_low: () => drawPart(ctx, 'armB_low', k.be, k.bh, K),
+    handB: () => drawPart(ctx, 'handB', k.bh, along(k.be, k.bh, Math.hypot(k.bh[0] - k.be[0], k.bh[1] - k.be[1]) * 2), K),
+    legB_up: () => drawPart(ctx, 'legB_up', k.hip, k.bk, K), legB_low: () => drawPart(ctx, 'legB_low', k.bk, k.bf, K),
+    footB: () => footPart('footB', k.bf, P.bS),
+    torso: () => drawPart(ctx, 'torso', k.hip, k.neck, K),
+    legF_up: () => drawPart(ctx, 'legF_up', k.hip, k.fk, K), legF_low: () => drawPart(ctx, 'legF_low', k.fk, k.ff, K),
+    footF: () => footPart('footF', k.ff, P.fS),
+    skirt: () => { const a = Math.max(-.5, Math.min(.6, (P.fT + P.bT) / 2 * .6)) - P.lean * .2; drawPart(ctx, 'skirt', k.hip, dirAt(k.hip, a, 40), K); },
+    head: () => drawPart(ctx, 'head', k.neck, k.head, K),
+    armF_up: () => drawPart(ctx, 'armF_up', k.sh, k.fe, K), armF_low: () => drawPart(ctx, 'armF_low', k.fe, k.fh, K),
+    handF: () => drawPart(ctx, 'handF', k.fh, along(k.fe, k.fh, Math.hypot(k.fh[0] - k.fe[0], k.fh[1] - k.fe[1]) * 2), K),
+  };
+  function footPart(name, A, shinA) {
+    if (!IMG[name]) return; const p = RIG.parts[name];
+    ctx.save(); ctx.translate(A[0], A[1]); ctx.rotate(footA(shinA)); ctx.scale(K, K); ctx.translate(-p.pivot[0], -p.pivot[1]); ctx.drawImage(IMG[name], 0, 0); ctx.restore();
+  }
+  // 前臂举过肩（胜利、上勾拳）时头画在手臂上面，不然袖子会整个盖住脸
+  const order = P.fU > 2 ? ORDER.filter(n => n !== 'head').concat('head') : ORDER;
+  for (const n of order) if (IMG[n] && J[n]) J[n]();
+  if (opt.bones) {
+    ctx.lineWidth = 2 / (opt.z || 1); ctx.strokeStyle = 'rgba(80,255,140,.9)'; ctx.fillStyle = 'rgba(255,80,220,.95)';
+    for (const [a, b] of BONES) { ctx.beginPath(); ctx.moveTo(...k[a]); ctx.lineTo(...k[b]); ctx.stroke(); }
+    for (const j of Object.keys(JOINT_CN)) { ctx.beginPath(); ctx.arc(k[j][0], k[j][1], 3 / (opt.z || 1), 0, 7); ctx.fill(); }
+  }
+  ctx.restore();
+  return k;
+}
+
+/* ---------- 接缝检查：只画纸偶，沿每根骨头取点，透明的点 = 露缝 ---------- */
+function seamCheck(f, z, w, h, gx, gy) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });
+  x.translate(gx, gy); x.scale(z, z); const base = x.getTransform();
+  drawRig(x, f);
+  const k = D.skel(f), s = k.s; x.setTransform(base); localFrame(x, f, s); const M = x.getTransform();
+  const data = x.getImageData(0, 0, w, h).data, gaps = new Set();
+  for (const [a, b] of BONES) {
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24, lx = k[a][0] + (k[b][0] - k[a][0]) * t, ly = k[a][1] + (k[b][1] - k[a][1]) * t;
+      const px = Math.round(M.a * lx + M.c * ly + M.e), py = Math.round(M.b * lx + M.d * ly + M.f);
+      if (px < 0 || py < 0 || px >= w || py >= h) continue;
+      if (data[(py * w + px) * 4 + 3] < 128) gaps.add(JOINT_CN[t < .5 ? a : b]);
+    }
+  }
+  return [...gaps];
+}
+
+/* ---------- 十二个关键姿势 ---------- */
+const RESULT = window.RIG_RESULT = { id: ID, poses: [] };
+function cellGeom(z) { return { w: Math.round(250 * z), h: Math.round(270 * z), gx: Math.round(125 * z), gy: Math.round(240 * z) }; }
+function fitGeom(f, z) {   // 按关节外框把人放到格子正中（倒地、举拳也不出格），地面线跟着脚
+  const g = cellGeom(z), k = D.skel(f), c = document.createElement('canvas').getContext('2d');
+  c.scale(z, z); localFrame(c, f, k.s); const M = c.getTransform();
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9;
+  for (const j of Object.keys(JOINT_CN)) { const q = k[j], px = M.a * q[0] + M.c * q[1] + M.e, py = M.b * q[0] + M.d * q[1] + M.f; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); }
+  const pad = 48 * z;   // 关节外面还有部件的厚度（头发、拳套）
+  return { ...g, gx: Math.round(g.w / 2 - (x0 + x1) / 2), gy: Math.round(Math.min(g.h - 12 * z, Math.max(g.gy, pad - y0))) };
+}
+function drawCell(cv, f, z, g) {
+  const ctx = cv.getContext('2d'), light = $('#light').checked;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = light ? '#d8d2c8' : '#1f1a18'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = light ? '#8d857b' : '#4a423c'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, g.gy + .5); ctx.lineTo(cv.width, g.gy + .5); ctx.stroke();
+  ctx.translate(g.gx, g.gy); ctx.scale(z, z); drawRig(ctx, f, { bones: $('#bones').checked, z });
+}
+function buildGrid() {
+  const grid = $('#grid'), z = ZOOM, g0 = cellGeom(z); grid.style.setProperty('--cell', Math.min(520, Math.round(g0.w * .9)) + 'px'); grid.innerHTML = '';
+  RESULT.poses = [];
+  for (const [name, fn] of SCENES) {
+    const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+    cv.width = g0.w; cv.height = g0.h; cv.setAttribute('role', 'img');
+    let f, gaps, err = '';
+    try { f = fn(); const g = fitGeom(f, z); gaps = seamCheck(f, z, g.w, g.h, g.gx, g.gy); drawCell(cv, f, z, g); fig._g = g; fig._snap = snapshot(f); }
+    catch (e) { err = e.message; gaps = []; }
+    const pose = f ? `${f.state}${f.move ? ' · ' + f.move.id : ''}` : '';
+    cv.setAttribute('aria-label', `${name}：${err || (gaps.length ? '露缝 ' + gaps.join('、') : '没有露缝')}`);
+    cap.innerHTML = `<b>${name}</b><span class="${err || gaps.length ? 'bad' : 'ok'}">${err ? '出错：' + err : gaps.length ? '露缝：' + gaps.join('、') : '接缝：没有露缝'}</span>`;
+    fig.append(cv, cap); fig.dataset.pose = name; grid.append(fig);
+    RESULT.poses.push({ name, state: pose, gaps, err });
+  }
+}
+// 记下这一帧的姿势，切换「叠上骨架 / 浅色底」时按原样重画（不再跑对局）
+function snapshot(f) { return { pose: { ...f.pose }, wv: f.wv, fv: f.fv, face: f.face, look: f.look, ch: f.ch, frame: G.frame }; }
+function redrawGrid() {
+  const z = ZOOM;
+  for (const fig of document.querySelectorAll('#grid figure')) { const sn = fig._snap; if (!sn) continue; const fr = G.frame; G.frame = sn.frame; drawCell(fig.querySelector('canvas'), { ...sn, x: 0, y: 0, state: '' }, z, fig._g); G.frame = fr; }
+}
+
+/* ---------- 动作连播 ---------- */
+const SEQ = [[60, N0], [28, H({ right: true })], [60, H({ right: true })], [22, N0], [70, H({ left: true })], [22, N0], [1, Pr({ l: true })], [30, N0], [1, Pr({ h: true })], [42, N0], [1, Pr({ s: true })], [60, N0]];
+let live = null;
+function liveStart() {
+  const f = fight(900); live = { f, i: 0, n: 0, last: performance.now(), acc: 0 }; $('#play').textContent = '停止播放'; requestAnimationFrame(liveTick);
+}
+function liveStop() { live = null; $('#play').textContent = '播放动作'; }
+function liveTick(now) {
+  if (!live) return;
+  // 和游戏一样每秒 60 帧，不跟着屏幕刷新率走（120 / 144 Hz 屏不会快一倍）
+  live.acc += Math.min(100, now - live.last) / 16.667; live.last = now;
+  for (let m = 0; live.acc >= 1 && m < 4; m++, live.acc--) {
+    const [n, inp] = SEQ[live.i]; run(1, inp); if (++live.n >= n) { live.n = 0; if (++live.i >= SEQ.length) { live.i = 0; live.f = fight(900); } }
+  }
+  if (live.acc >= 1) live.acc = 0;
+  const cv = $('#cvLive'), ctx = cv.getContext('2d'), f = live.f, z = 1.25, gy = 345, light = $('#light').checked;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = light ? '#d8d2c8' : '#1f1a18'; ctx.fillRect(0, 0, cv.width, cv.height);
+  const camX = f.x, cx = cv.width / 2;
+  ctx.strokeStyle = light ? '#8d857b' : '#4a423c'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, gy + .5); ctx.lineTo(cv.width, gy + .5);
+  for (let wx = Math.floor((camX - cx / z) / 100) * 100; wx < camX + cx / z; wx += 100) { const sx = cx + (wx - camX) * z; ctx.moveTo(sx + .5, gy); ctx.lineTo(sx + .5, gy + 10); }
+  ctx.stroke();
+  ctx.translate(cx, gy); ctx.scale(z, z); drawRig(ctx, f, { bones: $('#bones').checked, z });
+  requestAnimationFrame(liveTick);
+}
+function liveStill() {   // 不播放时画一张站姿，让上面不是空的
+  const cv = $('#cvLive'), ctx = cv.getContext('2d'), f = fight(900); run(40);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = $('#light').checked ? '#d8d2c8' : '#1f1a18'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = '#a39a8f'; ctx.font = '15px "Noto Sans SC", sans-serif'; ctx.fillText('点「播放动作」连着看：站 → 走 → 跑 → 急停 → 往回跑 → 出拳 → 重击 → 结印', 20, 32);
+  ctx.translate(cv.width / 2, 345); ctx.scale(1.25, 1.25); drawRig(ctx, f, { bones: $('#bones').checked, z: 1.25 });
+}
+
+(async () => {
+  try {
+    [D] = await Promise.all([waitGame(), loadRig()]);
+    G = D.G; CFG = D.CFG;
+    buildGrid();
+    const bad = RESULT.poses.filter(p => p.gaps.length || p.err);
+    RESULT.done = true;
+    status(bad.length ? `完成：${bad.length} 个姿势有问题（见下面红字）` : `完成：12 个姿势都没有露缝`, bad.length);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce && !Q.has('still')) liveStart(); else liveStill();
+  } catch (e) { RESULT.error = e.message; status(e.message, true); }
+})();
+$('#play').addEventListener('click', () => { if (!D) return; if (live) { liveStop(); liveStill(); } else liveStart(); });
+for (const id of ['#bones', '#light']) $(id).addEventListener('change', () => { if (!D) return; redrawGrid(); if (!live) liveStill(); });
+</script>
+</body>
+</html>
