@@ -156,42 +156,43 @@ const FLOOR = {
   STG_05: { g: ['#3a1c22', '#140a0d'], top: '#7a3a34', th: 3, ln: 'rgba(239,233,223,.06)', sp: [120, 270], hl: [645, 690], deco: 'glow' },
   STG_06: { g: ['#c98f52', '#7d5129'], top: '#e6b27a', th: 3, deco: 'crack' },
 };
-const FL_Y = 600, FL_H = 290;
-function paintFloor(c, id, x0, x1) {
-  const F = FLOOR[id] || FLOOR.STG_01, span = x1 - x0, n = k => Math.round(k * span / W), r = seeded(id.charCodeAt(5) * 977 + 13);
-  const g = c.createLinearGradient(0, FL_Y, 0, H); g.addColorStop(0, F.g[0]); g.addColorStop(1, F.g[1]); c.fillStyle = g; c.fillRect(x0, FL_Y, span, FL_H);
-  const fe = 812, yk = CFG.STAGE_W > 2400 ? 1.7 : 1; c.fillStyle = 'rgba(10,8,7,.35)'; c.fillRect(x0, fe, span, FL_Y + FL_H - fe);   // v5.9：大决斗场纵深到 780，压暗从 812 起；花纹也铺到外侧
+/* v6.0：地面按纵深铺——zy 是最外侧脚底的高度（CFG.Z_Y1），地面画到 zy + 60，再往下由 drawStage 补一块压暗的底色 */
+const FL_Y = 600, flHOf = zy => Math.max(290, Math.round(zy) - FL_Y + 60);
+function paintFloor(c, id, x0, x1, zy = CFG.Z_Y1) {
+  const F = FLOOR[id] || FLOOR.STG_01, span = x1 - x0, n = k => Math.round(k * span / W), r = seeded(id.charCodeAt(5) * 977 + 13), fh = flHOf(zy);
+  const g = c.createLinearGradient(0, FL_Y, 0, H); g.addColorStop(0, F.g[0]); g.addColorStop(1, F.g[1]); c.fillStyle = g; c.fillRect(x0, FL_Y, span, fh);
+  const fe = zy + 32, yk = Math.max(1, (zy - 612) / 100), m = k => Math.round(n(k) * yk); c.fillStyle = 'rgba(10,8,7,.35)'; c.fillRect(x0, fe, span, FL_Y + fh - fe);   // 最外侧再往外压暗；花纹铺满整个纵深
   c.fillStyle = F.top; c.fillRect(x0, FL_Y, span, F.th);
-  if (F.deco === 'leaf') { c.fillStyle = 'rgba(200,205,130,.35)'; for (let i = 0; i < n(70); i++) { c.beginPath(); c.ellipse(x0 + r() * span, 612 + r() * 100 * yk, 7, 2.2, r() * 3, 0, 7); c.fill(); } }
+  if (F.deco === 'leaf') { c.fillStyle = 'rgba(200,205,130,.35)'; for (let i = 0; i < m(70); i++) { c.beginPath(); c.ellipse(x0 + r() * span, 612 + r() * 100 * yk, 7, 2.2, r() * 3, 0, 7); c.fill(); } }
   else if (F.deco === 'glow') { for (let i = 0; i < n(14); i++) { c.fillStyle = `rgba(255,120,80,${.06 + r() * .08})`; c.fillRect(x0 + r() * span, 606, 10 + r() * 14, 40 + r() * 60); } }
-  else if (F.deco === 'puddle') { for (let i = 0; i < n(9); i++) { c.fillStyle = `rgba(225,240,235,${.03 + r() * .04})`; c.beginPath(); c.ellipse(x0 + r() * span, 632 + r() * 76 * yk, 40 + r() * 70, 4 + r() * 5, 0, 0, 7); c.fill(); } }
+  else if (F.deco === 'puddle') { for (let i = 0; i < m(9); i++) { c.fillStyle = `rgba(225,240,235,${.03 + r() * .04})`; c.beginPath(); c.ellipse(x0 + r() * span, 632 + r() * 76 * yk, 40 + r() * 70, 4 + r() * 5, 0, 0, 7); c.fill(); } }
   else if (F.deco === 'crack') {
     c.strokeStyle = 'rgba(80,50,25,.35)'; c.lineWidth = 2;
-    for (let i = 0; i < n(16); i++) { let x = x0 + r() * span, y = 612 + r() * 96 * yk; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 4; k++) { x += 10 + r() * 14; y += (r() - .5) * 12; c.lineTo(x, y); } c.stroke(); }
-    c.fillStyle = 'rgba(90,60,30,.5)'; for (let i = 0; i < n(40); i++) { c.beginPath(); c.ellipse(x0 + r() * span, 614 + r() * 100 * yk, 3 + r() * 5, 2 + r() * 2, 0, 0, 7); c.fill(); }
+    for (let i = 0; i < m(16); i++) { let x = x0 + r() * span, y = 612 + r() * 96 * yk; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 4; k++) { x += 10 + r() * 14; y += (r() - .5) * 12; c.lineTo(x, y); } c.stroke(); }
+    c.fillStyle = 'rgba(90,60,30,.5)'; for (let i = 0; i < m(40); i++) { c.beginPath(); c.ellipse(x0 + r() * span, 614 + r() * 100 * yk, 3 + r() * 5, 2 + r() * 2, 0, 0, 7); c.fill(); }
   }
 }
-function floorLines(c, id, vx, x0, x1, y1, o) {
+function floorLines(c, id, vx, x0, x1, y1, o, zy = CFG.Z_Y1) {
   const F = FLOOR[id] || FLOOR.STG_01; if (!F.ln) return;
-  const [s0, s1] = F.sp, k = s1 / s0, t = (y1 - 603) / (H - 603);
+  const [s0, s1] = F.sp, k = s1 / s0, t = (y1 - 603) / (H - 603), hk = (zy - FL_Y) / 90;   // 横线原本按纵深 90 像素放，跟着纵深拉开
   c.strokeStyle = F.ln; c.lineWidth = 2; c.beginPath();
   for (let xt = o + Math.ceil((x0 - o) / s0) * s0; xt <= x1; xt += s0) { const xb = vx + (xt - vx) * k; c.moveTo(xt, 603); c.lineTo(xt + (xb - xt) * t, y1); }
-  for (const y of F.hl || []) { c.moveTo(x0, y); c.lineTo(x1, y); }
+  for (const y of F.hl || []) { const yy = FL_Y + (y - FL_Y) * hk; c.moveTo(x0, yy); c.lineTo(x1, yy); }
   c.stroke();
 }
 function stageBG(id) {
-  const BW = Math.ceil(W + Math.max(0, CFG.STAGE_W - W) * CFG.PARALLAX) + 80, key = `${id}|${BW}|${CFG.STAGE_W}|${renderScale}`;
+  const BW = Math.ceil(W + Math.max(0, CFG.STAGE_W - W) * CFG.PARALLAX) + 80, zy = CFG.Z_Y1, flH = flHOf(zy), key = `${id}|${BW}|${CFG.STAGE_W}|${zy}|${renderScale}`;
   if (BGC.has(key)) return BGC.get(key);
   const ox = (BW - W) / 2, b = document.createElement('canvas'); b.width = Math.ceil(BW * renderScale); b.height = H * renderScale;
   let c = b.getContext('2d'); c.scale(renderScale, renderScale); c.translate(ox, 0); PX0 = -ox; PX1 = W + ox; (PAINT[id] || paintBridge)(c); PX0 = 0; PX1 = W;
-  const FD = Math.min(renderScale, 2), flW = CFG.STAGE_W + 160, f = document.createElement('canvas'); f.width = Math.ceil(flW * FD); f.height = Math.ceil(FL_H * FD);
-  c = f.getContext('2d'); c.scale(FD, FD); c.translate(80, -FL_Y); paintFloor(c, id, -80, CFG.STAGE_W + 80);
-  const o = { key, bg: b, fl: f, BW, ox, flW }; BGC.set(key, o); if (BGC.size > 2) BGC.delete(BGC.keys().next().value); return o;   // 只留两份（当前对局 + 菜单演示）：大决斗场的背景图在高分屏上一张就几十 MB
+  const FD = Math.min(renderScale, 2), flW = CFG.STAGE_W + 160, f = document.createElement('canvas'); f.width = Math.ceil(flW * FD); f.height = Math.ceil(flH * FD);
+  c = f.getContext('2d'); c.scale(FD, FD); c.translate(80, -FL_Y); paintFloor(c, id, -80, CFG.STAGE_W + 80, zy);
+  const F = FLOOR[id] || FLOOR.STG_01, o = { key, bg: b, fl: f, BW, ox, flW, flH, zy, flEnd: F.g[1] }; BGC.set(key, o); if (BGC.size > 2) BGC.delete(BGC.keys().next().value); return o;   // 只留两份（当前对局 + 菜单演示）：大决斗场的背景图在高分屏上一张就几十 MB
 }
 function stageThumb(id) {   // 选关缩略图：只画 1280 宽的主构图
   if (THUMB[id]) return THUMB[id];
   const b = document.createElement('canvas'); b.width = 384; b.height = 216; const c = b.getContext('2d'); c.scale(384 / W, 216 / H);
-  PX0 = 0; PX1 = W; (PAINT[id] || paintBridge)(c); paintFloor(c, id, 0, W); floorLines(c, id, W / 2, 0, W, H, W / 2);
+  PX0 = 0; PX1 = W; (PAINT[id] || paintBridge)(c); paintFloor(c, id, 0, W, 690); floorLines(c, id, W / 2, 0, W, H, W / 2, 690);   // 缩略图按原来的纵深画
   return (THUMB[id] = b);
 }
 const FW = [];
@@ -217,8 +218,9 @@ function drawStage(c, motion) {
     }
     c.restore();
   }
-  c.drawImage(S.fl, -80, FL_Y, S.flW, FL_H);
-  const hw = W / (2 * t.z) + 40; floorLines(c, G.stage, t.cx, t.cx - hw, t.cx + hw, FL_Y + FL_H, mid);
+  c.drawImage(S.fl, -80, FL_Y, S.flW, S.flH);
+  const fb = FL_Y + S.flH - 1; c.fillStyle = S.flEnd; c.fillRect(-80, fb, S.flW, 600); c.fillStyle = 'rgba(10,8,7,.35)'; c.fillRect(-80, fb, S.flW, 600);   // v6.0：镜头上抬时地面以下也铺满
+  const hw = W / (2 * t.z) + 40; floorLines(c, G.stage, t.cx, t.cx - hw, t.cx + hw, FL_Y + S.flH, mid, S.zy);
   if (CFG.GRAPHICS === 'low') return;
   c.save(); if (t.z < 1) { c.translate(t.cx - W / (2 * t.z), t.fy - (t.fy - t.ly) / t.z); c.scale(1 / t.z, 1 / t.z); } else c.translate(t.cx - W / 2, 0);   // 天气粒子贴着镜头画，任何位置都铺满画面
   if (G.stage === 'STG_02') {

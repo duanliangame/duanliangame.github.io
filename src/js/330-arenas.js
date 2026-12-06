@@ -8,9 +8,10 @@ const ITEMS = {
   IT_RAGE: { name: '锐气符', col: '#ff8a5c', desc: '6 秒内伤害 +15%' },
   IT_SWIFT: { name: '疾行符', col: '#8fe6dc', desc: '6 秒内移速 +25%，闪避冷却减半' },
 };
-/* v5.9：大决斗场纵深加倍（每单位仍是 0.9 像素，判定宽度看上去不变），上下走得快一些；经典擂台保持原样 */
+/* v6.0：纵深再加倍——经典擂台 100 → 200（v5.9 前是 100）、大决斗场 200 → 400。每单位仍是 0.9 像素，判定宽度看上去不变；上下走得快一些 */
 const Z_CLASSIC = { Z_MAX: CFG.Z_MAX, Z_Y1: CFG.Z_Y1, Z_SCALE0: CFG.Z_SCALE0, Z_SCALE1: CFG.Z_SCALE1, Z_SPEED: CFG.Z_SPEED };
-const Z_GRAND = { Z_MAX: 200, Z_Y1: 780, Z_SCALE0: .84, Z_SCALE1: 1.1, Z_SPEED: 3 };
+const Z_GRAND = { Z_MAX: 400, Z_Y1: 960, Z_SCALE0: .78, Z_SCALE1: 1.16, Z_SPEED: 3.6 };
+const Z_DEMO = 100;   // 标题页演示只在靠里的一半打（镜头不跟着上抬）
 function applyArena(id) {
   const R = G.rules || applyRules(null), grand = id === 'AR_GRAND' && R.flags.grand;
   const w = grand ? Math.round(R.arena.grandW) : 2400;

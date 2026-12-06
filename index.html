@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="5.9">
+<meta name="dl-ver" content="6.0">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -1027,7 +1027,7 @@ td code{font-size:max(11px,.95em)}
     <div class="t-card t-rec" id="tRec"></div>
   </aside>
   <p class="t-watchhint" id="tWatchHint" aria-live="polite"></p>
-  <div class="ver">v5.9 · 背景为电脑自动对战演示</div>
+  <div class="ver">v6.0 · 背景为电脑自动对战演示</div>
   <div id="titleTools"><button id="mailChip" type="button" aria-label="邮箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.8"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>邮箱</span><b class="badge" id="mailBadge" hidden></b></button><button id="accChip" type="button" data-go="PG_ACCOUNT"><span>账户</span></button><a id="dlTitle" href="https://duanliangame.github.io/download.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg>装到手机</a>
   <button id="fsTitle" data-fs aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg><span class="lbl">全屏</span></button></div>
 </section>
@@ -1222,7 +1222,7 @@ const CFG = {
   FROST_MAX: 5, FROST_BRK: 0.12, FROST_SPD: 0.06, FREEZE_MOM: 40, ARMOR_DMG: 0.8, CHARGE_TIME: 72, CHARGE_KEEP: 120, ZAP_DMG: 1.9, ZAP_MOM: 30, MONK_FREEZE: 50,
   AI_LEVEL: 1, SHAKE: !REDUCED, SOUND: true, SFX_VOLUME: 100, VIBRATE: true, STICK_MODE: 'float', CAMERA: true, TOUCH_LIFT: 96, SKETCH: true, KEY_HINTS: true,
   GRAPHICS: 'auto', FPS_LIMIT: 60, UI_FX: 'push',
-  Z_MAX: 100, Z_Y0: 600, Z_Y1: 690, Z_SCALE0: 0.88, Z_SCALE1: 1.06, Z_SPEED: 2.3, Z_HIT: 30, Z_BODY: 18, Z_TRACK: 10, SIDE_DIST: 46,
+  Z_MAX: 200, Z_Y0: 600, Z_Y1: 780, Z_SCALE0: 0.84, Z_SCALE1: 1.1, Z_SPEED: 3, Z_HIT: 30, Z_BODY: 18, Z_TRACK: 10, SIDE_DIST: 46,
   RUN_DELAY: 16, RUN_MUL: 1.5, RUN_BACK: 1.2, RUN_SKID: 8,
   // v4.0：手感、决斗场、新角色
   EVADE_CD: 30, ZOOM_MIN: 0.72,
@@ -2946,7 +2946,7 @@ function startRound() {
   Object.assign(G, { tug: 0, clock: 0, timer: CFG.ROUND_TIME * 60, rs: 'RS_INTRO', rsT: 0, parts: [], pops: [], ents: [], hitstop: 0, slow: 0, winner: null, banner: null, koFx: null, dim: null, cutin: null, cine: null });
   arenaReset();
   G.cam.x = CFG.STAGE_W / 2;
-  if (G.demo) { G.f[0].x = CFG.STAGE_W / 2 - 20; G.f[1].x = CFG.STAGE_W / 2 + 200; G.rsT = 80; return; }   // v3.9：演示打在标题页中间的空当里
+  if (G.demo) { G.f[0].x = CFG.STAGE_W / 2 - 20; G.f[1].x = CFG.STAGE_W / 2 + 200; for (const f of G.f) setZ(f, Z_DEMO / 2); G.rsT = 80; return; }   // v3.9：演示打在标题页中间的空当里
   banner(`第 ${G.round} 回合`, G.mode === 'train' ? '训练模式 · 不会被击倒' : (G.lastOpts && G.lastOpts.evName) || '', BONE, 60); SFX.play('round'); emit('EV_ROUND_START', { text: `R${G.round}` });
 }
 function roundOver() {
@@ -3043,6 +3043,7 @@ function clampAll() {
   const wl = G.demo ? CFG.STAGE_W / 2 - 110 : CFG.WALL_L, wr = G.demo ? CFG.STAGE_W / 2 + 230 : CFG.WALL_R;
   pillarPush();
   for (const f of G.f) f.x = clamp(f.x, wl, wr);
+  if (G.demo) for (const f of G.f) if (f.z > Z_DEMO) setZ(f, Z_DEMO);
   for (const f of G.f) if (f.pup) pupClamp(f);
   for (const f of G.f) if (f.mark) f.mark.x = clamp(f.mark.x, CFG.WALL_L, CFG.WALL_R);
 }
@@ -3207,42 +3208,43 @@ const FLOOR = {
   STG_05: { g: ['#3a1c22', '#140a0d'], top: '#7a3a34', th: 3, ln: 'rgba(239,233,223,.06)', sp: [120, 270], hl: [645, 690], deco: 'glow' },
   STG_06: { g: ['#c98f52', '#7d5129'], top: '#e6b27a', th: 3, deco: 'crack' },
 };
-const FL_Y = 600, FL_H = 290;
-function paintFloor(c, id, x0, x1) {
-  const F = FLOOR[id] || FLOOR.STG_01, span = x1 - x0, n = k => Math.round(k * span / W), r = seeded(id.charCodeAt(5) * 977 + 13);
-  const g = c.createLinearGradient(0, FL_Y, 0, H); g.addColorStop(0, F.g[0]); g.addColorStop(1, F.g[1]); c.fillStyle = g; c.fillRect(x0, FL_Y, span, FL_H);
-  const fe = 812, yk = CFG.STAGE_W > 2400 ? 1.7 : 1; c.fillStyle = 'rgba(10,8,7,.35)'; c.fillRect(x0, fe, span, FL_Y + FL_H - fe);   // v5.9：大决斗场纵深到 780，压暗从 812 起；花纹也铺到外侧
+/* v6.0：地面按纵深铺——zy 是最外侧脚底的高度（CFG.Z_Y1），地面画到 zy + 60，再往下由 drawStage 补一块压暗的底色 */
+const FL_Y = 600, flHOf = zy => Math.max(290, Math.round(zy) - FL_Y + 60);
+function paintFloor(c, id, x0, x1, zy = CFG.Z_Y1) {
+  const F = FLOOR[id] || FLOOR.STG_01, span = x1 - x0, n = k => Math.round(k * span / W), r = seeded(id.charCodeAt(5) * 977 + 13), fh = flHOf(zy);
+  const g = c.createLinearGradient(0, FL_Y, 0, H); g.addColorStop(0, F.g[0]); g.addColorStop(1, F.g[1]); c.fillStyle = g; c.fillRect(x0, FL_Y, span, fh);
+  const fe = zy + 32, yk = Math.max(1, (zy - 612) / 100), m = k => Math.round(n(k) * yk); c.fillStyle = 'rgba(10,8,7,.35)'; c.fillRect(x0, fe, span, FL_Y + fh - fe);   // 最外侧再往外压暗；花纹铺满整个纵深
   c.fillStyle = F.top; c.fillRect(x0, FL_Y, span, F.th);
-  if (F.deco === 'leaf') { c.fillStyle = 'rgba(200,205,130,.35)'; for (let i = 0; i < n(70); i++) { c.beginPath(); c.ellipse(x0 + r() * span, 612 + r() * 100 * yk, 7, 2.2, r() * 3, 0, 7); c.fill(); } }
+  if (F.deco === 'leaf') { c.fillStyle = 'rgba(200,205,130,.35)'; for (let i = 0; i < m(70); i++) { c.beginPath(); c.ellipse(x0 + r() * span, 612 + r() * 100 * yk, 7, 2.2, r() * 3, 0, 7); c.fill(); } }
   else if (F.deco === 'glow') { for (let i = 0; i < n(14); i++) { c.fillStyle = `rgba(255,120,80,${.06 + r() * .08})`; c.fillRect(x0 + r() * span, 606, 10 + r() * 14, 40 + r() * 60); } }
-  else if (F.deco === 'puddle') { for (let i = 0; i < n(9); i++) { c.fillStyle = `rgba(225,240,235,${.03 + r() * .04})`; c.beginPath(); c.ellipse(x0 + r() * span, 632 + r() * 76 * yk, 40 + r() * 70, 4 + r() * 5, 0, 0, 7); c.fill(); } }
+  else if (F.deco === 'puddle') { for (let i = 0; i < m(9); i++) { c.fillStyle = `rgba(225,240,235,${.03 + r() * .04})`; c.beginPath(); c.ellipse(x0 + r() * span, 632 + r() * 76 * yk, 40 + r() * 70, 4 + r() * 5, 0, 0, 7); c.fill(); } }
   else if (F.deco === 'crack') {
     c.strokeStyle = 'rgba(80,50,25,.35)'; c.lineWidth = 2;
-    for (let i = 0; i < n(16); i++) { let x = x0 + r() * span, y = 612 + r() * 96 * yk; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 4; k++) { x += 10 + r() * 14; y += (r() - .5) * 12; c.lineTo(x, y); } c.stroke(); }
-    c.fillStyle = 'rgba(90,60,30,.5)'; for (let i = 0; i < n(40); i++) { c.beginPath(); c.ellipse(x0 + r() * span, 614 + r() * 100 * yk, 3 + r() * 5, 2 + r() * 2, 0, 0, 7); c.fill(); }
+    for (let i = 0; i < m(16); i++) { let x = x0 + r() * span, y = 612 + r() * 96 * yk; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 4; k++) { x += 10 + r() * 14; y += (r() - .5) * 12; c.lineTo(x, y); } c.stroke(); }
+    c.fillStyle = 'rgba(90,60,30,.5)'; for (let i = 0; i < m(40); i++) { c.beginPath(); c.ellipse(x0 + r() * span, 614 + r() * 100 * yk, 3 + r() * 5, 2 + r() * 2, 0, 0, 7); c.fill(); }
   }
 }
-function floorLines(c, id, vx, x0, x1, y1, o) {
+function floorLines(c, id, vx, x0, x1, y1, o, zy = CFG.Z_Y1) {
   const F = FLOOR[id] || FLOOR.STG_01; if (!F.ln) return;
-  const [s0, s1] = F.sp, k = s1 / s0, t = (y1 - 603) / (H - 603);
+  const [s0, s1] = F.sp, k = s1 / s0, t = (y1 - 603) / (H - 603), hk = (zy - FL_Y) / 90;   // 横线原本按纵深 90 像素放，跟着纵深拉开
   c.strokeStyle = F.ln; c.lineWidth = 2; c.beginPath();
   for (let xt = o + Math.ceil((x0 - o) / s0) * s0; xt <= x1; xt += s0) { const xb = vx + (xt - vx) * k; c.moveTo(xt, 603); c.lineTo(xt + (xb - xt) * t, y1); }
-  for (const y of F.hl || []) { c.moveTo(x0, y); c.lineTo(x1, y); }
+  for (const y of F.hl || []) { const yy = FL_Y + (y - FL_Y) * hk; c.moveTo(x0, yy); c.lineTo(x1, yy); }
   c.stroke();
 }
 function stageBG(id) {
-  const BW = Math.ceil(W + Math.max(0, CFG.STAGE_W - W) * CFG.PARALLAX) + 80, key = `${id}|${BW}|${CFG.STAGE_W}|${renderScale}`;
+  const BW = Math.ceil(W + Math.max(0, CFG.STAGE_W - W) * CFG.PARALLAX) + 80, zy = CFG.Z_Y1, flH = flHOf(zy), key = `${id}|${BW}|${CFG.STAGE_W}|${zy}|${renderScale}`;
   if (BGC.has(key)) return BGC.get(key);
   const ox = (BW - W) / 2, b = document.createElement('canvas'); b.width = Math.ceil(BW * renderScale); b.height = H * renderScale;
   let c = b.getContext('2d'); c.scale(renderScale, renderScale); c.translate(ox, 0); PX0 = -ox; PX1 = W + ox; (PAINT[id] || paintBridge)(c); PX0 = 0; PX1 = W;
-  const FD = Math.min(renderScale, 2), flW = CFG.STAGE_W + 160, f = document.createElement('canvas'); f.width = Math.ceil(flW * FD); f.height = Math.ceil(FL_H * FD);
-  c = f.getContext('2d'); c.scale(FD, FD); c.translate(80, -FL_Y); paintFloor(c, id, -80, CFG.STAGE_W + 80);
-  const o = { key, bg: b, fl: f, BW, ox, flW }; BGC.set(key, o); if (BGC.size > 2) BGC.delete(BGC.keys().next().value); return o;   // 只留两份（当前对局 + 菜单演示）：大决斗场的背景图在高分屏上一张就几十 MB
+  const FD = Math.min(renderScale, 2), flW = CFG.STAGE_W + 160, f = document.createElement('canvas'); f.width = Math.ceil(flW * FD); f.height = Math.ceil(flH * FD);
+  c = f.getContext('2d'); c.scale(FD, FD); c.translate(80, -FL_Y); paintFloor(c, id, -80, CFG.STAGE_W + 80, zy);
+  const F = FLOOR[id] || FLOOR.STG_01, o = { key, bg: b, fl: f, BW, ox, flW, flH, zy, flEnd: F.g[1] }; BGC.set(key, o); if (BGC.size > 2) BGC.delete(BGC.keys().next().value); return o;   // 只留两份（当前对局 + 菜单演示）：大决斗场的背景图在高分屏上一张就几十 MB
 }
 function stageThumb(id) {   // 选关缩略图：只画 1280 宽的主构图
   if (THUMB[id]) return THUMB[id];
   const b = document.createElement('canvas'); b.width = 384; b.height = 216; const c = b.getContext('2d'); c.scale(384 / W, 216 / H);
-  PX0 = 0; PX1 = W; (PAINT[id] || paintBridge)(c); paintFloor(c, id, 0, W); floorLines(c, id, W / 2, 0, W, H, W / 2);
+  PX0 = 0; PX1 = W; (PAINT[id] || paintBridge)(c); paintFloor(c, id, 0, W, 690); floorLines(c, id, W / 2, 0, W, H, W / 2, 690);   // 缩略图按原来的纵深画
   return (THUMB[id] = b);
 }
 const FW = [];
@@ -3268,8 +3270,9 @@ function drawStage(c, motion) {
     }
     c.restore();
   }
-  c.drawImage(S.fl, -80, FL_Y, S.flW, FL_H);
-  const hw = W / (2 * t.z) + 40; floorLines(c, G.stage, t.cx, t.cx - hw, t.cx + hw, FL_Y + FL_H, mid);
+  c.drawImage(S.fl, -80, FL_Y, S.flW, S.flH);
+  const fb = FL_Y + S.flH - 1; c.fillStyle = S.flEnd; c.fillRect(-80, fb, S.flW, 600); c.fillStyle = 'rgba(10,8,7,.35)'; c.fillRect(-80, fb, S.flW, 600);   // v6.0：镜头上抬时地面以下也铺满
+  const hw = W / (2 * t.z) + 40; floorLines(c, G.stage, t.cx, t.cx - hw, t.cx + hw, FL_Y + S.flH, mid, S.zy);
   if (CFG.GRAPHICS === 'low') return;
   c.save(); if (t.z < 1) { c.translate(t.cx - W / (2 * t.z), t.fy - (t.fy - t.ly) / t.z); c.scale(1 / t.z, 1 / t.z); } else c.translate(t.cx - W / 2, 0);   // 天气粒子贴着镜头画，任何位置都铺满画面
   if (G.stage === 'STG_02') {
@@ -6473,9 +6476,10 @@ const ITEMS = {
   IT_RAGE: { name: '锐气符', col: '#ff8a5c', desc: '6 秒内伤害 +15%' },
   IT_SWIFT: { name: '疾行符', col: '#8fe6dc', desc: '6 秒内移速 +25%，闪避冷却减半' },
 };
-/* v5.9：大决斗场纵深加倍（每单位仍是 0.9 像素，判定宽度看上去不变），上下走得快一些；经典擂台保持原样 */
+/* v6.0：纵深再加倍——经典擂台 100 → 200（v5.9 前是 100）、大决斗场 200 → 400。每单位仍是 0.9 像素，判定宽度看上去不变；上下走得快一些 */
 const Z_CLASSIC = { Z_MAX: CFG.Z_MAX, Z_Y1: CFG.Z_Y1, Z_SCALE0: CFG.Z_SCALE0, Z_SCALE1: CFG.Z_SCALE1, Z_SPEED: CFG.Z_SPEED };
-const Z_GRAND = { Z_MAX: 200, Z_Y1: 780, Z_SCALE0: .84, Z_SCALE1: 1.1, Z_SPEED: 3 };
+const Z_GRAND = { Z_MAX: 400, Z_Y1: 960, Z_SCALE0: .78, Z_SCALE1: 1.16, Z_SPEED: 3.6 };
+const Z_DEMO = 100;   // 标题页演示只在靠里的一半打（镜头不跟着上抬）
 function applyArena(id) {
   const R = G.rules || applyRules(null), grand = id === 'AR_GRAND' && R.flags.grand;
   const w = grand ? Math.round(R.arena.grandW) : 2400;
@@ -7973,6 +7977,12 @@ function drawDuelImpact(c, f) {
   c.restore();
 }
 
+const CAM_HUD = 118;   // 顶上血条、势条占的高度（逻辑像素）
+function camSpanV() {   // 两人（和傀儡）站在地上时，从最靠里那人的头顶到最靠外那人脚下（含影子）的世界高度
+  let top = 1e9, bot = -1e9;
+  for (const f of G.f) for (const b of pupAlive(f) ? [f, f.pup] : [f]) { const g = gy(b.z); top = Math.min(top, g - 250 * zs(b.z)); bot = Math.max(bot, g + 28); }
+  return [top, bot];
+}
 function render(motion = 1) {
   const c = ctx; c.setTransform(renderScale, 0, 0, renderScale, 0, 0);
   c.save();
@@ -7985,11 +7995,12 @@ function render(motion = 1) {
       tx = (lo + hi) / 2; span = hi - lo; zo = G.arenaZoom ? clamp(W / (span + 420), CFG.ZOOM_MIN, 1) : clamp(W / (span + 220), .78, 1);
     }
     tz = zo;
-    if (CFG.CAMERA) { tz = zo + (ch ? .05 + ch.lv * .025 : 0) + Math.min(.04, G.hitstop * .004); if (G.rs === 'RS_KO' && G.koFx && G.rsT < 110) { tz = 1.3; tx = G.koFx.x; } } }
+    if (CFG.CAMERA) { tz = zo + (ch ? .05 + ch.lv * .025 : 0) + Math.min(.04, G.hitstop * .004); if (G.rs === 'RS_KO' && G.koFx && G.rsT < 110) { tz = 1.3; tx = G.koFx.x; } }
+    if (!(G.rs === 'RS_KO' && G.koFx && G.rsT < 110)) { const [top, bot] = camSpanV(); tz = Math.min(tz, Math.max(CFG.ZOOM_MIN, (H - CAM_HUD) / (bot - top))); } }   // v6.0：一前一后站开时拉远，靠里那人的头不钻进血条
   if (G.cine && CFG.CAMERA) { tz = 1.22; tx = G.cine.x; }
   G.cam.z += (tz - G.cam.z) * (1 - .92 ** motion);
   G.cam.x += (tx - G.cam.x) * (1 - .86 ** motion);
-  const zf = G.arenaZoom && G.f.length === 2 && !G.demo ? Math.max(0, (Math.max(gy(G.f[0].z), gy(G.f[1].z)) + 36 - H * .62) * G.cam.z + H * .62 - H) : 0;   // v5.9：大决斗场纵深更深，有人站到最外侧时镜头往上抬，脚不出画
+  const zf = G.f.length === 2 && !G.demo ? Math.max(0, (camSpanV()[1] - H * .62) * G.cam.z + H * .62 - H) : 0;   // v5.9 起：有人站到外侧时镜头往上抬，脚不出画（v6.0 两种擂台都这样）
   G.cam.ly += ((G.demo || G.f.length < 2 ? 0 : Math.max(G.liftT, zf)) - G.cam.ly) * (1 - .85 ** motion);
   const z = G.cam.z, half = W / (2 * z), cx = clamp(G.cam.x, half, Math.max(half, CFG.STAGE_W - half)), fy = H * .62, ly = G.cam.ly + yanCinemaLift(G.cine);
   G.camT = { cx, z, fy, ly };
@@ -10030,7 +10041,7 @@ document.addEventListener('click', e => {
    ============================================================ */
 const NET = { lobby: null, members: [], status: 'idle', invite: null, invitePoll: 0, readingInvites: false, queue: null, leaving: null };
 const ROOM = { ch: null, code: '', host: false, peer: null, ready: [false, false], rtt: [], pulse: 0, joinedAt: 0, spar: false, rounds: 2 };
-const ONLINE_PROTOCOL = 29;   // 29：跑步（按住方向跑起来、转身跑、冲刺接跑）、大决斗场纵深加倍。28：衍的普通攻击改成太极八法（四段轻击、云手化劲、搬拦捶拦）。27：衍重做（顺 / 逆盘、萤火流光、土河车、天机变、八门搬运、地龙游、乱金柝、时痕）。26：新英雄衍（九宫局、移步、回溯、乱金拆）。25：岳的专属键 = 崩山投；装填 / 散热按住方向不取消。24：傀、澜、弦调数值（双方要同一套数值）。23：傀缠丝（换手、傀儡、缠丝引爆）。22：隼踏风（跳跃、空中招、对空）。21：专属键与磐举盾。20（v4.0）：移动加减速、闪避键、大决斗场、新角色；开局带后台配置快照
+const ONLINE_PROTOCOL = 30;   // 30：两种擂台纵深都加倍（经典 200、大决斗场 400；数据库接受 20–30，下一次改对战规则要先放宽数据库的协议范围）。29：跑步（按住方向跑起来、转身跑、冲刺接跑）、大决斗场纵深加倍。28：衍的普通攻击改成太极八法（四段轻击、云手化劲、搬拦捶拦）。27：衍重做（顺 / 逆盘、萤火流光、土河车、天机变、八门搬运、地龙游、乱金柝、时痕）。26：新英雄衍（九宫局、移步、回溯、乱金拆）。25：岳的专属键 = 崩山投；装填 / 散热按住方向不取消。24：傀、澜、弦调数值（双方要同一套数值）。23：傀缠丝（换手、傀儡、缠丝引爆）。22：隼踏风（跳跃、空中招、对空）。21：专属键与磐举盾。20（v4.0）：移动加减速、闪避键、大决斗场、新角色；开局带后台配置快照
 // 位 4 在协议 20 起是闪避键（旧版的跳跃位）；位 5 在协议 21 起是专属键（旧版的防御位）。
 const KEYS12 = ['left', 'right', 'up', 'down', 'ev', 'sig', 'l', 'h', 's', 'brk', 'fin', 'ast'];
 const encIn = r => { let b = 0; KEYS12.forEach((k, i) => { if (!k) return; if (r.held[k]) b |= 1 << i; if (r.pressed[k]) b |= 1 << (i + 12); }); return b; };
@@ -11904,6 +11915,11 @@ function goMail(tab) { MAILNET.tab = tab || 'in'; MAILNET.open = null; go('PG_MA
 /*@src js/710-notes.js*/
 /* ---------- 公告：每个版本的更新要点 + 后台发布的公告 ---------- */
 const PATCH_NOTES = [
+  { v: 'v6.0', d: '2026-12-06', title: '擂台纵深再加倍', items: [
+    '经典擂台和大决斗场的上下纵深都加到原来的两倍，上下也走得更快，绕开对手、拉开距离更从容。',
+    '站到外侧时镜头会往上抬；两人一前一后站开时镜头会拉远一点，两个人都留在画面里。',
+    '联机协议更新：请双方都更新到 v6.0 再一起对战。',
+  ] },
   { v: 'v5.9', d: '2026-12-06', title: '会跑了 · 大决斗场更宽阔', items: [
     '按住同一个方向一会儿就会跑起来；往回按住会转过身跑开，松手有急停。冲刺完继续按住前也会直接跑。出招时自动转回对手。',
     '大决斗场的纵深加宽到原来的两倍，上下移动也更快，左右和上下更匹配；站到最外侧时镜头会往上抬。经典擂台不变。',

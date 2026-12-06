@@ -36,6 +36,12 @@ SIM = r"""() => { const D = DUANLIAN, G = D.G, C = D.CFG, n0 = {held:{}, pressed
   f = fight({arena:'AR_GRAND'}); out.grand = { zmax: C.Z_MAX, z: f.z, y: f.y, pillars: G.pillars.map(p => p.z), zones: G.zones.map(z => z.z), spots: G.itemSpots.map(s => s.z), ...cross(f) };
   f.x = 1500; G.f[1].x = 1900; run(80, {held:{down:true}, pressed:{}}); for (let i = 0; i < 80; i++) D.render(); out.grand.ly = G.camT.ly;
   f = fight({}); for (let i = 0; i < 80; i++) D.render(); out.classicLy = G.camT.ly;
+  f.x = 1000; G.f[1].x = 1400; run(80, {held:{down:true}, pressed:{}}); for (let i = 0; i < 80; i++) D.render(); out.classicFrontLy = G.camT.ly;
+  // v6.0：一前一后站到两头，两人都在画面里（脚不出底、头不进血条）
+  const ends = arena => { const [a, b] = fight({arena}) && G.f; a.x = 1500; b.x = 1800; setZ0(a, 0); setZ0(b, C.Z_MAX); for (let i = 0; i < 120; i++) D.render(); const t = G.camT, sy = w => ((w - t.fy) * t.z + t.fy - t.ly) / 720;
+    return { z: t.z, head: sy(a.y - 230 * (C.Z_SCALE0)), foot: sy(b.y) }; };
+  const setZ0 = (h, z) => { h.z = z; h.y = C.Z_Y0 + (C.Z_Y1 - C.Z_Y0) * z / C.Z_MAX; };
+  out.ends = { classic: ends(undefined), grand: ends('AR_GRAND') };
   // 确定性：同一串输入（含跑、转身、上下）跑两遍
   const play = arena => { D.startMatch({mode:'pvp', p1:'CH_YING', p2:'CH_YUE', stage:'STG_03', seed: 42, arena}); G.paused = true; let s = 777; const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
     const keys = ['left', 'right', 'up', 'down']; let a = {}, b = {}; const hs = [];
@@ -66,11 +72,13 @@ async def main():
         assert r["atk"]["state"] == "ST_ATTACK" and r["atk"]["fv"] == 1 and r["atk"]["look"] == 0, r["atk"]   # 出招转回对手
         assert r["dash"] == "MV_DASH" and r["dashRun"] == {"state": "ST_WALK", "running": True, "v": 1.5}, r
         c, g = r["classic"], r["grand"]
-        assert (c["zmax"], c["z"], c["y"], c["front"], c["back"]) == (100, 50, 645, 690, 600), c
-        assert (g["zmax"], g["z"], g["y"], g["front"], g["back"]) == (200, 100, 690, 780, 600), g
-        assert g["pillars"] == [60, 140] and g["zones"] == [100, 100, 100] and max(g["spots"]) == 164, g
-        assert 1.2 < g["up"] / c["up"] < 1.8, (g["up"], c["up"])   # 纵深两倍、速度快三成：横穿时间约 1.5 倍
-        assert g["ly"] > 60 and r["classicLy"] < 1, (g["ly"], r["classicLy"])
+        assert (c["zmax"], c["z"], c["y"], c["front"], c["back"]) == (200, 100, 690, 780, 600), c   # v6.0：经典擂台纵深 100 → 200
+        assert (g["zmax"], g["z"], g["y"], g["front"], g["back"]) == (400, 200, 780, 960, 600), g   # 大决斗场 200 → 400
+        assert g["pillars"] == [120, 280] and g["zones"] == [200, 200, 200] and max(g["spots"]) == 328, g
+        assert 1.2 < g["up"] / c["up"] < 1.8, (g["up"], c["up"])   # 纵深两倍、速度快两成：横穿时间约 1.7 倍
+        assert g["ly"] > 150 and r["classicLy"] < 1 and r["classicFrontLy"] > 60, (g["ly"], r["classicLy"], r["classicFrontLy"])
+        for k, e in r["ends"].items():
+            assert e["head"] > .16 and e["foot"] < .99, (k, e)
         d = r["det"]
         assert d[0] == d[1] and d[2] == d[3] and d[0] != d[2] and len(d[0]) > 20, d
         if SHOTS:
@@ -86,7 +94,7 @@ async def main():
           for (let i = 0; i < 180; i++) { G.frame++; D.simStep(i > 95 ? {held:{down:true}, pressed:{}} : n0, n0); D.render(); }
           const t = G.camT, f = G.f[0];
           const sy = ((f.y - t.fy) * t.z + t.fy - t.ly) / 720; return { z: f.z, sy, inView: sy < .98 }; }""")
-        assert foot["z"] == 200 and foot["inView"], foot
+        assert foot["z"] == 400 and foot["inView"], foot
         if SHOTS:
             await ph.screenshot(path=os.path.join(SHOTS, "run_phone_grand.png"))
         assert not errors, errors

@@ -46,7 +46,7 @@ function startRound() {
   Object.assign(G, { tug: 0, clock: 0, timer: CFG.ROUND_TIME * 60, rs: 'RS_INTRO', rsT: 0, parts: [], pops: [], ents: [], hitstop: 0, slow: 0, winner: null, banner: null, koFx: null, dim: null, cutin: null, cine: null });
   arenaReset();
   G.cam.x = CFG.STAGE_W / 2;
-  if (G.demo) { G.f[0].x = CFG.STAGE_W / 2 - 20; G.f[1].x = CFG.STAGE_W / 2 + 200; G.rsT = 80; return; }   // v3.9：演示打在标题页中间的空当里
+  if (G.demo) { G.f[0].x = CFG.STAGE_W / 2 - 20; G.f[1].x = CFG.STAGE_W / 2 + 200; for (const f of G.f) setZ(f, Z_DEMO / 2); G.rsT = 80; return; }   // v3.9：演示打在标题页中间的空当里
   banner(`第 ${G.round} 回合`, G.mode === 'train' ? '训练模式 · 不会被击倒' : (G.lastOpts && G.lastOpts.evName) || '', BONE, 60); SFX.play('round'); emit('EV_ROUND_START', { text: `R${G.round}` });
 }
 function roundOver() {
@@ -143,6 +143,7 @@ function clampAll() {
   const wl = G.demo ? CFG.STAGE_W / 2 - 110 : CFG.WALL_L, wr = G.demo ? CFG.STAGE_W / 2 + 230 : CFG.WALL_R;
   pillarPush();
   for (const f of G.f) f.x = clamp(f.x, wl, wr);
+  if (G.demo) for (const f of G.f) if (f.z > Z_DEMO) setZ(f, Z_DEMO);
   for (const f of G.f) if (f.pup) pupClamp(f);
   for (const f of G.f) if (f.mark) f.mark.x = clamp(f.mark.x, CFG.WALL_L, CFG.WALL_R);
 }
