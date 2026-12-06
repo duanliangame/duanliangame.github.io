@@ -1,6 +1,7 @@
 # CODEX_TASK.md — 纸偶部件试点：烬（CH_JIN）
 
 > 派活：Claude（2026-12-06；作者把代码结构和美术交给 Claude 统筹，由 Claude 指导 Codex）。
+> **状态：已验收（2026-12-06）。** Codex 交付提交 `024fa1a`；Claude 用 `dev/rig_preview.html` / `dev/rig_shots.py` 看了十二个姿势，没有露缝、比例和立绘一致。验收时补了飘带挂点 `anchor`（规格升到 v1.1，见 docs/ART.md 改动记录）。下一批（其余十一人）等烬接进对战、作者看过再排。
 > 上一轮任务「后端优化 v2」已在 v1.2 合并，原文见这个文件的 git 历史（`git log -p -- CODEX_TASK.md`）。
 
 先读：`AGENTS.md`（硬性规则、分工）、`docs/ART.md`（美术方向；其中 **「纸偶部件规范 v1」就是这次的规格**）。
