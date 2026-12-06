@@ -377,11 +377,16 @@ begin
 end $$;
 -- 管理员：看审核结果、抽查、撤回；不能改设置
 update public.profiles set title = 'SHOP_AUTO_C' where id = '6a000003-0000-0000-0000-000000000003';   -- 玩家挂上自动发的称号，撤回时要摘掉
+-- 管理员身份读不到别人的订单 / 背包 / 信件（行级权限），订单号先在这里取好，数据断言放到切回来以后
+select set_config('t.o1', (select id::text from public.pay_orders where code = '910001'), true),
+  set_config('t.o2', (select id::text from public.pay_orders where code = '910002'), true),
+  set_config('t.o3', (select id::text from public.pay_orders where code = '910003'), true);
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '6a000002-0000-0000-0000-000000000002', true);
-do $$ declare r jsonb; v1 bigint := (select id from public.pay_orders where code = '910001'); v3 bigint := (select id from public.pay_orders where code = '910003');
+do $$ declare r jsonb; v1 bigint := current_setting('t.o1')::bigint; v2 bigint := current_setting('t.o2')::bigint; v3 bigint := current_setting('t.o3')::bigint;
   p1 uuid := '6a000003-0000-0000-0000-000000000003';
 begin
+  assert v1 is not null and v2 is not null and v3 is not null, 'order ids';
   r := public.gm_pay_orders('auto', 0);
   assert r @> '[{"code":"910001","auto":{"ok":true}}]' and r @> '[{"code":"910003","auto":{"ok":true}}]' and not r @> '[{"code":"910002"}]', 'auto list ' || r::text;
   r := public.gm_pay_orders('open', 0);
@@ -395,19 +400,23 @@ begin
   assert not public.gm_pay_orders('auto', 0) @> '[{"code":"910001"}]', 'checked leaves todo list';
   assert public.gm_log(null, 0)->0 @> '{"action":"pay_check"}', 'check logged';
   -- 撤回：收回道具、摘称号、寄信、写日志；原因必填；只能撤回已发货的
-  assert (select title from public.profiles where id = p1) = 'SHOP_AUTO_C', 'title worn before revoke';
   begin perform public.gm_pay_revoke(v3, ' '); raise exception 'revoke without reason'; exception when invalid_parameter_value then null; end;
   r := public.gm_pay_revoke(v3, '账单里没有这笔');
   assert r @> '{"status":"rejected","removed":true}', 'revoke ' || r::text;
-  assert not exists (select 1 from public.inventory where uid = p1 and item_id = 'SHOP_AUTO_C'), 'item taken back';
-  assert (select title from public.profiles where id = p1) is null, 'title removed';
-  assert (select status from public.pay_orders where id = v3) = 'rejected', 'order rejected';
-  assert exists (select 1 from public.mail where recipient = p1 and subject = '订单已撤回' and body like '订单 910003%账单里没有这笔%'), 'revoke mail';
   assert public.gm_log(p1, 0)->0 @> '{"action":"pay_revoke","detail":{"auto":true,"removed":true}}', 'revoke logged';
   begin perform public.gm_pay_revoke(v3, 'x'); raise exception 'revoked twice'; exception when raise_exception then if sqlerrm <> 'not_paid' then raise; end if; end;
-  begin perform public.gm_pay_revoke((select id from public.pay_orders where code = '910002'), 'x'); raise exception 'revoked open order'; exception when raise_exception then if sqlerrm <> 'not_paid' then raise; end if; end;
+  begin perform public.gm_pay_revoke(v2, 'x'); raise exception 'revoked open order'; exception when raise_exception then if sqlerrm <> 'not_paid' then raise; end if; end;
   -- 留给人工的单照旧能确认
-  r := public.gm_pay_decide((select id from public.pay_orders where code = '910002'), true, null); assert r->>'status' = 'paid', 'manual confirm still works';
+  r := public.gm_pay_decide(v2, true, null); assert r->>'status' = 'paid', 'manual confirm still works';
+end $$;
+reset role;
+do $$ declare p1 uuid := '6a000003-0000-0000-0000-000000000003'; begin
+  assert not exists (select 1 from public.inventory where uid = p1 and item_id = 'SHOP_AUTO_C'), 'item taken back';
+  assert exists (select 1 from public.inventory where uid = p1 and item_id = 'SHOP_AUTO_A' and out_trade_no = 'QR910001'), 'checked order keeps its item';
+  assert (select title from public.profiles where id = p1) is null, 'title removed';
+  assert (select status from public.pay_orders where code = '910003') = 'rejected', 'order rejected';
+  assert (select checked_at is not null from duanlian_private.pay_auto_log a join public.pay_orders o on o.id = a.order_id where o.code = '910003'), 'revoked order counts as checked';
+  assert exists (select 1 from public.mail where recipient = p1 and subject = '订单已撤回' and body like '订单 910003%账单里没有这笔%'), 'revoke mail';
 end $$;
 -- 撤回过的账号不再自动发；站长关掉以后不审
 reset role;
