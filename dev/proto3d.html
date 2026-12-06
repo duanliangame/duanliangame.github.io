@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>断链 3D 原型</title>
+<link rel="icon" type="image/png" href="../icon-192.png">
+<!--
+  《断链》3D 画面原型（只在 dev/ 下，不进正式发布，不改 index.html）。
+  同源 iframe 跑原版游戏（电脑对电脑），这一页每帧读 DUANLIAN.G 的状态，用 three.js 画成 3D。
+  只用简单几何体（圆柱 + 球拼骨架），不做也不借用立绘 / 角色美术。说明见 docs/PROTO_3D.md。
+  URL 参数：p1 / p2（角色 ID 或 rand）、arena（AR_CLASSIC / AR_GRAND）、stage、seed、
+           view（both / 3d / 2d）、cam（side / angle）、q（low / high）、zk（纵深倍率 1 / 3）、dbg=1、solo=1（测性能：原版每秒只画 1 帧）
+-->
+<style>
+:root { color-scheme: dark; --bg: #0f0e12; --bar: #18171d; --line: #2c2a33; --text: #eeedf2; --sub: #aeabb8; --acc: #f0b54a; --accText: #1a1408; --ctl: #24222b; --ctlLine: #3a3742; --barH: 48px; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; overflow: hidden; }
+#bar { position: absolute; left: 0; right: 0; top: 0; height: var(--barH); display: flex; align-items: center; gap: 10px; padding: 0 12px; background: var(--bar); border-bottom: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: thin; }
+.brand { font-size: 14px; font-weight: 600; flex: none; }
+label, .grp { display: inline-flex; align-items: center; gap: 6px; color: var(--sub); flex: none; }
+select, button { font: inherit; color: var(--text); background: var(--ctl); border: 1px solid var(--ctlLine); border-radius: 8px; height: 32px; padding: 0 10px; cursor: pointer; flex: none; }
+select:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+button.pri { background: var(--acc); color: var(--accText); border-color: transparent; font-weight: 600; }
+.seg { display: inline-flex; border: 1px solid var(--ctlLine); border-radius: 8px; overflow: hidden; flex: none; }
+.seg button { border: 0; border-radius: 0; background: transparent; color: var(--sub); height: 30px; }
+.seg button + button { border-left: 1px solid var(--ctlLine); }
+.seg button[aria-pressed="true"] { background: #3d3a46; color: var(--text); font-weight: 600; }
+.chk input { width: 18px; height: 18px; margin: 0; accent-color: var(--acc); }
+#panes { position: absolute; top: var(--barH); left: 0; right: 0; bottom: 0; display: flex; }
+#panes.col { flex-direction: column; }
+.pane { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden; background: #000; }
+#panes:not(.col) #pane2d { border-right: 1px solid var(--line); }
+#panes.col #pane2d { border-bottom: 1px solid var(--line); }
+#game { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+#c3 { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tag { position: absolute; bottom: 10px; padding: 3px 8px; border-radius: 6px; background: rgba(10, 9, 12, .78); color: var(--text); font-size: 12px; pointer-events: none; z-index: 3; font-variant-numeric: tabular-nums; }
+#pane2d .tag { left: 10px; } #pane3d .tag { right: 10px; }
+/* 只看 3D：原版缩成左下角的小窗，留作对照 */
+#panes[data-view="3d"] #pane2d { position: absolute; left: 12px; bottom: 12px; width: min(30%, 320px); aspect-ratio: 16 / 9; flex: none; z-index: 4; border: 1px solid var(--line); border-radius: 8px; }
+#panes[data-view="2d"] #pane3d { display: none; }
+#hud { position: absolute; left: 0; right: 0; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; padding: 10px 12px; pointer-events: none; align-items: start; }
+.hp { display: grid; gap: 5px; background: rgba(10, 9, 12, .66); padding: 6px 9px; border-radius: 8px; min-width: 0; }
+.hp .row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.hp .row b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.hp .row span { color: var(--sub); font-variant-numeric: tabular-nums; }
+.hp i { display: block; height: 8px; border-radius: 4px; background: #2a2830; overflow: hidden; position: relative; }
+.hp u { position: absolute; top: 0; bottom: 0; left: 0; text-decoration: none; }
+.hp u.tr { background: rgba(255, 255, 255, .35); }
+.p2 .row { flex-direction: row-reverse; } .p2 u { left: auto; right: 0; }
+.mid { padding: 4px 10px; border-radius: 8px; background: rgba(10, 9, 12, .66); font-size: 12px; color: var(--sub); text-align: center; }
+#dbg { position: absolute; left: 12px; bottom: 10px; max-width: calc(100% - 120px); font: 12px/1.5 ui-monospace, Consolas, monospace; color: #e4e3ea; background: rgba(10, 9, 12, .72); padding: 4px 8px; border-radius: 6px; pointer-events: none; white-space: pre; overflow: hidden; }
+.lbl { position: absolute; left: 0; top: 0; padding: 1px 6px; border-radius: 4px; font-size: 12px; font-weight: 700; background: rgba(10, 9, 12, .78); pointer-events: none; will-change: transform; }
+#msg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--sub); font-size: 14px; text-align: center; padding: 16px; }
+@media (max-height: 480px) {
+  :root { --barH: 44px; }
+  .brand { display: none; }
+  #hud { padding: 6px 8px; gap: 6px; }
+  .hp { padding: 4px 7px; gap: 3px; }
+  .hp .row { font-size: 12px; }
+  #dbg { font-size: 11px; bottom: 6px; }
+}
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }</script>
+</head>
+<body>
+<header id="bar">
+  <strong class="brand">断链 · 3D 画面原型</strong>
+  <label>1P <select id="selP1" aria-label="1P 角色"></select></label>
+  <label>2P <select id="selP2" aria-label="2P 角色"></select></label>
+  <label>擂台 <select id="selArena" aria-label="擂台"><option value="AR_CLASSIC">经典擂台</option><option value="AR_GRAND">大决斗场</option></select></label>
+  <button id="btnNew" class="pri" type="button">重开一局</button>
+  <span class="grp">画面 <span class="seg" data-k="view" role="group" aria-label="画面"><button type="button" data-v="both">并排</button><button type="button" data-v="3d">只看 3D</button><button type="button" data-v="2d">只看 2D</button></span></span>
+  <span class="grp">镜头 <span class="seg" data-k="cam" role="group" aria-label="镜头"><button type="button" data-v="side">侧面</button><button type="button" data-v="angle">斜看</button></span></span>
+  <span class="grp">画质 <span class="seg" data-k="q" role="group" aria-label="画质"><button type="button" data-v="low">流畅</button><button type="button" data-v="high">高</button></span></span>
+  <span class="grp">纵深 <span class="seg" data-k="zk" role="group" aria-label="纵深倍率"><button type="button" data-v="1">×1</button><button type="button" data-v="3">×3</button></span></span>
+  <label class="chk"><input type="checkbox" id="chkDbg"> 对照数据</label>
+</header>
+<main id="panes">
+  <section class="pane" id="pane2d"><iframe id="game" src="../index.html" title="原版 2D 画面" tabindex="-1"></iframe><span class="tag" id="tag2d">原版 2D</span></section>
+  <section class="pane" id="pane3d">
+    <div id="hud" hidden>
+      <div class="hp p1"><div class="row"><b id="nm0">1P</b><span id="hpn0"></span></div><i><u class="tr" id="tr0"></u><u id="hp0"></u></i></div>
+      <div class="mid" id="rnd"></div>
+      <div class="hp p2"><div class="row"><b id="nm1">2P</b><span id="hpn1"></span></div><i><u class="tr" id="tr1"></u><u id="hp1"></u></i></div>
+    </div>
+    <div id="dbg" hidden></div>
+    <div class="lbl" id="lb0" hidden>1P</div><div class="lbl" id="lb1" hidden>2P</div>
+    <div id="msg">正在载入原版游戏和 three.js…</div>
+    <span class="tag" id="tag3d">3D 原型</span>
+  </section>
+</main>
+<script type="module">
+import * as THREE from 'three';
+
+const $ = s => document.querySelector(s);
+const QS = new URLSearchParams(location.search);
+const small = Math.min(innerWidth, innerHeight) < 500 || matchMedia('(pointer: coarse)').matches;
+const OPT = {
+  p1: QS.get('p1') || 'rand', p2: QS.get('p2') || 'rand', arena: QS.get('arena') || 'AR_CLASSIC', stage: QS.get('stage') || 'rand',
+  seed: QS.has('seed') ? +QS.get('seed') : null,
+  view: QS.get('view') || 'both', cam: QS.get('cam') || 'side', q: QS.get('q') || (small ? 'low' : 'high'),
+  zk: QS.get('zk') || '3', dbg: QS.get('dbg') === '1', solo: QS.get('solo') === '1',
+};
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const pick = a => a[(Math.random() * a.length) | 0];
+
+/* ---------- 原版游戏（iframe） ---------- */
+const frame = $('#game');
+let GW = null, D = null;   // iframe 的 window、DUANLIAN
+const gy = z => D.CFG.Z_Y0 + (D.CFG.Z_Y1 - D.CFG.Z_Y0) * clamp(z, 0, D.CFG.Z_MAX) / D.CFG.Z_MAX;   // 同 index.html 的 gy：纵深 z 处的地面（屏幕 y）
+const ZK = () => +OPT.zk;
+
+/* ---------- three.js 场景 ---------- */
+const pane3d = $('#pane3d');
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x000000, 1500, 5000);
+const cam = new THREE.PerspectiveCamera(32, 16 / 9, 10, 12000);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x222222, 1.25); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); scene.add(sun, sun.target);
+sun.shadow.camera.left = -900; sun.shadow.camera.right = 900; sun.shadow.camera.top = 700; sun.shadow.camera.bottom = -300;
+sun.shadow.camera.near = 50; sun.shadow.camera.far = 3000; sun.shadow.bias = -0.0008;
+const env = new THREE.Group(); scene.add(env);
+const fx = new THREE.Group(); scene.add(fx);
+
+// 角色：所有身体共用两个 InstancedMesh（圆柱 = 肢段，球 = 关节 / 头 / 手），整场两次绘制调用
+const MAXC = 160, MAXS = 320;
+const bodyMat = new THREE.MeshStandardMaterial({ roughness: .62, metalness: .04 });
+const cyl = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 12, 1, true), bodyMat, MAXC);
+const sph = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 12), bodyMat, MAXS);
+for (const m of [cyl, sph]) { m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color()); m.instanceColor.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.count = 0; scene.add(m); }
+
+const COLS = new Map();
+function colOf(s) {
+  let c = COLS.get(s); if (c) return c;
+  c = new THREE.Color(0xffffff);
+  const m = typeof s === 'string' && s.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+  if (m) c.setRGB(m[1] / 255, m[2] / 255, m[3] / 255, THREE.SRGBColorSpace);
+  else if (typeof s === 'string' && s) { try { c.set(s); } catch (e) { /* 认不出的颜色当白色 */ } }
+  COLS.set(s, c); return c;
+}
+const WHITE = new THREE.Color(0xffffff), INK = colOf('#141016');
+
+const UP = new THREE.Vector3(0, 1, 0), vMid = new THREE.Vector3(), vDir = new THREE.Vector3(), vScl = new THREE.Vector3(), qRot = new THREE.Quaternion(), qId = new THREE.Quaternion(), mTmp = new THREE.Matrix4();
+let nC = 0, nS = 0;
+function seg(a, b, r, col) {
+  if (nC >= MAXC) return;
+  vDir.subVectors(b, a); const L = vDir.length(); if (L < .01) return;
+  qRot.setFromUnitVectors(UP, vDir.multiplyScalar(1 / L));
+  vMid.addVectors(a, b).multiplyScalar(.5); vScl.set(r, L, r);
+  mTmp.compose(vMid, qRot, vScl); cyl.setMatrixAt(nC, mTmp); cyl.setColorAt(nC, col); nC++;
+}
+function ball(p, r, col) {
+  if (nS >= MAXS) return;
+  vScl.set(r, r, r); mTmp.compose(p, qId, vScl); sph.setMatrixAt(nS, mTmp); sph.setColorAt(nS, col); nS++;
+}
+
+/* 一个身体：index.html 的 skel(f) 给出相对脚底的 2D 关节（y 向下为负 = 往上），
+   这里照 drawFighterFlat 的顺序套上 pose.rot、隼的翻身 flipT、压扁 squash，再转成 3D：
+   朝向 fv ∈ [-1, 1] 当成绕竖轴的转角（cos θ = fv），转身时从正对镜头那边转过去；
+   前侧肢体（f*）放在身体靠镜头的一侧，后侧（b*）放在另一侧。 */
+const PV = Array.from({ length: 40 }, () => new THREE.Vector3());
+function drawBody(f, alpha = 1) {
+  if (!f || !f.pose || !f.ch) return;
+  const k = D.skel(f), s = k.s, ch = f.ch, HR = k.HR;
+  const z = f.z ?? 50, Zb = z * ZK(), h0 = gy(z) - f.y;
+  const fv = clamp(f.fv ?? f.face ?? 1, -1, 1), th = Math.acos(fv), dX = Math.cos(th), dZ = Math.sin(th), nX = -dZ, nZ = dX;
+  const rot = f.pose.rot || 0, useRot = Math.abs(rot) > .01, cr = Math.cos(rot), sr = Math.sin(rot);
+  const fa = f.flipT > 0 ? (1 - f.flipT / 18) * Math.PI * 2 : 0, cf = Math.cos(fa), sf = Math.sin(fa);
+  const sq = f.squash > 0 ? f.squash / 7 : 0;
+  let pi = 0;
+  const P = (p, side = 0, ox = 0, oy = 0) => {
+    let x = p[0] + ox, y = p[1] + oy;
+    if (useRot) { const cx = x, cy = y; x = cx * cr - cy * sr; y = cx * sr + cy * cr - 9 * s; }
+    if (fa) { const cx = x, cy = y + 88 * s; x = cx * cf - cy * sf; y = cx * sf + cy * cf - 88 * s; }
+    if (sq) { x *= 1 + sq * .1; y *= 1 - sq * .12; }
+    return PV[pi++].set(f.x + x * dX + side * nX, h0 - y, Zb + x * dZ + side * nZ);
+  };
+  const white = f.flash > 0;
+  const cM = white ? WHITE : colOf(f.col || ch.color), cD = white ? WHITE : colOf((f.alt ? ch.altDark : ch.dark) || ch.dark || f.col);
+  const cSk = white ? WHITE : colOf(ch.skin || '#e8c9a8'), cHr = white ? WHITE : colOf(ch.hair || '#222'), cSa = white ? WHITE : colOf(ch.sash || '#c33');
+  const B = (ch.build || 28) * s, SW = B * .42, HW = 8 * s;
+  const hip = P(k.hip), neck = P(k.neck), head = P(k.head);
+  const shF = P(k.sh, SW), shB = P(k.sh, -SW), feF = P(k.fe, SW), fhF = P(k.fh, SW), beB = P(k.be, -SW), bhB = P(k.bh, -SW);
+  const hpF = P(k.hip, HW), hpB = P(k.hip, -HW), fk = P(k.fk, HW), ff = P(k.ff, HW), bk = P(k.bk, -HW), bf = P(k.bf, -HW);
+  // 后侧（暗色）
+  seg(shB, beB, 7 * s, cD); ball(beB, 6.3 * s, cD); seg(beB, bhB, 6 * s, cD); ball(bhB, 7 * s, cSk);
+  seg(hpB, bk, 8.5 * s, cD); ball(bk, 7.8 * s, cD); seg(bk, bf, 7.5 * s, cD); ball(bf, 7.6 * s, cD);
+  // 躯干、腰带、肩、胯
+  seg(hip, neck, B / 2, cM); ball(hip, B / 2, cM); ball(neck, B * .44, cM);
+  vDir.subVectors(neck, hip).normalize();
+  const b0 = PV[pi++].copy(hip).addScaledVector(vDir, -2 * s), b1 = PV[pi++].copy(hip).addScaledVector(vDir, 5 * s);
+  seg(b0, b1, B / 2 + 1.8 * s, cSa);
+  seg(shB, shF, 7.2 * s, cM); seg(hpB, hpF, 8.6 * s, cD);
+  // 前侧（主色）
+  seg(hpF, fk, 8.5 * s, cM); ball(fk, 7.8 * s, cM); seg(fk, ff, 7.5 * s, cM); ball(ff, 7.6 * s, cM);
+  seg(shF, feF, 7 * s, cM); ball(feF, 6.3 * s, cM); seg(feF, fhF, 6 * s, cM); ball(fhF, 7.5 * s, cSk);
+  // 头：肤色球 + 发顶 + 两只眼睛（看得出朝向）
+  ball(head, HR, cSk);
+  ball(P(k.head, 0, -.16 * HR, -.22 * HR), HR * .93, cHr);
+  if (!white) { const e = .13 * HR; ball(P(k.head, .36 * HR, .86 * HR, -.04 * HR), e, INK); ball(P(k.head, -.36 * HR, .86 * HR, -.04 * HR), e, INK); }
+  // 围巾 / 飘带：index.html 里已经是世界坐标（屏幕 x / y），放在身体中线
+  if (f.scarf && f.scarf.length > 1) {
+    let prev = null;
+    for (let i = 0; i < f.scarf.length; i++) {
+      const q = f.scarf[i], v = PV[pi++].set(q[0], gy(z) - q[1], Zb - 4 * s * nZ);
+      if (prev) seg(prev, v, Math.max(1.5, (9 - i * 1.1) * s) / 2, cSa);
+      prev = v;
+    }
+  }
+  return head;
+}
+
+/* 出招轨迹：f.swoosh 是兵器尖端最近几帧的世界坐标，画成一条朝镜头的发光带 */
+const TRAIL_N = 16;
+function makeTrail() {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL_N * 2 * 3), 3).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(TRAIL_N * 2 * 3), 3).setUsage(THREE.DynamicDrawUsage));
+  const idx = []; for (let i = 0; i < TRAIL_N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  g.setIndex(idx);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  m.frustumCulled = false; fx.add(m); return m;
+}
+const trails = [makeTrail(), makeTrail()];
+const tc = new THREE.Color();
+function drawTrail(m, f) {
+  const pts = f && f.swoosh; if (!pts || pts.length < 2) { m.visible = false; return; }
+  const n = Math.min(pts.length, TRAIL_N), z = f.z ?? 50, fv = clamp(f.fv ?? f.face ?? 1, -1, 1), Z = z * ZK() + fv * 12 * (f.ch.scale || 1), g0 = gy(z);
+  const pos = m.geometry.attributes.position.array, col = m.geometry.attributes.color.array, base = colOf(f.col);
+  for (let i = 0; i < TRAIL_N; i++) {
+    const j = Math.min(i, n - 1), p = pts[pts.length - n + j], q = pts[pts.length - n + Math.min(j + 1, n - 1)], o = pts[pts.length - n + Math.max(j - 1, 0)];
+    let tx = q[0] - o[0], ty = -(q[1] - o[1]); const L = Math.hypot(tx, ty) || 1; tx /= L; ty /= L;
+    const u = j / (n - 1), w = i < n ? 2 + u * 10 : 0, x = p[0], y = g0 - p[1];
+    pos.set([x - ty * w, y + tx * w, Z, x + ty * w, y - tx * w, Z], i * 6);
+    tc.copy(i >= n - 2 ? WHITE : base).multiplyScalar(i < n ? u * .9 : 0);
+    col.set([tc.r, tc.g, tc.b, tc.r, tc.g, tc.b], i * 6);
+  }
+  m.geometry.attributes.position.needsUpdate = true; m.geometry.attributes.color.needsUpdate = true; m.visible = true;
+}
+
+/* 粒子：index.html 的 G.parts 只有屏幕 x / y、没有纵深，这里贴到离它最近的角色的纵深上 */
+const MAXP = 500;
+const spriteTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXP * 3), 3).setUsage(THREE.DynamicDrawUsage));
+pGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(MAXP * 3), 3).setUsage(THREE.DynamicDrawUsage));
+const parts = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 36, map: spriteTex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, fog: false }));
+parts.frustumCulled = false; fx.add(parts);
+const PART_SKIP = new Set(['crack', 'zig', 'slash', 'wave', 'vortex', 'ring', 'spear', 'gust', 'streak', 'text', 'pop', 'line', 'arc']);
+function drawParts(G) {
+  const pos = pGeo.attributes.position.array, col = pGeo.attributes.color.array; let n = 0;
+  const A = G.f[0], Bf = G.f[1];
+  for (const p of G.parts || []) {
+    if (n >= MAXP) break;
+    if (PART_SKIP.has(p.k) || typeof p.x !== 'number' || typeof p.y !== 'number' || p.delay > 0) continue;
+    const near = !Bf || Math.abs(p.x - A.x) <= Math.abs(p.x - Bf.x) ? A : Bf, z = near.z ?? 50;
+    pos[n * 3] = p.x; pos[n * 3 + 1] = gy(z) - p.y; pos[n * 3 + 2] = z * ZK() + 14;
+    const life = p.max ? clamp(p.life / p.max, 0, 1) : 1, c = colOf(p.col || '#fff'), k = p.k === 'dust' ? .35 : p.k === 'bloom' ? 1.2 : 1;
+    col[n * 3] = c.r * life * k; col[n * 3 + 1] = c.g * life * k; col[n * 3 + 2] = c.b * life * k; n++;
+  }
+  pGeo.setDrawRange(0, n); pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
+}
+
+/* 飞行物、技能场地、外援、石柱、道具：按种类用对象池 */
+const pools = {};
+function pooled(kind, make) {
+  const p = pools[kind] || (pools[kind] = { list: [], n: 0 });
+  if (p.n >= p.list.length) { const m = make(); fx.add(m); p.list.push(m); }
+  const m = p.list[p.n++]; m.visible = true; return m;
+}
+const G_SPH = new THREE.SphereGeometry(1, 16, 12), G_RING = new THREE.RingGeometry(.86, 1, 48).rotateX(-Math.PI / 2), G_DISC = new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), G_BOX = new THREE.BoxGeometry(1, 1, 1), G_ROD = new THREE.CylinderGeometry(1, 1, 1, 8).rotateZ(Math.PI / 2), G_SHADOW = new THREE.CircleGeometry(1, 32).rotateX(-Math.PI / 2);
+const glowMat = () => new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+const flatMat = () => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
+const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(.6, 'rgba(0,0,0,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+function shadowAt(x, z, r, a) {
+  const m = pooled('shadow', () => new THREE.Mesh(G_SHADOW, new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })));
+  m.position.set(x, 1.2, z); m.scale.set(r, 1, r * .55); m.material.opacity = a;
+}
+function drawEnts(G) {
+  const zk = ZK(), CFG = D.CFG;
+  for (const e of G.ents || []) {
+    const z = e.z ?? 50, Z = z * zk, g0 = gy(z), h = typeof e.y === 'number' ? g0 - e.y : 0, a = clamp(e.alpha ?? 1, 0, 1);
+    const col = colOf((e.owner && e.owner.col) || e.col || '#e8e2d4');
+    if (e.ch && e.pose) { drawBody(e); shadowAt(e.x, Z, 40, .4); continue; }   // 外援：铁卫、弓手、武僧……也是骨架
+    if (e.id === 'ARROW') {
+      const m = pooled('arrow', () => new THREE.Mesh(G_ROD, new THREE.MeshBasicMaterial({ color: 0xf2e6c8 })));
+      m.position.set(e.x, h, Z); m.scale.set(26, 2.2, 2.2); continue;
+    }
+    const sk = e.sk;
+    if (sk === 'proj' || sk === 'orb' || (!e.under && !e.r)) {
+      const r = sk === 'orb' ? 22 : sk === 'proj' ? clamp((e.w || 30) * .4, 9, 30) : 14;
+      const m = pooled('orb', () => { const o = new THREE.Mesh(G_SPH, glowMat()); const halo = new THREE.Mesh(G_SPH, glowMat()); halo.scale.setScalar(2.1); o.add(halo); return o; });
+      m.position.set(e.x, Math.max(h, r), Z); m.scale.setScalar(r);
+      m.material.color.copy(col).lerp(WHITE, .35); m.material.opacity = a; m.children[0].material.color.copy(col); m.children[0].material.opacity = .28 * a;
+      continue;
+    }
+    if (sk === 'ring') {
+      const m = pooled('ring', () => new THREE.Mesh(G_RING, glowMat()));
+      const r = e.r || 60; m.position.set(e.x, 2, Z); m.scale.set(r, 1, Math.min(r, 60) * zk); m.material.color.copy(col); m.material.opacity = .9 * a; continue;
+    }
+    if (e.r || e.under) {   // 地面上的场地：火路、阵法、落雷落点、九宫局……
+      const m = pooled('disc', () => { const o = new THREE.Mesh(G_DISC, flatMat()); const edge = new THREE.Mesh(G_RING, glowMat()); edge.position.y = .5; o.add(edge); return o; });
+      const r = e.r || (sk === 'ju' ? CFG.YAN_JU_R : 80), rz = (sk === 'ju' ? (CFG.YAN_JU_ZR || 150) : Math.min(r, 40)) * zk;
+      m.position.set(e.x, 1.6, Z); m.scale.set(r, 1, rz); m.material.color.copy(col); m.material.opacity = .16 * a; m.children[0].material.color.copy(col); m.children[0].material.opacity = .45 * a;
+      continue;
+    }
+  }
+  for (const p of G.pillars || []) {
+    const own = p.own !== undefined, H = own ? 170 : 250;
+    const m = pooled(own ? 'wall' : 'pillar', () => new THREE.Mesh(G_BOX, new THREE.MeshStandardMaterial({ color: own ? 0x9fb3c8 : 0x6b5f56, roughness: .9, transparent: own, opacity: own ? .75 : 1 })));
+    m.position.set(p.x, H / 2, p.z * zk); m.scale.set(p.rx * (own ? .8 : 1.5), H, Math.max(8, p.rz * 2 * zk)); m.castShadow = m.receiveShadow = OPT.q === 'high';
+  }
+  for (const it of G.items || []) {
+    const m = pooled('item', () => new THREE.Mesh(G_BOX, new THREE.MeshStandardMaterial({ roughness: .4, emissive: 0x222222 })));
+    const c = D.ITEMS && D.ITEMS[it.k] ? D.ITEMS[it.k].col : '#ffd36a';
+    m.position.set(it.x, 36 + Math.sin((it.t || 0) * .08) * 6, it.z * zk); m.scale.setScalar(26); m.rotation.y = (it.t || 0) * .04; m.material.color.copy(colOf(c));
+  }
+}
+
+/* ---------- 场景：地面、擂台、墙、远景（按场景配色，只是色调） ---------- */
+const PAL = {
+  STG_01: { sky: 0x2b2130, fog: 0x3a2b35, ground: 0x45382f, strip: 0x5a4a40, line: 0xd9a15a, hs: 0xffc89a, hg: 0x2a1f22, sun: 0xffb27a },
+  STG_02: { sky: 0x12161f, fog: 0x1a1f2a, ground: 0x26272c, strip: 0x34353d, line: 0xc8483c, hs: 0x9fb2d0, hg: 0x1b1418, sun: 0xd0dcff },
+  STG_03: { sky: 0xaebfa6, fog: 0xa5b69c, ground: 0x4d5a39, strip: 0x66764c, line: 0xe8f0d0, hs: 0xf2ffe6, hg: 0x3a4a2a, sun: 0xfff6dc },
+  STG_04: { sky: 0x1a2136, fog: 0x232c45, ground: 0x9aa5b2, strip: 0xc3ccd6, line: 0x8fb4ff, hs: 0xbfd0ff, hg: 0x3a4055, sun: 0xdfe8ff },
+  STG_05: { sky: 0x1d111d, fog: 0x2a1724, ground: 0x34251f, strip: 0x4a352e, line: 0xff6a4a, hs: 0xffb08a, hg: 0x2a1418, sun: 0xffc59a },
+  STG_06: { sky: 0xd7c195, fog: 0xcdb487, ground: 0x8c7350, strip: 0xab9066, line: 0x6b4a2a, hs: 0xfff0d0, hg: 0x6a5232, sun: 0xfff2d8 },
+};
+let stageKey = '', floorMeshes = [];
+function buildStage(G) {
+  const C = D.CFG, key = `${C.STAGE_W}|${G.stage}|${OPT.zk}|${OPT.q}`;
+  if (key === stageKey) return; stageKey = key;
+  for (const o of [...env.children]) { env.remove(o); o.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.material) n.material.dispose(); }); }
+  const P = PAL[G.stage] || PAL.STG_01, SWd = C.STAGE_W, ZD = C.Z_MAX * ZK(), WL = C.WALL_L, WR = C.WALL_R, hi = OPT.q === 'high';
+  scene.background = new THREE.Color(P.sky); scene.fog.color.set(P.fog);
+  // 灯光只带一点场景色调，免得把双方的主色染偏（1P / 2P 靠颜色认人）
+  hemi.color.set(P.hs).lerp(WHITE, .55); hemi.groundColor.set(P.hg); sun.color.set(P.sun).lerp(WHITE, .55);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(SWd + 8000, 8000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: P.ground, roughness: 1 }));
+  floor.position.set(SWd / 2, 0, ZD / 2); floor.receiveShadow = hi;
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(WR - WL, ZD).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: P.strip, roughness: .95 }));
+  strip.position.set((WL + WR) / 2, .4, ZD / 2); strip.receiveShadow = hi;
+  env.add(floor, strip); floorMeshes = [floor, strip];
+  // 擂台边线 + 每 200 一格的网格（看得出纵深和位置）
+  const L = [], G2 = [];
+  for (const z of [0, ZD]) L.push(WL, .8, z, WR, .8, z);
+  for (const x of [WL, WR]) { L.push(x, .8, 0, x, .8, ZD); for (const z of [0, ZD]) L.push(x, 0, z, x, 320, z); L.push(x, 320, 0, x, 320, ZD); }
+  for (let x = Math.ceil(WL / 200) * 200; x < WR; x += 200) G2.push(x, .7, 0, x, .7, ZD);
+  for (let zz = 25; zz < C.Z_MAX; zz += 25) G2.push(WL, .7, zz * ZK(), WR, .7, zz * ZK());
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(L, 3));
+  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(G2, 3));
+  env.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: P.line, transparent: true, opacity: .75 })));
+  env.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: P.line, transparent: true, opacity: .16 })));
+  // 墙：半透明的面
+  for (const x of [WL, WR]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(ZD, 320).rotateY(Math.PI / 2), new THREE.MeshBasicMaterial({ color: P.line, transparent: true, opacity: .07, side: THREE.DoubleSide, depthWrite: false })); w.position.set(x, 160, ZD / 2); env.add(w); }
+  // 远景：一排方块剪影，靠雾变淡（只是看纵深感，不是场景美术）
+  const far = new THREE.MeshStandardMaterial({ color: new THREE.Color(P.fog).multiplyScalar(.8), roughness: 1 });
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let x = -2000; x < SWd + 2000; x += 300 + rnd() * 260) {
+    const h = 300 + rnd() * 900, w = 160 + rnd() * 300, d = 160 + rnd() * 240, m = new THREE.Mesh(G_BOX, far);
+    m.scale.set(w, h, d); m.position.set(x, h / 2, -1300 - rnd() * 1300); env.add(m);
+  }
+}
+
+/* ---------- 渲染器（换画质时重建） ---------- */
+let renderer = null;
+function makeRenderer() {
+  if (renderer) { renderer.dispose(); renderer.domElement.remove(); }
+  const hi = OPT.q === 'high';
+  renderer = new THREE.WebGLRenderer({ antialias: hi, powerPreference: 'high-performance' });
+  renderer.domElement.id = 'c3'; pane3d.prepend(renderer.domElement);
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, hi ? 2 : 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = hi; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  sun.castShadow = hi; sun.shadow.mapSize.set(hi ? 2048 : 512, hi ? 2048 : 512);
+  if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  cyl.castShadow = sph.castShadow = hi;
+  for (const m of floorMeshes) m.receiveShadow = hi;
+  bodyMat.needsUpdate = true; stageKey = ''; resize();
+}
+function resize() {
+  const w = pane3d.clientWidth || 1, h = pane3d.clientHeight || 1;
+  if (renderer) renderer.setSize(w, h, false);
+  cam.aspect = w / h; cam.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(pane3d);
+
+/* ---------- 镜头：跟两人中点，按距离拉远；侧面略俯视 / 斜看 ---------- */
+const camPos = new THREE.Vector3(1200, 400, 1600), camLook = new THREE.Vector3(1200, 110, 150), tgtPos = new THREE.Vector3(), tgtLook = new THREE.Vector3();
+function updCam(G, dt) {
+  const zk = ZK(), xs = [], zs = [];
+  let maxH = 0;
+  for (const f of G.f) { xs.push(f.x); zs.push(f.z ?? 50); maxH = Math.max(maxH, gy(f.z ?? 50) - f.y); if (f.pup && f.pup.state !== 'broken' && f.pup.pose) { xs.push(f.pup.x); zs.push(f.pup.z ?? 50); } }
+  maxH = clamp(maxH, 0, 500);
+  const lo = Math.min(...xs), hi = Math.max(...xs), tx = (lo + hi) / 2, span = hi - lo, tz = (zs.reduce((a, b) => a + b, 0) / zs.length) * zk;
+  const vf = THREE.MathUtils.degToRad(cam.fov), hf = 2 * Math.atan(Math.tan(vf / 2) * cam.aspect);
+  const ang = OPT.cam === 'angle', yaw = ang ? .62 : 0, el = ang ? .42 : .3;
+  const halfW = span / 2 + 300, distH = halfW / Math.tan(hf / 2) / (ang ? .85 : 1), distV = (225 + maxH * .5) / Math.tan(vf / 2);   // 有人飞高时镜头抬高、拉远，把人框住
+  const dist = Math.max(distH, distV, 650), ly = 108 + maxH * .5;
+  tgtLook.set(tx, ly, tz);
+  tgtPos.set(tx + Math.sin(yaw) * dist, ly + dist * el, tz + Math.cos(yaw) * dist);
+  const k = 1 - Math.pow(.88, dt / 16.67);
+  camPos.lerp(tgtPos, k); camLook.lerp(tgtLook, k);
+  cam.position.copy(camPos); cam.lookAt(camLook);
+  scene.fog.near = dist + 300; scene.fog.far = dist + 3000;
+  // 影子相机跟着镜头目标走
+  sun.position.set(camLook.x + 380, 1100, camLook.z + 700); sun.target.position.copy(camLook);
+}
+
+/* ---------- HUD ---------- */
+let hudH = 60;   // 血条区高度，每秒量一次（不在每帧里读布局）
+const hud = $('#hud'), dbg = $('#dbg'), lb = [$('#lb0'), $('#lb1')], vProj = new THREE.Vector3();
+const txt = (el, s) => { if (el._t !== s) { el._t = s; el.textContent = s; } };
+const RS = { RS_INTRO: '准备', RS_FIGHT: '交手中', RS_KO: '倒下', RS_TIME: '时间到', RS_END: '回合结束' };
+function drawHud(G, heads) {
+  hud.hidden = false;
+  G.f.forEach((f, i) => {
+    txt($('#nm' + i), `${i ? '2P' : '1P'} ${f.ch.name}`);
+    const mx = f.maxHp || f.ch.hp || 1000;
+    txt($('#hpn' + i), `${Math.max(0, Math.ceil(f.hp))} / ${mx}`);
+    const bar = $('#hp' + i); bar.style.width = clamp(f.hp / mx, 0, 1) * 100 + '%'; if (bar._c !== f.col) { bar._c = f.col; bar.style.background = f.col; }
+    $('#tr' + i).style.width = clamp((f.trail ?? f.hp) / mx, 0, 1) * 100 + '%';
+    // 头顶的 1P / 2P（不只靠颜色区分双方）
+    const h = heads[i], el = lb[i];
+    if (h) { vProj.copy(h); vProj.y += 34; vProj.project(cam); }
+    if (!h || vProj.z > 1) { el.hidden = true; return; }
+    el.hidden = false; if (el._c !== f.col) { el._c = f.col; el.style.color = f.col; }
+    const top = hudH + 2;   // 不压在血条上
+    el.style.transform = `translate(${((vProj.x + 1) / 2 * pane3d.clientWidth - 12).toFixed(1)}px, ${Math.max(top, (1 - vProj.y) / 2 * pane3d.clientHeight - 12).toFixed(1)}px)`;
+  });
+  txt($('#rnd'), `第 ${G.round || 1} 回合 · ${G.f[0].wins || 0} : ${G.f[1].wins || 0}${G.rs && G.rs !== 'RS_FIGHT' ? ' · ' + (RS[G.rs] || '') : ''}`);
+  dbg.hidden = !OPT.dbg;
+  if (OPT.dbg) txt(dbg, G.f.map((f, i) => `${i ? '2P' : '1P'} x ${f.x.toFixed(0).padStart(4)}  纵深 z ${(f.z ?? 0).toFixed(0).padStart(3)}  离地 ${(gy(f.z ?? 50) - f.y).toFixed(0).padStart(3)}  朝向 ${(f.fv ?? f.face).toFixed(2).padStart(5)}  ${f.state}${f.move ? ' · ' + (f.move.name || f.move.id || '') : ''}`).join('\n') + `\n帧 ${G.frame}  飞行物 / 场地 ${(G.ents || []).length}  粒子 ${(G.parts || []).length}`);
+}
+
+/* ---------- 对局：电脑对电脑，打完自动再开 ---------- */
+let resultAt = 0, lastMatch = null;
+function newMatch() {
+  if (!D) return;
+  const ids = D.CHARS.map(c => c.id), sIds = D.STAGES.map(s => s.id);
+  const p1 = OPT.p1 === 'rand' || !ids.includes(OPT.p1) ? pick(ids) : OPT.p1, p2 = OPT.p2 === 'rand' || !ids.includes(OPT.p2) ? pick(ids) : OPT.p2;
+  const stage = OPT.stage !== 'rand' && sIds.includes(OPT.stage) ? OPT.stage : pick(sIds);
+  const o = { mode: 'cpu', p1, p2, stage, arena: OPT.arena, a1: 'AS_ARCHER', a2: 'AS_HOUND' };
+  if (OPT.seed != null) o.seed = OPT.seed;
+  D.CFG.SOUND = false;   // 静音（只改内存里的 CFG，不保存设置）
+  D.startMatch(o); D.G.autoP1 = true;   // 1P 也交给电脑
+  lastMatch = o; resultAt = 0; stageKey = '';
+}
+function keepRunning(G) {
+  // iframe 失焦会自动暂停（index.html 的 blur → pause），原型里直接续上
+  if (G.paused && G.running && G.mode !== 'online') { G.paused = false; D.go('PG_BATTLE'); }
+  if (G.page === 'PG_RESULT') { if (!resultAt) resultAt = performance.now(); else if (performance.now() - resultAt > 2600) newMatch(); }
+  else if (G.page !== 'PG_BATTLE' && G.page !== 'PG_PAUSE') newMatch();
+}
+
+/* ---------- 主循环：挂在 iframe 的 requestAnimationFrame 上，排在游戏自己的 loop 后面，读到的是同一帧的状态 ---------- */
+const ST = { frames: 0, t0: 0, ms: 0, msN: 0, sim0: 0, paints: 0, lastCamT: null, fps: 0, msAvg: 0, sim: 0, paint: 0, intervals: null, msList: null, last: 0 };
+function tick(now) {
+  (GW || window).requestAnimationFrame(tick);
+  if (!D || !D.G || !D.G.f || D.G.f.length < 2) return;
+  const G = D.G;
+  keepRunning(G);
+  if (G.camT !== ST.lastCamT) { ST.lastCamT = G.camT; ST.paints++; }   // 原版每画一帧 camT 换一个新对象
+  // 和原版一样最多每秒画 60 帧（高刷屏上 requestAnimationFrame 会更快）
+  const period = 1000 / 60;
+  if (ST.next && now + 1 < ST.next) return;
+  ST.next = !ST.next || now - ST.next >= period ? now + period : ST.next + period;
+  const dt = ST.last ? Math.min(100, now - ST.last) : 16.67;
+  if (ST.intervals && ST.last) ST.intervals.push(now - ST.last);
+  ST.last = now;
+  if (OPT.view !== '2d' && renderer) {
+    const t0 = performance.now();
+    buildStage(G); updCam(G, dt);
+    nC = 0; nS = 0;
+    for (const k in pools) pools[k].n = 0;
+    const heads = [];
+    G.f.forEach((f, i) => {
+      if (f.pup && f.pup.state !== 'broken' && f.pup.pose) { drawBody(f.pup); shadowAt(f.pup.x, (f.pup.z ?? 50) * ZK(), 36, .35); }
+      heads[i] = drawBody(f)?.clone();
+      const hgt = gy(f.z ?? 50) - f.y; shadowAt(f.x, (f.z ?? 50) * ZK(), 52 * (1 - clamp(hgt / 600, 0, .5)), .55 * (1 - clamp(hgt / 400, 0, .7)));
+      drawTrail(trails[i], f);
+    });
+    drawEnts(G); drawParts(G);
+    for (const k in pools) { const p = pools[k]; for (let i = p.n; i < p.list.length; i++) p.list[i].visible = false; }
+    cyl.count = nC; sph.count = nS; cyl.instanceMatrix.needsUpdate = sph.instanceMatrix.needsUpdate = true; cyl.instanceColor.needsUpdate = sph.instanceColor.needsUpdate = true;
+    renderer.render(scene, cam);
+    drawHud(G, heads);
+    const ms = performance.now() - t0; ST.ms += ms; ST.msN++; if (ST.msList) ST.msList.push(ms);
+  }
+  ST.frames++;
+  if (!ST.t0) { ST.t0 = now; ST.sim0 = G.frame; }
+  else if (now - ST.t0 >= 1000) {
+    const sec = (now - ST.t0) / 1000;
+    ST.fps = ST.frames / sec; ST.msAvg = ST.msN ? ST.ms / ST.msN : 0; ST.sim = (G.frame - ST.sim0) / sec; ST.paint = ST.paints / sec;
+    hudH = hud.offsetHeight || hudH;
+    ST.frames = 0; ST.ms = 0; ST.msN = 0; ST.paints = 0; ST.t0 = now; ST.sim0 = G.frame;
+    txt($('#tag2d'), `原版 2D · ${ST.paint.toFixed(0)} 帧/秒`);
+    txt($('#tag3d'), `3D 原型 · ${ST.fps.toFixed(0)} 帧/秒 · 每帧 ${ST.msAvg.toFixed(1)} ms`);
+  }
+}
+
+/* ---------- 工具栏 ---------- */
+function syncUrl() {
+  const q = new URLSearchParams();
+  for (const k of ['p1', 'p2', 'arena', 'view', 'cam', 'q', 'zk']) q.set(k, OPT[k]);
+  if (OPT.stage !== 'rand') q.set('stage', OPT.stage);
+  if (OPT.seed != null) q.set('seed', OPT.seed);
+  if (OPT.dbg) q.set('dbg', '1'); if (OPT.solo) q.set('solo', '1');
+  history.replaceState(null, '', '?' + q);
+}
+function applyView() {
+  const panes = $('#panes'); panes.dataset.view = OPT.view;
+  // 并排时选「左右」还是「上下」：哪种让 16:9 画面更大用哪种
+  const W = panes.clientWidth, H = panes.clientHeight, fit = (w, h) => Math.min(w, h * 16 / 9) * Math.min(h, w * 9 / 16);
+  panes.classList.toggle('col', OPT.view === 'both' && fit(W, H / 2) > fit(W / 2, H));
+  if (D) D.CFG.FPS_LIMIT = OPT.solo && OPT.view === '3d' ? 1 : 60;   // 测 3D 单独的开销时，原版每秒只画 1 帧
+  resize();
+}
+function segs() {
+  document.querySelectorAll('.seg').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(OPT[g.dataset.k] === b.dataset.v))));
+}
+document.querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = g.dataset.k, v = b.dataset.v; if (OPT[k] === v) return;
+  OPT[k] = v; segs(); syncUrl();
+  if (k === 'view') applyView();
+  if (k === 'q') makeRenderer();
+  if (k === 'zk') stageKey = '';
+}));
+$('#chkDbg').checked = OPT.dbg;
+$('#chkDbg').addEventListener('change', e => { OPT.dbg = e.target.checked; syncUrl(); });
+for (const [id, k] of [['#selP1', 'p1'], ['#selP2', 'p2'], ['#selArena', 'arena']]) $(id).addEventListener('change', e => { OPT[k] = e.target.value; syncUrl(); newMatch(); });
+$('#btnNew').addEventListener('click', newMatch);
+addEventListener('resize', applyView);
+addEventListener('beforeunload', () => { try { if (D) { D.CFG.FPS_LIMIT = 60; } } catch (e) { /* ignore */ } });
+
+/* ---------- 给测试 / 量帧率用 ---------- */
+window.PROTO = {
+  ready: false, OPT, get stats() { return { fps: ST.fps, ms3d: ST.msAvg, sim: ST.sim, paint2d: ST.paint }; },
+  newMatch, setView(v) { OPT.view = v; segs(); applyView(); },
+  async sample(ms = 5000) {
+    ST.intervals = []; ST.msList = []; const f0 = D.G.frame, p0 = ST.paints, t0 = performance.now();
+    await new Promise(r => setTimeout(r, ms));
+    const iv = ST.intervals.slice().sort((a, b) => a - b), ml = ST.msList.slice().sort((a, b) => a - b), sec = (performance.now() - t0) / 1000;
+    ST.intervals = null; ST.msList = null;
+    const q = (a, p) => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * p))] : 0;
+    const info = renderer ? renderer.info.render : {};
+    return { fps: iv.length / sec, p50: q(iv, .5), p95: q(iv, .95), slow: iv.filter(x => x > 25).length / Math.max(1, iv.length), ms3d: ml.length ? ml.reduce((a, b) => a + b, 0) / ml.length : 0, ms3dP95: q(ml, .95), sim: (D.G.frame - f0) / sec,
+      calls: info.calls, tris: info.triangles, dpr: renderer ? renderer.getPixelRatio() : 0, size: [pane3d.clientWidth, pane3d.clientHeight], match: lastMatch };
+  },
+  gl() { const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER); },
+};
+
+/* ---------- 启动 ---------- */
+segs(); applyView(); makeRenderer();
+const ready = () => { try { const w = frame.contentWindow; return w && w.DUANLIAN && w.DUANLIAN.G && w.DUANLIAN.skel ? w : null; } catch (e) { return null; } };
+const wait = setInterval(() => {
+  const w = ready(); if (!w) return;
+  clearInterval(wait); GW = w; D = w.DUANLIAN;
+  const opts = sel => { const el = $(sel); el.innerHTML = '<option value="rand">随机</option>' + D.CHARS.map(c => `<option value="${c.id}">${c.name} · ${c.title || ''}</option>`).join(''); };
+  opts('#selP1'); opts('#selP2'); $('#selP1').value = OPT.p1; $('#selP2').value = OPT.p2; $('#selArena').value = OPT.arena;
+  if (!$('#selP1').value) $('#selP1').value = 'rand'; if (!$('#selP2').value) $('#selP2').value = 'rand';
+  // 原版可能先弹更新公告等浮层：开局时一并让开
+  setTimeout(() => { newMatch(); applyView(); $('#msg').remove(); window.PROTO.ready = true; GW.requestAnimationFrame(tick); }, 400);
+}, 100);
+setTimeout(() => { const m = $('#msg'); if (m && !D) m.textContent = '原版游戏还没载入。请用 python -m http.server 8765 在仓库根目录起服务，再打开 http://127.0.0.1:8765/dev/proto3d.html'; }, 12000);
+</script>
+</body>
+</html>
