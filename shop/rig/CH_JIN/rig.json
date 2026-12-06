@@ -1,0 +1,167 @@
+{
+  "id": "CH_JIN",
+  "unit": 3,
+  "source": "shop/portrait-edition.html#portraitAssets 中的 CH_JIN.portrait，以及 sheet 对应的 frames[0, 2, 3, 4]、motion.frames[0, 2]、between.frames[7]（从 0 起算）。",
+  "parts": {
+    "head": {
+      "pivot": [
+        69,
+        102
+      ],
+      "tip": [
+        69,
+        48
+      ]
+    },
+    "torso": {
+      "pivot": [
+        82,
+        191
+      ],
+      "tip": [
+        82,
+        23
+      ]
+    },
+    "skirt": {
+      "pivot": [
+        112,
+        23
+      ],
+      "tip": [
+        112,
+        135
+      ]
+    },
+    "armF_up": {
+      "pivot": [
+        44,
+        29
+      ],
+      "tip": [
+        44,
+        125
+      ]
+    },
+    "armF_low": {
+      "pivot": [
+        36,
+        27
+      ],
+      "tip": [
+        36,
+        117
+      ]
+    },
+    "handF": {
+      "pivot": [
+        33,
+        25
+      ],
+      "tip": [
+        34,
+        67
+      ]
+    },
+    "armB_up": {
+      "pivot": [
+        44,
+        29
+      ],
+      "tip": [
+        44,
+        125
+      ]
+    },
+    "armB_low": {
+      "pivot": [
+        36,
+        27
+      ],
+      "tip": [
+        36,
+        117
+      ]
+    },
+    "handB": {
+      "pivot": [
+        33,
+        25
+      ],
+      "tip": [
+        34,
+        67
+      ]
+    },
+    "legF_up": {
+      "pivot": [
+        49,
+        38
+      ],
+      "tip": [
+        49,
+        170
+      ]
+    },
+    "legF_low": {
+      "pivot": [
+        42,
+        37
+      ],
+      "tip": [
+        42,
+        169
+      ]
+    },
+    "footF": {
+      "pivot": [
+        32,
+        31
+      ],
+      "tip": [
+        86,
+        49
+      ]
+    },
+    "legB_up": {
+      "pivot": [
+        49,
+        38
+      ],
+      "tip": [
+        49,
+        170
+      ]
+    },
+    "legB_low": {
+      "pivot": [
+        42,
+        37
+      ],
+      "tip": [
+        42,
+        169
+      ]
+    },
+    "footB": {
+      "pivot": [
+        32,
+        31
+      ],
+      "tip": [
+        86,
+        49
+      ]
+    },
+    "ribbon": {
+      "pivot": [
+        148,
+        39
+      ],
+      "tip": [
+        13,
+        29
+      ]
+    }
+  }
+}
