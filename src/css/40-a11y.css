@@ -1,0 +1,118 @@
+/* ---------- v5.4 无障碍底线（按 apple-design：手机上字最小 11px、能点的地方最小 28px、文字对比度 ≥ 4.5:1）----------
+   朱红 --red 留给链子、描边、选中框这些「不是字」的地方；白字压在红底上用深一档的 --red-fill（5.3:1），红字压在深底上用浅一档的 --red-ink（≥ 5.4:1）。
+   标题页强调色同理：--acc-fill / --acc-ink，六种配色都过 4.5:1。字号都写成 max(11px, 原来的 em)：大屏照旧，只有手机上被抬到 11px。 */
+h2 small{font-size:max(11px,.36em)}
+.ver{font-size:max(11px,.78em)}
+.hint{font-size:max(11px,.76em)}
+.mute{font-size:max(11px,.85em)}
+.badge{font-size:max(11px,.7em)}
+.ptitle{font-size:max(11px,.78em)}
+.rdy,.sf-nrdy{font-size:max(11px,.75em)}
+.chip{font-size:max(11px,.84em);min-height:max(28px,2em)}
+.chips .lab{font-size:max(11px,.8em)}
+.card .t{font-size:max(11px,.82em)}
+.card .st{font-size:max(11px,.75em)}
+.statgrid small{font-size:max(11px,.8em)}
+.ach small{font-size:max(11px,.75em)}
+.mhead time,.nhead time{font-size:max(11px,.85em)}
+.mhead em{font-size:max(11px,.8em)}
+.wfac small{font-size:max(11px,.8em)}
+.menu button small{font-size:max(11px,.5em)}
+.btn{min-height:max(36px,2.6em)}
+.tabs button{font-size:max(11px,.88em);min-height:max(32px,2.2em)}
+#setTabs button{min-height:max(36px,2.6em)}
+.set small{font-size:max(11px,.8em)}
+.set select{min-height:max(36px,2.3em)}
+/* 标题页 */
+#mailChip,#accChip,#dlTitle,#fsTitle,#updBtn{min-height:max(32px,2.4em)}
+.t-lore{font-size:max(11px,.9em)}
+#PG_TITLE .sponsor{font-size:max(11px,.84em)}
+.sponsor .vx i{font-size:max(11px,.78em)}
+.sponsor small{font-size:max(11px,.76em)}
+.sponsor button{min-height:max(28px,2.4em);min-width:44px}
+.t-card{font-size:max(11px,.84em)}
+.t-card h4 span{font-size:max(11px,.86em)}
+.t-card p{font-size:max(11px,.95em)}
+.t-card button{font-size:max(11px,.92em);min-height:max(28px,2.2em);min-width:28px}
+.sp-i span{font-size:max(11px,.9em)}
+.sp-i small{font-size:max(11px,.85em)}
+.sp-i q{font-size:max(11px,.92em)}
+.t-rec .rs span{font-size:max(11px,.8em)}
+.themes{gap:0}
+.themes::before{font-size:max(11px,.8em);margin-right:.3em}
+/* 配色圆点：看得见的点不变大，按钮本身撑到 28px，点到圆点周围也算 */
+.t-card .themes button,.themes button{width:max(28px,1.9em);height:max(28px,1.9em);background:none;border:0;border-radius:50%}
+.themes button::before{content:'';position:absolute;inset:22%;border-radius:50%;background:var(--c);border:2px solid transparent}
+.themes button[aria-pressed=true]{border:0;box-shadow:none}
+.themes button[aria-pressed=true]::before{border-color:var(--bone);box-shadow:0 0 0 2px #000}
+.t-gmark:not(:empty){font-size:max(11px,.3em)}
+#PG_TITLE .t-shards .tag{font-size:max(11px,.34em)}
+#PG_TITLE .t-shards .t-gbtns .badge{font-size:max(11px,.36em)}
+#PG_TITLE .t-shards button small{font-size:max(11px,.56em)}
+#PG_TITLE .t-shards .t-gbtns>button small{font-size:max(11px,.33em)}
+#PG_TITLE .t-shards .t-gcard small,#PG_TITLE .t-shards .sh-main small,#PG_TITLE .t-shards .sh-ev small{font-size:max(11px,.3em)}
+/* 备战 / 商城分步 */
+.sf-link{min-height:max(34px,2.75em)}
+.sf-link span{font-size:max(11px,.7em)}
+.sf-link b{font-size:max(11px,.9em)}
+.sf-name small{font-size:max(11px,.3em)}
+.sf-stats{font-size:max(11px,.8em)}
+.detail{font-size:max(11px,.86em)}
+.sf-show .detail{font-size:max(11px,.82em)}
+.sf-kitcol h4 small{font-size:max(11px,.46em)}
+.sf-opt b{font-size:max(11px,.95em)}
+.sf-desc{font-size:max(11px,.86em)}
+.sf-more summary{font-size:max(11px,.88em)}
+.sf-vs small{font-size:max(11px,.78em)}
+.sf-vsf{font-size:max(11px,.8em)}
+.sf-foe{font-size:max(11px,.92em)}
+.shop-cat small{font-size:max(11px,.82em)}
+.shop-art .ptitle{font-size:max(11px,.9em)}
+/* 对战触屏键：键名抬到 11px，图标让出一点位置 */
+#touch .pad.r button b{font-size:max(11px,.62em);bottom:7%}
+#touch .pad.r button .ic{left:23%;top:6%;width:54%;height:54%}
+#stick .ring i{font-size:max(11px,.85em)}
+/* v5.6：#42 没覆盖到的页面（剧情、副本、结算、活动、招式、图鉴、排行）——同样只在手机上抬到 11px */
+table{font-size:max(11px,.88em)}
+td code{font-size:max(11px,.95em)}
+.mvd{font-size:max(11px,.86em)}
+.av.sm{font-size:max(11px,.9em)}
+.best small{font-size:max(11px,.83em)}
+.evbar span{font-size:max(11px,.85em)}
+.evpick span{font-size:max(11px,.85em)}
+.evn em{font-size:max(11px,.9em)}
+.evdet header span{font-size:max(11px,.88em)}
+.goals li{font-size:max(11px,.95em)}
+.stc small{font-size:max(11px,.83em)}
+.stc i{font-size:max(11px,.75em)}
+#stNarr small{font-size:max(11px,.83em)}
+.dr-pick .btn small{font-size:max(11px,.83em)}
+.st-ctl button{font-size:max(11px,.9em);min-height:max(32px,2.2em)}
+/* 对比度：章节卡「继续」白字压红底 3.99:1 → 深一档的 --acc-fill；势力名朱红压深底 4.29:1 → 提亮一档；
+   五行圆点白字压浅色（水 4.37、土 3.92、音 3.67、冰 3.6、月 3.96）→ 底色压暗两成；掉落条「终焉」深字压暗红 3.13:1 → 白字（6:1） */
+.stc.next i{background:var(--acc-fill)}
+.wfac b{color:color-mix(in srgb,var(--fc) 82%,#fff)}
+.welems i{background:color-mix(in srgb,var(--c) 78%,#000)}
+.dlbar div:last-child{color:#fff}
+@media (max-height:520px){
+  /* 备战页人物卡：字放大后要把高度省回来——属性条缩短排成一行、介绍最多 4 行、立绘矮一点 */
+  .sf-stats{gap:.2em .7em}
+  .sf-stats i{width:2.4em}
+  .sf-show .detail{-webkit-line-clamp:4}
+  .sf-big{height:clamp(7.5em,38cqh,12em)}
+  .sf-name{font-size:2.35em}
+  .sf-show{padding:.35em .8em .45em .4em}
+  .sf-top{margin-bottom:.35em}
+  .sf-stage{gap:.5em}
+  #PG_SELECT .panel>.actions{padding-top:.5em;padding-bottom:.6em}
+}
+@container (max-height:460px){
+  /* 手机标题页右栏：字放大以后三张卡放不下，删掉两样别处也看得到的——人物称号行（档案里有）、战绩数字（战绩页里有） */
+  .sp-i span,.t-rec .rs{display:none}
+  .themes{margin-top:0}
+  .themes::before{display:none}
+  .t-spot{grid-template-columns:4.6em minmax(0,1fr);row-gap:.35em}
+  .t-spot canvas{width:4.6em;height:5.6em;grid-row:auto}
+  .sp-b{grid-column:1/-1;flex-wrap:nowrap}
+  .sp-b button:nth-child(n+3){flex:1}
+}

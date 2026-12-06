@@ -1,0 +1,16 @@
+# 源码分段（src/）和发布用的单文件 index.html 必须一致：改了一边忘了同步，PR 上这里会变红。
+# 修法：改了 src/ 就跑 python tools/build.py；直接改了 index.html 就跑 python tools/build.py split。
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  src-in-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: index.html = src/
+        run: python3 tools/build.py check
