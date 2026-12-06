@@ -146,9 +146,31 @@ async def main():
             await page.evaluate("localStorage.removeItem('mock.t.shop_items_patch')")
             if SHOTS:
                 await page.screenshot(path=str(Path(SHOTS) / f"pay_shop_{vp['width']}.png"))
+
+            # v5.7 自动审批：服务器审过就当场到账——结果框「已到账」、提示、商城显示已拥有、我的订单「已到账」、邮箱有到账通知
+            await page.evaluate("localStorage.setItem('mock.t.pay_auto', 'true')")
+            await page.evaluate("DUANLIAN.go('PG_TITLE')"); await page.evaluate("DUANLIAN.go('PG_SHOP')"); await shop_titles(page)
+            await page.locator("[data-qrbuy=SHOP_PATRON]").click()
+            await expect(page.locator("#modal .qamt")).to_contain_text("¥30 · 微信")   # 等新订单的框出来（旧框的订单号还在）
+            await expect(page.locator("#modal ol")).to_contain_text("订单核对通过就到账")
+            code3 = (await page.locator("#modal .qcode").text_content()).strip()
+            await page.locator("#modal [data-qrclaim]").click()
+            await expect(page.locator("#modal b").first).to_have_text("已到账 · 断链赞助人")
+            await expect(page.locator("#modal .qcode")).to_have_text(code3)
+            await expect(page.locator("#toast")).to_contain_text("已到账：「断链赞助人」放进背包了")
+            assert await page.locator("#modal [data-qrclaim]").count() == 0 and await page.locator("#modal .qrimg").count() == 0
+            if SHOTS:
+                await page.screenshot(path=str(Path(SHOTS) / f"pay_auto_{vp['width']}.png"))
+            await page.locator("#modal [data-qrlater]").click()
+            await expect(page.locator("[data-shopuse=SHOP_PATRON]")).to_be_visible()
+            assert await page.locator("[data-qrbuy=SHOP_PATRON]").count() == 0
+            await shop_cat(page, "orders")
+            await expect(page.locator(".qorders li", has_text=code3)).to_contain_text("已到账")
+            assert await page.evaluate("c => JSON.parse(localStorage.getItem('mock.t.mail')).some(m => m.subject === '到账通知' && m.body.includes(c))", code3)
+            await page.evaluate("localStorage.removeItem('mock.t.pay_auto')")
             assert not errors, errors
             await ctx.close()
-        print("pay passed: no codes hidden, login gate, two channels, QR + amount + code, save image, later, reuse order, claim note, no cancel after claim, confirm → owned + mail, cancel, 844x390")
+        print("pay passed: no codes hidden, login gate, two channels, QR + amount + code, save image, later, reuse order, claim note, no cancel after claim, confirm → owned + mail, cancel, sale, v5.7 auto approval → instant delivery, 844x390")
         await b.close()
 
 
