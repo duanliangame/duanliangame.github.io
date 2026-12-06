@@ -328,7 +328,7 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 
 ## 待办（给 Codex）
 
-- **当前任务**：见 CODEX_TASK.md（纸偶部件试点：烬）。下面是更早的后端待办，状态不变。
+- **当前任务**：见 CODEX_TASK.md（纸偶部件试点：烬，2026-12-06 已验收；下一批等烬接进对战、作者看过再排）。下面是更早的后端待办，状态不变。
 - **v4.0 后端（作者要求：Codex 先优化、确认后端，再商量上正式服；在那之前不合并、不在正式库跑迁移）**：
   1. `dev/test_gm.sql` 覆盖管理权限、原因、字节上限、审计、版本变更、联机快照和新角色。正式部署前在目标 Supabase 测试项目复验。
   2. 生产库有仓库外的改动（见交接文档）：上线前只读确认 `online_open` / `record_cpu_match` 的名单与 `room_start` 的开局路径。迁移仅替换现有 RPC 中两处完全匹配的角色白名单。
@@ -373,6 +373,7 @@ python3 dev/test_hot_update.py           # 安装包热更新：新版接管、�
 python3 dev/test_world_event.py          # 标题页 · 世界观 · 裂链之夜：互动、活动进度、每日试炼、844×390
 python3 dev/test_v40.py                  # v4.0：手感、闪避、新角色、大决斗场、确定性、后台配置、手机横屏
 python3 dev/test_run.py                  # v5.9 / v6.0：跑步、转身跑、急停、冲刺接跑、两种擂台纵深、镜头上抬和拉远、确定性、手机横屏
+python3 dev/rig_shots.py CH_JIN 2        # 纸偶部件（shop/rig/<角色ID>/）：十二个关键姿势截图 + 沿骨头查接缝；肉眼看 dev/rig_preview.html?id=CH_JIN
 python3 dev/test_guard.py                # 专属键 · 磐举盾：格挡、盾反、破盾、盾击、盾推、立盾、确定性、手机按键
 python3 dev/test_jump.py                 # 专属键 · 隼踏风：起跳、二段跳、蹬墙、空中招、反拆招、对空、确定性、手机按键
 python3 dev/test_redesign.py             # 其余八人：蓄力、箭袋、过热、指令投、居合、影印、潮汐、节拍
