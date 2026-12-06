@@ -80,6 +80,12 @@ function drawDuelImpact(c, f) {
   c.restore();
 }
 
+const CAM_HUD = 118;   // 顶上血条、势条占的高度（逻辑像素）
+function camSpanV() {   // 两人（和傀儡）站在地上时，从最靠里那人的头顶到最靠外那人脚下（含影子）的世界高度
+  let top = 1e9, bot = -1e9;
+  for (const f of G.f) for (const b of pupAlive(f) ? [f, f.pup] : [f]) { const g = gy(b.z); top = Math.min(top, g - 250 * zs(b.z)); bot = Math.max(bot, g + 28); }
+  return [top, bot];
+}
 function render(motion = 1) {
   const c = ctx; c.setTransform(renderScale, 0, 0, renderScale, 0, 0);
   c.save();
@@ -92,11 +98,12 @@ function render(motion = 1) {
       tx = (lo + hi) / 2; span = hi - lo; zo = G.arenaZoom ? clamp(W / (span + 420), CFG.ZOOM_MIN, 1) : clamp(W / (span + 220), .78, 1);
     }
     tz = zo;
-    if (CFG.CAMERA) { tz = zo + (ch ? .05 + ch.lv * .025 : 0) + Math.min(.04, G.hitstop * .004); if (G.rs === 'RS_KO' && G.koFx && G.rsT < 110) { tz = 1.3; tx = G.koFx.x; } } }
+    if (CFG.CAMERA) { tz = zo + (ch ? .05 + ch.lv * .025 : 0) + Math.min(.04, G.hitstop * .004); if (G.rs === 'RS_KO' && G.koFx && G.rsT < 110) { tz = 1.3; tx = G.koFx.x; } }
+    if (!(G.rs === 'RS_KO' && G.koFx && G.rsT < 110)) { const [top, bot] = camSpanV(); tz = Math.min(tz, Math.max(CFG.ZOOM_MIN, (H - CAM_HUD) / (bot - top))); } }   // v6.0：一前一后站开时拉远，靠里那人的头不钻进血条
   if (G.cine && CFG.CAMERA) { tz = 1.22; tx = G.cine.x; }
   G.cam.z += (tz - G.cam.z) * (1 - .92 ** motion);
   G.cam.x += (tx - G.cam.x) * (1 - .86 ** motion);
-  const zf = G.arenaZoom && G.f.length === 2 && !G.demo ? Math.max(0, (Math.max(gy(G.f[0].z), gy(G.f[1].z)) + 36 - H * .62) * G.cam.z + H * .62 - H) : 0;   // v5.9：大决斗场纵深更深，有人站到最外侧时镜头往上抬，脚不出画
+  const zf = G.f.length === 2 && !G.demo ? Math.max(0, (camSpanV()[1] - H * .62) * G.cam.z + H * .62 - H) : 0;   // v5.9 起：有人站到外侧时镜头往上抬，脚不出画（v6.0 两种擂台都这样）
   G.cam.ly += ((G.demo || G.f.length < 2 ? 0 : Math.max(G.liftT, zf)) - G.cam.ly) * (1 - .85 ** motion);
   const z = G.cam.z, half = W / (2 * z), cx = clamp(G.cam.x, half, Math.max(half, CFG.STAGE_W - half)), fy = H * .62, ly = G.cam.ly + yanCinemaLift(G.cine);
   G.camT = { cx, z, fy, ly };
