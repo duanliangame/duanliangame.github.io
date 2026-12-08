@@ -20,6 +20,7 @@ function drawZones(c) {
 }
 function drawPillar(c, p) {
   if (p.own !== undefined) return drawWallShield(c, p);
+  if (p.tree) return drawZhuanTree(c, p);   // 篆写的「木」
   const g = gy(p.z), k = zs(p.z), w = p.rx * 1.5 * k, h = 250 * k;
   c.save(); c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(p.x, g + 4, w * .8, 12 * k, 0, 0, 7); c.fill();
   const gr = c.createLinearGradient(p.x - w / 2, 0, p.x + w / 2, 0); gr.addColorStop(0, '#2b2522'); gr.addColorStop(.45, '#6b5f56'); gr.addColorStop(1, '#2b2522');
@@ -112,7 +113,7 @@ function v4HUD(c) {
   }
   if (!TOUCH && ruleFlag('keyHints') && CFG.KEY_HINTS && (G.mode === 'train' || (G.round === 1 && G.timer > (CFG.ROUND_TIME - 10) * 60))) {
     const k = (pid, a) => KEYMAP[pid][a].map(keyName)[0];
-    const line = pid => { const f = G.f[pid === 'P1' ? 0 : 1], guard = f && f.ch.guard; return `移动 ${k(pid, 'up')}${k(pid, 'left')}${k(pid, 'down')}${k(pid, 'right')} · 轻 ${k(pid, 'l')} · 重 ${k(pid, 'h')} · 特 ${k(pid, 's')}（+前 / +后 换技能）· ${guard ? `按住 ${k(pid, 'sig')} 举盾` : f && f.ch.jumper ? `跳 ${k(pid, 'sig')} · 闪避 ${k(pid, 'ev')}` : f && f.ch.puppeteer ? `换手 ${k(pid, 'sig')} · 闪避 ${k(pid, 'ev')}` : f && f.ch.stance ? `按住 ${k(pid, 'sig')} ${STANCE[f.ch.stance].label} · 闪避 ${k(pid, 'ev')}` : f && f.ch.sigAct ? `${f.ch.sigAct === 'mark' ? '影印 / 换位' : f.ch.sigAct === 'ju' ? '起局 / 收局' : '换潮'} ${k(pid, 'sig')} · 闪避 ${k(pid, 'ev')}` : f && f.ch.moves.GRAB ? `贴身 ${k(pid, 'sig')} 崩山投 · 闪避 ${k(pid, 'ev')}` : `闪避 ${k(pid, 'ev')}`} · 破链 ${k(pid, 'brk')} · 奥义 ${k(pid, 'fin')} · 外援 ${k(pid, 'ast')}`; };
+    const line = pid => { const f = G.f[pid === 'P1' ? 0 : 1], guard = f && f.ch.guard; return `移动 ${k(pid, 'up')}${k(pid, 'left')}${k(pid, 'down')}${k(pid, 'right')} · 轻 ${k(pid, 'l')} · 重 ${k(pid, 'h')} · 特 ${k(pid, 's')}（+前 / +后 换技能）· ${guard ? `按住 ${k(pid, 'sig')} 举盾` : f && f.ch.jumper ? `跳 ${k(pid, 'sig')} · 闪避 ${k(pid, 'ev')}` : f && f.ch.puppeteer ? `换手 ${k(pid, 'sig')} · 闪避 ${k(pid, 'ev')}` : f && f.ch.stance ? `按住 ${k(pid, 'sig')} ${STANCE[f.ch.stance].label} · 闪避 ${k(pid, 'ev')}` : f && f.ch.sigAct ? `${f.ch.sigAct === 'mark' ? '影印 / 换位' : f.ch.sigAct === 'ju' ? '起局 / 收局' : f.ch.sigAct === 'fu' ? '飞钩 / 拽' : f.ch.sigAct === 'zhuan' ? '落款' : '换潮'} ${k(pid, 'sig')} · 闪避 ${k(pid, 'ev')}` : f && f.ch.moves.GRAB ? `贴身 ${k(pid, 'sig')} 崩山投 · 闪避 ${k(pid, 'ev')}` : `闪避 ${k(pid, 'ev')}`} · 破链 ${k(pid, 'brk')} · 奥义 ${k(pid, 'fin')} · 外援 ${k(pid, 'ast')}`; };
     c.font = `500 14px ${FU}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(239,233,223,.85)';
     otxt(c, (G.mode === 'pvp' ? '1P ' : '') + line('P1'), 640, 640);
     if (G.mode === 'pvp') otxt(c, '2P ' + line('P2'), 640, 660);

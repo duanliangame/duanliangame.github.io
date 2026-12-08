@@ -117,7 +117,7 @@ function simStep(inA, inB) {
     clampAll(); return;
   }
   A.intake(inA); B.intake(inB);
-  for (const [d, inp] of [[A, inA], [B, inB]]) { if (inp.pressed.brk) { if (d.chainedBy) tryBreak(d); else if (!d.chain) tryBurn(d); } if (inp.pressed.ast) callAssist(d); }
+  for (const [d, inp] of [[A, inA], [B, inB]]) { if (inp.pressed.brk) { if (d.chainedBy) tryBreak(d); else if (fuSnapTry(d)) { /* 缚：断链 */ } else if (!d.chain) tryBurn(d); } if (inp.pressed.ast) callAssist(d); }
   if (G.hitstop > 0) { G.hitstop--; return; }
   A.update(B); B.update(A);
   resolveHits();

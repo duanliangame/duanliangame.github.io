@@ -43,6 +43,12 @@ function njCineTick(q) {
   } else if (q.cid === 'CH_YAN') {
     for (let i = 0; i < 8; i++) if (t === 14 + i * 4) { const a = i * Math.PI / 4; spark(X + Math.cos(a) * 60, cy + Math.sin(a) * 30, i % 2 ? '#9fc4ff' : '#f2cf78', 12, 9); skRing(X, cy, i % 2 ? 'rgba(159,196,255,.85)' : 'rgba(242,207,120,.85)', 20, 110 + i * 14, 12); shake(6); SFX.play('swing', 50); }
     at(50, () => { for (let i = 0; i < 4; i++) skRing(X, cy, i % 2 ? 'rgba(159,196,255,.9)' : 'rgba(246,236,203,.9)', 10, 200 + i * 80, 22, i * 3); spark(X, cy, BONE, 26, 13); shake(26); G.flash = .5; SFX.play('chime'); });
+  } else if (q.cid === 'CH_FU') {   // 千钧锁：四道锁链一道道绷紧
+    for (let i = 0; i < 4; i++) if (t === 14 + i * 5) { spark(X + [-160, -70, 70, 160][i], cy, '#dfe4e8', 10, 8); shake(6); SFX.play('block'); }
+    at(50, () => { for (let i = 0; i < 24; i++) P_ADD({ k: 'chip', x: X + rand(-90, 90), y: cy + rand(-60, 60), vx: rand(-9, 9), vy: -rand(2, 10), g: .45, life: 40, max: 40, col: i % 2 ? '#dfe4e8' : '#d0734a', sz: rand(4, 8), rot: rand(0, 6), vr: rand(-.3, .3) }); spark(X, cy, BONE, 24, 12); shake(28); G.flash = .5; SFX.play('crush'); });
+  } else if (q.cid === 'CH_ZHUAN') {   // 永字八法：八笔一笔一响，最后落印
+    for (let i = 0; i < 8; i++) if (t === 9 + i * 5) { for (let j = 0; j < 5; j++) P_ADD({ k: 'drop', x: X + rand(-120, 120), y: cy + rand(-120, 80), vx: rand(-3, 3), vy: -rand(1, 4), g: .3, life: 24, max: 24, col: '#16161c', sz: rand(3, 6) }); shake(4); SFX.play('swing', 40); }
+    at(50, () => { for (let i = 0; i < 30; i++) P_ADD({ k: 'drop', x: X + rand(-100, 100), y: cy + rand(-100, 100), vx: rand(-10, 10), vy: -rand(2, 10), g: .45, life: 40, max: 40, col: i % 3 ? '#16161c' : '#c8322c', sz: rand(4, 8) }); shake(26); G.flash = .45; SFX.play('chime'); });
   } else if (q.cid === 'CH_PAN') {
     at(12, () => { dust(X - 150, 10, G0); dust(X + 150, 10, G0); shake(10); SFX.play('crush'); });
     at(50, () => { skChips(X, cy, 30, 0); spark(X, cy, '#e6f2f8', 30, 14); dust(X, 18, G0); shake(32); G.flash = .55; SFX.play('crush'); SFX.play('block'); });

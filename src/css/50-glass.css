@@ -1,0 +1,35 @@
+/* ---------- v7.0 琉璃浮层（借 Liquid Glass 的做法：磨砂只用在「浮在内容上的那一层」）----------
+   只给三处：暂停菜单、弹窗、提示条。对战画面、HUD、各页面的面板都是「内容」，不加。
+   对战进行中（#PG_BATTLE 开着）弹出的提示条和弹窗用实色：不让磨砂每帧重算、也不盖住战斗。
+   退路：浏览器不支持 backdrop-filter → 原来的实色；系统「降低透明度」→ 实色；「增强对比度」→ 实色 + 骨白描边；「减少动画」→ 不扫高光。
+   设置 · 画面 ·「琉璃浮层」可以关（#app.glass）。
+   对比度：底色 = 墨 78% 叠在任何背景上，最亮的情况（纯白背景）合成约 #4f4b48；骨白字 6.0:1，说明文字把 --mute 提到 #bdb4a8 后 4.7:1。 */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  #app.glass #PG_PAUSE{background:rgba(13,10,9,.3);-webkit-backdrop-filter:none;backdrop-filter:none}
+  #app.glass #modal{background:rgba(10,8,7,.5)}
+  #app.glass #PG_PAUSE .panel,#app.glass #modal .ibox,#app.glass #toast{
+    --mute:#bdb4a8;position:relative;isolation:isolate;
+    background:linear-gradient(160deg,rgba(255,248,236,.08),rgba(255,248,236,0) 40%),rgba(24,20,18,.78);
+    -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+    box-shadow:inset 0 1px 0 rgba(255,248,236,.18),inset 0 0 0 1px rgba(255,248,236,.09),inset 0 -1px 0 rgba(0,0,0,.4),0 1.2em 3em rgba(0,0,0,.55)}
+  #app.glass #PG_PAUSE .panel,#app.glass #modal .ibox{border-radius:.35em}
+  #app.glass #toast{border-color:rgba(232,67,43,.7);border-radius:.4em}
+  /* 打开时一道高光从右扫到左（一次），像光从琉璃上滑过 */
+  #app.glass #PG_PAUSE.on .panel::after,#app.glass #modal:not([hidden]) .ibox::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(105deg,transparent 36%,rgba(255,248,236,.14) 48%,transparent 60%) no-repeat;background-size:260% 100%;animation:glassSheen .9s .05s ease-out both}
+  /* 对战进行中：实色 */
+  #app.glass:has(#PG_BATTLE.on) #toast,#app.glass:has(#PG_BATTLE.on) #modal .ibox{background:rgba(13,10,9,.94);-webkit-backdrop-filter:none;backdrop-filter:none}
+  #app.glass:has(#PG_BATTLE.on) #modal{background:rgba(10,8,7,.72)}
+}
+@keyframes glassSheen{from{background-position:115% 0}to{background-position:-15% 0}}
+@media (prefers-reduced-transparency:reduce){
+  #app.glass #PG_PAUSE{background:rgba(13,10,9,.5)}
+  #app.glass #modal{background:rgba(10,8,7,.72)}
+  #app.glass #PG_PAUSE .panel,#app.glass #modal .ibox,#app.glass #toast{background:#1a1614;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-contrast:more){
+  #app.glass #PG_PAUSE .panel,#app.glass #modal .ibox,#app.glass #toast{--mute:#d0c8bd;background:#141110;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px var(--bone),0 1em 3em #000c}
+}
+@media (prefers-reduced-motion:reduce){
+  #app.glass #PG_PAUSE.on .panel::after,#app.glass #modal:not([hidden]) .ibox::after{animation:none;display:none}
+}

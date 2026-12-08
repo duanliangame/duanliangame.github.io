@@ -15,6 +15,7 @@ const SETTINGS = [
   { group: 'video', id: 'SET_SHAKE', label: '屏幕震动', key: 'SHAKE', opts: [[true, '开'], [false, '关']] },
   { group: 'video', id: 'SET_CAMERA', label: '动态镜头', key: 'CAMERA', note: '连段时镜头推近', opts: [[true, '开'], [false, '关']] },
   { group: 'video', id: 'SET_UIFX', label: '界面过渡', key: 'UI_FX', note: '分步选择和换页时的动画；系统开了「减少动画」时只淡入淡出', opts: [['push', '推进'], ['blade', '刀光'], ['chain', '断链'], ['off', '关']] },
+  { group: 'video', id: 'SET_GLASS', label: '琉璃浮层', key: 'GLASS', note: '暂停菜单、弹窗和提示条半透明磨砂，对战画面不变；系统开了「降低透明度」或「增强对比度」时自动用实色', opts: [[true, '开'], [false, '关']] },
   { group: 'audio', id: 'SET_SOUND', label: '音效', key: 'SOUND', opts: [[true, '开'], [false, '关']] },
   { group: 'audio', id: 'SET_VOLUME', label: '音效音量', key: 'SFX_VOLUME', range: true },
   { group: 'controls', id: 'SET_STICK', label: '触屏摇杆', key: 'STICK_MODE', opts: [['float', '跟随手指'], ['fixed', '固定位置']] },

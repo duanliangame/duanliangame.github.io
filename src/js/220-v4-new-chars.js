@@ -60,7 +60,7 @@ const NEW_DEFS = [
   { key: 'XIAN', base: 'CH_LING', mob: 'mid',
     ch: { id: 'CH_XIAN', name: '弦', title: '月弦符师', role: '远程型：六支箭管着节奏——射完得站定装填',
       mech: { id: 'MECH_MOON', name: '箭袋', desc: '特技「月矢」每发耗 1 支箭（共 6 支）。按住专属键装填（装填时原地不动），出招、挨打就停。最后一支是「满月矢」：伤害 ×1.5、势 +25。终焉中射箭不耗箭。' },
-      stance: 'reload',
+      stance: 'reload', ranged: true,   // v7.0：电脑被贴身时会往后拉开
       color: '#a9b8e8', dark: '#3d4a7a', alt: '#c47a8a', altDark: '#5e2e3a', skin: '#e8cdb0', hair: '#d8dcef', sash: '#f2e8c8',
       scarf: { at: 'hip', n: 6, len: 14 }, build: 24, scale: 0.97,
       walk: 4.3, atk: 1.3, def: 1.0, brkGain: 1.05, chainWin: 1.1, grd: 90, stats: { 攻: 3, 速: 3, 守: 2 },
@@ -140,6 +140,60 @@ const NEW_DEFS = [
     },
     draw: [], el: { k: '宙', c1: '#f6eccb', c2: '#b89a52', glow: 'rgba(230,205,140,' },
     pal: { c: '#e3cf8f', d: '#1c1a14', e: '#f6eccb' }, frame: 'M17 3H31L45 17V31L31 45H17L3 31V17Z' },
+  { key: 'FU', base: 'CH_YUE', mob: 'mid',   // v7.0：缚 · 锁链（机制、画面、电脑在「缚 · 锁链」一节）
+    ch: { id: 'CH_FU', name: '缚', title: '锁链狱吏', role: '控场型：唯一能把对手拴住的人——飞钩拴住，拽到身前、顺链扑过去，或者把链钉在地上把对手圈住；对手按破链键能断链',
+      mech: { id: 'MECH_TETHER', name: '锁链', desc: '专属键甩出飞钩，钩中就拴住对手 5 秒（飞钩只让对手顿一下，不开连段）：两人离得比链长远时链子绷紧，轻的被拖、重的拖不动。拴住时专属键 = 拽（把对手拽到身前；拽不动磐，反过来把自己拽过去），前 + 特技 = 顺链（自己扑过去肩撞），后 + 特技 = 钉链（钉在地上 4 秒，对手出不了那一圈）。对手没被连时按破链键花 35 能量能断链，一直往外挣也会挣断。' },
+      sigAct: 'fu', tether: true, noSkin: true,
+      color: '#4b5560', dark: '#22282e', alt: '#9a4a2a', altDark: '#4e2412', skin: '#d2a882', hair: '#121212', sash: '#b8463a',
+      scarf: { at: 'hip', n: 4, len: 10 }, build: 30, scale: 1.04,
+      walk: 4.3, atk: 0.95, def: 1.0, brkGain: 1.0, chainWin: 1.0, grd: 105, stats: { 攻: 3, 速: 3, 守: 3 },
+      moves: {
+        FH: CASTM('MV_FU_FH', '飞钩', 9, 2, 16, 'fHook', { cd: 240, cdSlot: 'F', sk: { type: 'proj', spd: 26, hy: 116, w: 26, life: 15 }, hit: HITM('MV_FU_FH', '飞钩', 16, 8, 6, 5, { cpush: 0, hook: true }), jn: '锁术 · 飞钩', desc: '专属键：甩出带钩的链子（射程约 390，冷却 4 秒），钩中就拴住对手 5 秒' }),
+        FY: CASTM('MV_FU_FY', '拽', 5, 2, 14, 'fYank', { sk: { type: 'yank' }, desc: '拴住时按专属键：把对手拽到身前、踉跄一下；拽不动比自己重的（磐），反过来把自己拽过去；空中的隼直接拽下地' }),
+        FT: CASTM('MV_FU_FT', '顺链', 6, 1, 16, 'fReel', { cd: 180, cdSlot: 'FS', sk: { type: 'zip' }, hit: HITM('MV_FU_FT', '顺链', 52, 24, 12, 8, { lift: 18, cpush: 6 }), jn: '锁术 · 顺链', desc: '拴住时前 + 特技：顺着链子扑到对手身前，肩撞挑起（链子收回）' }),
+        FN: CASTM('MV_FU_FN', '钉链', 8, 2, 14, 'fNail', { cd: 240, cdSlot: 'BS', sk: { type: 'nail' }, jn: '锁术 · 钉链', desc: '拴住时后 + 特技：把链子钉进脚下 4 秒，对手跑不出钉子周围那一圈；钉住后再按专属键收链' }),
+        FIN: MV('MV_FU_FIN', '千钧锁', 13, 12, 30, 170, 0, 0, 160, 120, 130, 18, 'fFin', { finisher: true, cpush: 0 }) } },
+    kit: {
+      S: CASTM('MV_FU_S', '地蛇', 10, 2, 16, 'fSnake', { cd: 120, sk: { type: 'proj', spd: 15, hy: 26, w: 40, life: 28, ground: true }, hit: HITM('MV_FU_S', '地蛇', 46, 22, 14, 8, { lift: 16, cpush: 4 }), ai: [160, 440], desc: '链子贴着地面蛇行扫过去（打脚下）' }),
+      FS: CASTM('MV_FU_FS', '链镖', 8, 2, 14, 'fDart', { cd: 150, sk: { type: 'proj', spd: 24, hy: 120, w: 20, life: 18 }, hit: HITM('MV_FU_FS', '链镖', 40, 20, 10, 6, { cpush: 5 }), ai: [180, 460], desc: '直线甩出链镖（拴住时换成顺链）' }),
+      BS: CASTM('MV_FU_BS', '铁索横江', 10, 3, 18, 'fSpin', { cd: 180, sk: { type: 'ring', r0: 40, r1: 175, dur: 12 }, hit: HITM('MV_FU_BS', '铁索横江', 50, 24, 18, 9, { cpush: 14 }), ai: [0, 170], desc: '链子绕身抽开一圈，前后都打得到（拴住时换成钉链）' }),
+    },
+    nj: { S: ['地蛇', '锁术 · 地蛇'], FS: ['链镖', '锁术 · 链镖'], BS: ['铁索横江', '锁术 · 铁索横江'], FIN: ['千钧锁', '镇链奥义 · 千钧锁'] },
+    wp: { name: '镇链钩锁', style: '锁吏 · 钩链', kind: 'magic', sfx: 'heavy', tip: 0 },
+    own: {   // 缚：链子缠拳、横抽、缠颈上提；重击抡铁坠
+      L: MV('MV_FU_L', '钩拳', 5, 3, 11, 30, 13, 0, 118, 124, 46, 5, 'fJab', { cpush: 3, desc: '缠着链子的拳头一记短钩，出手快' }),
+      L2: MV('MV_FU_L2', '回链', 7, 3, 13, 32, 14, 0, 172, 116, 56, 5, 'fWhip', { cpush: 4, desc: '链子横着抽回来，距离长' }),
+      L3: MV('MV_FU_L3', '缠颈', 9, 4, 18, 46, 21, 0, 150, 134, 80, 7, 'fCoil', { cpush: 6, lift: 20, desc: '链子缠住往上一提，把人挑起来' }),
+      H: MV('MV_FU_H', '流星锤', 15, 5, 22, 74, 30, 0, 236, 112, 70, 10, 'fMace', { cpush: 10, desc: '抡出链尾的铁坠，距离很远；出手慢' }),
+    },
+    draw: [], el: { k: '锁', c1: '#f3dcc8', c2: '#b8563a', glow: 'rgba(220,130,90,' },
+    pal: { c: '#d0734a', d: '#1a0f0a', e: '#f3d9c6' }, frame: 'M14 6H34A10 10 0 0 1 44 16V32A10 10 0 0 1 34 42H14A10 10 0 0 1 4 32V16A10 10 0 0 1 14 6Z' },
+  { key: 'ZHUAN', base: 'CH_LING', mob: 'mid',   // v7.0：篆 · 落笔成字（机制、画面、电脑在「篆 · 落笔成字」一节）
+    ch: { id: 'CH_ZHUAN', name: '篆', title: '碑林书客', role: '书写型：唯一按笔顺写字施法的人——轻、重、三个技能各是一种笔画，写对一个字按专属键落款，字就成真；挨打笔就断',
+      mech: { id: 'MECH_SCRIPT', name: '落笔成字', desc: '轻 = 横、重 = 竖、特技 = 撇、前 + 特技 = 捺、后 + 特技 = 点。按笔顺写出「十 三 人 大 川 火 木」中的一个字，按专属键落款，字就成真：十 横竖、三 横横横、人 撇捺、大 横撇捺、川 撇竖竖、火 点撇撇捺、木 横竖撇捺。没写成就落款只甩出一团墨。笔画 2.5 秒不接就干了，被打中笔就断。' },
+      sigAct: 'zhuan', scribe: true, ranged: true, noSkin: true,
+      color: '#2e2f38', dark: '#121318', alt: '#8c6a3e', altDark: '#4a3820', skin: '#e4c8a8', hair: '#0c0c10', sash: '#c8322c',
+      scarf: { at: 'head', n: 5, len: 11 }, build: 24, scale: 0.98,
+      walk: 4.4, atk: 0.92, def: 1.02, brkGain: 1.05, chainWin: 1.0, grd: 95, stats: { 攻: 3, 速: 3, 守: 2 },
+      moves: {
+        ZS: CASTM('MV_ZHUAN_ZS', '落款', 6, 2, 12, 'zSeal', { sk: { type: 'seal' }, desc: '专属键：写成了字就按下印章，字成真（落款冷却 2.5 秒）' }),
+        ZB: CASTM('MV_ZHUAN_ZB', '墨团', 6, 2, 14, 'zSeal', { sk: { type: 'proj', spd: 16, hy: 110, w: 22, life: 16 }, hit: HITM('MV_ZHUAN_ZB', '墨团', 18, 8, 4, 4, { cpush: 2 }), desc: '没写成字时落款：甩出一团墨' }),
+        FIN: MV('MV_ZHUAN_FIN', '永字八法', 13, 12, 30, 172, 0, 0, 160, 120, 130, 18, 'zFin', { finisher: true, cpush: 0 }) } },
+    kit: {
+      S: CASTM('MV_ZHUAN_S', '掠', 7, 2, 12, 'zPie', { cd: 100, stroke: 'p', sk: { type: 'proj', spd: 18, hy: 120, w: 28, life: 20 }, hit: HITM('MV_ZHUAN_S', '掠', 34, 16, 8, 6, { cpush: 4 }), ai: [160, 380], desc: '撇：一撇甩出墨刃（飞行物）' }),
+      FS: CASTM('MV_ZHUAN_FS', '磔', 9, 2, 14, 'zNa', { cd: 120, stroke: 'n', sk: { type: 'proj', spd: 14, hy: 24, w: 42, life: 22, ground: true }, hit: HITM('MV_ZHUAN_FS', '磔', 40, 20, 12, 7, { lift: 14, cpush: 4 }), ai: [140, 320], desc: '捺：一捺贴地推出墨浪' }),
+      BS: CASTM('MV_ZHUAN_BS', '侧', 4, 1, 14, 'zDian', { cd: 90, stroke: 'd', dash: -1, dist: 80, invF: 6, sk: { type: 'dot' }, desc: '点：后撤一步点一点墨，开头无敌' }),
+    },
+    nj: { S: ['掠', '永字八法 · 掠'], FS: ['磔', '永字八法 · 磔'], BS: ['侧', '永字八法 · 侧'], FIN: ['永字八法', '碑林奥义 · 永字八法'] },
+    wp: { name: '如椽笔', style: '书法 · 巨笔', kind: 'magic', sfx: 'chime', tip: 0 },
+    own: {   // 篆：轻 = 横（勒），三段正好是「三」；重 = 竖（努，悬针）
+      L: MV('MV_ZHUAN_L', '勒', 5, 3, 11, 26, 12, 0, 132, 122, 40, 5, 'zHeng', { cpush: 3, stroke: 'h', desc: '横：巨笔横着一扫' }),
+      L2: MV('MV_ZHUAN_L2', '复勒', 6, 3, 12, 28, 12, 0, 138, 116, 44, 5, 'zHeng2', { cpush: 3, stroke: 'h', desc: '横：反手再一横' }),
+      L3: MV('MV_ZHUAN_L3', '叠勒', 8, 4, 16, 40, 18, 0, 144, 128, 70, 7, 'zHeng3', { cpush: 6, lift: 18, stroke: 'h', desc: '横：第三横收笔往上一挑；轻击三段正好写成「三」' }),
+      H: MV('MV_ZHUAN_H', '努', 13, 4, 20, 62, 26, 0, 128, 150, 120, 9, 'zShu', { cpush: 8, stroke: 's', desc: '竖：悬针竖，笔锋从头顶往下砸' }),
+    },
+    draw: [], el: { k: '墨', c1: '#f4efe2', c2: '#2e2f38', glow: 'rgba(200,60,50,' },
+    pal: { c: '#e7dfcb', d: '#111114', e: '#d8403a' }, frame: 'M5 5H43V43H5Z M5 5L43 43 M43 5L5 43' },
 ];
 const NEW_IDS = NEW_DEFS.map(d => d.ch.id);
 for (const def of NEW_DEFS) {
@@ -159,7 +213,7 @@ for (const def of NEW_DEFS) {
   Wm.L.next = 'L2'; Wm.L2.next = 'L3'; if (Wm.L4) Wm.L3.next = 'L4';   // 衍：轻击四段
   for (const k of Wm.L4 ? ['L', 'L2', 'L3'] : ['L', 'L2']) Wm[k].gap = Math.floor(Wm[k].recovery * .35);
   WP_MOVES[c.id] = Wm;
-  const extra = Object.fromEntries(['GB', 'AL', 'AH', 'AS', 'PL', 'PL2', 'PH', 'YL', 'YL2', 'YL3', 'YL4', 'YH', 'YS', 'YFS', 'YBS'].filter(k => c.moves[k]).map(k => [k, c.moves[k]]));   // 专属招式（盾击、空中招、傀儡招）
+  const extra = Object.fromEntries(['GB', 'AL', 'AH', 'AS', 'PL', 'PL2', 'PH', 'YL', 'YL2', 'YL3', 'YL4', 'YH', 'YS', 'YFS', 'YBS', 'FH', 'FY', 'FT', 'FN', 'ZS', 'ZB'].filter(k => c.moves[k]).map(k => [k, c.moves[k]]));   // 专属招式（盾击、空中招、傀儡招）
   c.moves = { L: Wm.L, L2: Wm.L2, L3: Wm.L3, ...(Wm.L4 ? { L4: Wm.L4 } : {}), H: Wm.H, ...extra, S: c.moves.S, FS: c.moves.FS, BS: c.moves.BS, FIN: c.moves.FIN };
   for (const k in c.moves) Object.assign(c.moves[k], { slot: k, cid: c.id });
   if (c.moves.AS && c.moves.AS.hit) Object.assign(c.moves.AS.hit, { slot: 'AS', cid: c.id });
@@ -171,5 +225,5 @@ for (const def of NEW_DEFS) {
   for (const k in c.moves) icon(c.moves[k].id, (B.moves[k] || (k[0] === 'A' && B.moves[k.slice(1)]) || B.moves.L).id);
   icon(c.mech.id, B.mech.id);
 }
-Object.assign(MOVE_INPUT, { L4: '轻击 · 第四段', YL: '逆盘 · 轻击', YL2: '逆盘 · 轻击第二段', YL3: '逆盘 · 轻击第三段', YL4: '逆盘 · 轻击第四段', YH: '逆盘 · 重击', YS: '逆盘 · 特技', YFS: '逆盘 · 前 + 特技', YBS: '逆盘 · 后 + 特技', GB: '举盾中按轻', AL: '空中 · 轻击', AH: '空中 · 重击', AS: '空中 · 特技', PL: '换手后 · 轻击', PL2: '换手后 · 轻击第二段', PH: '换手后 · 重击' });
+Object.assign(MOVE_INPUT, { FH: '专属键', FY: '拴住时 · 专属键', FT: '拴住时 · 前 + 特技', FN: '拴住时 · 后 + 特技', ZS: '专属键（写成了字）', ZB: '专属键（没写成）', L4: '轻击 · 第四段', YL: '逆盘 · 轻击', YL2: '逆盘 · 轻击第二段', YL3: '逆盘 · 轻击第三段', YL4: '逆盘 · 轻击第四段', YH: '逆盘 · 重击', YS: '逆盘 · 特技', YFS: '逆盘 · 前 + 特技', YBS: '逆盘 · 后 + 特技', GB: '举盾中按轻', AL: '空中 · 轻击', AH: '空中 · 重击', AS: '空中 · 特技', PL: '换手后 · 轻击', PL2: '换手后 · 轻击第二段', PH: '换手后 · 重击' });
 

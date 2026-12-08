@@ -1,4 +1,4 @@
-"""专属键（v4.7）：在真实游戏循环里按键盘 H / 触屏「专」键，十二个角色都要有反应——用得了就生效，用不了就说明原因。
+"""专属键（v4.7；v7.0 加缚、篆）：在真实游戏循环里按键盘 H / 触屏「专」键，十四个角色都要有反应——用得了就生效，用不了就说明原因。
 
 重点回归：弦「装填」、烬「散热」按住方向时不能被取消（手机上拇指常搭在摇杆上）；岳的专属键 = 崩山投；铃没有专属键时给提示。
 先在仓库根目录启动 python -m http.server 8765，然后运行：python dev/test_sig_keys.py
@@ -63,6 +63,16 @@ def run(p, touch):
     setup(page, "CH_LAN"); assert hold(page, touch, ms=300)[-1]["tide"], (tag, "澜涨潮")
     setup(page, "CH_YAN"); hold(page, touch, ms=300); assert page.evaluate("!!DUANLIAN.G.ents.find(e => e.sk === 'ju' && e.owner === DUANLIAN.G.f[0])"), (tag, "衍布局")
     if touch: assert "收局" in page.locator("#touch .b-sig").text_content() or "起局" in page.locator("#touch .b-sig").text_content()
+    # 缚（v7.0）：飞钩钩中就拴住，拴住后专属键变「拽」
+    setup(page, "CH_FU", op_dx=300); hold(page, touch, ms=600)
+    assert page.evaluate("!!DUANLIAN.G.f[0].teth"), (tag, "缚飞钩拴住")
+    if touch: assert "拽" in page.locator("#touch .b-sig").text_content(), (tag, "缚拴住后按钮", page.locator("#touch .b-sig").text_content())
+    # 篆（v7.0）：没写笔画时说明怎么写；写成「十」再按 = 落款（笔画清空、进冷却）
+    setup(page, "CH_ZHUAN"); assert any("先写笔画" in t for t in pops(hold(page, touch, ms=300))), (tag, "篆没写笔画提示")
+    setup(page, "CH_ZHUAN", op_dx=300, extra="f.strokes = 'hs'; f.inkT = 150;")
+    if touch: assert "落款" in page.locator("#touch .b-sig").text_content(), (tag, "篆按钮")
+    hold(page, touch, ms=400)
+    assert page.evaluate("DUANLIAN.G.f[0].cd.Z > 0 && !DUANLIAN.G.f[0].strokes"), (tag, "篆落款十")
     # 弦少箭、烬有热量：按住方向也要装填 / 散热（v4.6 以前会被方向取消）
     setup(page, "CH_XIAN", extra="f.arrows = 2;"); s = hold(page, touch, ms=1600, dirk="KeyA" if not touch else None)
     assert s[-1]["arrows"] > 2, (tag, "弦装填", s[0]["arrows"], s[-1]["arrows"])
@@ -108,4 +118,4 @@ with sync_playwright() as p:
     run(p, False)
     run(p, True)
     determinism(p)
-print("sig keys passed: 12 chars respond on keyboard + touch, reload/vent hold with direction, reasons when unusable, 岳 sig = 崩山投, 铃 hint, determinism")
+print("sig keys passed: 14 chars respond on keyboard + touch, reload/vent hold with direction, reasons when unusable, 岳 sig = 崩山投, 缚 hook ties, 篆 seals a word, 铃 hint, determinism")

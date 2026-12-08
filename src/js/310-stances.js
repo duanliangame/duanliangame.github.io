@@ -18,7 +18,7 @@ function chargeStore(f) {
 STANCE.charge = {
   walk: 1.4, chain: true, pose: 'lCharge', label: '蓄力',
   can: () => true,
-  enter: f => { f.chargeT = 0; f.chargeLv = 0; SFX.play('ui'); },
+  enter: f => { f.chargeT = 0; f.chargeLv = 0; f.zapUsed = false; SFX.play('ui'); },   // v7.0：每次蓄力能带电吃下一下
   tick: f => {
     f.chargeT++;
     const lv = chargeLv(f), y = f.y - 110 * f.ch.scale;
@@ -85,6 +85,8 @@ function aiIai(ai, me, op, dist) {
 /* 影（以及澜）：专属键的用法 */
 function aiSigAct(ai, me, op, dist, tw, aw) {
   if (me.ch.sigAct === 'ju') return aiYan(ai, me, op, dist, tw, aw);
+  if (me.ch.sigAct === 'fu') return aiFu(ai, me, op, dist, tw, aw);
+  if (me.ch.sigAct === 'zhuan') return aiZhuan(ai, me, op, dist, tw, aw);
   if (me.ch.sigAct === 'tide') {   // 远用涨潮、近用退潮；连段中换潮续段
     if (me.cd.T > 0 || G.rs !== 'RS_FIGHT') return null;
     const press = { held: {}, pressed: { sig: true } };
@@ -115,8 +117,8 @@ function aiReload(ai, me, op, dist, tw, aw) {
 function aiCharge(ai, me, op, dist, tw, aw) {
   const P = ai.P, reach = me.ch.moves.H.range * me.ch.scale + 10, dz = Math.abs(op.z - me.z);
   if (me.state === 'ST_STANCE') {
-    const lv = chargeLv(me), threat = dist < 170 && op.state !== 'ST_CHAINED';
-    if (lv >= (ai.chgWant || 2) || (threat && lv >= 1 && Math.random() < .08 + .2 * P.smart)) {
+    const lv = chargeLv(me), threat = dist < 190 && op.state !== 'ST_CHAINED';
+    if (lv >= (ai.chgWant || 2) || (threat && lv >= 1 && Math.random() < .2 + .3 * P.smart)) {   // v7.0：被逼近 1 段就放（原来常常等到挨打）
       const o = { held: { sig: true }, pressed: {} };
       if (dist < reach && dz < 30) o.pressed.h = true;
       else if (!(me.cd.S > 0)) o.pressed.s = true;
@@ -126,7 +128,8 @@ function aiCharge(ai, me, op, dist, tw, aw) {
     }
     return { held: { sig: true }, pressed: {} };
   }
-  if (!me.chain && !me.charge && (me.state === 'ST_IDLE' || me.state === 'ST_WALK') && dist > 260 && op.state !== 'ST_ATTACK' && Math.random() < .006 + .018 * P.smart) {
+  const rushing = op.state === 'ST_WALK' && Math.sign(op.wv || 0) === Math.sign(me.x - op.x) && Math.abs(op.wv || 0) > 2;
+  if (!me.chain && !me.charge && (me.state === 'ST_IDLE' || me.state === 'ST_WALK') && dist > 300 && !rushing && op.state !== 'ST_ATTACK' && Math.random() < .006 + .018 * P.smart) {   // v7.0：对手正冲过来就不蓄
     ai.chgWant = Math.random() < .2 + .25 * P.smart ? 3 : 2; return { held: { sig: true }, pressed: {} };
   }
   return null;
@@ -224,9 +227,9 @@ function beatHit(f, m) {
 /* 澜：潮汐。专属键换潮，换的是一整套招；连段中换潮清掉「重复」衰减 */
 const TIDE_MAP = { L: 'WL', L2: 'WL2', L3: 'WL3', H: 'WH', S: 'WS', FS: 'WFS', BS: 'WBS' };
 const PAN_MAP = { L: 'YL', L2: 'YL2', L3: 'YL3', L4: 'YL4', H: 'YH', S: 'YS', FS: 'YFS', BS: 'YBS' };   // 衍逆盘
-const altKey = (f, k) => (f.tide && f.ch.sigAct === 'tide' && TIDE_MAP[k]) || (f.pan && f.ch.dual && PAN_MAP[k]) || k;
+const altKey = (f, k) => (f.tide && f.ch.sigAct === 'tide' && TIDE_MAP[k]) || (f.pan && f.ch.dual && PAN_MAP[k]) || (f.teth && f.ch.tether && FU_MAP[k]) || k;
 /* 影：影印。专属键放下 / 换位；挨一下就碎 */
-const SIGACT = { ju: f => yanSig(f) };   // 衍：九宫局（布局 / 挪移），见「新英雄 · 衍」
+const SIGACT = { ju: f => yanSig(f), fu: f => fuSig(f), zhuan: f => zhuanSig(f) };   // 衍：九宫局；缚：飞钩 / 拽 / 收链；篆：落款
 function tideFlip(f, manual) {
   f.tide = f.tide ? 0 : 1; f.tideT = 0; if (manual) f.cd.T = CFG.TIDE_CD;
   if (f.chain) { f.chain.last = null; f.chain.rep = 0; }

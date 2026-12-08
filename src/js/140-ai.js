@@ -32,6 +32,7 @@ class AI {
     if (me.ch.stance) { const v = aiStance(this, me, op, dist, tw, aw); if (v) return v; }
     if (me.ch.moves.GRAB) { const v = aiGrab(this, me, op, dist); if (v) return v; }
     if (me.ch.sigAct) { const v = aiSigAct(this, me, op, dist, tw, aw); if (v) return v; }
+    { const v = aiVs7(this, me, op, dist, tw, aw); if (v) return v; }   // v7.0：断链、躲字、放风筝
     if (op.state === 'ST_STANCE' && op.ch.stance === 'iai' && !op.iaiUsed && ['ST_IDLE', 'ST_WALK'].includes(me.state) && dist < 230 && Math.random() < .55 + .4 * P.smart) {
       if (canThrow(me)) return { held: { [tw]: true }, pressed: { h: true } };
       return { held: dist < 270 ? { [aw]: true } : {}, pressed: {} };

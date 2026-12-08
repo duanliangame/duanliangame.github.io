@@ -3,7 +3,7 @@ const COMIC_POSE = {
   nearContact: 6, farPass: 7, farContact: 8, nearPass: 9, evade: 10, recover: 11
 };
 const COMIC_WALK = [COMIC_POSE.nearContact, COMIC_POSE.farPass, COMIC_POSE.farContact, COMIC_POSE.nearPass];
-const COMIC_GAIT = { CH_JIN: 1.06, CH_LAN: 1.15, CH_YUE: .88, CH_YING: 1.20, CH_LING: 1, CH_SHUANG: 1.08, CH_LEI: .96, CH_SUN: 1.25, CH_PAN: .78, CH_XIAN: 1.05, CH_KUI: .99, CH_YAN: .96 };
+const COMIC_GAIT = { CH_JIN: 1.06, CH_LAN: 1.15, CH_YUE: .88, CH_YING: 1.20, CH_LING: 1, CH_SHUANG: 1.08, CH_LEI: .96, CH_SUN: 1.25, CH_PAN: .78, CH_XIAN: 1.05, CH_KUI: .99, CH_YAN: .96, CH_FU: .94, CH_ZHUAN: 1.02 };
 const COMIC_HURT = new Set(['ST_CHAINED', 'ST_STAGGER', 'ST_REPELLED', 'ST_CRUSH', 'ST_FALL', 'ST_KNOCKDOWN', 'ST_KO']);
 function comicPoseOf(f, walkPhase) {
   const P = COMIC_POSE;

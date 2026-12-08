@@ -1,7 +1,7 @@
 /* 普通外观的衣摆和护具跟着骨架走，高低画质共用轮廓。 */
 const DUEL_GARMENT = {
   CH_JIN: [21, 0], CH_LAN: [37, 0], CH_YUE: [31, 3], CH_YING: [25, 0], CH_LING: [39, 0], CH_SHUANG: [42, 0],
-  CH_LEI: [27, 2], CH_SUN: [23, 0], CH_PAN: [30, 3], CH_XIAN: [43, 0], CH_KUI: [35, 0], CH_YAN: [44, 0],
+  CH_LEI: [27, 2], CH_SUN: [23, 0], CH_PAN: [30, 3], CH_XIAN: [43, 0], CH_KUI: [35, 0], CH_YAN: [44, 0], CH_FU: [33, 2], CH_ZHUAN: [46, 0],
 };
 function drawDuelGarment(c, f, k) {
   const spec = DUEL_GARMENT[f.ch.id];

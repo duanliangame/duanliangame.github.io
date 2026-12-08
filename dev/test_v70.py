@@ -1,0 +1,165 @@
+"""v7.0 新角色和改动：缚（锁链）、篆（落笔成字）、雷带电、琉璃浮层、协议 31。
+
+缚：飞钩拴住；拽轻的 = 对手被拽到身前踉跄，拽重的（磐）= 自己被拽过去；空中的隼被拽下地；
+    破链键断链（花能量、缚踉跄）；一直往外挣会绷断；钉链后对手出不了那一圈、缚自己能走；5 秒后脱钩。
+篆：七个字各自成真（十 / 三 / 人 / 大 / 川 / 火 / 木）；墨干了笔画清空；挨打笔断；接不上的笔画从这一笔重写。
+雷：蓄到 2 段挨的第一下只掉血不硬直，近身打过来的人被电麻（只一次）。
+另外：同种子同输入跑两遍哈希一致（缚、篆、隼都在）；规则表里有新参数；琉璃浮层能开关、增强对比度时用实色。
+先在仓库根目录启动 python -m http.server 8765，然后运行：python dev/test_v70.py
+"""
+import os
+from playwright.sync_api import sync_playwright
+
+URL = os.environ.get("URL", "http://127.0.0.1:8765/index.html")
+ROOT = URL.rsplit("/", 1)[0] + "/"
+
+PRE = """const D = DUANLIAN, C = D.CFG, E = () => ({ held: {}, pressed: {} });
+  const P = (k, h) => ({ held: Object.assign({}, h || {}, k ? { [k]: true } : {}), pressed: k ? { [k]: true } : {} });
+  const H = h => ({ held: h, pressed: {} });
+  const run = (n, a, b) => { for (let i = 0; i < n; i++) { D.G.frame++; D.simStep(a ? a(i) : E(), b ? b(i) : E()); } };
+  const start = (p1, p2, arena) => { D.startMatch({ mode: 'pvp', p1, p2, stage: D.STAGES[0].id, seed: 9, arena: arena || 'AR_CLASSIC' }); D.G.paused = true; D.G.rs = 'RS_FIGHT'; run(5); return D.G.f; };
+  const gy = z => C.Z_Y0 + (C.Z_Y1 - C.Z_Y0) * z / C.Z_MAX;
+  const pops = () => D.G.pops.map(p => p.text);
+  const tie = (p2, dx) => { const [f, o] = start('CH_FU', p2); o.x = f.x + (dx || 300); o.z = f.z; run(2); run(1, () => P('sig'));
+    let i = 0; while (i++ < 150 && !(f.teth && !o.chainedBy && ['ST_IDLE', 'ST_WALK'].includes(o.state) && f.state === 'ST_IDLE')) run(1); return [f, o]; };"""
+
+FU = PRE + """
+  const out = {};
+  { const [f, o] = tie('CH_LING'); out.tied = !!f.teth; const d0 = Math.abs(o.x - f.x); o.x = f.x + 260; const fx = f.x;
+    run(1, () => P('sig')); let stag = false; for (let i = 0; i < 30; i++) { run(1); stag = stag || o.state === 'ST_STAGGER'; }
+    out.lightYank = { stag, d: Math.round(Math.abs(o.x - f.x)), fMoved: Math.round(Math.abs(f.x - fx)), teth: !!f.teth }; }
+  { const [f, o] = tie('CH_PAN'); o.x = f.x + 300; const fx = f.x, ox = o.x;
+    run(1, () => P('sig')); let stag = false; for (let i = 0; i < 30; i++) { run(1); stag = stag || o.state === 'ST_STAGGER'; }
+    out.heavyYank = { stag, fMoved: Math.round(Math.abs(f.x - fx)), oMoved: Math.round(Math.abs(o.x - ox)) }; }
+  { const [f, o] = tie('CH_SUN'); run(1, null, () => P('sig')); run(8, null, () => H({ sig: true })); const air = o.y < gy(o.z) - 20;
+    run(1, () => P('sig')); let p = []; for (let i = 0; i < 24; i++) { run(1); p = p.concat(pops()); }
+    out.sunYank = { air, grounded: Math.abs(o.y - gy(o.z)) < 1, pop: p.includes('拽下地') }; }
+  { const [f, o] = tie('CH_JIN'); o.brk = 100; run(1, null, () => P('brk'));
+    out.snapKey = { teth: !!f.teth, brk: o.brk, cost: C.FU_SNAP_COST, fState: f.state }; }
+  { const [f, o] = tie('CH_JIN'); o.brk = 10; run(1, null, () => P('brk')); out.snapPoor = { teth: !!f.teth, brk: o.brk }; }
+  { const [f, o] = tie('CH_LING'); const away = o.x > f.x ? 'right' : 'left'; let snapped = -1;
+    for (let i = 0; i < 280 && snapped < 0; i++) { run(1, null, () => H({ [away]: true })); if (!f.teth) snapped = i; }
+    out.strain = { snapped, life: C.FU_TETH_LIFE }; }
+  { const [f, o] = tie('CH_JIN'); const back = f.face > 0 ? 'left' : 'right'; run(1, () => P('s', { [back]: true })); run(24);
+    const T = f.teth, nail = !!(T && T.nail), len = T && T.len, ax = T && T.nx, az = T && T.nz;
+    const away = o.x > ax ? 'right' : 'left', fx = f.x; let maxD = 0;
+    for (let i = 0; i < 90; i++) { run(1, () => H({ [back]: true }), () => H({ [away]: true })); if (f.teth) maxD = Math.max(maxD, Math.hypot(o.x - ax, o.z - az)); }
+    out.nail = { nail, len: Math.round(len), maxD: Math.round(maxD), fMoved: Math.round(Math.abs(f.x - fx)) }; }
+  { const [f, o] = tie('CH_JIN'); const t0 = f.teth.t; run(C.FU_TETH_LIFE - t0 + 2); out.expire = { teth: !!f.teth }; }
+  { const [f, o] = start('CH_FU', 'CH_JIN'); o.x = f.x + 300; o.z = f.z; run(2); const hp0 = o.hp; run(1, () => P('sig')); let stag = false, i = 0;   // v7.0 平衡：飞钩只拴不连
+    while (i++ < 60 && !f.teth) { run(1); stag = stag || o.state === 'ST_STAGGER'; } stag = stag || o.state === 'ST_STAGGER';
+    out.hookOnly = { teth: !!f.teth, chain: !!f.chain, chained: !!o.chainedBy, stag, dmg: Math.round(hp0 - o.hp), cd: f.cd.F, cdCfg: C.FU_HOOK_CD }; }
+  return out;"""
+
+ZHUAN = PRE + """
+  const out = {};
+  const cast = (code, dx, p2) => { const [f, o] = start('CH_ZHUAN', p2 || 'CH_JIN'); o.x = f.x + (dx || 300); o.z = f.z; run(2); f.strokes = code; f.inkT = C.ZHUAN_DRY; run(1, () => P('sig')); return [f, o]; };
+  { const [f, o] = cast('hs'); let hit = false, word = false; for (let i = 0; i < 50; i++) { run(1); word = word || D.G.ents.some(e => e.sk === 'word' && e.w === '十'); hit = hit || o.state === 'ST_CHAINED'; } out['十'] = { word, hit, cd: f.cd.Z > 0 || f.strokes === '' }; }
+  { const [f, o] = cast('hhh', 420); let n = 0; for (let i = 0; i < 20; i++) { run(1); n = Math.max(n, D.G.ents.filter(e => e.owner === f && e.sk === 'proj').length); } out['三'] = { proj: n }; }
+  { const [f, o] = cast('pn', 160); const s0 = Math.sign(f.x - o.x); run(40); out['人'] = { switched: Math.sign(f.x - o.x) !== s0 }; }
+  { const [f, o] = cast('hpn'); let hit = false; for (let i = 0; i < 60; i++) { run(1); hit = hit || o.state === 'ST_CHAINED'; } out['大'] = { hit }; }
+  { const [f, o] = cast('hpn', 460); let stun = 0; for (let i = 0; i < 60; i++) { run(1); if (o.state === 'ST_CHAINED') stun = Math.max(stun, o.stunMax || 0); } out.farWord = { stun, cap: C.HS_BASE + 12 + 1 }; }   // 远处落字：不吃远距离硬直加成
+  { const [f, o] = cast('pss', 420); const d0 = Math.abs(o.x - f.x); let river = false; for (let i = 0; i < 70; i++) { run(1); river = river || D.G.ents.some(e => e.sk === 'word' && e.w === '川'); } out['川'] = { river, pulled: Math.round(d0 - Math.abs(o.x - f.x)) }; }
+  { const [f, o] = cast('dppn', 300); let burn = false; for (let i = 0; i < 40; i++) { run(1); burn = burn || D.G.ents.some(e => e.owner === f && e.zk === 'burn'); } out['火'] = { burn }; }
+  { const [f, o] = cast('hspn', 400); let tree = 0; for (let i = 0; i < 30; i++) { run(1); tree = Math.max(tree, D.G.pillars.filter(p => p.tree).length); }
+    run(C.ZHUAN_TREE_LIFE + 10); out['木'] = { tree, gone: D.G.pillars.filter(p => p.tree).length === 0 }; }
+  { const [f, o] = start('CH_ZHUAN', 'CH_JIN'); o.x = f.x + 600; f.strokes = 'h'; f.inkT = C.ZHUAN_DRY; run(C.ZHUAN_DRY + 2); out.dry = { strokes: f.strokes }; }
+  { const [f, o] = start('CH_ZHUAN', 'CH_JIN'); o.x = f.x + 90; o.z = f.z; f.strokes = 'hs'; f.inkT = C.ZHUAN_DRY; let cleared = false, chained = false;
+    run(1, null, () => P('l')); for (let i = 0; i < 30; i++) { run(1); chained = chained || !!f.chainedBy; cleared = cleared || (chained && !f.strokes); } out.hitBreak = { chained, cleared }; }
+  { const [f, o] = start('CH_ZHUAN', 'CH_JIN'); o.x = f.x + 600; f.strokes = 'hh'; f.inkT = C.ZHUAN_DRY; run(1, () => P('h')); run(3); out.restart = { strokes: f.strokes }; }
+  { const [f, o] = start('CH_ZHUAN', 'CH_JIN'); o.x = f.x + 600; f.strokes = 'h'; f.inkT = C.ZHUAN_DRY; out.hud = mechShort(f).t; }
+  return out;"""
+
+LEI = PRE + """
+  const [f, o] = start('CH_LEI', 'CH_JIN'); o.x = f.x + 90; o.z = f.z; run(2);
+  run(C.CHARGE_TIME * .6 + 4, () => H({ sig: true })); const lv = f.chargeLv;
+  run(1, () => H({ sig: true }), () => P('l')); let zap = false, leiStun = false, p = [];
+  for (let i = 0; i < 20; i++) { run(1, () => H({ sig: true })); zap = zap || o.state === 'ST_STAGGER'; leiStun = leiStun || f.state === 'ST_CHAINED'; p = p.concat(pops()); }
+  const first = { lv, zap, leiStun, pop: p.includes('电麻'), used: f.zapUsed };
+  run(10, () => H({ sig: true })); o.x = f.x + 90; o.z = f.z;   // 烬被电退了，放回身边再打第二下
+  run(1, () => H({ sig: true }), () => P('l')); let second = false; for (let i = 0; i < 20; i++) { run(1, () => H({ sig: true })); second = second || f.state === 'ST_CHAINED'; }
+  return { first, secondHitStuns: second, chargeTime: C.CHARGE_TIME };"""
+
+DET = """() => { const D = DUANLIAN, out = [];
+  for (const [p1, p2] of [['CH_FU', 'CH_ZHUAN'], ['CH_ZHUAN', 'CH_SUN'], ['CH_FU', 'CH_PAN']]) for (const arena of ['AR_CLASSIC', 'AR_GRAND']) {
+    const h = [];
+    for (let k = 0; k < 2; k++) { D.startMatch({ mode: 'pvp', p1, p2, stage: 'STG_01', seed: 21, arena }); D.G.paused = true;
+      for (let i = 0; i < 1500; i++) { const a = { held: {}, pressed: {} }, c = { held: {}, pressed: {} }, ph = i % 90;
+        if (ph < 18) a.held.right = true; if (ph === 20) a.pressed.l = true; if (ph === 34) a.pressed.h = true; if (ph === 50) a.pressed.s = true; if (ph === 62) a.pressed.sig = true; if (ph === 70 && i % 180 < 90) { a.pressed.s = true; a.held.left = true; }
+        if (ph > 30 && ph < 55) c.held.left = true; if (ph === 40) c.pressed.l = true; if (ph === 58) c.pressed.sig = c.held.sig = true; if (ph === 75) c.pressed.brk = true; if (ph === 80) c.pressed.s = true;
+        D.simStep(a, c); }
+      h.push(D.lsHashOf()); }
+    out.push([p1, p2, arena, h[0] === h[1]]); }
+  return out; }"""
+
+
+def main():
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=os.environ.get("CHROME"))
+        ctx = b.new_context(service_workers="block")
+        ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(ROOT) else r.fulfill(status=200, body=""))
+        page = ctx.new_page(); errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(URL); page.wait_for_function("window.DUANLIAN && DUANLIAN.CHARS.length >= 14")
+
+        ids = page.evaluate("DUANLIAN.CHARS.map(c => c.id)")
+        assert "CH_FU" in ids and "CH_ZHUAN" in ids and len(ids) == 14, ids
+        assert page.evaluate("['CH_FU', 'CH_ZHUAN'].every(id => DUANLIAN.NEW_IDS.includes(id))")
+
+        fu = page.evaluate("() => {" + FU + "}"); print("缚", fu)
+        assert fu["tied"]
+        assert fu["lightYank"]["stag"] and fu["lightYank"]["d"] < 140 and not fu["lightYank"]["teth"], fu["lightYank"]
+        assert not fu["heavyYank"]["stag"] and fu["heavyYank"]["fMoved"] > 150 and fu["heavyYank"]["oMoved"] < 10, fu["heavyYank"]
+        assert fu["sunYank"]["air"] and fu["sunYank"]["grounded"] and fu["sunYank"]["pop"], fu["sunYank"]
+        assert not fu["snapKey"]["teth"] and abs(fu["snapKey"]["brk"] - (100 - fu["snapKey"]["cost"])) < 1 and fu["snapKey"]["fState"] == "ST_STAGGER", fu["snapKey"]
+        assert fu["snapPoor"]["teth"] and abs(fu["snapPoor"]["brk"] - 10) < 1, fu["snapPoor"]   # 能量不够：不扣、不断，只提示
+        assert 0 <= fu["strain"]["snapped"] < 250, fu["strain"]
+        assert fu["nail"]["nail"] and fu["nail"]["maxD"] <= fu["nail"]["len"] + 2 and fu["nail"]["fMoved"] > 60, fu["nail"]
+        assert not fu["expire"]["teth"]
+        h = fu["hookOnly"]   # 飞钩只拴住、蹭血、顿一下，不开连段；冷却跟着 CFG.FU_HOOK_CD
+        assert h["teth"] and not h["chain"] and not h["chained"] and h["stag"] and 5 <= h["dmg"] <= 30 and h["cdCfg"] - 30 <= h["cd"] <= h["cdCfg"], h
+
+        zh = page.evaluate("() => {" + ZHUAN + "}"); print("篆", zh)
+        assert zh["十"]["word"] and zh["十"]["hit"], zh["十"]
+        assert zh["三"]["proj"] >= 3, zh["三"]
+        assert 0 < zh["farWord"]["stun"] <= zh["farWord"]["cap"], zh["farWord"]
+        assert zh["人"]["switched"], zh["人"]
+        assert zh["大"]["hit"], zh["大"]
+        assert zh["川"]["river"] and zh["川"]["pulled"] > 30, zh["川"]
+        assert zh["火"]["burn"], zh["火"]
+        assert zh["木"]["tree"] == 1 and zh["木"]["gone"], zh["木"]
+        assert zh["dry"]["strokes"] == "", zh["dry"]
+        assert zh["hitBreak"]["chained"] and zh["hitBreak"]["cleared"], zh["hitBreak"]
+        assert zh["restart"]["strokes"] == "s", zh["restart"]
+        assert zh["hud"].startswith("横 → "), zh["hud"]
+
+        lei = page.evaluate("() => {" + LEI + "}"); print("雷", lei)
+        assert lei["chargeTime"] == 60
+        assert lei["first"]["lv"] >= 2 and lei["first"]["zap"] and not lei["first"]["leiStun"] and lei["first"]["pop"] and lei["first"]["used"], lei
+        assert lei["secondHitStuns"], lei
+
+        det = page.evaluate(DET); print("确定性", det)
+        assert all(x[3] for x in det), det
+
+        rules = page.evaluate("() => { const M = DUANLIAN.RULE_MECH; return ['FU_TETH_LIFE', 'FU_NAIL_LIFE', 'FU_LEN_MAX', 'FU_SNAP_COST', 'FU_STRAIN', 'ZHUAN_DRY', 'ZHUAN_SEAL_CD', 'ZHUAN_TREE_LIFE', 'LEI_ZAP_STUN'].filter(k => !M[k]); }")
+        assert not rules, rules
+        assert "ONLINE_PROTOCOL = 31" in page.content()
+
+        # 琉璃浮层：默认开；设置里关掉就去掉；增强对比度时用实色
+        assert page.evaluate("document.querySelector('#app').classList.contains('glass')")
+        page.evaluate("() => { const m = document.querySelector('#modal'); m.innerHTML = '<div class=\"ibox\"><p>测试</p></div>'; m.hidden = false; }")
+        bf = page.evaluate("getComputedStyle(document.querySelector('#modal .ibox')).backdropFilter")
+        assert bf in ("none", ""), ("对战页开着时弹窗应是实色", bf)   # 上面开过对局，现在停在对战页
+        page.evaluate("DUANLIAN.go('PG_TITLE')")
+        bf = page.evaluate("getComputedStyle(document.querySelector('#modal .ibox')).backdropFilter")
+        assert "blur" in bf, bf
+        page.evaluate("() => { DUANLIAN.CFG.GLASS = false; document.querySelector('#app').classList.toggle('glass', false); }")
+        assert page.evaluate("getComputedStyle(document.querySelector('#modal .ibox')).backdropFilter") in ("none", ""), "琉璃关不掉"
+        page.emulate_media(contrast="more"); page.evaluate("document.querySelector('#app').classList.add('glass')")
+        assert page.evaluate("getComputedStyle(document.querySelector('#modal .ibox')).backdropFilter") in ("none", ""), "增强对比度时还在磨砂"
+        assert not errors, errors
+        b.close()
+    print("v7.0 passed: 缚 tie / yank light & heavy / 隼 pulled down / snap by key & strain / nail ring / expire; 篆 seven words / ink dries / hit breaks / restart / HUD; 雷 zap once; determinism; rules; protocol 31; glass toggle + contrast fallback")
+
+
+main()

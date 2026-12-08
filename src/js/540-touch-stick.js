@@ -80,6 +80,14 @@ function padUI(f) {
     padSet('sig', f.ch.mech.id, ju ? '收局' : '起局'); sig.style.setProperty('--rc', f.pan ? '#9fc4ff' : '#e3cf8f');
     sig.classList.toggle('off', ju ? !can : f.cd.J > 0); sig.classList.toggle('rdy', can);
   }
+  if (sigAct === 'fu') {   // 缚：飞钩 / 拽 / 收链
+    const T = f.teth; padSet('sig', f.ch.mech.id, T ? (T.nail ? '收链' : '拽') : '飞钩'); sig.style.setProperty('--rc', '#d0734a');
+    sig.classList.toggle('off', !T && f.cd.F > 0); sig.classList.toggle('rdy', !!T);
+  }
+  if (sigAct === 'zhuan') {   // 篆：落款（写成了字才亮）
+    const w = zhuanWord(f.strokes); padSet('sig', f.ch.mech.id, w ? '落款 ' + w : '落款'); sig.style.setProperty('--rc', '#c8322c');
+    sig.classList.toggle('off', !f.strokes || f.cd.Z > 0); sig.classList.toggle('rdy', !!w && !(f.cd.Z > 0));
+  }
   if (sigAct === 'mark') {
     padSet('sig', f.ch.mech.id, f.mark ? '换位' : '影印'); sig.style.setProperty('--rc', f.col);
     sig.classList.toggle('off', !f.mark && f.cd.M > 0); sig.classList.toggle('rdy', !!f.mark);
