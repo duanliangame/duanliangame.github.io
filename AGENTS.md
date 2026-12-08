@@ -21,7 +21,7 @@
 | 文件 | 作用 |
 |---|---|
 | `index.html` | **整个游戏的发布产物**（约 12,800 行，HTML + CSS + JS 都在里面；Pages、安装包热更新、旧网址副本都只认这一个文件） |
-| `src/` / `tools/build.py` | 源码分段（v5.9 起）：`src/js/010-cfg.js … 750-yan-skin-motion.js` 75 段、`src/css/` 5 段、`src/html/body.html`、外壳 `src/shell.html`；`python tools/build.py` 拼回 `index.html`，`split` 反向写回，`check` 查两边一致（只用 Python 标准库）。见 docs/ARCH.md |
+| `src/` / `tools/build.py` | 源码分段（v5.9 起）：`src/js/010-cfg.js … 750-yan-skin-motion.js` 78 段、`src/css/` 6 段、`src/html/body.html`、外壳 `src/shell.html`；`python tools/build.py` 拼回 `index.html`，`split` 反向写回，`check` 查两边一致（只用 Python 标准库）。见 docs/ARCH.md |
 | `docs/ARCH.md` / `docs/ART.md` | 代码结构 / 美术方向（2026-12-06 起 Claude 统筹）：分段规则、合并冲突怎么办、往后的步骤；颜色表、线面、剪影、纸偶部件规范 |
 | `.github/workflows/check.yml` | PR 和 main 上跑 `python3 tools/build.py check`：`src/` 和 `index.html` 不一致就变红 |
 | `sw.js` / `manifest.webmanifest` / `icon-*.png` | PWA |
@@ -39,6 +39,8 @@
 | `dev/test_accounts_rooms.py` | Playwright：登录、邮箱验证、改密与找回、私有房间和邀请 |
 | `dev/test_world_event.py` / `docs/WORLD.md` | 标题页 · 世界观 · 裂链之夜（v3.9）：界面流程测试（不联网）/ 世界观与活动设计说明 |
 | `dev/test_v40.py` / `supabase/migrations/20261129000000_game_config.sql` | v4.0：手感、闪避、新角色、大决斗场、确定性、后台配置与前后端字段对齐、手机横屏（不联网）/ 游戏配置表 `game_config` + `gm_config_save` / `gm_config_list`，联机与人机战绩放开新角色 |
+| `docs/MAJOR.md` | **大版本（X.0）提纲**：每个整数版本必须做的六件事、至少两名新角色、往前推的账本、自检清单、每次学到的（v7.0 起，每次大版本先读它、做完再改它） |
+| `dev/test_v70.py` / `supabase/migrations/20261210000000_v70_protocol_fu_zhuan.sql` | v7.0：缚、篆、雷带电、确定性、规则表、琉璃浮层 / 协议范围放宽到 60 + 新角色白名单 |
 | `dev/test_backend.sql` | 数据库断言（在测试项目或本地 Postgres 跑，结束时回滚）：权限、双边结算、争议、过期、Elo、匹配、限流、好友、切磋不计分 |
 
 ## index.html 分区（按出现顺序，搜索注释标题即可定位）
@@ -256,6 +258,19 @@ v3.0 把底层从“轮流挨打”改成实时攻防，三处一起改：
 - **标题页演示**：只在靠里的一半打（`Z_DEMO` = 100，开局站 50，`clampAll` 里按住），镜头不跟着上抬，看上去和以前一样。
 - 联机协议 30：**数据库接受 20–30，这是最后一个不用迁移的号**；下次改对战规则前先写迁移放宽协议范围（`20261124000000_protocol_range.sql` / `20261130000000_protocol_21.sql` 里那几处 30）。
 - 测试：`dev/test_run.py`（两种擂台的纵深、横穿时间、石柱 / 阵 / 道具点、经典擂台外侧镜头上抬、一前一后两头站开时头不进血条脚不出画、844×390 大决斗场最外侧）。
+
+## v7.0 大版本：缚 · 篆 · 雷带电 · 琉璃浮层（协议 31）
+
+- 按 `docs/MAJOR.md` 的提纲做：两名新角色、旧功能往前推（账本表）、自检清单。下一个整数版本先读那份提纲。
+- **缚**（`src/js/272-fu.js`，`ch.tether`，专属键 `sigAct: 'fu'`）：飞钩 `FH` 是普通飞行物，带 `hm.hook`；`skHitE` 外包把它交给 `fuHookHit`：只蹭血、顿 `FU_HOOK_STUN` 帧、`fuTie`，**不开连段**（v7.0 平衡：原来开连段 + 远距离硬直加成 + 链子拴住，几乎每钩满连段）。冷却是 `FH.cd` 的 getter → `CFG.FU_HOOK_CD`（后台可调）。`fuTie` 设 `f.teth = { len, t, life, nail, nx, nz, strain, taut }`。`clampAll` 外包 `fuConstrain`：两人距离超过链长按体重（`FU_MASS` 灵动 1 / 均衡 2 / 沉重 3）分摊，被连中的全算对手、自己被连全算自己、钉住时全算对手；一下拉开超 160（换位、瞬移）直接崩断；往外挣的量累计到 `FU_STRAIN` 也断。拴住时专属键 = 拽 `FY`（`fuYankStart`：被连中 / 比自己轻 → 对手被拽到身前踉跄；比自己重且没被连 → 自己被拽过去；隼在空中 → `land`），前 / 后 + 特技换成顺链 `FT` / 钉链 `FN`（`FU_MAP`，`Fighter` 里和 `PAN_MAP` 同一处）；钉住后专属键收链。被拴的一方没被连时按破链键 → `fuSnapTry`（`simStep` 里，被连时仍是拆招）。链子画在一个 `sk: 'teth'` 实体里（`done: true`，不参与打碎影印），`fuTick` 每帧把它放到两人之间、画在两人前面。
+- **篆**（`src/js/274-zhuan.js`，`ch.scribe`，`sigAct: 'zhuan'`）：每个招式带 `m.stroke`（h 横 / s 竖 / p 撇 / n 捺 / d 点），`skStart` 外包 `zhuanStroke` 记到 `f.strokes`（接不上任何字就从这一笔重写），`f.inkT` 墨干计时 `ZHUAN_DRY`。专属键：写成字 → `ZS` 落款（`zhuanCast`，冷却 `cd.Z`），没写成 → `ZB` 墨团。七个字 `ZHUAN_WORDS`：十、大（字从天落下）、三（三道地面墨）、人（一步跨到身后）、川（河往篆这边冲）、火（火圈）、木（`G.pillars` 里一棵 `tree: true` 的树，挡路、`ZHUAN_TREE_LIFE` 后消失）。字的命中 `ZHUAN_HIT` 带 `near: true`：`skHitE` 里不吃「远距离命中硬直加成」（v7.0 平衡）。挨打（`chainedBy`）笔断。头顶米字格只画不进逻辑（`276-v7.js` 的 `zhuanGrid`，放在招式横幅上方）。
+- **雷**（`276-v7.js` 的 `onHit` 外包）：`CHARGE_TIME` 72 → 60；蓄到 2 段起，蓄力中挨的第一下 `armorHit`（只掉血），近身出招的对手 `ST_STAGGER` `LEI_ZAP_STUN` 帧；每次进蓄力重置 `zapUsed`。`chainWin` 1.0 → 1.1（对照里电麻时长、蓄力时间、走速、受伤倍率都不动胜率，只有这个从 38% 到 50%）。电脑只在对手没冲过来时蓄。
+- **电脑**（`aiVs7`，在 `aiSigAct` 之后）：被拴住找机会断链；篆的字影落下时侧闪（不再「冲上去打断写字」：实测对手反被打反击）；远程角色（`ch.ranged`：弦、篆）被贴身时后撤步 / 侧闪拉开。`aiFu` / `aiZhuan` 是两人自己的打法（篆按计划写字，七个字都会用）。
+- **琉璃浮层**（`src/css/50-glass.css`，`#app.glass`，设置 · 画面「琉璃浮层」`CFG.GLASS`）：只给暂停菜单、弹窗、提示条加 `backdrop-filter`；对战页开着时弹窗和提示条用实色。`prefers-reduced-transparency` / `prefers-contrast: more` → 实色，`prefers-reduced-motion` → 不扫高光，不支持 `backdrop-filter` → 原样。
+- 后台规则：`RULE_MECH` 加 `FU_* / ZHUAN_* / LEI_ZAP_STUN`，`CFG_SCHEMA` 已重新生成（`CHARGE_TIME` 基准值 60）；后台 `CHARS` 加缚、篆。
+- 联机协议 31。**数据库迁移** `20261210000000_v70_protocol_fu_zhuan.sql`：协议上限 30 → 60（约束 + `make_room` / `mm_join` / `mm_poll` / `room_start_v20`），`online_open` / `record_cpu_match` 白名单加 `CH_FU|CH_ZHUAN`。和 `char_yan` 一样只替换完全匹配的文字，对不上就报错回滚。**发布前先在正式库跑**，否则 v7.0 客户端开不了房、记不了人机战绩。
+- 联机哈希 `lsHashOf` 加了链子（长度 / 计时 / 钉点 / 张力）、笔画、墨、落款冷却、树。
+- 测试：`dev/test_v70.py`（上面全部 + 6 组同输入两遍哈希一致）；`dev/test_sig_keys.py` 扩到 14 人。
 
 ## 装立绘提速（v4.8）
 

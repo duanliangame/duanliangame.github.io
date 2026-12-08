@@ -86,7 +86,7 @@ const CHARS = [
     stance: 'charge',
     color: '#8a4fb5', dark: '#4a2463', alt: '#c2a33a', altDark: '#6a5718', skin: '#d7ae88', hair: '#1b1020', sash: '#ffe066',
     scarf: { at: 'head', n: 4, len: 12 }, build: 29, scale: 1.02,
-    walk: 4.5, atk: 1.32, def: 1.0, brkGain: 1.0, chainWin: 1.0, grd: 100, stats: { 攻: 4, 速: 3, 守: 2 },
+    walk: 4.5, atk: 1.32, def: 1.0, brkGain: 1.0, chainWin: 1.1, grd: 100, stats: { 攻: 4, 速: 3, 守: 2 },   // v7.0：chainWin 1.0 → 1.1（电脑对打 38% → 50%）
     moves: {
       L:   MV('MV_LEI_L',   '电掌', 5, 3, 11, 28, 12, 8, 120, 132, 42, 5, 'punch', { cpush: 4 }),
       H:   MV('MV_LEI_H',   '雷腿', 10, 4, 18, 50, 20, 16, 150, 90, 52, 8, 'kick', { cpush: 8 }),

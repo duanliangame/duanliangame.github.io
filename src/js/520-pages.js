@@ -266,8 +266,10 @@ function buildSettings() {
   $('#setList').innerHTML = `<div class="set">${fields.map(row).join('')}</div>`;
   $('#PG_SETTINGS .settings-body').scrollTop = 0;
 }
+const glassApply = () => $('#app').classList.toggle('glass', CFG.GLASS !== false);   // v7.0 琉璃浮层（样式见 css/50-glass.css）
+glassApply();
 function applySettings() {
-  if (settingsTab === 'video') { renderDyn = 1; resizeBattleCanvas(); nextPaint = 0; fxMark(); }
+  if (settingsTab === 'video') { renderDyn = 1; resizeBattleCanvas(); nextPaint = 0; fxMark(); glassApply(); }
   if (settingsTab === 'audio') { SFX.init(); SFX.volume(); }
   saveSettings();
 }

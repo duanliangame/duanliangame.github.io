@@ -187,7 +187,8 @@ class Fighter {
     if (a === 'S' && this.ch.moves.GRAB && grabReady(this)) a = 'GRAB';   // 岳：贴身特技 = 指令投
     if (a === 'L' && this.state === 'ST_ATTACK' && this.move && this.move.next && this.grounded) a = this.move.next;   // 轻击三段
     if (this.tide && this.ch.sigAct === 'tide' && TIDE_MAP[a]) a = TIDE_MAP[a];   // 澜：涨潮换一套
-    else if (this.pan && this.ch.dual && PAN_MAP[a]) a = PAN_MAP[a];   // 衍：逆盘换一套（太极阴手、八门搬运、地龙游、乱金柝）
+    else if (this.pan && this.ch.dual && PAN_MAP[a]) a = PAN_MAP[a];
+    else if (this.teth && this.ch.tether && FU_MAP[a]) a = FU_MAP[a];   // 缚：拴住时 前 + 特 = 顺链、后 + 特 = 钉链   // 衍：逆盘换一套（太极阴手、八门搬运、地龙游、乱金柝）
     if (a === 'BS' && this.planted) return wallPickup(this);   // 盾插在外面：再按一次 = 收盾
     if (this.pup && (a === 'FS' && !pupAlive(this) || a === 'BS' && (pupAlive(this) || this.cutT > 0))) {
       pupHint(this, a === 'FS' ? '没有傀儡可收' : this.cutT > 0 ? `断线中 · ${(this.cutT / 60).toFixed(1)} 秒` : '傀儡还在'); return false;
@@ -281,8 +282,8 @@ class Fighter {
         if (this.running) {   // v5.9 跑步：前倾、大步、抬膝收小腿、曲臂和腿反向摆
           const sw = this.ch.holdArms ? .6 : .8;
           tgt = this.ch.holdArms ? { ...I, lean: I.lean + .16, fT: .12 + s * sw, bT: .12 - s * sw }
-            : { ...I, lean: .34, head: -.14, fT: .12 + s * sw, bT: .12 - s * sw, fU: .7 - s * .75, bU: .5 + s * .75 };
-          if (!this.ch.holdArms) { tgt.fF = tgt.fU + 1.55; tgt.bF = tgt.bU + 1.55; }
+            : { ...I, lean: .34, head: -.14, fT: .12 + s * sw, bT: .12 - s * sw, fU: .45 - s * .75, bU: .35 + s * .75 };
+          if (!this.ch.holdArms) { tgt.fF = tgt.fU + 1.45; tgt.bF = tgt.bU + 1.45; }   // v7.0：上臂往前最多摆到 1.2、前臂夹角 1.45，拳头到下巴为止（原来能摆过头顶）
           tgt.fS = tgt.fT - (.2 + 1.05 * Math.max(0, c)); tgt.bS = tgt.bT - (.2 + 1.05 * Math.max(0, -c)); k = .45; damp = .45; break;
         }
         tgt = this.ch.holdArms ? { ...PO.idle, lean: PO.idle.lean + .05, fT: .1 + s * .38, bT: -.02 - s * .38 }   // 举着盾走：手臂不甩

@@ -33,7 +33,7 @@ CASES["CH_LEI"] = r"""
   [L, J] = fight('CH_LEI'); J.x = L.x + 120; run(1, P('h')); until(() => J.hp < J.maxHp, 60); const plain = J.maxHp - J.hp;
   [L, J] = fight('CH_LEI'); J.x = L.x + 600; run(95, SIG); J.x = L.x + 120; run(1, {held:{sig:true}, pressed:{h:true}}); const z = L.zlv; until(() => J.hp < J.maxHp, 60); out.dmg = { plain, full: J.maxHp - J.hp, z, mom: L.chain ? L.chain.mom : 0 };
   [L, J] = fight('CH_LEI'); J.x = L.x + 500; run(30, SIG); run(1, {held:{sig:true}, pressed:{ev:true}}); out.noEvade = { state: L.state, move: L.move && L.move.id };
-  [L, J] = fight('CH_LEI'); J.x = L.x + 110; run(40, SIG); run(1, SIG, P('l')); run(12, SIG); out.interrupted = { chargeT: L.chargeT, charge: L.charge, chained: !!L.chainedBy };
+  [L, J] = fight('CH_LEI'); J.x = L.x + 110; run(25, SIG); run(1, SIG, P('l')); run(12, SIG); out.interrupted = { chargeT: L.chargeT, charge: L.charge, chained: !!L.chainedBy };   // v7.0：只蓄 1 段（蓄到 2 段起带电，第一下打不断，见 test_v70.py）
   [L, J] = fight('CH_LEI'); J.x = L.x + 600; run(95, SIG); run(1); run(130); out.expire = L.charge;
   [L, J] = fight('CH_LEI', 'CH_YUE'); J.x = L.x + 150; run(95, SIG); run(1, {held:{sig:true}, pressed:{h:true}}, P('h')); run(20); out.armorBreak = { jState: J.state, chained: !!J.chainedBy };
   out.det = det('CH_LEI', 'CH_LEI');

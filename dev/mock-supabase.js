@@ -153,7 +153,7 @@
     if (name === 'room_start' || v20) {
       const room = mockRooms().find(r => r.id === a.p_room);
       if (!roomLive(room) || room.host !== uid || !seatLive(room) || room.spar !== a.p_setup.spar
-          || (v20 && !(a.p_setup.protocol >= 20 && a.p_setup.protocol <= 30))
+          || (v20 && !(a.p_setup.protocol >= 20 && a.p_setup.protocol <= 60))
           || (room.protocol ?? 14) !== (a.p_setup.protocol ?? 14)
           || (room.spar && !friendsWith(room.host, room.guest))) return deny();
       a = { ...a, p_code: room.code, p_guest: room.guest }; name = 'online_open';

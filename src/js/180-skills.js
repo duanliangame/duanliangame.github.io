@@ -108,7 +108,7 @@ function skHitE(f, op, hm, e) {
   else { onHit(f, op, hm); res = 'hit'; }
   if (f.serial === e.cast && f.state === 'ST_ATTACK') f.hitDone = true;
   const c = f.chain;
-  if (c && c.target === op) { const d = Math.abs(f.x - op.x); if (d > 220) op.stun = op.stunMax = op.stun + Math.round(clamp((d - 200) / 6, 0, 48)); }   // 远距离命中：硬直更长，方便追上去
+  if (c && c.target === op && !hm.near) { const d = Math.abs(f.x - op.x); if (d > 220) op.stun = op.stunMax = op.stun + Math.round(clamp((d - 200) / 6, 0, 48)); }   // 远距离命中：硬直更长，方便追上去
   return res;
 }
 const skInside = (op, e, rx, rz) => Math.abs(op.x - e.x) < rx + 30 * op.ch.scale && Math.abs(op.z - e.z) < rz;

@@ -1,14 +1,16 @@
 """管理后台界面测试（假后端 dev/mock-gm.js，不连真实 Supabase）。
-用法：仓库根目录 python3 -m http.server 8765，然后 python3 dev/test_gm.py（截图存到 /tmp/gm_*.png）"""
-import asyncio, os
+用法：仓库根目录 python3 -m http.server 8765，然后 python3 dev/test_gm.py（截图存到系统临时目录 gm_*.png；可用 URL / CHROME / SHOTS 环境变量改网址、浏览器、截图目录）"""
+import asyncio, os, tempfile
 from playwright.async_api import async_playwright
 
-URL = "http://127.0.0.1:8765/admin/index.html"
+URL = os.environ.get("URL", "http://127.0.0.1:8765/admin/index.html")
+ROOT = URL.split("/admin/")[0] + "/"
+SHOTS = os.environ.get("SHOTS", tempfile.gettempdir())
 MOCK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mock-gm.js")
 
 
 async def local_only(route):
-    if route.request.url.startswith("http://127.0.0.1:8765/"): await route.continue_()
+    if route.request.url.startswith(ROOT): await route.continue_()
     else: await route.fulfill(status=200, body="")
 
 
@@ -25,7 +27,7 @@ async def toast(pg, text):
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        b = await p.chromium.launch(executable_path=os.environ.get("CHROME"))
         ctx = await b.new_context(viewport={"width": 1280, "height": 800})
         await ctx.route("**/*", local_only)
         await ctx.add_init_script(path=MOCK)
@@ -42,7 +44,7 @@ async def main():
         await pg.wait_for_selector(".stat .n")
         assert await pg.locator(".stat").count() == 10
         assert "另有 2 个测试账号" in await pg.text_content("#view")   # 发布验收建的 qa… 账号不计入
-        await pg.screenshot(path="/tmp/gm_overview.png")
+        await pg.screenshot(path=os.path.join(SHOTS, "gm_overview.png"))
 
         # 玩家列表 + 搜索
         await pg.click("[data-tab=players]"); await pg.wait_for_selector("tr.click")
@@ -52,7 +54,7 @@ async def main():
         await pg.wait_for_function("document.querySelectorAll('tr.click').length === 1")
         await pg.click("tr.click"); await pg.wait_for_selector("#pd h2")
         assert "阿甲" in await pg.text_content("#pd h2")
-        await pg.screenshot(path="/tmp/gm_player.png", full_page=True)
+        await pg.screenshot(path=os.path.join(SHOTS, "gm_player.png"), full_page=True)
 
         # 原因必填：不填不能确认
         await pg.click("[data-pact=kick]"); await pg.wait_for_selector(".modal")
@@ -181,7 +183,7 @@ async def main():
         await pg.click("button:has-text('另有 2 个测试账号')")
         await pg.wait_for_function("document.querySelectorAll('tr.click').length === 2")
         assert await pg.locator("tr.click .tag:has-text('测试账号')").count() == 2
-        await pg.screenshot(path="/tmp/gm_tests.png")
+        await pg.screenshot(path=os.path.join(SHOTS, "gm_tests.png"))
         await pg.click("tr.click >> text=qa646f71194da"); await pg.wait_for_selector("[data-pact=formal]")
         await pg.click("[data-pact=formal]"); await reason(pg, "其实是真人"); await toast(pg, "已恢复为正式玩家")
         await pg.keyboard.press("Escape"); await pg.wait_for_selector(".drawer", state="detached")
@@ -216,7 +218,7 @@ async def main():
             await pg.click("[data-tab=overview]"); await pg.wait_for_selector(".stat")
             assert await pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (w, h)
         await pg.click("[data-tab=players]"); await pg.wait_for_selector("tr.click"); await pg.click("tr.click >> text=player_a"); await pg.wait_for_selector("#pd h2")
-        await pg.screenshot(path="/tmp/gm_phone.png")
+        await pg.screenshot(path=os.path.join(SHOTS, "gm_phone.png"))
 
         print("errors", errors); assert not errors
         print("gm console passed")
@@ -228,7 +230,7 @@ asyncio.run(main())
 async def old_server():
     """服务器还没跑 20261207000000_gm_formal.sql：玩家页按账号名先把 qa… 测试账号藏起来，并提示升级"""
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        b = await p.chromium.launch(executable_path=os.environ.get("CHROME"))
         ctx = await b.new_context(viewport={"width": 1280, "height": 800})
         await ctx.route("**/*", local_only)
         await ctx.add_init_script("window.__GM_OLD = true")
@@ -256,7 +258,7 @@ asyncio.run(old_server())
 async def game_announcement():
     """游戏标题页：显示生效公告一次，点「知道了」后不再弹；有第二条接着弹"""
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        b = await p.chromium.launch(executable_path=os.environ.get("CHROME"))
         ctx = await b.new_context(viewport={"width": 1280, "height": 720}, service_workers="block")
         await ctx.route("**/*", local_only)
         await ctx.add_init_script(path=os.path.join(os.path.dirname(MOCK), "mock-supabase.js"))
