@@ -48,6 +48,7 @@ function chainHit(a, d, m) {
       pop(`冰封 +${CFG.FREEZE_MOM} 势`, d.x, d.y - 290, '#9fe3ff', 34, FB); SFX.play('freeze'); emit('EV_MECH', { who: a.idx, text: '寒蚀 · 冰封' });
     } else { d.frost = Math.min(CFG.FROST_MAX, (d.frost || 0) + 1); d.frostT = 0; }
   }
+  if (m.turnOnHit) yanPan(a, a.pan ? 0 : 1);
   v4OnHit(a, d, m);
   a.brk = Math.min(CFG.BRK_MAX, a.brk + CFG.GAIN.landHit);
   d.flash = 4; d.hitAlt = !d.hitAlt; d.x += src.face * m.cpush;

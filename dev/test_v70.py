@@ -93,6 +93,36 @@ DET = """() => { const D = DUANLIAN, out = [];
   return out; }"""
 
 
+NORMALS = PRE + """
+  const out = {};
+  const wait = pred => { for (let i=0; i<120 && !pred(); i++) run(1); if (!pred()) throw Error('等待招式超时'); };
+  for (const side of [1,-1]) {
+    const front = side === 1 ? 'right' : 'left', back = side === 1 ? 'left' : 'right';
+    const place = (f,o,dist) => { f.x=1200; o.x=1200+dist*side; o.z=f.z; run(1); };
+    const [f,o] = start('CH_FU','CH_JIN'); place(f,o,205);
+    run(1, () => P('l',{[front]:true})); const cast = f.move?.slot; run(13);
+    if (cast !== 'FCAST' || !f.hitDone || !f.chain) throw Error('放索距离 '+side);
+    const [r,t] = tie('CH_JIN',260); place(r,t,120);
+    run(1, () => P('l',{[front]:true})); const reel=r.move?.slot; run(12);
+    if (reel !== 'FREEL' || !r.hitDone || !r.teth) throw Error('紧索 '+side);
+    const [z,dummy] = start('CH_ZHUAN','CH_JIN'); place(z,dummy,500);
+    run(1,()=>P('l')); wait(()=>z.state === 'ST_IDLE'); const ink=z.inkT, x=z.x;
+    run(1,()=>P('l',{[back]:true})); const hide=z.move?.slot; wait(()=>z.state==='ST_IDLE');
+    const retreat=(x-z.x)*side;
+    if (hide !== 'ZHIDE' || z.strokes!=='h' || z.inkT>=ink || Math.abs(retreat-20)>.01) throw Error('藏锋 '+side);
+    run(1,()=>P('h')); if(z.strokes!=='hs') throw Error('十');
+    const [y,b] = start('CH_YAN','CH_JIN'); place(y,b,95);
+    run(1,()=>P('l')); wait(()=>!!y.chain && !D.G.hitstop);
+    run(1,()=>P('l',{[back]:true})); wait(()=>y.move?.slot === 'YTURN'); wait(()=>y.pan===1);
+    if (y.chain.hits!==2) throw Error('折盘重复命中');
+    y.reset(); if(y.pan || y.saveNow || y.hist.length) throw Error('回合重置');
+    const [w,e] = start('CH_YAN','CH_JIN'); place(w,e,500);
+    run(1,()=>P('l',{[back]:true})); if(w.move?.slot!=='L' || w.pan) throw Error('挥空换盘');
+    out[side]={cast,reel,hide,retreat:Math.round(retreat),turnHits:2};
+  }
+  return out;
+"""
+
 def main():
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get("CHROME"))
@@ -138,12 +168,13 @@ def main():
         assert lei["first"]["lv"] >= 2 and lei["first"]["zap"] and not lei["first"]["leiStun"] and lei["first"]["pop"] and lei["first"]["used"], lei
         assert lei["secondHitStuns"], lei
 
+        print("三位角色方向普攻", page.evaluate("() => {" + NORMALS + "}"))
         det = page.evaluate(DET); print("确定性", det)
         assert all(x[3] for x in det), det
 
         rules = page.evaluate("() => { const M = DUANLIAN.RULE_MECH; return ['FU_TETH_LIFE', 'FU_NAIL_LIFE', 'FU_LEN_MAX', 'FU_SNAP_COST', 'FU_STRAIN', 'ZHUAN_DRY', 'ZHUAN_SEAL_CD', 'ZHUAN_TREE_LIFE', 'LEI_ZAP_STUN'].filter(k => !M[k]); }")
         assert not rules, rules
-        assert "ONLINE_PROTOCOL = 31" in page.content()
+        assert "ONLINE_PROTOCOL = 32" in page.content()
 
         # 琉璃浮层：默认开；设置里关掉就去掉；增强对比度时用实色
         assert page.evaluate("document.querySelector('#app').classList.contains('glass')")
@@ -159,7 +190,7 @@ def main():
         assert page.evaluate("getComputedStyle(document.querySelector('#modal .ibox')).backdropFilter") in ("none", ""), "增强对比度时还在磨砂"
         assert not errors, errors
         b.close()
-    print("v7.0 passed: 缚 tie / yank light & heavy / 隼 pulled down / snap by key & strain / nail ring / expire; 篆 seven words / ink dries / hit breaks / restart / HUD; 雷 zap once; determinism; rules; protocol 31; glass toggle + contrast fallback")
+    print("v7.0 passed: 缚 tie / yank light & heavy / 隼 pulled down / snap by key & strain / nail ring / expire; 篆 seven words / ink dries / hit breaks / restart / HUD; 雷 zap once; determinism; rules; protocol 32; glass toggle + contrast fallback")
 
 
 main()

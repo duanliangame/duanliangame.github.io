@@ -7,6 +7,22 @@ function phys(f) {
     if (f.y >= g0) { f.y = g0; f.vy = 0; f.landed = true; if (f.state !== 'ST_FALL' && f.state !== 'ST_ATTACK') f.vx *= .5; }
   } else { f.x += f.vx; f.vx *= .82; if (Math.abs(f.vx) < .05) f.vx = 0; }
 }
+// 在按下轻击的模拟帧记录方向，松开摇杆后预输入仍然有效。
+function lightInput(f, forward, back) {
+  if (forward === back) return 'L';
+  if (f.ch.tether && forward) return 'FCAST';
+  if (f.ch.scribe && back) return 'ZHIDE';
+  if (f.ch.dual && back) return 'YTURN';
+  return 'L';
+}
+function canTurnPalm(f) {
+  return f.state === 'ST_ATTACK' && !!f.move?.next && f.hitDone && !f.blockHit && !!f.chain;
+}
+function resolveLight(f, act) {
+  if (act === 'YTURN' && !canTurnPalm(f)) return 'L';
+  if (act === 'FCAST' && f.teth && !f.teth.nail) return 'FREEL';
+  return act;
+}
 class Fighter {
   constructor(idx, ch, alt, gear = 'GR_NONE', assist = 'AS_ARCHER') {
     this.idx = idx; this.ch = ch; this.alt = alt; this.gear = gear; this.assist = assist; this.wins = 0;
@@ -18,7 +34,8 @@ class Fighter {
       grdMax: this.ch.grd, state: 'ST_IDLE', t: 0, move: null, mt: 0, hitDone: false, blockHit: false, stun: 0, inv: 0, chain: null, chainedBy: null,
       flash: 0, buf: null, inp: EMPTY, landed: false, walkPh: 0, runDir: 0, runT: 0, running: false, skidT: 0, look: 0, hitAlt: false, refill: 0, denyT: 0, serial: -1,
       mark: null, swapT: 0, heat: 0, heatIdle: 0, berserk: 0, iaiT: 0, iaiK: 0, iaiUsed: false, onBeat: false, tide: 0, tideT: 0, armorUsed: false, jadeUsed: false, astCD: CFG.ASSIST_START, parryT: -99, lastTapDir: 0, lastTapT: -99,
-      squash: 0, bounced: false, wv: 0, wz: 0, evCD: 0, evDenyT: 0, sh: CFG.SHIELD_MAX, shT: 0, pg: 0, gOff: 99, gBroken: false, planted: false, turnT: 0, blockedT: -99, wind: CFG.WIND_MAX, jumps: 0, airActs: 0, wallKicked: false, flipT: 0, airSerial: 0, landSerial: 0, arrows: CFG.QUIVER, reloadT: 0, moonShot: false, ctl: 'body', cutT: 0, pup: null, rageT: 0, swiftT: 0, zoneSpd: 1, zoneK: '', frost: 0, frostT: 0, charge: 0, chargeT: 0, chargeLv: 0, chargeKeep: 0, zlv: 0, burnT: 0, iceT: 0, frozenT: 0, cd: { S: 0, FS: 0, BS: 0 }, stoneT: 0, stoneUsed: false, castX: 0, stunMax: 1, zyT: 0, chaiLock: 0 });
+      squash: 0, bounced: false, wv: 0, wz: 0, evCD: 0, evDenyT: 0, sh: CFG.SHIELD_MAX, shT: 0, pg: 0, gOff: 99, gBroken: false, planted: false, turnT: 0, blockedT: -99, wind: CFG.WIND_MAX, jumps: 0, airActs: 0, wallKicked: false, flipT: 0, airSerial: 0, landSerial: 0, arrows: CFG.QUIVER, reloadT: 0, moonShot: false, ctl: 'body', cutT: 0, pup: null, rageT: 0, swiftT: 0, zoneSpd: 1, zoneK: '', frost: 0, frostT: 0, charge: 0, chargeT: 0, chargeLv: 0, chargeKeep: 0, zlv: 0, burnT: 0, iceT: 0, frozenT: 0, cd: { S: 0, FS: 0, BS: 0 }, stoneT: 0, stoneUsed: false, castX: 0, stunMax: 1, zyT: 0, chaiLock: 0,
+      pan: 0, saveUsed: false, saveNow: false, hist: [], burrow: null });
     this.grd = this.grdMax; this.pose = { ...(this.ch.poseSet || POSES).idle }; this.pv = {}; this.scarf = []; this.ghosts = []; this.swoosh = [];
     if (this.ch.puppeteer) this.pup = pupMake(this);
   }
@@ -37,7 +54,7 @@ class Fighter {
     else if (p.ev && ruleFlag('evadeKey')) a = inp.held.up ? 'SIDE_U' : inp.held.down ? 'SIDE_D' : fwd ? 'DASH' : 'BDASH';   // v4.0 闪避键
     else if (p.fin) a = 'FIN';
     else if (p.s) a = this.ch.jumper && !this.grounded ? 'S' : (back && this.ch.moves.BS && !(this.pup && pupAlive(this))) ? 'BS' : (fwd && !(this.pup && !pupAlive(this))) ? 'FS' : 'S';   // 隼在空中只有坠风刃；傀：傀儡在时后 + 特 = 丝弹，傀儡毁了前 + 特 = 丝弹
-    else if (p.h) a = fwd && canThrow(this) ? 'THROW' : 'H'; else if (p.l) a = 'L';
+    else if (p.h) a = fwd && canThrow(this) ? 'THROW' : 'H'; else if (p.l) a = lightInput(this, !!fwd, !!back);
     for (const [k, d] of [['up', -1], ['down', 1]]) if (p[k]) {
       if (this.lastTapZ === d && G.frame - this.lastTapZT <= CFG.DOUBLE_TAP) { a = a || (d < 0 ? 'SIDE_U' : 'SIDE_D'); this.lastTapZT = -99; }
       else { this.lastTapZ = d; this.lastTapZT = G.frame; }
@@ -185,6 +202,7 @@ class Fighter {
       a = AIR_MOVE[a];
     } else if (a === 'FIN' && !(this.chain && this.chain.lv >= CFG.FIN_MIN_LV)) return false;
     if (a === 'S' && this.ch.moves.GRAB && grabReady(this)) a = 'GRAB';   // 岳：贴身特技 = 指令投
+    a = resolveLight(this, a);
     if (a === 'L' && this.state === 'ST_ATTACK' && this.move && this.move.next && this.grounded) a = this.move.next;   // 轻击三段
     if (this.tide && this.ch.sigAct === 'tide' && TIDE_MAP[a]) a = TIDE_MAP[a];   // 澜：涨潮换一套
     else if (this.pan && this.ch.dual && PAN_MAP[a]) a = PAN_MAP[a];
@@ -210,7 +228,7 @@ class Fighter {
     this.onBeat = !!this.ch.beat && !EVADE_ACTS.has(a) && a !== 'THROW' && onBeatNow();
     if (this.onBeat) beatHit(this, m);
     if (EVADE_ACTS.has(a)) { this.evCD = Math.round(CFG.EVADE_CD * (this.swiftT > 0 ? .5 : 1)); this.stats.evades = (this.stats.evades || 0) + 1; }
-    if (!air && (a === 'H' || a === 'WH')) m = antiAir(this, m);   // 对手是腾空的隼：重击改打高处
+    if (!air && (a === 'H' || a === 'WH' || a === 'YH')) m = antiAir(this, m);   // 对手是腾空的隼：重击改打高处
     this.castX = this.x;
     this.move = m; this.mt = 0; this.hitDone = false; this.blockHit = false; this.armorUsed = false; this.serial = ++SERIAL; this.setState('ST_ATTACK');
     this.zlv = 0;
@@ -262,7 +280,7 @@ class Fighter {
       const b = this.buf; this.buf = null;
       if (this.startMove(b.act)) return;
     }
-    if (m.next && this.buf && this.buf.act === 'L' && this.grounded && this.mt > m.startup + m.active + (m.gap || 0)) { this.buf = null; if (this.startMove('L')) return; }   // 轻击三段：没打中也能接下一段
+    if (m.next && this.buf && (this.buf.act === 'L' || this.buf.act === 'YTURN') && this.grounded && this.mt > m.startup + m.active + (m.gap || 0)) { const a = this.buf.act; this.buf = null; if (this.startMove(a)) return; }   // 轻击三段：没打中也能接下一段
     if (this.mt >= total) {
       this.move = null; this.setState(this.grounded ? 'ST_IDLE' : this.ch.jumper ? 'ST_AIR' : 'ST_FALL');
       if (m.dash > 0 && !m.dmg && this.grounded && !this.chain && this.inp.held[this.face > 0 ? 'right' : 'left']) { this.runDir = this.face; this.runT = CFG.RUN_DELAY; this.wv = this.face * this.ch.walk * spdMul(this) * CFG.RUN_MUL; }   // v5.9：冲刺完还按着前 = 直接跑

@@ -115,6 +115,7 @@ const NEW_DEFS = [
       scarf: { at: 'head', n: 4, len: 9 }, build: 23, scale: 1.0,
       walk: 4.5, atk: 0.88, def: 0.97, brkGain: 1.05, chainWin: 1.0, grd: 95, stats: { 攻: 3, 速: 3, 守: 3 },   // v5.0 平衡：AI 对 AI 每对 16 场，普通 47% / 困难 58%（八法四段 + 云手化劲，基础攻击压到 0.88）
       moves: {
+        YTURN: MV('MV_YAN_TURN', '折盘手', 8, 3, 16, 22, 9, 4, 128, 116, 64, 5, 'yLu', { cpush: -4, turnOnHit: true, desc: '轻击前几段命中后，按后＋轻收掌。再打中才换盘，下一次轻击从新盘第一式起手。' }),
         YL: MV('MV_YAN_YL', '采', 5, 3, 11, 22, 11, 6, 126, 100, 52, 5, 'yCai', { cpush: -3, reach: 86, next: 'L2', gap: 3, desc: '逆盘 · 四隅手：手掌往下一采，把人往下、往身前带' }),
         YL2: MV('MV_YAN_YL2', '挒', 6, 3, 12, 24, 12, 6, 134, 124, 60, 5, 'yLie', { cpush: -2, next: 'L3', gap: 4, desc: '逆盘 · 两手一上一下往两边分，横着撕开' }),
         YL3: MV('MV_YAN_YL3', '肘', 7, 3, 14, 28, 13, 8, 118, 130, 60, 6, 'yZhou', { reach: 70, cpush: -6, next: 'L4', gap: 4, desc: '逆盘 · 回肘一带，把对手拉回身边' }),
@@ -148,6 +149,8 @@ const NEW_DEFS = [
       scarf: { at: 'hip', n: 4, len: 10 }, build: 30, scale: 1.04,
       walk: 4.3, atk: 0.95, def: 1.0, brkGain: 1.0, chainWin: 1.0, grd: 105, stats: { 攻: 3, 速: 3, 守: 3 },
       moves: {
+        FCAST: MV('MV_FU_CAST', '放索', 10, 3, 19, 24, 10, 4, 206, 99, 48, 5, 'fDart', { cpush: 7, desc: '前＋轻甩出链头，能打到拳外。出手慢，挥空收链时可被抢攻。' }),
+        FREEL: MV('MV_FU_REEL', '紧索', 8, 3, 16, 23, 10, 4, 177, 103, 52, 5, 'fYank', { cpush: -12, reach: 85, desc: '活链拴住对手时前＋轻，收半截链把对手带近；链仍系着，可以再接拽。' }),
         FH: CASTM('MV_FU_FH', '飞钩', 9, 2, 16, 'fHook', { cd: 240, cdSlot: 'F', sk: { type: 'proj', spd: 26, hy: 116, w: 26, life: 15 }, hit: HITM('MV_FU_FH', '飞钩', 16, 8, 6, 5, { cpush: 0, hook: true }), jn: '锁术 · 飞钩', desc: '专属键：甩出带钩的链子（射程约 390，冷却 4 秒），钩中就拴住对手 5 秒' }),
         FY: CASTM('MV_FU_FY', '拽', 5, 2, 14, 'fYank', { sk: { type: 'yank' }, desc: '拴住时按专属键：把对手拽到身前、踉跄一下；拽不动比自己重的（磐），反过来把自己拽过去；空中的隼直接拽下地' }),
         FT: CASTM('MV_FU_FT', '顺链', 6, 1, 16, 'fReel', { cd: 180, cdSlot: 'FS', sk: { type: 'zip' }, hit: HITM('MV_FU_FT', '顺链', 52, 24, 12, 8, { lift: 18, cpush: 6 }), jn: '锁术 · 顺链', desc: '拴住时前 + 特技：顺着链子扑到对手身前，肩撞挑起（链子收回）' }),
@@ -176,6 +179,7 @@ const NEW_DEFS = [
       scarf: { at: 'head', n: 5, len: 11 }, build: 24, scale: 0.98,
       walk: 4.4, atk: 0.92, def: 1.02, brkGain: 1.05, chainWin: 1.0, grd: 95, stats: { 攻: 3, 速: 3, 守: 2 },
       moves: {
+        ZHIDE: MV('MV_ZHUAN_HIDE', '藏锋', 6, 3, 15, 19, 8, 3, 112, 105, 52, 4, 'zDian', { advance: -20, cpush: 5, desc: '后＋轻用笔尾短打，退半步。保留原笔顺，墨继续干；可在横和竖之间短打再写十。' }),
         ZS: CASTM('MV_ZHUAN_ZS', '落款', 6, 2, 12, 'zSeal', { sk: { type: 'seal' }, desc: '专属键：写成了字就按下印章，字成真（落款冷却 2.5 秒）' }),
         ZB: CASTM('MV_ZHUAN_ZB', '墨团', 6, 2, 14, 'zSeal', { sk: { type: 'proj', spd: 16, hy: 110, w: 22, life: 16 }, hit: HITM('MV_ZHUAN_ZB', '墨团', 18, 8, 4, 4, { cpush: 2 }), desc: '没写成字时落款：甩出一团墨' }),
         FIN: MV('MV_ZHUAN_FIN', '永字八法', 13, 12, 30, 172, 0, 0, 160, 120, 130, 18, 'zFin', { finisher: true, cpush: 0 }) } },
@@ -213,7 +217,7 @@ for (const def of NEW_DEFS) {
   Wm.L.next = 'L2'; Wm.L2.next = 'L3'; if (Wm.L4) Wm.L3.next = 'L4';   // 衍：轻击四段
   for (const k of Wm.L4 ? ['L', 'L2', 'L3'] : ['L', 'L2']) Wm[k].gap = Math.floor(Wm[k].recovery * .35);
   WP_MOVES[c.id] = Wm;
-  const extra = Object.fromEntries(['GB', 'AL', 'AH', 'AS', 'PL', 'PL2', 'PH', 'YL', 'YL2', 'YL3', 'YL4', 'YH', 'YS', 'YFS', 'YBS', 'FH', 'FY', 'FT', 'FN', 'ZS', 'ZB'].filter(k => c.moves[k]).map(k => [k, c.moves[k]]));   // 专属招式（盾击、空中招、傀儡招）
+  const extra = Object.fromEntries(['YTURN', 'FCAST', 'FREEL', 'ZHIDE', 'GB', 'AL', 'AH', 'AS', 'PL', 'PL2', 'PH', 'YL', 'YL2', 'YL3', 'YL4', 'YH', 'YS', 'YFS', 'YBS', 'FH', 'FY', 'FT', 'FN', 'ZS', 'ZB'].filter(k => c.moves[k]).map(k => [k, c.moves[k]]));   // 专属招式（盾击、空中招、傀儡招）
   c.moves = { L: Wm.L, L2: Wm.L2, L3: Wm.L3, ...(Wm.L4 ? { L4: Wm.L4 } : {}), H: Wm.H, ...extra, S: c.moves.S, FS: c.moves.FS, BS: c.moves.BS, FIN: c.moves.FIN };
   for (const k in c.moves) Object.assign(c.moves[k], { slot: k, cid: c.id });
   if (c.moves.AS && c.moves.AS.hit) Object.assign(c.moves.AS.hit, { slot: 'AS', cid: c.id });
@@ -225,5 +229,5 @@ for (const def of NEW_DEFS) {
   for (const k in c.moves) icon(c.moves[k].id, (B.moves[k] || (k[0] === 'A' && B.moves[k.slice(1)]) || B.moves.L).id);
   icon(c.mech.id, B.mech.id);
 }
-Object.assign(MOVE_INPUT, { FH: '专属键', FY: '拴住时 · 专属键', FT: '拴住时 · 前 + 特技', FN: '拴住时 · 后 + 特技', ZS: '专属键（写成了字）', ZB: '专属键（没写成）', L4: '轻击 · 第四段', YL: '逆盘 · 轻击', YL2: '逆盘 · 轻击第二段', YL3: '逆盘 · 轻击第三段', YL4: '逆盘 · 轻击第四段', YH: '逆盘 · 重击', YS: '逆盘 · 特技', YFS: '逆盘 · 前 + 特技', YBS: '逆盘 · 后 + 特技', GB: '举盾中按轻', AL: '空中 · 轻击', AH: '空中 · 重击', AS: '空中 · 特技', PL: '换手后 · 轻击', PL2: '换手后 · 轻击第二段', PH: '换手后 · 重击' });
+Object.assign(MOVE_INPUT, { YTURN: '轻击命中后 · 后＋轻', FCAST: '前＋轻', FREEL: '活链中 · 前＋轻', ZHIDE: '后＋轻', FH: '专属键', FY: '拴住时 · 专属键', FT: '拴住时 · 前 + 特技', FN: '拴住时 · 后 + 特技', ZS: '专属键（写成了字）', ZB: '专属键（没写成）', L4: '轻击 · 第四段', YL: '逆盘 · 轻击', YL2: '逆盘 · 轻击第二段', YL3: '逆盘 · 轻击第三段', YL4: '逆盘 · 轻击第四段', YH: '逆盘 · 重击', YS: '逆盘 · 特技', YFS: '逆盘 · 前 + 特技', YBS: '逆盘 · 后 + 特技', GB: '举盾中按轻', AL: '空中 · 轻击', AH: '空中 · 重击', AS: '空中 · 特技', PL: '换手后 · 轻击', PL2: '换手后 · 轻击第二段', PH: '换手后 · 重击' });
 

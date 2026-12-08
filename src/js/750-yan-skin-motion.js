@@ -30,7 +30,7 @@ const yanRetreat = ['retreat','strideLoad','contact','otherPassing','retreat','s
 const yanStrikes = {
   L:['ready','palm',.03], L2:['palm','drawIn',-.09], L3:['circle','press',.06], L4:['coil','push',.10],
   YL:['circle','pluck',.12], YL2:['coil','split',-.09], YL3:['palm','elbow',.08], YL4:['crouch','shoulder',-.12],
-  H:['circle','palm',-.09], YH:['coil','drive',.12],
+  YTURN:['palm','drawIn',-.13], H:['circle','palm',-.09], YH:['coil','drive',.12],
   S:['ready','palm',-.04], FS:['coil','cast',.16], BS:['circle','cast',-.08],
   YS:['crouch','circle',.06], YFS:['crouch','shoulder',-.13], YBS:['coil','cast',-.05], FIN:['coil','drive',.05]
 };

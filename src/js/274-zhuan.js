@@ -123,6 +123,8 @@ function aiZhuan(ai, me, op, dist, tw, aw) {
     return w0 && ai.sealOK && !(me.cd.Z > 0) ? (ai.sealOK = false, { held: {}, pressed: { sig: true } }) : null;
   }
   if (!free) return null;
+  if (me.strokes && !zhuanWord(me.strokes) && dist < 110 && op.state === 'ST_ATTACK' && R < .14 * P.smart)
+    return { held: { [aw]: true }, pressed: { l: true } };
   if (op.state === 'ST_ATTACK' && op.move && op.move.dmg && dist < 280) return null;   // 对手在出招：交给通用的闪避 / 拆招，别埋头写字
   const s = me.strokes || '', w = zhuanWord(s);
   if (w && !(me.cd.Z > 0) && (!ai.zPlan || ai.zPlan === s || R < .2)) { ai.zPlan = null; return { held: {}, pressed: { sig: true } }; }
@@ -156,6 +158,7 @@ Object.assign(POSES, {
 { const c = CHAR.CH_ZHUAN, m = c.moves;
   c.poseSet = { ...POSES, idle: POSES.zIdle, guard: POSES.zIdle };
   Object.assign(m.S, { wpose: 'zPieW' }); Object.assign(m.FS, { wpose: 'zNaW' }); Object.assign(m.BS, { wpose: 'zDianW' });
+  m.ZHIDE.wpose = 'zDianW';
   Object.assign(m.ZS, { wpose: 'zSealW' }); Object.assign(m.ZB, { wpose: 'zSealW' }); m.FIN.wpose = 'zFinW';
   m.L.gap = 3; m.L2.gap = 4; }
 

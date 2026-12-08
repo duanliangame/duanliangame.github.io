@@ -137,6 +137,10 @@ function yanTick(f, op) {
 /* 电脑：起局、收局；顺盘多用萤火 / 土河车，局里转逆盘接乱金柝；逆盘远了八门搬运、中距离地龙游 */
 function aiYan(ai, me, op, dist, tw, aw) {
   const P = ai.P;
+  if (canTurnPalm(me) && me.chain.hits >= 2 && ai.turnPalmSerial !== me.serial) {
+    ai.turnPalmSerial = me.serial;
+    if (Math.random() < .12 + .18 * P.smart) return { held: { [aw]: true }, pressed: { l: true } };
+  }
   if (G.rs !== 'RS_FIGHT' || me.chain || !['ST_IDLE', 'ST_WALK'].includes(me.state)) return null;
   const ju = yanJu(me), inJu = !!ju && yanIn(ju, op), R = Math.random(), press = (h, k) => ({ held: h ? { [h]: true } : {}, pressed: { [k]: true } });
   if (!ju && !(me.cd.J > 0) && dist < 420 && R < .03 + .03 * P.smart) return press(null, 'sig');

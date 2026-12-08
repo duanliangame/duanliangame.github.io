@@ -178,6 +178,7 @@ function aiFu(ai, me, op, dist, tw, aw) {
   const press = (h, k) => ({ held: h ? { [h]: true } : {}, pressed: { [k]: true } });
   if (G.rs !== 'RS_FIGHT' || me.chainedBy || !['ST_IDLE', 'ST_WALK'].includes(me.state)) return null;
   if (ai.yankAt && G.frame - ai.yankAt < 45 && op.state === 'ST_STAGGER' && dist < 150 && dz < 30) { ai.yankAt = 0; if (R < .5 + .5 * P.smart) return press(null, 'l'); }   // 拽过来趁对手踉跄接轻击（飞钩不开连段，靠这一下开）
+  if (!me.chain && dz < 25 && dist > 145 && dist < (T && !T.nail ? 175 : 203) && R > .93 && op.state !== 'ST_ATTACK') return press(tw, 'l');
   if (!T) {
     if (!me.chain && !(me.cd.F > 0) && dist > 170 && dist < 430 && dz < 36 && op.state !== 'ST_KO' && op.inv <= 0 && R < .025 + .045 * P.smart) return press(null, 'sig');
     return null;
@@ -217,6 +218,7 @@ Object.assign(POSES, {
   c.poseSet = { ...POSES, idle: POSES.fIdle, guard: POSES.fIdle };
   Object.assign(m.FH, { wpose: 'fHookW' }); Object.assign(m.FY, { wpose: 'fYankW' }); Object.assign(m.FT, { wpose: 'fReelW' }); Object.assign(m.FN, { wpose: 'fNailW' });
   Object.assign(m.S, { wpose: 'fSnakeW' }); Object.assign(m.FS, { wpose: 'fDartW' }); Object.assign(m.BS, { wpose: 'fSpinW' }); m.FIN.wpose = 'fFinW';
+  m.FCAST.wpose = 'fDartW'; m.FREEL.wpose = 'fYankW';
   m.L.gap = 3; m.L2.gap = 4;
   Object.defineProperty(m.FH, 'cd', { get: () => CFG.FU_HOOK_CD, enumerable: true });   // 飞钩冷却跟着 CFG.FU_HOOK_CD 走（后台可调）；原来写死在招式里，改 CFG 不生效
 }
@@ -256,6 +258,11 @@ SK_PROP.CH_FU = (c, f, k, s, front, white) => {
   const sway = Math.sin((f.walkPh || 0) * .8 + G.frame * .05) * 6 * s;
   if (front) {   // 前手：缠着的链子 + 钩头（拴住时链子在场上，手里只剩一截）
     const h = k.fh;
+    if (live && sl === 'FCAST') {
+      const tip = Math.max(h[0], m.range * s * Math.min(1, (f.mt - m.startup + 2) / 3));
+      fuChain(c, h[0], h[1], tip, h[1] + 9*s, 9*s, s, .6, white);
+      fuHookShape(c, tip, h[1] + 9*s, .15, s, white); return;
+    }
     if (f.teth || (m && m.id === 'MV_FU_FH' && f.mt > m.startup)) { fuChain(c, h[0], h[1], h[0] + 6 * s, h[1] + 14 * s, 3 * s, s, 0, white); return; }
     if (live && sl === 'L2') { const ex = 150 * s * Math.min(1, (f.mt - m.startup + 2) / 3); fuChain(c, h[0], h[1], h[0] + ex, h[1] + 8 * s, 18 * s, s, .6, white); fuHookShape(c, h[0] + ex, h[1] + 8 * s, .2, s, white); return; }
     if (live && sl === 'L3') { const ex = 120 * s; fuChain(c, h[0], h[1], h[0] + ex * .8, h[1] - 40 * s, -20 * s, s, .6, white); fuHookShape(c, h[0] + ex * .8, h[1] - 40 * s, -.8, s, white); return; }
