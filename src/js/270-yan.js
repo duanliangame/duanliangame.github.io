@@ -10,17 +10,26 @@ Object.assign(CFG, { YAN_JU_R: 300, YAN_JU_ZR: 150, YAN_JU_LIFE: 600, YAN_JU_CD:
 const yanJu = f => G.ents.find(e => e.id === 'SK' && e.sk === 'ju' && e.owner === f && !e.off);
 const yanIn = (ju, p) => !!ju && !!p && Math.abs(p.x - ju.x) <= CFG.YAN_JU_R && Math.abs(p.z - ju.z) <= CFG.YAN_JU_ZR;
 const yanCol = f => f && f.pan ? ['#9fc4ff', '#e9f2ff', 'rgba(150,190,255,'] : ['#f2cf78', '#fff3cf', 'rgba(240,205,120,'];   // 逆盘阴（银蓝）/ 顺盘阳（金）
+function yanSetPoint(f, op) {
+  f.yanPoint = { x: op.x, z: op.z };
+  if (!G.demo) { pop('落点', op.x, gy(op.z) - 30, '#fff3cf', 19, FB); SFX.play('ui'); }
+  emit('EV_MECH', { who: f.idx, text: '九宫 · 定落点' });
+}
+function yanPointNear(f, op) {
+  const point = f.yanPoint, ju = yanJu(f);
+  return !!point && yanIn(ju, f) && yanIn(ju, op) &&
+    Math.abs(op.x - point.x) <= 110 && Math.abs(op.z - point.z) <= 28;
+}
+function yanSparkDepth(f) {
+  const point = f.yanPoint, ju = yanJu(f);
+  return point && yanIn(ju, f) && Math.abs(point.z - f.z) <= 64 ? point.z : f.z;
+}
 function yanNormalHit(f, op, move, chain) {
   const ju = yanJu(f), inside = yanIn(ju, f) && yanIn(ju, op);
-  if (inside && move.id === 'MV_YAN_L2' && chain.yanPeng === ju) {
-    f.yanPoint = { x: op.x, z: op.z };
-    if (!G.demo) { pop('落点', op.x, gy(op.z) - 30, '#fff3cf', 19, FB); SFX.play('ui'); }
-    emit('EV_MECH', { who: f.idx, text: '九宫 · 定落点' });
-  }
+  if (inside && move.id === 'MV_YAN_L2' && chain.yanPeng === ju) yanSetPoint(f, op);
   chain.yanPeng = inside && move.id === 'MV_YAN_L' ? ju : null;
   const point = f.yanPoint;
-  if (inside && move.id === 'MV_YAN_YL2' && point &&
-      Math.abs(op.x - point.x) <= 110 && Math.abs(op.z - point.z) <= 28) {
+  if (move.id === 'MV_YAN_YL2' && yanPointNear(f, op)) {
     f.yanPoint = null; chain.reach = 74;
     const from = op.x;
     op.x += clamp(f.x + f.face * 74 * f.ch.scale - op.x, -28, 28);
@@ -44,6 +53,29 @@ function yanDrawMarker(c, point, inverse, alpha) {
     c.moveTo(x - 21, y - 10); c.lineTo(x + 21, y - 10); c.lineTo(x + 28, y - 5);
     c.lineTo(x + 28, y + 8); c.lineTo(x - 28, y + 8); c.lineTo(x - 28, y - 5); c.stroke();
     line(c, [x - 5, y], [x + 5, y]);
+  }
+  c.restore();
+}
+function drawYanCue(c, f) {
+  const m = f.move, [color] = yanCol(f), t = f.mt / m.startup;
+  if (!m.hua && !m.armor && !m.sk && !m.turnOnHit) return;
+  c.save(); c.globalAlpha = .45 + .45 * t; c.strokeStyle = color; c.lineWidth = 2.5; c.lineCap = 'round';
+  if (m.id === 'MV_YAN_S' || m.id === 'MV_YAN_FS') {
+    const z = m.id === 'MV_YAN_S' ? yanSparkDepth(f) : f.z;
+    const y = gy(z) - (m.id === 'MV_YAN_S' ? 5 : 1), x = f.x + f.face * 46;
+    const reach = Math.min(150, (m.sk.spd * m.sk.life) * .38);
+    c.setLineDash(m.id === 'MV_YAN_S' ? [5, 7] : [14, 4]); line(c, [x, y], [x + f.face * reach, y]);
+  } else if (m.hua && f.mt <= m.hua && f.huaSer !== f.serial) {
+    const x = f.x + f.face * 36, y = f.y - 90 * f.ch.scale;
+    c.beginPath(); c.ellipse(x, y, 36, 55, 0, -1.15, 1.15); c.stroke();
+    if (f.face < 0) { c.beginPath(); c.ellipse(x - 55, y, 24, 55, 0, 1.98, 4.31); c.stroke(); }
+  } else if (m.hua) { c.restore(); return; }
+  else if (m.armor) {
+    const x = f.x + f.face * 46, y = f.y - 115 * f.ch.scale;
+    line(c, [x - 20, y - 17], [x + 20, y + 17]); line(c, [x + 20, y - 17], [x - 20, y + 17]);
+  } else {
+    const x = f.x + f.face * 35, y = m.turnOnHit ? f.y - 112 : gy(f.z) - 6;
+    c.beginPath(); c.ellipse(x, y, m.turnOnHit ? 20 : 36, m.turnOnHit ? 25 : 7, 0, 0, Math.PI * 2); c.stroke();
   }
   c.restore();
 }
@@ -84,7 +116,7 @@ function yanPan(f, to) {
 function yanBlink(f) {
   const op = G.f[1 - f.idx], ju = yanJu(f), from = f.x, fz = f.z;
   let tx = f.x + f.face * CFG.YAN_BLINK;
-  if (ju && yanIn(ju, f) && yanIn(ju, op) && op.state !== 'ST_KO') { const side = Math.sign(op.x - f.x) || f.face; tx = op.x + side * 92 * op.ch.scale; setZ(f, op.z); }
+  if (ju && yanIn(ju, f) && yanIn(ju, op) && op.state !== 'ST_KO') { const side = Math.sign(op.x - f.x) || f.face; tx = op.x + side * 92 * op.ch.scale; setZ(f, yanPointNear(f, op) ? f.yanPoint.z : op.z); }
   f.x = clamp(tx, CFG.WALL_L + 20, CFG.WALL_R - 20); f.vx = 0; f.inv = Math.max(f.inv, 8);
   if (!G.demo) { yanGate(f, from, fz); yanGate(f, f.x, f.z); yanStreak(from, f.x, f.y - 110, yanCol(f)[0]); SFX.play('swing', 40); }
   emit('EV_MECH', { who: f.idx, text: '奇门 · 八门搬运' });
@@ -135,13 +167,32 @@ function yanChrono(f) {
   } else if (!G.demo) pop('乱金柝 · 落空', f.x, f.y - 240, MUTE, 20);
 }
 { const H = skHitE; skHitE = function (f, op, hm, e) {   // 土河车：打中把对手卷回身边
+  const nearPoint = hm?.pullIn && yanPointNear(f, op);
   const r = H(f, op, hm, e);
-  if (r && hm && hm.pullIn && r !== 'parry' && r !== 'block' && op.state !== 'ST_KO') { const from = op.x; op.x = clamp(f.x + f.face * hm.pullIn * f.ch.scale, CFG.WALL_L + 30, CFG.WALL_R - 30); if (!G.demo) yanStreak(from, op.x, op.y - 60, '#d8c49a'); }
+  if (r === 'hit' && hm?.pullIn && op.chainedBy === f && op.state !== 'ST_KO') {
+    const from = op.x;
+    op.x = clamp(f.x + f.face * hm.pullIn * f.ch.scale, CFG.WALL_L + 30, CFG.WALL_R - 30);
+    if (nearPoint) {
+      setZ(op, f.yanPoint.z);
+      f.yanPoint = null;
+      emit('EV_MECH', { who: f.idx, text: '九宫 · 土河归位' });
+    }
+    if (!G.demo) yanStreak(from, op.x, op.y - 60, nearPoint ? '#fff3cf' : '#d8c49a');
+  }
   return r;
 }; }
 { const SS = skSpawn; skSpawn = function (f, m) {
   const t = m.sk && m.sk.type;
-  if (t === 'blink') yanBlink(f); else if (t === 'burrow') yanBurrow(f, m); else if (t === 'chrono') yanChrono(f); else SS(f, m);
+  if (t === 'blink') yanBlink(f); else if (t === 'burrow') yanBurrow(f, m); else if (t === 'chrono') yanChrono(f);
+  else {
+    SS(f, m);
+    if (m.id === 'MV_YAN_S') {
+      const e = G.ents.at(-1);
+      if (e?.owner === f && e.cast === f.serial && e.hm === m.hit) {
+        e.z = yanSparkDepth(f); e.y = gy(e.z) - e.hy;
+      }
+    }
+  }
   if (m.panTo != null && f.ch.dual) yanPan(f, m.panTo);
 }; }
 function yanTick(f, op) {
@@ -245,7 +296,10 @@ SK.CH_YAN = { ghost: '#e3cf8f',
     if (sl === 'YH' && t === Math.max(1, m.startup - 7)) wpArc(sh[0], sh[1] + 10 * s, 84 * s, 2.2, .3, F, A, B, 14 * s, 10);   // 搬
     if (sl === 'YH' && t === Math.max(2, m.startup - 3)) skSlash(f.x + F * 64 * s, f.y - 120 * s, Math.PI / 2, 90 * s, B, 9, 0, 6);   // 拦
     if (!first) return;
-    if (sl === 'L' || sl === 'YL') {   // 掤：前臂往外上圆撑；采：从高处往下一采
+    if (sl === 'YTURN') {
+      wpArc(hx - F * 32 * s, hy, 70 * s, .85, -1.2, F, A, B, 12 * s, 14);
+      skRing(hx, hy, gl + '.9)', 5, 52, 10);
+    } else if (sl === 'L' || sl === 'YL') {   // 掤：前臂往外上圆撑；采：从高处往下一采
       if (sl === 'L') wpArc(sh[0], sh[1], 100 * s, 1.0, -.6, F, A, B, 22 * s, 14); else wpArc(sh[0], sh[1], 104 * s, -1.3, 1.0, F, A, B, 22 * s, 14);
       skRing(hx, hy, gl + '.8)', 4, 40, 9);
     } else if (sl === 'L2') {   // 捋：从前上往身后下方带回来
@@ -271,7 +325,7 @@ SK.CH_YAN = { ghost: '#e3cf8f',
     }
   },
   hit(a, x, y, pw, sl) {   // 打中：留一枚太极印（八法每一招都有）
-    if (!sl || !/^Y?L[1-4]?$|^Y?H$/.test(sl)) return;
+    if (!sl || !/^Y?L[1-4]?$|^Y?H$|^YTURN$/.test(sl)) return;
     const big = /4|H/.test(sl), r = big ? 34 : 22, [c1, c2, gl] = yanCol(a);
     P_ADD({ k: 'yTaiji', x, y, r, rot: rand(0, 6), spin: .3 * a.face, life: big ? 28 : 20, max: big ? 28 : 20, c1: a.pan ? 'rgba(233,242,255,.95)' : 'rgba(255,243,207,.95)', c2: a.pan ? 'rgba(30,40,70,.85)' : 'rgba(60,48,24,.85)', grow: 1.2 });
     if (big) skRing(x, y, gl + '.9)', 8, 90, 14);
@@ -285,6 +339,8 @@ function yanHua(a, d, m, melee) {
   const fx = d.x + d.face * 50 * d.ch.scale, cy = d.y - 118 * d.ch.scale, [c1, c2, gl] = yanCol(d);
   if (!G.demo) { P_ADD({ k: 'yTaiji', x: fx, y: cy, r: 40, rot: 0, spin: .4 * d.face, life: 22, max: 22, c1: 'rgba(255,243,207,.95)', c2: 'rgba(60,48,24,.85)', grow: .9 }); ring(fx, cy, gl + '.9)', 10, 150, 16); spark(fx, cy, c2, 14, 9); }
   pop('化', d.x, d.y - 262, c2, 46, FB); emit('EV_MECH', { who: d.idx, text: '风后奇门 · 化劲' }); d.stats.parries = (d.stats.parries || 0) + 1;
+  const ju = yanJu(d);
+  if (melee && yanIn(ju, d) && yanIn(ju, a)) yanSetPoint(d, a);
   if (melee && Math.abs(a.x - d.x) < 280 && a.state !== 'ST_KO' && !a.chainedBy && a !== d) { if (a.chain) endChain(a, 'drop'); a.move = null; a.buf = null; a.setState('ST_STAGGER'); a.stun = CFG.YAN_HUA_STUN; a.vx = (d.x >= a.x ? 1 : -1) * 2.5; }
   return true;
 }

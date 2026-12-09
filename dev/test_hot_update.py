@@ -7,12 +7,15 @@ from playwright.async_api import async_playwright
 URL = os.environ.get("URL", "http://127.0.0.1:8765/index.html")
 SRC = (Path(__file__).parent.parent / "index.html").read_text(encoding="utf-8")
 VER = re.search(r'<meta name="dl-ver" content="([\d.]+)">', SRC).group(1)
+REV = int(re.search(r'<meta name="dl-rev" content="(\d+)">', SRC).group(1))
 SHELL = int(re.search(r'<meta name="dl-shell" content="(\d+)">', SRC).group(1))
 
-def variant(ver, extra="", shell=None):
+def variant(ver, extra="", shell=None, rev=None):
     s = SRC.replace(f'<meta name="dl-ver" content="{VER}">', f'<meta name="dl-ver" content="{ver}">', 1)
     s = s.replace(f'<div class="ver">v{VER} ·', f'<div class="ver">v{ver} ·', 1)
     if shell is not None: s = re.sub(r'<meta name="dl-shell" content="\d+">', f'<meta name="dl-shell" content="{shell}">', s, count=1)
+    if rev is not None:
+        s = re.sub(r'<meta name="dl-rev" content="\d+">', f'<meta name="dl-rev" content="{rev}">', s, count=1)
     return s.replace("</body>", f"<script>{extra}</script></body>", 1)
 
 async def main():
@@ -29,8 +32,12 @@ async def main():
         st = lambda: pg.evaluate("[window.__HOT && window.__HOT.on, document.querySelector('.ver').textContent.split(' ')[0], document.querySelectorAll('#cv').length, typeof DUANLIAN, window.__MARK || 0, localStorage.getItem('dl-hot-try')]")
         print("bundled", await st()); assert (await st())[:4] == [False, f"v{VER}", 1, "object"]
 
-        async def seed(html, ver, shell=SHELL):
-            await pg.evaluate("([h, v, s]) => { localStorage.setItem('dl-hot-html', h); localStorage.setItem('dl-hot-ver', v); localStorage.setItem('dl-hot-shell', String(s)); localStorage.removeItem('dl-hot-try'); }", [html, ver, shell])
+        async def seed(html, ver, shell=SHELL, rev=0):
+            await pg.evaluate("""([h, v, s, r]) => {
+              localStorage.setItem('dl-hot-html', h); localStorage.setItem('dl-hot-ver', v);
+              localStorage.setItem('dl-hot-shell', String(s)); localStorage.setItem('dl-hot-rev', String(r));
+              localStorage.removeItem('dl-hot-try');
+            }""", [html, ver, shell, rev])
 
         # 1) 新版接管：只有一份游戏在跑，新版的脚本执行，原文件后半段不执行
         await seed(variant("9.9", "window.__MARK = 1;"), "9.9")
@@ -48,6 +55,21 @@ async def main():
         assert (await st())[0] is False and await pg.evaluate("localStorage.getItem('dl-hot-ver')") is None
         await seed(variant("9.9", shell=99), "9.9", 99); await pg.reload(); await pg.wait_for_timeout(800)
         assert (await st())[0] is False and await pg.evaluate("localStorage.getItem('dl-hot-ver')") is None
+        # 4) 同一版仍能应用更高的构建修订，拒绝相同或更低的修订。
+        for rev in (REV, REV - 1, REV + 1):
+            await seed(variant(VER, "window.__MARK = 2;", rev=rev), VER, rev=rev)
+            await pg.reload()
+            await pg.wait_for_function("window.DUANLIAN")
+            assert (await st())[:5] == [rev > REV, f"v{VER}", 1, "object", 2 if rev > REV else 0]
+        async def update_route(route):
+            if "duanliangame.github.io/index.html" in route.request.url:
+                await route.fulfill(status=200, content_type="text/html", body=variant(VER, rev=REV+2), headers={"Access-Control-Allow-Origin": "*"})
+            else:
+                await route.abort()
+        await ctx.unroute("https://**/*")
+        await ctx.route("https://**/*", update_route)
+        await pg.wait_for_function("Number(localStorage.getItem('dl-hot-rev')) === "+str(REV+2), timeout=9000)
+        assert await pg.evaluate("Number(localStorage.getItem('dl-hot-rev'))") == REV+2
         bad = [e for e in errs if "boom" not in e and "broken build" not in e and "Failed to load resource" not in e]
         print("errors", bad); assert not bad
         print("hot update OK")

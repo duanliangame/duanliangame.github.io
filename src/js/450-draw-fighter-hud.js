@@ -1,4 +1,9 @@
 function drawFighterAt(c, f) {
+  if (f.state === 'ST_ATTACK' && f.move && f.mt <= f.move.startup && !G.demo) {
+    if (f.ch.dual) drawYanCue(c, f);
+    else if (f.ch.tether) drawFuCue(c, f);
+    else if (f.ch.scribe) drawZhuanCue(c, f);
+  }
   const k = zs(f.z); c.save(); c.translate(f.x, f.y); c.scale(k, k); c.translate(-f.x, -f.y);
   if (f.burnT > 0 || f.berserk > 0) drawAura(c, f); drawGhosts(c, f); drawSwoosh(c, f); if (!drawYanEquipped(c,f) && !drawEquippedFighter(c, f)) drawFighter(c, f); drawStone(c, f); njOver(c, f); drawEquippedInk(c, f); c.restore();
 }

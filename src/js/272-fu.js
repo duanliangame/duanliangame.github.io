@@ -16,6 +16,27 @@ const fuMass = f => FU_MASS[f.ch.mob] || 2;
 const fuBy = d => { const a = d && G.f[1 - d.idx]; return a && a.teth ? a : null; };   // 谁拴着 d
 const fuAnchor = f => f.teth.nail ? [f.teth.nx, f.teth.nz] : [f.x, f.z];
 const fuDist = (f, op) => { const [ax, az] = fuAnchor(f); return Math.hypot(op.x - ax, op.z - az); };
+function drawFuCue(c, f) {
+  const m = f.move, kind = m.sk?.type, melee = m.slot === 'H' || m.slot === 'FCAST' || m.slot === 'FREEL';
+  if (!kind && !melee) return;
+  const y = gy(f.z) - (m.sk?.ground ? 3 : 8), T = f.teth;
+  c.save(); c.globalAlpha = .45 + .4 * f.mt / m.startup; c.strokeStyle = '#f3dcc8'; c.lineWidth = 2.4;
+  if (kind === 'nail' && T) {
+    const dz = T.len * Math.abs(CFG.Z_Y1 - CFG.Z_Y0) / CFG.Z_MAX;
+    c.setLineDash([9, 6]); c.beginPath(); c.ellipse(f.x, gy(f.z), T.len, Math.max(3, dz), 0, 0, Math.PI * 2); c.stroke();
+  } else if ((kind === 'yank' || kind === 'zip') && T) {
+    const op = G.f[1 - f.idx];
+    c.setLineDash(kind === 'zip' ? [10, 5] : [3, 5]); line(c, [f.x, y], [op.x, gy(op.z) - 8]);
+  } else if (kind === 'ring') {
+    c.beginPath(); c.ellipse(f.x, y, m.sk.r1, 15, 0, 0, Math.PI * 2); c.stroke();
+  } else {
+    const x = f.x + f.face * 35, distance = melee ? m.range * f.ch.scale : 125;
+    const end = f.x + f.face * distance;
+    c.setLineDash(m.slot === 'H' ? [14, 6] : [4, 6]); line(c, [x, y], [end, y]); c.setLineDash([]);
+    line(c, [end, y - 7], [end, y + 7]);
+  }
+  c.restore();
+}
 function fuHint(f, text) { if (isHuman(f) && f.denyT < G.frame) { f.denyT = G.frame + 30; pop(text, f.x, f.y - 240, MUTE, 19); } }
 function fuLinks(x0, y0, x1, y1, n, col) {   // 画面：一串崩飞的链环
   if (G.demo) return;
@@ -166,7 +187,9 @@ function fuConstrain(f, op) {
   if (!T.nail) { const mf = fuMass(f), mo = fuMass(op); so = op.chainedBy === f ? 1 : f.chainedBy ? 0 : mf / (mf + mo); }
   op.x = clamp(op.x - ux * ex * so, CFG.WALL_L + 20, CFG.WALL_R - 20); setZ(op, op.z - uz * ex * so);
   if (so < 1) { f.x = clamp(f.x + ux * ex * (1 - so), CFG.WALL_L + 20, CFG.WALL_R - 20); setZ(f, f.z + uz * ex * (1 - so)); }
+  const wasTaut = T.taut >= .5;
   T.taut = Math.min(1, T.taut + .25);
+  if (!wasTaut && T.taut >= .5 && !G.demo) SFX.play('block', 30);
   if (op.chainedBy !== f) { T.strain += ex; if (T.strain >= CFG.FU_STRAIN) fuSnap(f, op, false); }
 }
 { const C = clampAll; clampAll = function () { C(); for (const f of G.f) if (f.teth) fuConstrain(f, G.f[1 - f.idx]); }; }
@@ -292,6 +315,10 @@ SK.CH_FU = { ghost: '#b8563a',
     const [hx, hy] = skAt(f), F = f.face, s = f.ch.scale, g = gy(f.z), sh = skW(f, skel(f).sh);
     if (sl === 'H' && t <= m.startup && t % 4 === 1) wpArc(sh[0], sh[1] - 10 * s, 64 * s, -2.6 + t * .3, -1.0 + t * .3, -F, 'rgba(154,163,171,.5)', '#dfe4e8', 6 * s, 8);   // 流星锤抡起来
     if (!first) return;
+    if (sl === 'FCAST' || sl === 'FREEL') {
+      skRing(hx + F * 18, hy, 'rgba(223,228,232,.8)', 4, 62, 10);
+      if (sl === 'FREEL') wpArc(sh[0], sh[1], 116 * s, .6, -.9, F, 'rgba(208,115,74,.65)', '#f3dcc8', 9 * s, 11);
+    }
     sl = m.arcSlot || sl;
     if (sl === 'L') { skRing(hx + F * 14, hy, 'rgba(223,228,232,.85)', 5, 44, 9); spark(hx + F * 18, hy, '#dfe4e8', 6, 7); }
     else if (sl === 'L2') { wpArc(sh[0], sh[1] + 6 * s, 160 * s, -1.0, .9, F, 'rgba(154,163,171,.6)', '#dfe4e8', 12 * s, 12); }

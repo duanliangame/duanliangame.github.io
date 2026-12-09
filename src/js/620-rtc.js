@@ -135,7 +135,7 @@ const lsHashOf = () => { let h = 2166136261; const mix = v => { h ^= Math.round(
       mix(f.chain?.yanPeng && f.chain.yanPeng === ju ? 1 : 0);
       if (ju) { mix(ju.x); mix(ju.z); mix(ju.t); }
     }
-    if (f.ch.scribe) { mixText(f.strokes); mix(f.inkT); mixText(f.sealWord); }
+    if (f.ch.scribe) { mixText(f.strokes); mix(f.inkT); mixText(f.sealWord); mix(f.hideUsed ? 1 : 0); if (f.sealPoint) { mix(f.sealPoint.x); mix(f.sealPoint.z); mix(f.sealPoint.dir || 0); } }
     mix(f.x); mix(f.y); mix(f.z); mix(f.hp); mix(f.grd); mix(f.brk); mix(f.wins); mix(f.state.length); mix(f.chain ? f.chain.hits * 1000 + f.chain.mom : -1); mix(f.sh || 0); mix(f.wind || 0); mix(f.jumps * 8 + f.airActs); mix(f.charge * 4 + f.zlv); mix(f.chargeT); mix(f.arrows * 100 + f.reloadT); mix(f.heat); mix(f.berserk); mix(f.iaiT); mix(f.iaiK * 100); mix(f.mark ? f.mark.x : -1); mix(f.mark ? f.mark.t : 0); mix(f.swapT); mix(f.tide * 1000 + f.tideT); mix(f.onBeat ? 1 : 0); mix(f.chain && f.chain.silk || 0); if (f.teth) { mix(f.teth.len); mix(f.teth.t); mix(f.teth.nail ? f.teth.nx : -1); mix(f.teth.nail ? f.teth.nz : -1); mix(f.teth.strain); } mix(f.cd && f.cd.Z || 0); if (f.pup) { mix(f.pup.x); mix(f.pup.z); mix(f.pup.hp); mix(f.pup.state.length); mix(f.ctl === 'pup' ? 1 : 0); mix(f.cutT); } }
   for (const p of G.pillars || []) if (p.own !== undefined || p.tree) { mix(p.x); mix(p.t); }   // 磐立在场上的盾、篆写的「木」
   mix(G.tug || 0); mix(G.timer); mix(G.round); mix(G.clock || 0); return h >>> 0; };

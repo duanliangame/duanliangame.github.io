@@ -38,7 +38,7 @@ class Fighter {
       mark: null, swapT: 0, heat: 0, heatIdle: 0, berserk: 0, iaiT: 0, iaiK: 0, iaiUsed: false, onBeat: false, tide: 0, tideT: 0, armorUsed: false, jadeUsed: false, astCD: CFG.ASSIST_START, parryT: -99, lastTapDir: 0, lastTapT: -99,
       squash: 0, bounced: false, wv: 0, wz: 0, evCD: 0, evDenyT: 0, sh: CFG.SHIELD_MAX, shT: 0, pg: 0, gOff: 99, gBroken: false, planted: false, turnT: 0, blockedT: -99, wind: CFG.WIND_MAX, jumps: 0, airActs: 0, wallKicked: false, flipT: 0, airSerial: 0, landSerial: 0, arrows: CFG.QUIVER, reloadT: 0, moonShot: false, ctl: 'body', cutT: 0, pup: null, rageT: 0, swiftT: 0, zoneSpd: 1, zoneK: '', frost: 0, frostT: 0, charge: 0, chargeT: 0, chargeLv: 0, chargeKeep: 0, zlv: 0, burnT: 0, iceT: 0, frozenT: 0, cd: { S: 0, FS: 0, BS: 0 }, stoneT: 0, stoneUsed: false, castX: 0, stunMax: 1, zyT: 0, chaiLock: 0,
       pan: 0, saveUsed: false, saveNow: false, hist: [], burrow: null, yanPoint: null, teth: null, yank: null, zip: null,
-      strokes: '', inkT: 0, sealWord: null, pendingStroke: null });
+      strokes: '', inkT: 0, sealWord: null, sealPoint: null, pendingStroke: null, hideUsed: false });
     this.grd = this.grdMax; this.pose = { ...(this.ch.poseSet || POSES).idle }; this.pv = {}; this.scarf = []; this.ghosts = []; this.swoosh = [];
     if (this.ch.puppeteer) this.pup = pupMake(this);
   }
@@ -245,6 +245,14 @@ class Fighter {
   }
   updMove() {
     const m = this.move; this.mt++;
+    if (m.stroke && this.mt <= m.startup && this.buf?.act === 'ZHIDE' && zhuanCanHide(this)) {
+      const keep = this.inkT; this.buf = null;
+      if (this.startMove('ZHIDE')) {
+        this.hideUsed = true; this.inkT = keep - ZHUAN_HIDE_COST;
+        emit('EV_MECH', { who: this.idx, text: '落笔成字 · 藏锋收笔' });
+        return;
+      }
+    }
     if (m.stroke && this.mt === m.startup + 1) this.pendingStroke = m;
     const act = m.startup + m.active, total = act + m.recovery;
     if (m.advance && this.mt <= act) this.x += this.face * m.advance * (1 + .15 * this.zlv) / act;

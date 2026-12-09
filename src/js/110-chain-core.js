@@ -170,6 +170,7 @@ function doBreak(d) {
   d.brk -= chaiCost(d); d.stats.breaks++;
   endChain(a, 'break'); tugPush(d, CFG.TUG_CHAI);
   if (a.yanPoint) a.yanPoint = null;
+  if (a.teth) fuSnap(a, d, false);
   if (a.berserk > 0) heatBackfire(a);   // 烬：暴走中被拆，反噬自己
   d.setState('ST_BREAK'); d.stun = 22; d.inv = CFG.BREAK_INV;
   pop('拆', d.x, d.y - 270 * d.ch.scale, d.col, 44, FB);
@@ -179,7 +180,8 @@ function doBreak(d) {
   const cx = d.x, cy = d.y - 110 * d.ch.scale;
   ring(cx, cy, BONE, 20, 440, 34); ring(cx, cy, d.col, 10, 300, 26); spark(cx, cy, BONE, 30, 14);
   banner('拆招 · 断链', `看破出手 · 暂存伤害 ${Math.round(refund)} 作废`, d.col);
-  SFX.play('break'); buzz([30, 40, 90]); emit('EV_BREAK', { who: d.idx, text: `在 ${DROP_LEVELS[lv].id} 拆招，作废 ${Math.round(refund)}` });
+  SFX.play('break'); buzz([30, 40, 90]);
+  if (d.ch.scribe && !G.demo) P_ADD({ k: 'zDot', x: cx, y: cy, r: 34, life: 19, max: 19 }); emit('EV_BREAK', { who: d.idx, text: `在 ${DROP_LEVELS[lv].id} 拆招，作废 ${Math.round(refund)}` });
 }
 /* 闪避：侧闪 / 后撤步的无敌时间里躲开一次攻击 → 破链能量 +PARRY_GAIN（只有磐能挡，见「专属键 · 磐举盾」） */
 function evade(d, a) {

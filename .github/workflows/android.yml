@@ -45,6 +45,8 @@ jobs:
         run: |
           VER=$(grep -oP 'class="ver">v\K[0-9.]+' index.html | head -1)
           echo "VER=${VER:-0.0.0}" >> "$GITHUB_ENV"
+          REV=$(grep -oP 'name="dl-rev" content="\K[0-9]+' index.html | head -1 || true)
+          echo "REV=${REV:-0}" >> "$GITHUB_ENV"
           mkdir -p app/www
           cp -R shop app/www/
           cp index.html manifest.webmanifest icon-*.png apple-touch-icon.png app/www/
@@ -151,6 +153,9 @@ jobs:
           files: app/duanlian.apk
           body: |
             《断链》1V1 无限连段格斗 · 安卓安装包（构建 #${{ github.run_number }}，${{ env.SIGN }}）
+
+            <!-- dl-rev:${{ env.REV }} -->
+            本次安装包源码提交 ${{ github.sha }}。
 
             **下载**：下面的 `duanlian.apk`，或扫码打开下载页 https://duanliangame.github.io/download.html
 

@@ -2,10 +2,12 @@
 const APP_REPO = 'duanliangame/duanliangame.github.io', APP_VER = (($('.ver') || {}).textContent || '').trim().split(' ')[0];
 const verNum = s => (String(s).match(/\d+(\.\d+)*/) || ['0'])[0].split('.').map(Number);
 const verNewer = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
+const currentRev = () => Number($$('meta[name="dl-rev"]').at(-1)?.content) || 0;
+const newerBuild = (v, rev) => verNewer(v, APP_VER) || (!verNewer(APP_VER, v) && Number.isSafeInteger(rev) && rev > currentRev());
 function appUpdateCheck() {
   if (!window.Capacitor || $('#updBtn')) return;
   fetch(`https://api.github.com/repos/${APP_REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } }).then(r => r.ok ? r.json() : null).then(j => {
-    if (!j || !j.tag_name || !verNewer(j.tag_name, APP_VER) || $('#updBtn')) return;
+    if (!j || !j.tag_name || !newerBuild(j.tag_name, Number(j.body?.match(/<!-- dl-rev:(\d+) -->/)?.[1] || 0)) || $('#updBtn')) return;
     const b = document.createElement('button'); b.id = 'updBtn'; b.type = 'button'; b.textContent = `更新到 ${j.tag_name}`;
     b.title = '下载新版安装包，下载完成后点开安装';
     b.onclick = () => { SFX.init(); SFX.play('ui'); toast('正在打开下载……下载完成后点开安装包即可更新', 5000); location.href = `https://github.com/${APP_REPO}/releases/latest/download/duanlian.apk`; };
@@ -35,10 +37,11 @@ async function hotUpdate() {
       if (!r.ok) continue;
       const html = await r.text();
       const v = (html.match(/<meta name="dl-ver" content="([\d.]+)">/) || [])[1], sh = +((html.match(/<meta name="dl-shell" content="(\d+)">/) || [])[1] || 0);
+      const rev = Number(html.match(/<meta name="dl-rev" content="(\d+)">/)?.[1] || 0);
       if (!v || !html.includes('</html>') || !html.includes('window.DUANLIAN')) continue;
-      if (!verNewer(v, APP_VER) || sh > HOT_SHELL) return;   // 已是最新；或者新版需要新安装包（交给 appUpdateCheck）
-      if (localStorage.getItem('dl-hot-ver') !== v) {
-        localStorage.setItem('dl-hot-html', html); localStorage.setItem('dl-hot-ver', v); localStorage.setItem('dl-hot-shell', String(sh)); localStorage.removeItem('dl-hot-try');
+      if (!newerBuild(v, rev) || sh > HOT_SHELL) return;   // 已是最新；或者新版需要新安装包（交给 appUpdateCheck）
+      if (localStorage.getItem('dl-hot-ver') !== v || Number(localStorage.getItem('dl-hot-rev')) !== rev) {
+        localStorage.setItem('dl-hot-html', html); localStorage.setItem('dl-hot-ver', v); localStorage.setItem('dl-hot-rev', String(rev)); localStorage.setItem('dl-hot-shell', String(sh)); localStorage.removeItem('dl-hot-try');
       }
       hotReady(v); return;
     } catch (e) { if (e && e.name === 'QuotaExceededError') return; }
