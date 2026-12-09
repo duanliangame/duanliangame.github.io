@@ -8,6 +8,8 @@
 Object.assign(CFG, { FU_LEN_MIN: 150, FU_LEN_MAX: 380, FU_TETH_LIFE: 300, FU_NAIL_LIFE: 240, FU_HOOK_CD: 240, FU_SNAP_COST: 35, FU_STRAIN: 420,
   FU_YANK_F: 9, FU_YANK_STUN: 16, FU_HOOK_STUN: 10, FU_REEL_F: 10, FU_SNAP_STUN: 6 });   // 断链后缚踉跄 6 帧（v7.0 平衡：16 帧时对手断链 = 白送一次反打）
 const FU_MASS = { fast: 1, mid: 2, heavy: 3 };
+const FU_LIGHT_MAP = { L: 'FL', L2: 'FL2', L3: 'FL3' };
+const fuLiveTether = f => f.ch.tether && f.teth && !f.teth.nail;
 const FU_MAP = { FS: 'FT', BS: 'FN' };
 const FU_IRON = ['#3b4148', '#9aa3ab', '#dfe4e8'];   // 链子：暗铁 / 铁 / 高光
 const fuMass = f => FU_MASS[f.ch.mob] || 2;
@@ -26,6 +28,17 @@ function fuTie(f, op) {
   if (!G.ents.some(e => e.id === 'SK' && e.sk === 'teth' && e.owner === f)) G.ents.push({ id: 'SK', sk: 'teth', owner: f, cast: f.serial, cid: f.ch.id, face: f.face, x: f.x, z: f.z, y: gy(f.z), t: 0, life: 9, alpha: 1, done: true });   // done：不参与打碎影印等判定
   if (!G.demo) { pop('拴住', op.x, op.y - 250, '#f3d9c6', 30, FB, 40); SFX.play('block'); shake(4); }
   emit('EV_MECH', { who: f.idx, text: '锁链 · 拴住' });
+}
+function fuAdjustLength(f, opponent, delta) {
+  if (!fuLiveTether(f)) return;
+  const t = f.teth, length = clamp(t.len + delta, CFG.FU_LEN_MIN, CFG.FU_LEN_MAX);
+  if (length === t.len) return;
+  t.len = length;
+  if (!G.demo) {
+    const x = (f.x + opponent.x) / 2, y = (f.y + opponent.y) / 2 - 106;
+    spark(x, y, '#dfe4e8', delta < 0 ? 6 : 3, 5); SFX.play(delta < 0 ? 'block' : 'swing', 35);
+  }
+  emit('EV_MECH', { who: f.idx, text: delta < 0 ? '锁链 · 收短' : '锁链 · 放长' });
 }
 function fuRelease(f, text) {
   if (!f.teth) return;
@@ -218,7 +231,7 @@ Object.assign(POSES, {
   c.poseSet = { ...POSES, idle: POSES.fIdle, guard: POSES.fIdle };
   Object.assign(m.FH, { wpose: 'fHookW' }); Object.assign(m.FY, { wpose: 'fYankW' }); Object.assign(m.FT, { wpose: 'fReelW' }); Object.assign(m.FN, { wpose: 'fNailW' });
   Object.assign(m.S, { wpose: 'fSnakeW' }); Object.assign(m.FS, { wpose: 'fDartW' }); Object.assign(m.BS, { wpose: 'fSpinW' }); m.FIN.wpose = 'fFinW';
-  m.FCAST.wpose = 'fDartW'; m.FREEL.wpose = 'fYankW';
+  m.FCAST.wpose = 'fDartW'; m.FREEL.wpose = 'fYankW'; m.FL2.wpose = 'fYankW';
   m.L.gap = 3; m.L2.gap = 4;
   Object.defineProperty(m.FH, 'cd', { get: () => CFG.FU_HOOK_CD, enumerable: true });   // 飞钩冷却跟着 CFG.FU_HOOK_CD 走（后台可调）；原来写死在招式里，改 CFG 不生效
 }
@@ -279,6 +292,7 @@ SK.CH_FU = { ghost: '#b8563a',
     const [hx, hy] = skAt(f), F = f.face, s = f.ch.scale, g = gy(f.z), sh = skW(f, skel(f).sh);
     if (sl === 'H' && t <= m.startup && t % 4 === 1) wpArc(sh[0], sh[1] - 10 * s, 64 * s, -2.6 + t * .3, -1.0 + t * .3, -F, 'rgba(154,163,171,.5)', '#dfe4e8', 6 * s, 8);   // 流星锤抡起来
     if (!first) return;
+    sl = m.arcSlot || sl;
     if (sl === 'L') { skRing(hx + F * 14, hy, 'rgba(223,228,232,.85)', 5, 44, 9); spark(hx + F * 18, hy, '#dfe4e8', 6, 7); }
     else if (sl === 'L2') { wpArc(sh[0], sh[1] + 6 * s, 160 * s, -1.0, .9, F, 'rgba(154,163,171,.6)', '#dfe4e8', 12 * s, 12); }
     else if (sl === 'L3') { wpArc(sh[0], sh[1], 130 * s, .9, -1.2, F, 'rgba(208,115,74,.55)', '#f3d9c6', 14 * s, 13); dust(f.x + F * 40, 4, g); }
@@ -286,7 +300,7 @@ SK.CH_FU = { ghost: '#b8563a',
   },
   hit(a, x, y, pw, sl) {   // 打中：崩出几节链环的火星
     if (!sl) return;
-    const big = sl === 'H' || sl === 'L3';
+    const big = sl === 'H' || sl === 'L3' || sl === 'FL3';
     for (let i = 0; i < (big ? 6 : 3); i++) P_ADD({ k: 'chip', x, y, vx: rand(-6, 6), vy: -rand(2, 7), g: .45, life: 24, max: 24, col: i % 2 ? '#dfe4e8' : '#d0734a', sz: rand(3, 5), rot: rand(0, 6), vr: rand(-.4, .4) });
     if (big) { skRing(x, y, 'rgba(208,115,74,.85)', 8, 90, 13); shake(4); }
   } };
@@ -316,17 +330,21 @@ NJ_DRAW.CH_FU = {
     const a = T.nail ? [ax, gy(az) - 6] : skW(f, skel(f).fh), b = [op.x, op.y - 102 * op.ch.scale * zs(op.z)];
     const d = Math.hypot(b[0] - a[0], b[1] - a[1]), slack = Math.max(0, T.len - fuDist(f, op)), sag = Math.min(70, slack * .45) + 6 * (1 - T.taut);
     const [x0, y0] = fuUn(e, a[0], a[1]), [x1, y1] = fuUn(e, b[0], b[1]);
-    const jit = T.taut > .5 ? (G.frame % 2 ? 1.5 : -1.5) : 0;
-    c.globalAlpha = A; fuChain(c, x0, y0 + jit, x1, y1 - jit, sag, s * .95, T.taut, false);
+    const active = f.state === 'ST_ATTACK' && f.move?.arcSlot && f.mt > f.move.startup && f.mt <= f.move.startup + f.move.active;
+    const jit = T.taut > .5 && CFG.GRAPHICS !== 'low' && !REDUCED ? (G.frame % 2 ? 1.5 : -1.5) : 0;
+    c.globalAlpha = A;
+    const pathSag = active && f.move.slot === 'FL2' ? sag * .33 : active && f.move.slot === 'FL3' ? sag + 24 : sag;
+    fuChain(c, x0, y0 + jit, x1, y1 - jit, pathSag, s * .95, T.taut, false);
     if (T.nail) {   // 钉子 + 地上那一圈
-      const gz = gy(az), [nx, ny] = fuUn(e, ax, gz), r = T.len, left = clamp((T.life - T.t) / CFG.FU_NAIL_LIFE, 0, 1);
+      const gz = gy(az), [nx, ny] = fuUn(e, ax, gz), r = T.len / zs(e.z);
+      const rz = r * Math.abs(CFG.Z_Y1 - CFG.Z_Y0) / CFG.Z_MAX, left = clamp((T.life - T.t) / CFG.FU_NAIL_LIFE, 0, 1);
       c.save(); c.globalAlpha = A * .55; c.strokeStyle = '#d0734a'; c.lineWidth = 3; c.setLineDash([14, 10]);
-      c.beginPath(); c.ellipse(nx, ny, r, Math.max(8, r * .32), 0, 0, 7); c.stroke(); c.setLineDash([]);
-      c.globalAlpha = A; c.strokeStyle = '#f3d9c6'; c.lineWidth = 4; c.beginPath(); c.ellipse(nx, ny, r, Math.max(8, r * .32), 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left); c.stroke(); c.restore();
+      c.beginPath(); c.ellipse(nx, ny, r, Math.max(3, rz), 0, 0, 7); c.stroke(); c.setLineDash([]);
+      c.globalAlpha = A; c.strokeStyle = '#f3d9c6'; c.lineWidth = 4; c.beginPath(); c.ellipse(nx, ny, r, Math.max(3, rz), 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left); c.stroke(); c.restore();
       c.fillStyle = '#59616a'; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(nx - 7, ny - 30); c.lineTo(nx + 7, ny - 30); c.lineTo(nx + 3, ny + 4); c.lineTo(nx - 3, ny + 4); c.closePath(); c.fill(); c.stroke();
       c.fillStyle = '#b8563a'; c.fillRect(nx - 9, ny - 34, 18, 6);
     }
-    if (d > 0 && T.taut > .6 && G.frame % 6 === 0 && !G.demo) spark(lerp(a[0], b[0], .5), lerp(a[1], b[1], .5), '#ffb08a', 2, 3);
+    if (CFG.GRAPHICS !== 'low' && !REDUCED && d > 0 && T.taut > .6 && G.frame % 6 === 0 && !G.demo) spark(lerp(a[0], b[0], .5), lerp(a[1], b[1], .5), '#ffb08a', 2, 3);
   },
   ring(c, e, A, t) {   // 铁索横江：一圈链子扫开
     const u = clamp(t / e.dur, 0, 1), r = lerp(e.r0, e.r1, 1 - (1 - u) * (1 - u)), G0 = gy(e.z), cy = G0 - 90, k = Math.max(0, 1 - Math.max(0, t - e.dur) / 10);
@@ -336,6 +354,11 @@ NJ_DRAW.CH_FU = {
   },
 };
 NJ_ULT.CH_FU = (c, q, t, X, cy, G0) => {   // 千钧锁：地下穿出四道锁链，把对手吊在半空
+  if (q.tether && t < 25) {
+    c.save(); c.globalAlpha = Math.min(1, (25 - t) / 10);
+    fuChain(c, X - q.a.face * Math.min(150, q.tether.length / 2), q.tether.anchored ? G0 : cy + 18, X, cy, 12 * (1 - t / 25), 1, t / 25, false);
+    c.restore();
+  }
   if (t < 6) return;
   const out = clamp((q.dur - t) / 10, 0, 1), u = clamp((t - 6) / 20, 0, 1), e = 1 - Math.pow(1 - u, 3);
   c.globalAlpha = out;

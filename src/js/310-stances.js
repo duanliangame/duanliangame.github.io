@@ -227,7 +227,7 @@ function beatHit(f, m) {
 /* 澜：潮汐。专属键换潮，换的是一整套招；连段中换潮清掉「重复」衰减 */
 const TIDE_MAP = { L: 'WL', L2: 'WL2', L3: 'WL3', H: 'WH', S: 'WS', FS: 'WFS', BS: 'WBS' };
 const PAN_MAP = { L: 'YL', L2: 'YL2', L3: 'YL3', L4: 'YL4', H: 'YH', S: 'YS', FS: 'YFS', BS: 'YBS' };   // 衍逆盘
-const altKey = (f, k) => (f.tide && f.ch.sigAct === 'tide' && TIDE_MAP[k]) || (f.pan && f.ch.dual && PAN_MAP[k]) || (f.teth && f.ch.tether && FU_MAP[k]) || k;
+const altKey = (f, k) => (f.tide && f.ch.sigAct === 'tide' && TIDE_MAP[k]) || (f.pan && f.ch.dual && PAN_MAP[k]) || (fuLiveTether(f) && FU_LIGHT_MAP[k]) || (f.teth && f.ch.tether && FU_MAP[k]) || k;
 /* 影：影印。专属键放下 / 换位；挨一下就碎 */
 const SIGACT = { ju: f => yanSig(f), fu: f => fuSig(f), zhuan: f => zhuanSig(f) };   // 衍：九宫局；缚：飞钩 / 拽 / 收链；篆：落款
 function tideFlip(f, manual) {

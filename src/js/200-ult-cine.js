@@ -3,6 +3,9 @@ const NJ_CINE = 76;
 function njUltStart(a, d, m) {
   if (G.demo) return;
   G.cine = { a, d, m, cid: a.ch.id, t: 0, dur: NJ_CINE, x: d.x, y: d.y, z: d.z, s: d.ch.scale };
+  if (a.yanPoint) G.cine.yanPoint = { ...a.yanPoint };
+  if (a.teth) G.cine.tether = { anchored: a.teth.nail, length: a.teth.len };
+  if (a.strokes) G.cine.ink = a.strokes;
   G.cutin = null; G.slow = 0; G.hitstop = 0;
 }
 /* 定格期间每帧（推演里调用）：只生成粒子 / 震屏 / 闪光 */

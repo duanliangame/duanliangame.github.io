@@ -10,6 +10,43 @@ Object.assign(CFG, { YAN_JU_R: 300, YAN_JU_ZR: 150, YAN_JU_LIFE: 600, YAN_JU_CD:
 const yanJu = f => G.ents.find(e => e.id === 'SK' && e.sk === 'ju' && e.owner === f && !e.off);
 const yanIn = (ju, p) => !!ju && !!p && Math.abs(p.x - ju.x) <= CFG.YAN_JU_R && Math.abs(p.z - ju.z) <= CFG.YAN_JU_ZR;
 const yanCol = f => f && f.pan ? ['#9fc4ff', '#e9f2ff', 'rgba(150,190,255,'] : ['#f2cf78', '#fff3cf', 'rgba(240,205,120,'];   // 逆盘阴（银蓝）/ 顺盘阳（金）
+function yanNormalHit(f, op, move, chain) {
+  const ju = yanJu(f), inside = yanIn(ju, f) && yanIn(ju, op);
+  if (inside && move.id === 'MV_YAN_L2' && chain.yanPeng === ju) {
+    f.yanPoint = { x: op.x, z: op.z };
+    if (!G.demo) { pop('落点', op.x, gy(op.z) - 30, '#fff3cf', 19, FB); SFX.play('ui'); }
+    emit('EV_MECH', { who: f.idx, text: '九宫 · 定落点' });
+  }
+  chain.yanPeng = inside && move.id === 'MV_YAN_L' ? ju : null;
+  const point = f.yanPoint;
+  if (inside && move.id === 'MV_YAN_YL2' && point &&
+      Math.abs(op.x - point.x) <= 110 && Math.abs(op.z - point.z) <= 28) {
+    f.yanPoint = null; chain.reach = 74;
+    const from = op.x;
+    op.x += clamp(f.x + f.face * 74 * f.ch.scale - op.x, -28, 28);
+    if (!G.demo) {
+      const tint = '#e9f2ff';
+      yanStreak(from, op.x, op.y - 105, tint); ring(point.x, gy(point.z) - 3, tint, 4, 68, 13); SFX.play('chime');
+    }
+    emit('EV_MECH', { who: f.idx, text: '九宫 · 引回' });
+  }
+}
+function yanDrawPoint(c, ju, alpha) {
+  const point = ju.owner.yanPoint;
+  if (point && !ju.off && yanIn(ju, ju.owner)) yanDrawMarker(c, point, ju.owner.pan, alpha);
+}
+function yanDrawMarker(c, point, inverse, alpha) {
+  const x = point.x, y = gy(point.z) - 3;
+  c.save(); c.globalAlpha *= alpha; c.lineJoin = 'round';
+  for (const [width, color] of [[6, '#262533'], [2.5, inverse ? '#d5e8ff' : '#ffe4a6']]) {
+    c.lineWidth = width; c.strokeStyle = color;
+    c.beginPath();
+    c.moveTo(x - 21, y - 10); c.lineTo(x + 21, y - 10); c.lineTo(x + 28, y - 5);
+    c.lineTo(x + 28, y + 8); c.lineTo(x - 28, y + 8); c.lineTo(x - 28, y - 5); c.stroke();
+    line(c, [x - 5, y], [x + 5, y]);
+  }
+  c.restore();
+}
 function yanHint(f, text) { if (isHuman(f) && f.denyT < G.frame) { f.denyT = G.frame + 30; pop(text, f.x, f.y - 240, MUTE, 19); } }
 function yanStreak(x0, x1, y, col) { if (G.demo) return; for (let i = 0; i <= 10; i++) { const x = lerp(x0, x1, i / 10); P_ADD({ k: 'spark', x, y: y + rand(-30, 30), vx: (x1 - x0) / 60, vy: rand(-1, 1), g: 0, life: 14 + i, max: 14 + i, col, sz: rand(2, 4) }); } }
 function yanGate(f, x, z) { G.ents.push({ id: 'SK', sk: 'gate', owner: f, cast: f.serial, cid: f.ch.id, face: f.face, x, z, y: gy(z), t: 0, life: 22, alpha: 1 }); }
@@ -31,6 +68,7 @@ function yanSig(f) {
   if (op.chain) endChain(op, 'drop');
   op.move = null; op.buf = null; op.vx = 0; op.x = tx; setZ(op, f.z); op.face = f.x >= op.x ? 1 : -1;
   op.setState('ST_STAGGER'); op.stun = CFG.YAN_PULL_STUN;
+  f.yanPoint = null;
   ju.off = true; ju.life = ju.t + 14; f.cd.J = CFG.YAN_JU_CD;
   if (!G.demo) { yanGate(f, from, op.z); yanGate(f, tx, op.z); yanStreak(from, tx, op.y - 110, '#f6eccb'); SFX.play('swing', 60); pop('收局', op.x, op.y - 250, '#f6eccb', 30, FB, 36); }
   emit('EV_MECH', { who: f.idx, text: '风后奇门 · 收局' });
@@ -83,6 +121,7 @@ function yanRewind(f, ratio, cap, text) {
 }
 /* 乱金柝：把局里（局外 300 以内）的对手拉到身前、时间减半；在自己局里时自己的时间倒回两秒 */
 function yanChrono(f) {
+  f.yanPoint = null;
   const op = G.f[1 - f.idx], ju = yanJu(f), inJu = ju && yanIn(ju, op), near = Math.abs(op.x - f.x) <= CFG.YAN_CHRONO_RANGE && Math.abs(op.z - f.z) <= 60;
   if (yanIn(ju, f) && f.hist && f.hist.length && f.hist[0].hp > f.hp) yanRewind(f, CFG.YAN_REW_HEAL, CFG.YAN_REW_MAX, '时间倒回');   // 先倒回自己
   if ((inJu || near) && op.state !== 'ST_KO' && op.inv <= 0 && !op.chainedBy) {
@@ -107,11 +146,12 @@ function yanChrono(f) {
 }; }
 function yanTick(f, op) {
   if (f.ch.sigAct !== 'ju') return;
-  if (G.rs !== 'RS_FIGHT') { f.hist = []; f.burrow = null; f.saveUsed = G.rs === 'RS_KO' ? f.saveUsed : false; if (op) { op.juSlow = 1; op.chronoT = 0; } return; }
+  if (G.rs !== 'RS_FIGHT') { f.yanPoint = null; f.hist = []; f.burrow = null; f.saveUsed = G.rs === 'RS_KO' ? f.saveUsed : false; if (op) { op.juSlow = 1; op.chronoT = 0; } return; }
   if (f.saveNow) { f.saveNow = false; yanRewind(f, CFG.YAN_SAVE_HEAL, CFG.YAN_SAVE_MAX, '时痕'); }
   (f.hist = f.hist || []).push({ x: f.x, z: f.z, hp: f.hp }); if (f.hist.length > CFG.YAN_HIST) f.hist.shift();
   if (f.burrow) yanBurrowTick(f);
   const ju = yanJu(f);
+  if (f.yanPoint && !yanIn(ju, f)) f.yanPoint = null;
   if (op) op.juSlow = ju && op.grounded && yanIn(ju, op) ? CFG.YAN_JU_SLOW : 1;
   if (ju && yanIn(ju, f) && G.frame % 4 === 0) for (const k in f.cd) if (k !== 'J' && f.cd[k] > 0) f.cd[k]--;
   for (const e of G.ents) if (e.id === 'SK' && e.sk === 'chrono' && e.owner === f && e.tgt) { e.x = e.tgt.x; e.z = e.tgt.z; e.y = gy(e.z); if (!(e.tgt.chronoT > 0)) e.life = Math.min(e.life, e.t + 6); }
@@ -128,6 +168,9 @@ function yanTick(f, op) {
 /* 地龙游时人在地下：只画地面的起伏 */
 { const F2 = drawFighterAt; drawFighterAt = function (c, f) {
   if (!f.burrow) return F2(c, f);
+  const b = f.burrow, end = clamp(f.x + b.vx * (b.dur - b.t), CFG.WALL_L + 20, CFG.WALL_R - 20) + f.face * 30;
+  c.save(); c.strokeStyle = '#f0cf9f'; c.lineWidth = 2;
+  c.setLineDash([8, 5]); c.beginPath(); c.ellipse(end, gy(f.z), 37, 9, 0, 0, Math.PI * 2); c.stroke(); c.restore();
   if (yanProxyFor(f)) return drawYanBurrow(c,f);
   const y = gy(f.z), t = f.burrow.t; c.save(); c.globalAlpha = .9;
   c.fillStyle = 'rgba(120,96,64,.85)'; c.beginPath(); c.ellipse(f.x, y - 4, 46, 12, 0, Math.PI, 0); c.fill();
@@ -139,7 +182,7 @@ function aiYan(ai, me, op, dist, tw, aw) {
   const P = ai.P;
   if (canTurnPalm(me) && me.chain.hits >= 2 && ai.turnPalmSerial !== me.serial) {
     ai.turnPalmSerial = me.serial;
-    if (Math.random() < .12 + .18 * P.smart) return { held: { [aw]: true }, pressed: { l: true } };
+    if ((me.yanPoint ? .8 : .12 + .18 * P.smart) > Math.random()) return { held: { [aw]: true }, pressed: { l: true } };
   }
   if (G.rs !== 'RS_FIGHT' || me.chain || !['ST_IDLE', 'ST_WALK'].includes(me.state)) return null;
   const ju = yanJu(me), inJu = !!ju && yanIn(ju, op), R = Math.random(), press = (h, k) => ({ held: h ? { [h]: true } : {}, pressed: { [k]: true } });
@@ -269,7 +312,7 @@ NJ_DRAW.CH_YAN.ju = (c, e, A, t) => {   // 九宫局：八门 + 中宫太极，�
   c.globalAlpha = A * k; yanTaiji(c, e.x, cy, Math.max(8, h / 7), t * .03 * (e.owner.pan ? -1 : 1), c1, 'rgba(20,24,32,.85)');
   c.strokeStyle = c2; c.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = t * .012 + i * Math.PI / 4; yanTrigram(c, e.x + Math.cos(a) * R * .92, cy + Math.sin(a) * h * .45, i, 10); }
   if (!e.off) { c.strokeStyle = g + '.9)'; c.lineWidth = 3; line(c, [x0, y1 + 6], [x0 + 2 * R * (1 - t / e.life), y1 + 6]); }
-  c.globalAlpha = A;
+  c.globalAlpha = 1; yanDrawPoint(c, e, A * k); c.globalAlpha = A;
 };
 NJ_DRAW.CH_YAN.proj = (c, e, A, t) => {
   if (e.hm && e.hm.slot === 'FS') {   // 土河车：贴地涌过去的土浪
@@ -313,6 +356,7 @@ NJ_DRAW.CH_YAN.rewind = (c, e, A, t) => {   // 时间倒回：原地一道往回
   c.fillStyle = gr; c.beginPath(); c.ellipse(e.x, G0 - 96, 24, 96, 0, 0, 7); c.fill(); c.globalAlpha = A;
 };
 NJ_ULT.CH_YAN = (c, q, t, X, cy, G0) => {   // 拨转四盘：天、地、人、神四个盘一圈圈转开，八门围住
+  if (q.yanPoint && t < 24) yanDrawMarker(c, q.yanPoint, !!q.a.pan, Math.min(1, (24 - t) / 10));
   if (t < 6) return;
   const out = clamp((q.dur - t) / 10, 0, 1), u = clamp((t - 6) / 26, 0, 1), cols = ['#f2cf78', '#d8c49a', '#9fc4ff', '#e9f2ff'], names = ['天', '地', '人', '神'];
   for (let i = 0; i < 4; i++) {

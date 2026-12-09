@@ -51,7 +51,8 @@ function padUI(f) {
   else if (pupCtl) { padSet('l', mv.PL.id, '爪'); padSet('h', mv.PH.id, '扑'); padSet('s', mv.S.id, '特'); }
   else {
     const light = resolveLight(f, lightInput(f, !!fwd, !!back));
-    padSet('l', tm(light).id, light === 'L' ? '轻' : tm(light).name);
+    const lightMove = tm(light);
+    padSet('l', lightMove.id, f.ch.dual || f.ch.tether || f.ch.scribe ? lightMove.name : '轻');
     if (fwd && canThrow(f)) padSet('h', 'MV_THROW', '投'); else padSet('h', tm('H').id, '重');
     if (back && mv.BS && !(f.pup && pupAlive(f))) padSet('s', tm('BS').id, tm('BS').name); else if (fwd && !(f.pup && !pupAlive(f))) padSet('s', tm('FS').id, tm('FS').name); else if (mv.GRAB && grabReady(f)) padSet('s', mv.GRAB.id, '崩山投'); else padSet('s', tm('S').id, '特');
   }

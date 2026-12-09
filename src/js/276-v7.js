@@ -3,14 +3,15 @@
 
 /* 机制文字（HUD 信息行）：缚 = 拴住剩几秒 / 飞钩冷却；篆 = 已写笔画和能成的字 */
 { const MT = mechText; mechText = function (f) {
-  if (f.ch.mech.id === 'MECH_TETHER') return f.teth ? (f.teth.nail ? '锁链 · 钉住（专属键收链）' : '锁链 · 拴住（专属键拽）') : '锁链 · 专属键飞钩';
+  if (f.ch.mech.id === 'MECH_TETHER') return f.teth ? (f.teth.nail ? '锁链 · 钉住（专属键收链）' : '锁链 · 链距 ' + Math.round(f.teth.len)) : '锁链 · 专属键飞钩';
+  if (f.ch.dual && f.yanPoint) return f.pan ? '逆盘 · 挒可引回落点' : '顺盘 · 已定落点';
   if (f.ch.mech.id === 'MECH_SCRIPT') { const w = zhuanWord(f.strokes); return w ? `落笔成字 ·「${w}」可落款` : '落笔成字 · 按笔顺写字'; }
   return MT(f);
 }; }
 { const MS = mechShort; mechShort = function (f) {
   if (f.ch.mech.id === 'MECH_TETHER') {
     const T = f.teth;
-    if (T) return { t: `${T.nail ? '钉住' : '拴住'} ${Math.max(0, (T.life - T.t) / 60).toFixed(1)}s`, on: true };
+    if (T) return { t: `${T.nail ? '钉住' : '链距 ' + Math.round(T.len)} ${Math.max(0, (T.life - T.t) / 60).toFixed(1)}s`, on: true };
     return f.cd.F > 0 ? { t: `飞钩 ${Math.ceil(f.cd.F / 60)}s`, on: false } : { t: '可甩飞钩', on: false };
   }
   if (f.ch.mech.id === 'MECH_SCRIPT') {
@@ -62,7 +63,7 @@ function zhuanGrid(c, f) {
   c.font = `700 17px ${FU}`; c.textAlign = 'center'; c.textBaseline = 'bottom';   // 格子上面一行字：17px（手机上约 11px）；放上面不压招式横幅
   const label = w ? (f.cd.Z > 0 ? `落款 ${(f.cd.Z / 60).toFixed(1)}s` : '按专属键落款') : s ? (zhuanNext(s).slice(0, 2).map(([wd, k]) => `${wd}·${ZHUAN_KEY[k]}`).join('  ') || '写错了') : `落款 ${(f.cd.Z / 60).toFixed(1)}s`;
   c.fillStyle = w ? '#ffd2c8' : BONE; otxt(c, label, x + S / 2, y - 4);
-  if (s && !w && f.inkT > 0) { c.fillStyle = 'rgba(22,22,28,.75)'; c.fillRect(x, y + S - 4, S * f.inkT / CFG.ZHUAN_DRY, 4); }   // 墨还剩多久干
+  if (s && f.inkT > 0) { c.fillStyle = 'rgba(22,22,28,.75)'; c.fillRect(x, y + S - 4, S * f.inkT / CFG.ZHUAN_DRY, 4); }   // 墨还剩多久干
   c.restore();
 }
 { const H0 = v4HUD; v4HUD = function (c) { H0(c); v7HUD(c); }; }

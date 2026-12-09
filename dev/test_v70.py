@@ -66,7 +66,7 @@ ZHUAN = PRE + """
   { const [f, o] = start('CH_ZHUAN', 'CH_JIN'); o.x = f.x + 600; f.strokes = 'h'; f.inkT = C.ZHUAN_DRY; run(C.ZHUAN_DRY + 2); out.dry = { strokes: f.strokes }; }
   { const [f, o] = start('CH_ZHUAN', 'CH_JIN'); o.x = f.x + 90; o.z = f.z; f.strokes = 'hs'; f.inkT = C.ZHUAN_DRY; let cleared = false, chained = false;
     run(1, null, () => P('l')); for (let i = 0; i < 30; i++) { run(1); chained = chained || !!f.chainedBy; cleared = cleared || (chained && !f.strokes); } out.hitBreak = { chained, cleared }; }
-  { const [f, o] = start('CH_ZHUAN', 'CH_JIN'); o.x = f.x + 600; f.strokes = 'hh'; f.inkT = C.ZHUAN_DRY; run(1, () => P('h')); run(3); out.restart = { strokes: f.strokes }; }
+  { const [f, o] = start('CH_ZHUAN', 'CH_JIN'); o.x = f.x + 600; f.strokes = 'hh'; f.inkT = C.ZHUAN_DRY; run(1, () => P('h')); run(f.move.startup + 1); out.restart = { strokes: f.strokes }; }
   { const [f, o] = start('CH_ZHUAN', 'CH_JIN'); o.x = f.x + 600; f.strokes = 'h'; f.inkT = C.ZHUAN_DRY; out.hud = mechShort(f).t; }
   return out;"""
 
@@ -110,7 +110,7 @@ NORMALS = PRE + """
     run(1,()=>P('l',{[back]:true})); const hide=z.move?.slot; wait(()=>z.state==='ST_IDLE');
     const retreat=(x-z.x)*side;
     if (hide !== 'ZHIDE' || z.strokes!=='h' || z.inkT>=ink || Math.abs(retreat-20)>.01) throw Error('藏锋 '+side);
-    run(1,()=>P('h')); if(z.strokes!=='hs') throw Error('十');
+    run(1,()=>P('h')); wait(()=>z.strokes==='hs');
     const [y,b] = start('CH_YAN','CH_JIN'); place(y,b,95);
     run(1,()=>P('l')); wait(()=>!!y.chain && !D.G.hitstop);
     run(1,()=>P('l',{[back]:true})); wait(()=>y.move?.slot === 'YTURN'); wait(()=>y.pan===1);
@@ -119,6 +119,56 @@ NORMALS = PRE + """
     const [w,e] = start('CH_YAN','CH_JIN'); place(w,e,500);
     run(1,()=>P('l',{[back]:true})); if(w.move?.slot!=='L' || w.pan) throw Error('挥空换盘');
     out[side]={cast,reel,hide,retreat:Math.round(retreat),turnHits:2};
+  }
+  return out;
+"""
+
+STYLE = PRE + """
+  const out = {};
+  const expect = (v,msg) => { if (!v) throw Error(msg); };
+  const wait = (pred,msg) => { for (let i=0; i<100 && !pred(); i++) run(1); expect(pred(),msg); };
+  const hit = (f,slot,k='l',held={}) => {
+    run(1,()=>P(k,held));
+    wait(()=>f.move?.slot===slot,slot+' startup');
+    wait(()=>f.hitDone && !D.G.hitstop,slot+' hit');
+  };
+  const pair = (a,b,side,dx) => { a.x=1200-side*dx/2; b.x=1200+side*dx/2; b.z=a.z; run(2); };
+  for (const side of [-1,1]) {
+    const back=side>0?'left':'right';
+    const [a,b]=start('CH_YAN','CH_JIN');
+    pair(a,b,side,94);
+    run(1,()=>P('sig'));
+    hit(a,'L');  expect(!a.yanPoint,'掤不能单独画点');
+    hit(a,'L2'); expect(a.yanPoint,'捋画点'); const mark={...a.yanPoint};
+    hit(a,'YTURN','l',{[back]:true});
+    hit(a,'YL'); hit(a,'YL2'); expect(!a.yanPoint && a.chain.reach===74,'挒未兑现');
+    const [outside, dummy]=start('CH_YAN','CH_JIN');
+    pair(outside,dummy,side,94);
+    hit(outside,'L'); hit(outside,'L2'); expect(!outside.yanPoint,'局外画点');
+    const [broken,breaker]=start('CH_YAN','CH_JIN');
+    pair(broken,breaker,side,94); run(1,()=>P('sig')); hit(broken,'L'); hit(broken,'L2');
+    run(1,()=>P('l')); wait(()=>broken.move?.slot==='L3','拆招前摇');
+    breaker.brk=100; run(1,null,()=>P('brk'));
+    expect(!broken.yanPoint && breaker.stats.breaks===1,'拆招没清落点');
+    const [f,o]=tie('CH_JIN',260); pair(f,o,side,108);
+    const initial=f.teth.len;
+    hit(f,'FL'); expect(f.teth.len===initial,'试索改链长');
+    hit(f,'FL2'); const shorter=f.teth.len;
+    expect(shorter===Math.max(C.FU_LEN_MIN,initial-32),'回索未缩短');
+    hit(f,'FL3'); expect(f.teth.len===Math.min(C.FU_LEN_MAX,shorter+44),'松扣未放长');
+    const [n,m]=tie('CH_JIN',250); pair(n,m,side,108);
+    fuNail(n); expect(n.teth.nail,'钉链未建立');
+    const fixed=n.teth.len;
+    hit(n,'L'); hit(n,'L2'); expect(n.teth.len===fixed,'钉链被轻击改变');
+    const [z,far]=start('CH_ZHUAN','CH_JIN'); pair(z,far,side,515);
+    for(const [slot,after] of [['L','h'],['L2','hh'],['L3','hhh']]){
+      const before=z.strokes; run(1,()=>P('l')); expect(z.move?.slot===slot && z.strokes===before,slot+' 湿墨起手');
+      wait(()=>z.strokes===after,after+' 未写入'); wait(()=>z.state==='ST_IDLE','无收笔');
+    }
+    run(1,()=>P('sig')); wait(()=>D.G.ents.filter(e=>e.owner===z && e.word==='三').length===3,'三未落款');
+    const [r,p]=start('CH_ZHUAN','CH_JIN'); pair(r,p,side,100);
+    run(1,()=>P('h'),()=>P('l')); run(20); expect(!r.strokes && r.chainedBy===p,'前摇被打断仍写入');
+    out[side]={mark,chain:[initial,shorter,f.teth?.len],word:'三',interrupted:true};
   }
   return out;
 """
@@ -169,12 +219,13 @@ def main():
         assert lei["secondHitStuns"], lei
 
         print("三位角色方向普攻", page.evaluate("() => {" + NORMALS + "}"))
+        print("v7.2 三套闭环", page.evaluate("() => {" + STYLE + "}"))
         det = page.evaluate(DET); print("确定性", det)
         assert all(x[3] for x in det), det
 
         rules = page.evaluate("() => { const M = DUANLIAN.RULE_MECH; return ['FU_TETH_LIFE', 'FU_NAIL_LIFE', 'FU_LEN_MAX', 'FU_SNAP_COST', 'FU_STRAIN', 'ZHUAN_DRY', 'ZHUAN_SEAL_CD', 'ZHUAN_TREE_LIFE', 'LEI_ZAP_STUN'].filter(k => !M[k]); }")
         assert not rules, rules
-        assert "ONLINE_PROTOCOL = 32" in page.content()
+        assert "ONLINE_PROTOCOL = 33" in page.content()
 
         # 琉璃浮层：默认开；设置里关掉就去掉；增强对比度时用实色
         assert page.evaluate("document.querySelector('#app').classList.contains('glass')")
@@ -190,7 +241,7 @@ def main():
         assert page.evaluate("getComputedStyle(document.querySelector('#modal .ibox')).backdropFilter") in ("none", ""), "增强对比度时还在磨砂"
         assert not errors, errors
         b.close()
-    print("v7.0 passed: 缚 tie / yank light & heavy / 隼 pulled down / snap by key & strain / nail ring / expire; 篆 seven words / ink dries / hit breaks / restart / HUD; 雷 zap once; determinism; rules; protocol 32; glass toggle + contrast fallback")
+    print("v7.0 passed: 缚 tie / yank light & heavy / 隼 pulled down / snap by key & strain / nail ring / expire; 篆 seven words / ink dries / hit breaks / restart / HUD; 雷 zap once; determinism; rules; protocol 33; glass toggle + contrast fallback")
 
 
 main()
