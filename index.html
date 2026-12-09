@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="7.2.0.2">
+<meta name="dl-ver" content="7.2.0.3">
 <meta name="dl-release" content="7.2">
-<meta name="dl-rev" content="2">
+<meta name="dl-rev" content="3">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -1973,13 +1973,18 @@ function emit(ev, d) {
 
 /* ---------- 输入 ---------- */
 const Input = {
-  held: new Set(), taps: new Set(), touchHeld: {}, touchTaps: new Set(), at: {}, n: 0,
+  held: new Set(), taps: new Set(), touchHeld: {}, touchTaps: new Set(), touchAt: {}, at: {}, n: 0,
   read(pid) {
     const map = KEYMAP[pid], r = { held: {}, pressed: {} };
     for (const k in map) { r.held[k] = map[k].some(c => this.held.has(c)); r.pressed[k] = map[k].some(c => this.taps.has(c)); }
-    const last = ks => Math.max(0, ...ks.map(c => this.held.has(c) ? this.at[c] || 0 : 0));   // v4.0：相反方向同时按住时，后按下的算数
-    for (const [a, b] of [['left', 'right'], ['up', 'down']]) if (r.held[a] && r.held[b]) { if (last(map[a]) > last(map[b])) r.held[b] = false; else r.held[a] = false; }
     if (pid === 'P1') { for (const k in this.touchHeld) if (this.touchHeld[k]) r.held[k] = true; for (const k of this.touchTaps) r.pressed[k] = true; }
+    // 合并键盘和触屏后再解决方向冲突，模拟层只收到最后按下的一侧。
+    const last = key => Math.max(pid === 'P1' && this.touchHeld[key] ? this.touchAt[key] || 0 : 0,
+      ...map[key].map(code => this.held.has(code) ? this.at[code] || 0 : 0));
+    for (const [a, b] of [['left', 'right'], ['up', 'down']]) if (r.held[a] && r.held[b]) {
+      const ignored = last(a) > last(b) ? b : a;
+      r.held[ignored] = r.pressed[ignored] = false;
+    }
     return r;
   },
   endFrame() { this.taps.clear(); this.touchTaps.clear(); },
@@ -2128,7 +2133,7 @@ class Fighter {
       brk: Math.min(CFG.BRK_MAX, CFG.BRK_START + (this.gear === 'GR_BUCKLE' ? 30 : 0)),
       grdMax: this.ch.grd, state: 'ST_IDLE', t: 0, move: null, mt: 0, hitDone: false, blockHit: false, stun: 0, inv: 0, chain: null, chainedBy: null,
       flash: 0, buf: null, inp: EMPTY, landed: false, walkPh: 0, runDir: 0, runT: 0, running: false, skidT: 0, look: 0, hitAlt: false, refill: 0, denyT: 0, serial: -1,
-      mark: null, swapT: 0, heat: 0, heatIdle: 0, berserk: 0, iaiT: 0, iaiK: 0, iaiUsed: false, onBeat: false, tide: 0, tideT: 0, armorUsed: false, jadeUsed: false, astCD: CFG.ASSIST_START, parryT: -99, lastTapDir: 0, lastTapT: -99,
+      mark: null, swapT: 0, heat: 0, heatIdle: 0, berserk: 0, iaiT: 0, iaiK: 0, iaiUsed: false, onBeat: false, tide: 0, tideT: 0, armorUsed: false, jadeUsed: false, astCD: CFG.ASSIST_START, parryT: -99, lastTapDir: 0, lastTapT: -99, lastTapZ: 0, lastTapZT: -99,
       squash: 0, bounced: false, wv: 0, wz: 0, evCD: 0, evDenyT: 0, sh: CFG.SHIELD_MAX, shT: 0, pg: 0, gOff: 99, gBroken: false, planted: false, turnT: 0, blockedT: -99, wind: CFG.WIND_MAX, jumps: 0, airActs: 0, wallKicked: false, flipT: 0, airSerial: 0, landSerial: 0, arrows: CFG.QUIVER, reloadT: 0, moonShot: false, ctl: 'body', cutT: 0, pup: null, rageT: 0, swiftT: 0, zoneSpd: 1, zoneK: '', frost: 0, frostT: 0, charge: 0, chargeT: 0, chargeLv: 0, chargeKeep: 0, zlv: 0, burnT: 0, iceT: 0, frozenT: 0, cd: { S: 0, FS: 0, BS: 0 }, stoneT: 0, stoneUsed: false, castX: 0, stunMax: 1, zyT: 0, chaiLock: 0,
       pan: 0, saveUsed: false, saveNow: false, hist: [], burrow: null, yanPoint: null, teth: null, yank: null, zip: null,
       strokes: '', inkT: 0, sealWord: null, sealPoint: null, pendingStroke: null, hideUsed: false });
@@ -2151,16 +2156,43 @@ class Fighter {
     else if (p.fin) a = 'FIN';
     else if (p.s) a = this.ch.jumper && !this.grounded ? 'S' : (back && this.ch.moves.BS && !(this.pup && pupAlive(this))) ? 'BS' : (fwd && !(this.pup && !pupAlive(this))) ? 'FS' : 'S';   // 隼在空中只有坠风刃；傀：傀儡在时后 + 特 = 丝弹，傀儡毁了前 + 特 = 丝弹
     else if (p.h) a = fwd && canThrow(this) ? 'THROW' : 'H'; else if (p.l) a = lightInput(this, !!fwd, !!back);
-    for (const [k, d] of [['up', -1], ['down', 1]]) if (p[k]) {
-      if (this.lastTapZ === d && G.frame - this.lastTapZT <= CFG.DOUBLE_TAP) { a = a || (d < 0 ? 'SIDE_U' : 'SIDE_D'); this.lastTapZT = -99; }
-      else { this.lastTapZ = d; this.lastTapZT = G.frame; }
+    a = a || inp.dash;
+    const free = this.grounded && !this.chain && (this.state === 'ST_IDLE' || this.state === 'ST_WALK');
+    // 方向继续控制走位和方向招；只有自由移动时才把双击认作闪避。
+    if (free && !a && !this.buf) a = this.movementTap(p);
+    else this.lastTapT = this.lastTapZT = -99;
+    if (a) this.queueAction(a);
+  }
+  movementTap(pressed) {
+    let action;
+    for (const [k, dir] of [['up', -1], ['down', 1]]) if (pressed[k]) {
+      if (this.lastTapZ === dir && G.frame - this.lastTapZT <= CFG.DOUBLE_TAP) {
+        action = dir < 0 ? 'SIDE_U' : 'SIDE_D'; this.lastTapZT = -99;
+      } else { this.lastTapZ = dir; this.lastTapZT = G.frame; }
     }
-    for (const [k, d] of [['right', 1], ['left', -1]]) if (p[k]) {
-      if (this.lastTapDir === d && G.frame - this.lastTapT <= CFG.DOUBLE_TAP) { a = a || (d === this.face ? 'DASH' : 'BDASH'); this.lastTapT = -99; }
-      else { this.lastTapDir = d; this.lastTapT = G.frame; }
+    for (const [k, dir] of [['right', 1], ['left', -1]]) if (pressed[k]) {
+      if (this.lastTapDir === dir && G.frame - this.lastTapT <= CFG.DOUBLE_TAP) {
+        action ||= dir === this.face ? 'DASH' : 'BDASH'; this.lastTapT = -99;
+      } else { this.lastTapDir = dir; this.lastTapT = G.frame; }
     }
-    if (inp.dash) a = a || inp.dash;
-    if (a) this.buf = { act: a, t: CFG.BUFFER };
+    return action;
+  }
+  queueAction(act, lightTaps = 1) {
+    const move = this.move, string = this.state === 'ST_ATTACK' && move?.next && (act === 'L' || act === 'YTURN');
+    let t = CFG.BUFFER;
+    if (string) {
+      // 提前按下的轻击保留到空挥也能接下一段的时机，命中时仍可更早接。
+      t = Math.max(t, move.startup + move.active + (move.gap || 0) - this.mt + 2);
+      if (act === 'L' && this.buf?.act === 'L') lightTaps = Math.min(3, (this.buf.lightTaps || 1) + lightTaps);
+    }
+    this.buf = { act, t, lightTaps: string && act === 'L' ? lightTaps : 1 };
+  }
+  useAttackBuffer() {
+    const {act, lightTaps} = this.buf;
+    this.buf = null;
+    if (!this.startMove(act)) return false;
+    if (act === 'L' && lightTaps > 1 && this.move?.next) this.queueAction('L', lightTaps - 1);
+    return true;
   }
   update(op) {
     if (this.chronoT > 0) { this.chronoT--; if ((this.chronoT & 1) && !this.chainedBy && this.state !== 'ST_KO') return; }   // 衍·乱金柝：时间慢一半
@@ -2378,11 +2410,10 @@ class Fighter {
       phys(this);
       if (this.landed) { if (this.ch.jumper) land(this, m.landLag || CFG.LAND_LAG); else { this.move = null; this.setState('ST_IDLE'); this.vx = 0; this.squash = 7; dust(this.x, 5, this.y); } return; }
     }
-    if ((this.chain || this.blockHit) && this.hitDone && this.mt > m.startup + 1 && this.buf && !m.finisher) {   // 命中 / 被防后取消
-      const b = this.buf; this.buf = null;
-      if (this.startMove(b.act)) return;
-    }
-    if (m.next && this.buf && (this.buf.act === 'L' || this.buf.act === 'YTURN') && this.grounded && this.mt > m.startup + m.active + (m.gap || 0)) { const a = this.buf.act; this.buf = null; if (this.startMove(a)) return; }   // 轻击三段：没打中也能接下一段
+    const confirmed = (this.chain || this.blockHit) && this.hitDone && this.mt > m.startup + 1 && !m.finisher;
+    const followThrough = m.next && (this.buf?.act === 'L' || this.buf?.act === 'YTURN') &&
+      this.grounded && this.mt > act + (m.gap || 0);
+    if (this.buf && (confirmed || followThrough) && this.useAttackBuffer()) return;
     if (this.mt >= total) {
       this.move = null; this.setState(this.grounded ? 'ST_IDLE' : this.ch.jumper ? 'ST_AIR' : 'ST_FALL');
       if (m.dash > 0 && !m.dmg && this.grounded && !this.chain && this.inp.held[this.face > 0 ? 'right' : 'left']) { this.runDir = this.face; this.runT = CFG.RUN_DELAY; this.wv = this.face * this.ch.walk * spdMul(this) * CFG.RUN_MUL; }   // v5.9：冲刺完还按着前 = 直接跑
@@ -2423,7 +2454,15 @@ class Fighter {
         if (m.dash) { tgt = POSES[m.pose]; k = .4; damp = .45; }
         else if (this.mt <= m.startup) { tgt = POSES[m.wpose || m.pose + 'W'] || POSES[m.pose]; k = .42; damp = .4; }
         else if (this.mt <= m.startup + m.active + Math.floor(m.recovery * .4)) { tgt = POSES[m.pose]; k = .62; damp = .38; }
-        else { tgt = PO.idle; k = .18; damp = .6; }
+        else {
+          const h = this.inp.held, dir = (h.right ? 1 : 0) - (h.left ? 1 : 0);
+          const depth = (h.down ? 1 : 0) - (h.up ? 1 : 0);
+          const stepIn = this.grounded ? clamp((this.mt - m.startup - m.active - m.recovery * .4) / 6, 0, 1) : 0;
+          const lean = dir ? dir * this.face * stepIn : depth ? stepIn * .3 : 0;
+          tgt = lean ? { ...PO.idle, lean: PO.idle.lean + lean * .09,
+            fT: PO.idle.fT + lean * .19, bT: PO.idle.bT - lean * .14 } : PO.idle;
+          k = .2; damp = .58;
+        }
         break;
       }
       case 'ST_CHAINED': tgt = this.hitAlt ? POSES.hit : POSES.hit2; k = .55; damp = .45; break;
@@ -9936,8 +9975,12 @@ function stickHome() { STK.cx = tEm() * 6.2; STK.cy = zone.clientHeight - tEm() 
 function stickSet(vx, vy) {
   const R = stick.offsetWidth * .34; stick.style.setProperty('--kx', vx * R + 'px'); stick.style.setProperty('--ky', vy * R + 'px');
   const th = Input.touchHeld, was = { up: th.up, down: th.down, left: th.left, right: th.right };
-  th.left = vx < -.35; th.right = vx > .35; th.up = vy < -.38; th.down = vy > .38;
-  for (const k of ['left', 'right', 'up', 'down']) if (th[k] && !was[k]) Input.touchTaps.add(k);
+  // 松开的阈值稍小，拇指在阈值附近轻晃时仍保持原方向。
+  th.left = -vx > (was.left ? .24 : .35); th.right = vx > (was.right ? .24 : .35);
+  th.up = -vy > (was.up ? .26 : .38); th.down = vy > (was.down ? .26 : .38);
+  for (const k of ['left', 'right', 'up', 'down']) if (th[k] && !was[k]) {
+    Input.touchTaps.add(k); Input.touchAt[k] = ++Input.n;
+  }
   for (const [c, k] of [['u', 'up'], ['d', 'down'], ['l', 'left'], ['r', 'right']]) stick.querySelector('.' + c).classList.toggle('on', !!th[k]);
 }
 function stickReset() { STK.id = null; stick.classList.remove('on'); if (zone.clientWidth) stickHome(); stickSet(0, 0); }
@@ -11204,7 +11247,7 @@ document.addEventListener('click', e => {
    ============================================================ */
 const NET = { lobby: null, members: [], status: 'idle', invite: null, invitePoll: 0, readingInvites: false, queue: null, leaving: null };
 const ROOM = { ch: null, code: '', host: false, peer: null, ready: [false, false], rtt: [], pulse: 0, joinedAt: 0, spar: false, rounds: 2 };
-const ONLINE_PROTOCOL = 34;   // 34：同版战斗补丁（定点特技、拆招断钩、藏锋取消与落款锁点）。   // 33：三位角色的落点、链距、湿墨。   // 32（v7.1）：衍、缚、篆的方向普攻。31（v7.0）：新角色缚、篆，雷蓄满 72 → 60 帧（数据库接受 20–60，见 20261210000000_v70_protocol_fu_zhuan.sql）。30：两种擂台纵深都加倍（经典 200、大决斗场 400；数据库接受 20–30，下一次改对战规则要先放宽数据库的协议范围）。29：跑步（按住方向跑起来、转身跑、冲刺接跑）、大决斗场纵深加倍。28：衍的普通攻击改成太极八法（四段轻击、云手化劲、搬拦捶拦）。27：衍重做（顺 / 逆盘、萤火流光、土河车、天机变、八门搬运、地龙游、乱金柝、时痕）。26：新英雄衍（九宫局、移步、回溯、乱金拆）。25：岳的专属键 = 崩山投；装填 / 散热按住方向不取消。24：傀、澜、弦调数值（双方要同一套数值）。23：傀缠丝（换手、傀儡、缠丝引爆）。22：隼踏风（跳跃、空中招、对空）。21：专属键与磐举盾。20（v4.0）：移动加减速、闪避键、大决斗场、新角色；开局带后台配置快照
+const ONLINE_PROTOCOL = 35;   // 35：走位与闪避手势隔离，连击预输入。   // 34：同版战斗补丁（定点特技、拆招断钩、藏锋取消与落款锁点）。   // 33：三位角色的落点、链距、湿墨。   // 32（v7.1）：衍、缚、篆的方向普攻。31（v7.0）：新角色缚、篆，雷蓄满 72 → 60 帧（数据库接受 20–60，见 20261210000000_v70_protocol_fu_zhuan.sql）。30：两种擂台纵深都加倍（经典 200、大决斗场 400；数据库接受 20–30，下一次改对战规则要先放宽数据库的协议范围）。29：跑步（按住方向跑起来、转身跑、冲刺接跑）、大决斗场纵深加倍。28：衍的普通攻击改成太极八法（四段轻击、云手化劲、搬拦捶拦）。27：衍重做（顺 / 逆盘、萤火流光、土河车、天机变、八门搬运、地龙游、乱金柝、时痕）。26：新英雄衍（九宫局、移步、回溯、乱金拆）。25：岳的专属键 = 崩山投；装填 / 散热按住方向不取消。24：傀、澜、弦调数值（双方要同一套数值）。23：傀缠丝（换手、傀儡、缠丝引爆）。22：隼踏风（跳跃、空中招、对空）。21：专属键与磐举盾。20（v4.0）：移动加减速、闪避键、大决斗场、新角色；开局带后台配置快照
 // 位 4 在协议 20 起是闪避键（旧版的跳跃位）；位 5 在协议 21 起是专属键（旧版的防御位）。
 const KEYS12 = ['left', 'right', 'up', 'down', 'ev', 'sig', 'l', 'h', 's', 'brk', 'fin', 'ast'];
 const encIn = r => { let b = 0; KEYS12.forEach((k, i) => { if (!k) return; if (r.held[k]) b |= 1 << i; if (r.pressed[k]) b |= 1 << (i + 12); }); return b; };
@@ -11907,6 +11950,7 @@ const lsHashOf = () => { let h = 2166136261; const mix = v => { h ^= Math.round(
   };
   for (const f of G.f) {
     mixText(f.move?.id); mix(f.move ? f.mt : 0);
+    mixText(f.buf?.act); mix(f.buf?.t || 0); mix(f.buf?.lightTaps || 0);
     if (f.ch.dual) {
       mix(f.pan || 0); mix(f.yanPoint ? 1 : 0);
       if (f.yanPoint) { mix(f.yanPoint.x); mix(f.yanPoint.z); }
@@ -13099,6 +13143,8 @@ const PATCH_NOTES = [
     '缚 · 活链中的轻击变为试索、回索、松扣。第二段打中收短链距，第三段打中放长。钉链的圈保持原半径。',
     '篆 · 笔锋落下才记笔画。只按轻击时，已有横笔决定下一击的动作。藏锋保留笔顺，落款前被打断则字还没落下来。',
     '同版补丁：衍化劲可定点，萤火、土河车和八门搬运会用到落点。缚活链地蛇可收短链距，进攻被对手拆招时链钩脱手。篆能消耗一点湿墨用藏锋提前收笔，落款会先标出固定位置。',
+    '修复走位时快速拨方向会抢掉奥义和轻击预输入的问题。正在出招时可以按方向准备下一步；双击冲刺与侧闪在自由移动时识别。',
+    '轻击预输入会保留连续的按键次数。更快点完三下也能出第三段，命中和挥空的原判定仍分别结算。',
     '三人的前摇、实际生效和收势增加各自的提示。双方都要装上 v7.2 当前补丁才能联机。'
   ] },
   { v: 'v7.1', d: '2026-12-08', title: '衍折盘、缚放索、篆藏锋', items: [

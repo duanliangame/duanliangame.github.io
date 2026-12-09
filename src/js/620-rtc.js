@@ -128,6 +128,7 @@ const lsHashOf = () => { let h = 2166136261; const mix = v => { h ^= Math.round(
   };
   for (const f of G.f) {
     mixText(f.move?.id); mix(f.move ? f.mt : 0);
+    mixText(f.buf?.act); mix(f.buf?.t || 0); mix(f.buf?.lightTaps || 0);
     if (f.ch.dual) {
       mix(f.pan || 0); mix(f.yanPoint ? 1 : 0);
       if (f.yanPoint) { mix(f.yanPoint.x); mix(f.yanPoint.z); }

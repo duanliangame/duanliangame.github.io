@@ -6,8 +6,12 @@ function stickHome() { STK.cx = tEm() * 6.2; STK.cy = zone.clientHeight - tEm() 
 function stickSet(vx, vy) {
   const R = stick.offsetWidth * .34; stick.style.setProperty('--kx', vx * R + 'px'); stick.style.setProperty('--ky', vy * R + 'px');
   const th = Input.touchHeld, was = { up: th.up, down: th.down, left: th.left, right: th.right };
-  th.left = vx < -.35; th.right = vx > .35; th.up = vy < -.38; th.down = vy > .38;
-  for (const k of ['left', 'right', 'up', 'down']) if (th[k] && !was[k]) Input.touchTaps.add(k);
+  // 松开的阈值稍小，拇指在阈值附近轻晃时仍保持原方向。
+  th.left = -vx > (was.left ? .24 : .35); th.right = vx > (was.right ? .24 : .35);
+  th.up = -vy > (was.up ? .26 : .38); th.down = vy > (was.down ? .26 : .38);
+  for (const k of ['left', 'right', 'up', 'down']) if (th[k] && !was[k]) {
+    Input.touchTaps.add(k); Input.touchAt[k] = ++Input.n;
+  }
   for (const [c, k] of [['u', 'up'], ['d', 'down'], ['l', 'left'], ['r', 'right']]) stick.querySelector('.' + c).classList.toggle('on', !!th[k]);
 }
 function stickReset() { STK.id = null; stick.classList.remove('on'); if (zone.clientWidth) stickHome(); stickSet(0, 0); }

@@ -288,7 +288,7 @@ def main():
 
         rules = page.evaluate("() => { const M = DUANLIAN.RULE_MECH; return ['FU_TETH_LIFE', 'FU_NAIL_LIFE', 'FU_LEN_MAX', 'FU_SNAP_COST', 'FU_STRAIN', 'ZHUAN_DRY', 'ZHUAN_SEAL_CD', 'ZHUAN_TREE_LIFE', 'LEI_ZAP_STUN'].filter(k => !M[k]); }")
         assert not rules, rules
-        assert "ONLINE_PROTOCOL = 34" in page.content()
+        assert "ONLINE_PROTOCOL = 35" in page.content()
 
         # 琉璃浮层：默认开；设置里关掉就去掉；增强对比度时用实色
         assert page.evaluate("document.querySelector('#app').classList.contains('glass')")
@@ -304,7 +304,7 @@ def main():
         assert page.evaluate("getComputedStyle(document.querySelector('#modal .ibox')).backdropFilter") in ("none", ""), "增强对比度时还在磨砂"
         assert not errors, errors
         b.close()
-    print("v7.0 passed: 缚 tie / yank light & heavy / 隼 pulled down / snap by key & strain / nail ring / expire; 篆 seven words / ink dries / hit breaks / restart / HUD; 雷 zap once; determinism; rules; protocol 34; glass toggle + contrast fallback")
+    print("v7.0 passed: 缚 tie / yank light & heavy / 隼 pulled down / snap by key & strain / nail ring / expire; 篆 seven words / ink dries / hit breaks / restart / HUD; 雷 zap once; determinism; rules; protocol 35; glass toggle + contrast fallback")
 
 
 main()

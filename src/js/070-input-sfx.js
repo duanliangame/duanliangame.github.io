@@ -19,13 +19,18 @@ function emit(ev, d) {
 
 /* ---------- 输入 ---------- */
 const Input = {
-  held: new Set(), taps: new Set(), touchHeld: {}, touchTaps: new Set(), at: {}, n: 0,
+  held: new Set(), taps: new Set(), touchHeld: {}, touchTaps: new Set(), touchAt: {}, at: {}, n: 0,
   read(pid) {
     const map = KEYMAP[pid], r = { held: {}, pressed: {} };
     for (const k in map) { r.held[k] = map[k].some(c => this.held.has(c)); r.pressed[k] = map[k].some(c => this.taps.has(c)); }
-    const last = ks => Math.max(0, ...ks.map(c => this.held.has(c) ? this.at[c] || 0 : 0));   // v4.0：相反方向同时按住时，后按下的算数
-    for (const [a, b] of [['left', 'right'], ['up', 'down']]) if (r.held[a] && r.held[b]) { if (last(map[a]) > last(map[b])) r.held[b] = false; else r.held[a] = false; }
     if (pid === 'P1') { for (const k in this.touchHeld) if (this.touchHeld[k]) r.held[k] = true; for (const k of this.touchTaps) r.pressed[k] = true; }
+    // 合并键盘和触屏后再解决方向冲突，模拟层只收到最后按下的一侧。
+    const last = key => Math.max(pid === 'P1' && this.touchHeld[key] ? this.touchAt[key] || 0 : 0,
+      ...map[key].map(code => this.held.has(code) ? this.at[code] || 0 : 0));
+    for (const [a, b] of [['left', 'right'], ['up', 'down']]) if (r.held[a] && r.held[b]) {
+      const ignored = last(a) > last(b) ? b : a;
+      r.held[ignored] = r.pressed[ignored] = false;
+    }
     return r;
   },
   endFrame() { this.taps.clear(); this.touchTaps.clear(); },
