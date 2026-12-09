@@ -20,7 +20,7 @@ const HOT_SRC = ['https://duanliangame.github.io/index.html',   // v4.8 起的�
   'https://cdn.jsdelivr.net/gh/duanliangame/duanliangame.github.io@main/index.html', 'https://fastly.jsdelivr.net/gh/duanliangame/duanliangame.github.io@main/index.html',
   'https://cdn.jsdelivr.net/gh/lianyingxue37-coder/yingxuelian@main/index.html'];   // 旧仓库名（GitHub 会跳到新仓库）兜底
 const HOT_SHELL = +(($('meta[name="dl-shell"]') || {}).content || 0);   // 第一个 dl-shell 是安装包自带的
-{ const ms = $$('meta[name="dl-ver"]'), mv = ms.length ? ms[ms.length - 1].content : ''; if ('v' + mv !== APP_VER) console.error(`dl-ver（${mv}）和 .ver（${APP_VER}）不一致`); }
+{ const mv = $$('meta[name="dl-release"]').at(-1)?.content || $$('meta[name="dl-ver"]').at(-1)?.content; if ('v' + mv !== APP_VER) console.error(`dl-ver（${mv}）和 .ver（${APP_VER}）不一致`); }
 function hotReady(v) {
   toast(`新版本 v${v} 已下载，点右上角「重启更新」`, 5000);
   const old = $('#updBtn'); if (old) old.remove();
@@ -37,13 +37,14 @@ async function hotUpdate() {
       if (!r.ok) continue;
       const html = await r.text();
       const v = (html.match(/<meta name="dl-ver" content="([\d.]+)">/) || [])[1], sh = +((html.match(/<meta name="dl-shell" content="(\d+)">/) || [])[1] || 0);
+      const release = html.match(/<meta name="dl-release" content="([\d.]+)">/)?.[1] || v;
       const rev = Number(html.match(/<meta name="dl-rev" content="(\d+)">/)?.[1] || 0);
       if (!v || !html.includes('</html>') || !html.includes('window.DUANLIAN')) continue;
-      if (!newerBuild(v, rev) || sh > HOT_SHELL) return;   // 已是最新；或者新版需要新安装包（交给 appUpdateCheck）
+      if (!newerBuild(release, rev) || sh > HOT_SHELL) return;   // 已是最新；或者新版需要新安装包（交给 appUpdateCheck）
       if (localStorage.getItem('dl-hot-ver') !== v || Number(localStorage.getItem('dl-hot-rev')) !== rev) {
         localStorage.setItem('dl-hot-html', html); localStorage.setItem('dl-hot-ver', v); localStorage.setItem('dl-hot-rev', String(rev)); localStorage.setItem('dl-hot-shell', String(sh)); localStorage.removeItem('dl-hot-try');
       }
-      hotReady(v); return;
+      hotReady(release); return;
     } catch (e) { if (e && e.name === 'QuotaExceededError') return; }
   }
 }

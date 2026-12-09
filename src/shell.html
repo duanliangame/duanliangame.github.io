@@ -2,13 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="7.2">
+<meta name="dl-ver" content="7.2.0.2">
+<meta name="dl-release" content="7.2">
 <meta name="dl-rev" content="2">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
    下次启动在这里直接换成新版，不用重新装 APK。连续两次没启动成功就退回安装包自带的版本。
-   dl-ver 必须和下面 .ver 的版本号一致；dl-shell 是安装包外壳版本，新版需要新的安装包文件 / 插件时加一，旧安装包就不会套用它。
+   dl-ver 是旧安卓壳用于比较的纯数字版本。设置 dl-release 时，它与页面 .ver 一致，允许同一发行版通过旧壳的热更新检查。dl-shell 仍用于隔离不兼容的安装包外壳。
    只在安卓安装包（https://localhost）里生效；网页版本来就是最新的。 */
 (function () {
   var W = window, K = 'dl-hot';

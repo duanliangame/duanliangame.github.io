@@ -2,13 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="7.2">
+<meta name="dl-ver" content="7.2.0.2">
+<meta name="dl-release" content="7.2">
 <meta name="dl-rev" content="2">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
    下次启动在这里直接换成新版，不用重新装 APK。连续两次没启动成功就退回安装包自带的版本。
-   dl-ver 必须和下面 .ver 的版本号一致；dl-shell 是安装包外壳版本，新版需要新的安装包文件 / 插件时加一，旧安装包就不会套用它。
+   dl-ver 是旧安卓壳用于比较的纯数字版本。设置 dl-release 时，它与页面 .ver 一致，允许同一发行版通过旧壳的热更新检查。dl-shell 仍用于隔离不兼容的安装包外壳。
    只在安卓安装包（https://localhost）里生效；网页版本来就是最新的。 */
 (function () {
   var W = window, K = 'dl-hot';
@@ -9214,7 +9215,7 @@ const HOT_SRC = ['https://duanliangame.github.io/index.html',   // v4.8 起的�
   'https://cdn.jsdelivr.net/gh/duanliangame/duanliangame.github.io@main/index.html', 'https://fastly.jsdelivr.net/gh/duanliangame/duanliangame.github.io@main/index.html',
   'https://cdn.jsdelivr.net/gh/lianyingxue37-coder/yingxuelian@main/index.html'];   // 旧仓库名（GitHub 会跳到新仓库）兜底
 const HOT_SHELL = +(($('meta[name="dl-shell"]') || {}).content || 0);   // 第一个 dl-shell 是安装包自带的
-{ const ms = $$('meta[name="dl-ver"]'), mv = ms.length ? ms[ms.length - 1].content : ''; if ('v' + mv !== APP_VER) console.error(`dl-ver（${mv}）和 .ver（${APP_VER}）不一致`); }
+{ const mv = $$('meta[name="dl-release"]').at(-1)?.content || $$('meta[name="dl-ver"]').at(-1)?.content; if ('v' + mv !== APP_VER) console.error(`dl-ver（${mv}）和 .ver（${APP_VER}）不一致`); }
 function hotReady(v) {
   toast(`新版本 v${v} 已下载，点右上角「重启更新」`, 5000);
   const old = $('#updBtn'); if (old) old.remove();
@@ -9231,13 +9232,14 @@ async function hotUpdate() {
       if (!r.ok) continue;
       const html = await r.text();
       const v = (html.match(/<meta name="dl-ver" content="([\d.]+)">/) || [])[1], sh = +((html.match(/<meta name="dl-shell" content="(\d+)">/) || [])[1] || 0);
+      const release = html.match(/<meta name="dl-release" content="([\d.]+)">/)?.[1] || v;
       const rev = Number(html.match(/<meta name="dl-rev" content="(\d+)">/)?.[1] || 0);
       if (!v || !html.includes('</html>') || !html.includes('window.DUANLIAN')) continue;
-      if (!newerBuild(v, rev) || sh > HOT_SHELL) return;   // 已是最新；或者新版需要新安装包（交给 appUpdateCheck）
+      if (!newerBuild(release, rev) || sh > HOT_SHELL) return;   // 已是最新；或者新版需要新安装包（交给 appUpdateCheck）
       if (localStorage.getItem('dl-hot-ver') !== v || Number(localStorage.getItem('dl-hot-rev')) !== rev) {
         localStorage.setItem('dl-hot-html', html); localStorage.setItem('dl-hot-ver', v); localStorage.setItem('dl-hot-rev', String(rev)); localStorage.setItem('dl-hot-shell', String(sh)); localStorage.removeItem('dl-hot-try');
       }
-      hotReady(v); return;
+      hotReady(release); return;
     } catch (e) { if (e && e.name === 'QuotaExceededError') return; }
   }
 }
@@ -13229,7 +13231,8 @@ function notesHTML() {
 /* 更新后第一次回到标题页：弹一次这次的更新要点（在后台公告之前） */
 function notesPopup() {
   let seen = ''; try { seen = localStorage.getItem(NOTES_KEY) || ''; } catch (e) { /* 读不到就当没看过 */ }
-  const n = PATCH_NOTES[0]; if (!n || seen === n.v || n.v !== APP_VER) return;
+  const n = PATCH_NOTES[0], build = $$('meta[name="dl-ver"]').at(-1)?.content;
+  if (!n || seen === n.v || seen === 'v' + build || n.v !== APP_VER) return;
   const show = () => {
     if (G.page !== 'PG_TITLE' || !$('#modal')) return;
     if (!$('#modal').hidden) return setTimeout(show, 1500);

@@ -6,12 +6,15 @@ from playwright.async_api import async_playwright
 
 URL = os.environ.get("URL", "http://127.0.0.1:8765/index.html")
 SRC = (Path(__file__).parent.parent / "index.html").read_text(encoding="utf-8")
-VER = re.search(r'<meta name="dl-ver" content="([\d.]+)">', SRC).group(1)
+BOOT_VER = re.search(r'<meta name="dl-ver" content="([\d.]+)">', SRC).group(1)
+VER = re.search(r'class="ver">v([\d.]+)', SRC).group(1)
 REV = int(re.search(r'<meta name="dl-rev" content="(\d+)">', SRC).group(1))
 SHELL = int(re.search(r'<meta name="dl-shell" content="(\d+)">', SRC).group(1))
 
 def variant(ver, extra="", shell=None, rev=None):
-    s = SRC.replace(f'<meta name="dl-ver" content="{VER}">', f'<meta name="dl-ver" content="{ver}">', 1)
+    boot = BOOT_VER if ver == VER else ver
+    s = SRC.replace(f'<meta name="dl-ver" content="{BOOT_VER}">', f'<meta name="dl-ver" content="{boot}">', 1)
+    s = s.replace(f'<meta name="dl-release" content="{VER}">', f'<meta name="dl-release" content="{ver}">', 1)
     s = s.replace(f'<div class="ver">v{VER} ·', f'<div class="ver">v{ver} ·', 1)
     if shell is not None: s = re.sub(r'<meta name="dl-shell" content="\d+">', f'<meta name="dl-shell" content="{shell}">', s, count=1)
     if rev is not None:
@@ -57,7 +60,7 @@ async def main():
         assert (await st())[0] is False and await pg.evaluate("localStorage.getItem('dl-hot-ver')") is None
         # 4) 同一版仍能应用更高的构建修订，拒绝相同或更低的修订。
         for rev in (REV, REV - 1, REV + 1):
-            await seed(variant(VER, "window.__MARK = 2;", rev=rev), VER, rev=rev)
+            await seed(variant(VER, "window.__MARK = 2;", rev=rev), BOOT_VER, rev=rev)
             await pg.reload()
             await pg.wait_for_function("window.DUANLIAN")
             assert (await st())[:5] == [rev > REV, f"v{VER}", 1, "object", 2 if rev > REV else 0]
@@ -73,5 +76,29 @@ async def main():
         bad = [e for e in errs if "boom" not in e and "broken build" not in e and "Failed to load resource" not in e]
         print("errors", bad); assert not bad
         print("hot update OK")
+        legacy_fixture = os.environ.get("DUANLIAN_LEGACY_HTML")
+        if legacy_fixture:
+            # Run the original shipped loader against the exact new index, with ordinary local data.
+            legacy = Path(legacy_fixture).read_text(encoding="utf-8")
+            old_ctx = await b.new_context(service_workers="block")
+            await old_ctx.add_init_script("window.__HOT_FORCE = true")
+            async def legacy_https(route):
+                if "duanliangame.github.io/index.html" in route.request.url:
+                    await route.fulfill(content_type="text/html", body=SRC, headers={"Access-Control-Allow-Origin":"*"})
+                else:
+                    await route.abort()
+            await old_ctx.route("https://**/*", legacy_https)
+            await old_ctx.route(URL, lambda route: route.fulfill(content_type="text/html", body=legacy))
+            old = await old_ctx.new_page()
+            await old.goto(URL); await old.wait_for_function("window.DUANLIAN")
+            await old.evaluate("localStorage.setItem('duanlian.upgrade-fixture','preserved')")
+            await old.wait_for_function("localStorage.getItem('dl-hot-ver') === "+repr(BOOT_VER), timeout=15000)
+            await old.reload()
+            await old.wait_for_function("window.__HOT?.on && !!window.DUANLIAN")
+            assert await old.evaluate("document.querySelector('.ver').textContent.split(' ')[0]") == f"v{VER}"
+            assert await old.evaluate("document.querySelector('meta[name=dl-release]').content") == VER
+            assert await old.evaluate("localStorage.getItem('duanlian.upgrade-fixture')") == "preserved"
+            await old_ctx.close()
+            print("Existing shipped APK loader accepted the patch and preserved local data")
         await b.close()
 asyncio.run(main())

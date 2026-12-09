@@ -137,7 +137,8 @@ function notesHTML() {
 /* 更新后第一次回到标题页：弹一次这次的更新要点（在后台公告之前） */
 function notesPopup() {
   let seen = ''; try { seen = localStorage.getItem(NOTES_KEY) || ''; } catch (e) { /* 读不到就当没看过 */ }
-  const n = PATCH_NOTES[0]; if (!n || seen === n.v || n.v !== APP_VER) return;
+  const n = PATCH_NOTES[0], build = $$('meta[name="dl-ver"]').at(-1)?.content;
+  if (!n || seen === n.v || seen === 'v' + build || n.v !== APP_VER) return;
   const show = () => {
     if (G.page !== 'PG_TITLE' || !$('#modal')) return;
     if (!$('#modal').hidden) return setTimeout(show, 1500);
