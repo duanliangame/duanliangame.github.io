@@ -7,13 +7,49 @@
    十、大、川是 G.ents 里 sk 'word' 的实体（skUpd 外包里 zhuanWordUpd）；三是三道贴地飞行物（纵深错开）；火是 zone burn；木是 G.pillars 里 tree 的树（挡人、挡飞行物）。
    全部只读写对战状态，确定性；联机哈希见 lsHashOf。 */
 Object.assign(CFG, { ZHUAN_DRY: 150, ZHUAN_SEAL_CD: 150, ZHUAN_BLOB_CD: 30, ZHUAN_TREE_LIFE: 240, ZHUAN_RIVER: 2.8 });
+const ZHUAN_HIDE_COST = 24;
+const zhuanCanHide = f => f.ch.scribe && f.grounded && !f.hideUsed && f.inkT > ZHUAN_HIDE_COST && !!f.strokes;
 const ZHUAN_WORDS = [['十', 'hs'], ['三', 'hhh'], ['人', 'pn'], ['大', 'hpn'], ['川', 'pss'], ['火', 'dppn'], ['木', 'hspn']];
+const ZHUAN_SEAL_AREA = {
+  十: [82, 38], 大: [125, 46], 川: [210, 60], 火: [115, 50.5], 木: [26, 20], 人: [24, 18],
+};
 const ZHUAN_CODE = Object.fromEntries(ZHUAN_WORDS);
 const ZHUAN_STROKE = { h: '横', s: '竖', p: '撇', n: '捺', d: '点' };
 const ZHUAN_KEY = { h: '轻', s: '重', p: '特', n: '前特', d: '后特' };
 const ZHUAN_INK = '#16161c', ZHUAN_PAPER = '#efe6d2', ZHUAN_SEAL = '#c8322c';
 const zhuanWord = s => { if (!s) return null; const w = ZHUAN_WORDS.find(([, k]) => k === s); return w ? w[0] : null; };
 const zhuanNext = s => ZHUAN_WORDS.filter(([, k]) => s != null && k.length > s.length && k.startsWith(s)).map(([w, k]) => [w, k[s.length]]);
+function drawZhuanCue(c, f) {
+  const m = f.move, word = f.sealWord, point = f.sealPoint;
+  if (!m.stroke && m.slot !== 'ZHIDE' && !point) return;
+  c.save(); c.globalAlpha = .6 + .3 * f.mt / m.startup;
+  c.strokeStyle = ZHUAN_PAPER; c.fillStyle = ZHUAN_SEAL; c.lineWidth = 2;
+  if (point) {
+    if (word === '三') {
+      for (const dz of [-50, 0, 50]) {
+        const y = gy(point.z + dz), from = point.x + f.face * 50;
+        line(c, [from, y], [from + f.face * 108, y]);
+      }
+    } else {
+      const [width, depth] = ZHUAN_SEAL_AREA[word];
+      const x = point.x + (word === '川' ? point.dir * 170 : 0), y = gy(point.z - depth);
+      const height = Math.max(4, gy(point.z + depth) - y);
+      c.strokeRect(x - width, y, width * 2, height);
+      njText(c, word, x, y - 6, 21, ZHUAN_PAPER);
+    }
+  } else {
+    const x = f.x + f.face * 54, y = f.y - 106 * f.ch.scale;
+    c.translate(x, y); c.scale(f.face, 1); c.beginPath();
+    if (m.slot === 'ZHIDE') { c.moveTo(14, -11); c.lineTo(3, 0); c.lineTo(14, 11); c.moveTo(4, 0); c.lineTo(-18, 0); }
+    else if (m.stroke === 'h') { c.moveTo(-12, 0); c.lineTo(20, 0); }
+    else if (m.stroke === 's') { c.moveTo(2, -20); c.lineTo(2, 13); }
+    else if (m.stroke === 'p') { c.moveTo(13, -14); c.quadraticCurveTo(4, 3, -12, 11); }
+    else if (m.stroke === 'n') { c.moveTo(-10, -13); c.quadraticCurveTo(4, 8, 19, 11); }
+    else { c.moveTo(-4, -6); c.lineTo(4, 5); }
+    c.stroke();
+  }
+  c.restore();
+}
 function zhuanHint(f, text) { if (isHuman(f) && f.denyT < G.frame) { f.denyT = G.frame + 30; pop(text, f.x, f.y - 240, MUTE, 19); } }
 /* 写一笔 */
 function zhuanStroke(f, code) {
@@ -24,9 +60,9 @@ function zhuanStroke(f, code) {
   if (w && !G.demo && isHuman(f)) pop(`「${w}」写成了`, f.x, f.y - 286 * f.ch.scale, ZHUAN_SEAL, 22, FB, 34);
 }
 function zhuanClear(f, text) {
-  if (!f.strokes) return;
-  f.strokes = ''; f.inkT = 0;
-  if (text && !G.demo) pop(text, f.x, f.y - 250, MUTE, 20, FB, 34);
+  const hadInk = !!f.strokes;
+  f.strokes = ''; f.inkT = 0; f.hideUsed = false;
+  if (hadInk && text && !G.demo) pop(text, f.x, f.y - 250, MUTE, 20, FB, 34);
 }
 function zhuanLight(f) {
   return f.strokes === 'h' ? 'L2' : f.strokes === 'hh' ? 'L3' : 'L';
@@ -35,9 +71,9 @@ function zhuanSettleStroke(f) {
   if (!f.ch.scribe) return;
   const move = f.pendingStroke;
   f.pendingStroke = null;
-  if (G.rs !== 'RS_FIGHT' || f.chainedBy) { zhuanClear(f, '断笔'); f.sealWord = null; return; }
+  if (G.rs !== 'RS_FIGHT' || f.chainedBy) { zhuanClear(f, '断笔'); f.sealWord = f.sealPoint = null; return; }
   if (move && f.state === 'ST_ATTACK' && f.move === move) zhuanStroke(f, move.stroke);
-  if (f.state !== 'ST_ATTACK' || f.move?.slot !== 'ZS') f.sealWord = null;
+  if (f.state !== 'ST_ATTACK' || f.move?.slot !== 'ZS') f.sealWord = f.sealPoint = null;
 }
 /* 专属键：落款 */
 function zhuanSig(f) {
@@ -45,7 +81,11 @@ function zhuanSig(f) {
   if (!f.strokes) { zhuanHint(f, '先写笔画：轻 横 · 重 竖 · 特 撇 · 前特 捺 · 后特 点'); return false; }
   if (!f.grounded) return false;
   const w = zhuanWord(f.strokes);
-  if (w) { if (!f.startMove('ZS')) return false; f.sealWord = w; return true; }
+  if (w) {
+    if (!f.startMove('ZS')) return false;
+    f.sealWord = w; f.sealPoint = zhuanSealTarget(f, G.f[1 - f.idx], w);
+    return true;
+  }
   return f.startMove('ZB');
 }
 const ZHUAN_HIT = {
@@ -56,21 +96,28 @@ const ZHUAN_HIT = {
   '火': HITM('MV_ZHUAN_HUO', '火', 12, 6, 0, 2, { cpush: 0 }),
 };
 for (const k in ZHUAN_HIT) Object.assign(ZHUAN_HIT[k], { cid: 'CH_ZHUAN', slot: 'ZS', near: true });   // near：字落在对手脚下，不吃「远距离命中硬直加成」（v7.0 平衡：原来远处一个「大」就能接满连段）
-/* 字成真 */
-function zhuanCast(f, w) {
+function zhuanSealTarget(f, op, word) {
+  const dir = Math.sign(op.x - f.x) || f.face;
+  if (word === '三') return { x: f.x, z: op.z };
+  if (word === '木') return { x: clamp((f.x + op.x) / 2, CFG.WALL_L + 60, CFG.WALL_R - 60), z: (f.z + op.z) / 2 };
+  if (word === '人') return { x: clamp(op.x + dir * 105 * f.ch.scale, CFG.WALL_L + 30, CFG.WALL_R - 30), z: op.z, dir };
+  return { x: op.x, z: op.z, dir: -dir };
+}
+/* 字成真：读落款前摇时锁定的坐标 */
+function zhuanCast(f, w, point) {
   const op = G.f[1 - f.idx], F = f.face, s = f.ch.scale;
-  f.strokes = ''; f.inkT = 0; f.cd.Z = CFG.ZHUAN_SEAL_CD; f.stats.words = (f.stats.words || 0) + 1;
+  zhuanClear(f); f.cd.Z = CFG.ZHUAN_SEAL_CD; f.stats.words = (f.stats.words || 0) + 1;
   const b = { id: 'SK', owner: f, cast: f.serial, cid: f.ch.id, face: F, t: 0, alpha: 1 }, lock = op.chainedBy === f;
+  const {x, z, dir} = point;
   if (w === '十' || w === '大') {
     const big = w === '大', delay = lock ? (big ? 10 : 6) : big ? 22 : 12;
-    G.ents.push({ ...b, sk: 'word', w, x: op.x, z: op.z, y: gy(op.z), r: big ? 125 : 82, rz: big ? 46 : 38, delay, life: delay + 18, under: true, hm: ZHUAN_HIT[w] });
+    G.ents.push({ ...b, sk: 'word', w, x, z, y: gy(z), r: ZHUAN_SEAL_AREA[w][0], rz: ZHUAN_SEAL_AREA[w][1], delay, life: delay + 18, under: true, hm: ZHUAN_HIT[w] });
   } else if (w === '三') {
-    for (const dz of [-50, 0, 50]) { const z = clamp(op.z + dz, 0, CFG.Z_MAX); G.ents.push({ ...b, sk: 'proj', word: '三', x: f.x + F * 50 * s, z, hy: 22, y: gy(z) - 22, vx: F * 17, vh: 0, w: 54, life: 30, ground: true, back: 0, hm: ZHUAN_HIT['三'] }); }
-  } else if (w === '人') zhuanStride(f, op);
-  else if (w === '川') G.ents.push({ ...b, sk: 'word', w, x: op.x, z: op.z, y: gy(op.z), dir: Math.sign(f.x - op.x) || -F, len: 340, life: 130, under: true, hm: ZHUAN_HIT['川'] });
-  else if (w === '火') G.ents.push({ ...b, sk: 'zone', zk: 'burn', word: '火', x: op.x, z: op.z, y: gy(op.z), r: 115, life: 200, under: true, hm: ZHUAN_HIT['火'] });
+    for (const dz of [-50, 0, 50]) { const lane = clamp(z + dz, 0, CFG.Z_MAX); G.ents.push({ ...b, sk: 'proj', word: '三', x: x + F * 50 * s, z: lane, hy: 22, y: gy(lane) - 22, vx: F * 17, vh: 0, w: 54, life: 30, ground: true, back: 0, hm: ZHUAN_HIT['三'] }); }
+  } else if (w === '人') zhuanStride(f, point);
+  else if (w === '川') G.ents.push({ ...b, sk: 'word', w, x, z, y: gy(z), dir, len: 340, life: 130, under: true, hm: ZHUAN_HIT['川'] });
+  else if (w === '火') G.ents.push({ ...b, sk: 'zone', zk: 'burn', word: '火', x, z, y: gy(z), r: 115, life: 200, under: true, hm: ZHUAN_HIT['火'] });
   else if (w === '木') {
-    const x = clamp((f.x + op.x) / 2, CFG.WALL_L + 60, CFG.WALL_R - 60), z = clamp((f.z + op.z) / 2, 0, CFG.Z_MAX);
     (G.pillars || (G.pillars = [])).push({ x, z, rx: 26, rz: 20, tree: true, by: f.idx, t: 0, life: CFG.ZHUAN_TREE_LIFE });
     if (!G.demo) { dust(x, 12, gy(z)); shake(6); SFX.play('crush'); }
   }
@@ -78,9 +125,9 @@ function zhuanCast(f, w) {
   emit('EV_MECH', { who: f.idx, text: '落笔成字 · ' + w });
 }
 /* 人：两步跨到对手身后 */
-function zhuanStride(f, op) {
-  const dir = Math.sign(op.x - f.x) || f.face, from = f.x, tx = clamp(op.x + dir * 105 * f.ch.scale, CFG.WALL_L + 30, CFG.WALL_R - 30);
-  f.x = tx; setZ(f, op.z); f.inv = Math.max(f.inv, 14); f.face = -dir;
+function zhuanStride(f, point) {
+  const {x: tx, z, dir} = point, from = f.x;
+  f.x = tx; setZ(f, z); f.inv = Math.max(f.inv, 14); f.face = -dir;
   if (!G.demo) {
     P_ADD({ k: 'zStroke', x: from, y: gy(f.z) - 60, ang: dir > 0 ? 2.2 : .94, len: 120, w: 20, life: 20, max: 20 });
     P_ADD({ k: 'zStroke', x: tx, y: gy(f.z) - 60, ang: dir > 0 ? .9 : 2.24, len: 130, w: 22, life: 20, max: 20 });
@@ -88,10 +135,10 @@ function zhuanStride(f, op) {
   }
 }
 { const SS = skSpawn; skSpawn = function (f, m) {
-  if (m.sk && m.sk.type === 'seal') { if (f.sealWord) zhuanCast(f, f.sealWord); f.sealWord = null; return; }
+  if (m.sk && m.sk.type === 'seal') { if (f.sealWord && f.sealPoint) zhuanCast(f, f.sealWord, f.sealPoint); f.sealWord = f.sealPoint = null; return; }
   if (m.sk && m.sk.type === 'dot') { if (!G.demo) P_ADD({ k: 'zDot', x: f.x + f.face * 70 * f.ch.scale, y: f.y - 120 * f.ch.scale, r: 12, life: 30, max: 30 }); return; }
   SS(f, m);
-  if (m.id === 'MV_ZHUAN_ZB') { f.strokes = ''; f.inkT = 0; f.cd.Z = CFG.ZHUAN_BLOB_CD; }
+  if (m.id === 'MV_ZHUAN_ZB') { zhuanClear(f); f.cd.Z = CFG.ZHUAN_BLOB_CD; }
 }; }
 /* 十 / 大：字影落下来；川：一条往篆那边流的河 */
 function zhuanWordUpd(e, f, op) {
@@ -113,7 +160,7 @@ function zhuanWordUpd(e, f, op) {
 { const U = skUpd; skUpd = function (e, f, op) { if (e.sk === 'word') return zhuanWordUpd(e, f, op); return U(e, f, op); }; }
 function zhuanTick(f, op) {
   if (!f.ch.scribe) return;
-  if (G.rs !== 'RS_FIGHT') { f.strokes = ''; f.inkT = 0; if (G.pillars && G.pillars.some(p => p.tree && p.by === f.idx)) G.pillars = G.pillars.filter(p => !(p.tree && p.by === f.idx)); return; }
+  if (G.rs !== 'RS_FIGHT') { zhuanClear(f); if (G.pillars && G.pillars.some(p => p.tree && p.by === f.idx)) G.pillars = G.pillars.filter(p => !(p.tree && p.by === f.idx)); return; }
   if (f.chainedBy && f.strokes) zhuanClear(f, '笔断了');
   if (f.inkT > 0 && --f.inkT === 0) zhuanClear(f, isHuman(f) ? '墨干了' : null);
   if (G.pillars) for (const p of G.pillars) if (p.tree && p.by === f.idx && ++p.t >= p.life) { p.gone = true; if (!G.demo) { P_ADD({ k: 'zGlyph', x: p.x, y: gy(p.z) - 140, ch: '木', size: 90, life: 20, max: 20, vy: -1 }); dust(p.x, 8, gy(p.z)); } }
@@ -200,7 +247,14 @@ SK.CH_ZHUAN = { ghost: '#2e2f38',
     const [hx, hy] = skAt(f), F = f.face, s = f.ch.scale;
     if (act && t % 2 === 0) P_ADD({ k: 'drop', x: hx, y: hy, vx: F * rand(1, 4), vy: rand(-2, 1), g: .3, life: 16, max: 16, col: ZHUAN_INK, sz: rand(2, 4) });
     if (!first) return;
-    if (sl === 'L' || sl === 'L2' || sl === 'L3') P_ADD({ k: 'zStroke', x: f.x + F * 80 * s, y: hy + (sl === 'L2' ? 10 : sl === 'L3' ? -10 : 0), ang: F > 0 ? 0 : Math.PI, len: 150 * s, w: 18 * s, life: 18, max: 18 });
+    if (sl === 'ZHIDE') {
+      P_ADD({ k: 'zStroke', x: hx, y: hy, ang: F > 0 ? Math.PI : 0, len: 63 * s, w: 11 * s, life: 13, max: 13 });
+    } else if (sl === 'L' || sl === 'L2' || sl === 'L3') {
+      const tip = sl === 'L3', reverse = sl === 'L2';
+      P_ADD({ k: 'zStroke', x: f.x + F * 80 * s, y: hy + (reverse ? 11 : tip ? -14 : 0),
+        ang: (F > 0 ? 0 : Math.PI) + (tip ? -.28 * F : reverse ? Math.PI : 0),
+        len: (reverse ? 160 : tip ? 145 : 125) * s, w: (tip ? 23 : 16) * s, life: 18, max: 18 });
+    }
     else if (sl === 'H') { P_ADD({ k: 'zStroke', x: f.x + F * 92 * s, y: f.y - 130 * s, ang: Math.PI / 2, len: 190 * s, w: 22 * s, life: 22, max: 22 }); dust(f.x + F * 90, 6, gy(f.z)); shake(4); }
   },
   hit(a, x, y, pw, sl) { for (let i = 0; i < 6; i++) P_ADD({ k: 'drop', x, y, vx: rand(-5, 5), vy: -rand(1, 6), g: .4, life: 22, max: 22, col: ZHUAN_INK, sz: rand(2, 5) }); if (sl === 'H' || sl === 'L3') P_ADD({ k: 'zDot', x, y, r: 16, life: 20, max: 20 }); } };

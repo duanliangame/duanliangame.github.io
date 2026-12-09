@@ -173,6 +173,68 @@ STYLE = PRE + """
   return out;
 """
 
+PATCH = PRE + """
+  const wait = (fn,m) => { for(let i=0;i<160 && !fn();i++) run(1); if(!fn()) throw Error(m); };
+  const assert = (fn,m) => { if(!fn) throw Error(m); };
+  const face = (f,o,dx) => { f.x=1200; o.x=1200+dx; setZ(o,f.z); run(2); };
+  const out = {};
+  {
+    const [f,o]=start('CH_YAN','CH_JIN'); face(f,o,104);
+    run(1,()=>P('sig')); run(1,()=>P('h'),()=>P('l'));
+    wait(()=>!!f.yanPoint,'云手化劲未定点');
+    out.parry={x:f.yanPoint.x,z:f.yanPoint.z};
+    wait(()=>f.state==='ST_IDLE','云手收招');
+    setZ(f,out.parry.z-32); o.x=f.x+270;
+    run(1,()=>P('s'));
+    wait(()=>D.G.ents.some(e=>e.owner===f && e.hm?.id==='MV_YAN_S'),'萤火未出手');
+    const spark=D.G.ents.find(e=>e.owner===f && e.hm?.id==='MV_YAN_S');
+    assert(spark.z===out.parry.z && spark.z!==f.z,'萤火没有借落点所在的线');
+  }
+  {
+    const [f,o]=start('CH_YAN','CH_JIN'); face(f,o,104);
+    run(1,()=>P('sig')); run(1,()=>P('h'),()=>P('l'));
+    wait(()=>!!f.yanPoint,'土河车测试缺落点');
+    wait(()=>f.state==='ST_IDLE','云手收招');
+    o.x=f.x+180; setZ(o,f.yanPoint.z-16);
+    const z=f.yanPoint.z; run(1,()=>P('s',{right:true}));
+    wait(()=>!f.yanPoint && o.chainedBy===f,'土河车没有消耗落点');
+    assert(Math.abs(o.z-z)<5,'土河车卷回的线偏移');
+    out.earth=true;
+  }
+  {
+    const [f,o]=tie('CH_JIN',260); face(f,o,180);
+    const before=f.teth.len;
+    run(1,()=>P('s'));
+    wait(()=>f.teth?.len<before && o.chainedBy===f,'地蛇未缩短活链');
+    assert(f.teth.len===before-18,'地蛇多次修改链距');
+    wait(()=>!D.G.hitstop,'技能命中停顿'); run(1,()=>P('l'));
+    wait(()=>f.move?.slot==='FL','试索前摇');
+    o.brk=100; run(1,null,()=>P('brk'));
+    assert(!f.teth && o.stats.breaks===1,'拆招后钩索还在');
+    out.fu=[before,before-18];
+  }
+  {
+    const [f,o]=start('CH_ZHUAN','CH_JIN'); face(f,o,480);
+    run(1,()=>P('l')); wait(()=>f.state==='ST_IDLE','第一横');
+    run(1,()=>P('h')); run(3);
+    const wet=f.inkT; run(1,()=>P('l',{left:true}));
+    assert(f.move?.slot==='ZHIDE' && f.strokes==='h' && wet-f.inkT===25,'提前藏锋时机或耗墨不正确');
+    wait(()=>f.state==='ST_IDLE','藏锋收招');
+    run(1,()=>P('h')); run(3); run(1,()=>P('l',{left:true}));
+    assert(f.move?.slot==='H','同一字重复提前藏锋');
+    wait(()=>f.strokes==='hs','完成十'); wait(()=>f.state==='ST_IDLE','努收招');
+    o.x=1500; setZ(o,80); run(1,()=>P('sig'));
+    const point={...f.sealPoint}; assert(point.x===1500 && point.z===80,'落款未锁位置');
+    o.x=1780; setZ(o,145);
+    wait(()=>D.G.ents.some(e=>e.w==='十'),'十没有落下');
+    const seal=D.G.ents.find(e=>e.w==='十');
+    assert(seal.x===point.x && seal.z===point.z,'落款追着对手改位置');
+    assert(!f.hideUsed,'落款后提前藏锋次数未重置');
+    out.ink={spent:24,locked:[seal.x,seal.z]};
+  }
+  return out;
+"""
+
 def main():
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get("CHROME"))
@@ -220,12 +282,13 @@ def main():
 
         print("三位角色方向普攻", page.evaluate("() => {" + NORMALS + "}"))
         print("v7.2 三套闭环", page.evaluate("() => {" + STYLE + "}"))
+        print("v7.2 同版补丁", page.evaluate("() => {" + PATCH + "}"))
         det = page.evaluate(DET); print("确定性", det)
         assert all(x[3] for x in det), det
 
         rules = page.evaluate("() => { const M = DUANLIAN.RULE_MECH; return ['FU_TETH_LIFE', 'FU_NAIL_LIFE', 'FU_LEN_MAX', 'FU_SNAP_COST', 'FU_STRAIN', 'ZHUAN_DRY', 'ZHUAN_SEAL_CD', 'ZHUAN_TREE_LIFE', 'LEI_ZAP_STUN'].filter(k => !M[k]); }")
         assert not rules, rules
-        assert "ONLINE_PROTOCOL = 33" in page.content()
+        assert "ONLINE_PROTOCOL = 34" in page.content()
 
         # 琉璃浮层：默认开；设置里关掉就去掉；增强对比度时用实色
         assert page.evaluate("document.querySelector('#app').classList.contains('glass')")
@@ -241,7 +304,7 @@ def main():
         assert page.evaluate("getComputedStyle(document.querySelector('#modal .ibox')).backdropFilter") in ("none", ""), "增强对比度时还在磨砂"
         assert not errors, errors
         b.close()
-    print("v7.0 passed: 缚 tie / yank light & heavy / 隼 pulled down / snap by key & strain / nail ring / expire; 篆 seven words / ink dries / hit breaks / restart / HUD; 雷 zap once; determinism; rules; protocol 33; glass toggle + contrast fallback")
+    print("v7.0 passed: 缚 tie / yank light & heavy / 隼 pulled down / snap by key & strain / nail ring / expire; 篆 seven words / ink dries / hit breaks / restart / HUD; 雷 zap once; determinism; rules; protocol 34; glass toggle + contrast fallback")
 
 
 main()
