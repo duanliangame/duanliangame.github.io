@@ -19,9 +19,11 @@ function canTurnPalm(f) {
   return f.state === 'ST_ATTACK' && !!f.move?.next && f.hitDone && !f.blockHit && !!f.chain;
 }
 function resolveLight(f, act) {
-  if (act === 'YTURN' && !canTurnPalm(f)) return 'L';
-  if (act === 'FCAST' && f.teth && !f.teth.nail) return 'FREEL';
-  return act;
+  if (act === 'YTURN' && !canTurnPalm(f)) act = 'L';
+  if (act === 'FCAST' && fuLiveTether(f)) return 'FREEL';
+  if (act !== 'L') return act;
+  if (f.ch.scribe) return zhuanLight(f);
+  return f.state === 'ST_ATTACK' && f.grounded ? f.move?.next || 'L' : 'L';
 }
 class Fighter {
   constructor(idx, ch, alt, gear = 'GR_NONE', assist = 'AS_ARCHER') {
@@ -35,7 +37,8 @@ class Fighter {
       flash: 0, buf: null, inp: EMPTY, landed: false, walkPh: 0, runDir: 0, runT: 0, running: false, skidT: 0, look: 0, hitAlt: false, refill: 0, denyT: 0, serial: -1,
       mark: null, swapT: 0, heat: 0, heatIdle: 0, berserk: 0, iaiT: 0, iaiK: 0, iaiUsed: false, onBeat: false, tide: 0, tideT: 0, armorUsed: false, jadeUsed: false, astCD: CFG.ASSIST_START, parryT: -99, lastTapDir: 0, lastTapT: -99,
       squash: 0, bounced: false, wv: 0, wz: 0, evCD: 0, evDenyT: 0, sh: CFG.SHIELD_MAX, shT: 0, pg: 0, gOff: 99, gBroken: false, planted: false, turnT: 0, blockedT: -99, wind: CFG.WIND_MAX, jumps: 0, airActs: 0, wallKicked: false, flipT: 0, airSerial: 0, landSerial: 0, arrows: CFG.QUIVER, reloadT: 0, moonShot: false, ctl: 'body', cutT: 0, pup: null, rageT: 0, swiftT: 0, zoneSpd: 1, zoneK: '', frost: 0, frostT: 0, charge: 0, chargeT: 0, chargeLv: 0, chargeKeep: 0, zlv: 0, burnT: 0, iceT: 0, frozenT: 0, cd: { S: 0, FS: 0, BS: 0 }, stoneT: 0, stoneUsed: false, castX: 0, stunMax: 1, zyT: 0, chaiLock: 0,
-      pan: 0, saveUsed: false, saveNow: false, hist: [], burrow: null });
+      pan: 0, saveUsed: false, saveNow: false, hist: [], burrow: null, yanPoint: null, teth: null, yank: null, zip: null,
+      strokes: '', inkT: 0, sealWord: null, pendingStroke: null });
     this.grd = this.grdMax; this.pose = { ...(this.ch.poseSet || POSES).idle }; this.pv = {}; this.scarf = []; this.ghosts = []; this.swoosh = [];
     if (this.ch.puppeteer) this.pup = pupMake(this);
   }
@@ -203,10 +206,7 @@ class Fighter {
     } else if (a === 'FIN' && !(this.chain && this.chain.lv >= CFG.FIN_MIN_LV)) return false;
     if (a === 'S' && this.ch.moves.GRAB && grabReady(this)) a = 'GRAB';   // 岳：贴身特技 = 指令投
     a = resolveLight(this, a);
-    if (a === 'L' && this.state === 'ST_ATTACK' && this.move && this.move.next && this.grounded) a = this.move.next;   // 轻击三段
-    if (this.tide && this.ch.sigAct === 'tide' && TIDE_MAP[a]) a = TIDE_MAP[a];   // 澜：涨潮换一套
-    else if (this.pan && this.ch.dual && PAN_MAP[a]) a = PAN_MAP[a];
-    else if (this.teth && this.ch.tether && FU_MAP[a]) a = FU_MAP[a];   // 缚：拴住时 前 + 特 = 顺链、后 + 特 = 钉链   // 衍：逆盘换一套（太极阴手、八门搬运、地龙游、乱金柝）
+    a = altKey(this, a);
     if (a === 'BS' && this.planted) return wallPickup(this);   // 盾插在外面：再按一次 = 收盾
     if (this.pup && (a === 'FS' && !pupAlive(this) || a === 'BS' && (pupAlive(this) || this.cutT > 0))) {
       pupHint(this, a === 'FS' ? '没有傀儡可收' : this.cutT > 0 ? `断线中 · ${(this.cutT / 60).toFixed(1)} 秒` : '傀儡还在'); return false;
@@ -245,6 +245,7 @@ class Fighter {
   }
   updMove() {
     const m = this.move; this.mt++;
+    if (m.stroke && this.mt === m.startup + 1) this.pendingStroke = m;
     const act = m.startup + m.active, total = act + m.recovery;
     if (m.advance && this.mt <= act) this.x += this.face * m.advance * (1 + .15 * this.zlv) / act;
     if ((m.leap || m.backflip) && this.mt === m.startup) { skillHop(this, m); return; }   // 掠空 / 退风：起手一结束就腾空

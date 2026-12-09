@@ -293,7 +293,7 @@ function installYanEffects() {
     }
     c.globalAlpha *= .62;
     yanFloor(c, r * .62, t * .0015, tint, !!e.owner.pan);
-    c.restore();
+    c.restore(); yanDrawPoint(c, e, alpha);
   };
   NJ_ULT.CH_YAN = (c, q, t, x, cy, ground) => {
     if (!yanProxyFor(q.a)) return oldUltimate(c, q, t, x, cy, ground);

@@ -1,6 +1,6 @@
 /* ---------- 篆 · 落笔成字（v7.0） ----------
    全游戏唯一按笔顺写字施法的人。轻 = 横（h）、重 = 竖（s）、特技 = 撇（p）、前 + 特技 = 捺（n）、后 + 特技 = 点（d）：
-   招式带 m.stroke，出招（skStart 外包）就把笔画记进 f.strokes（字符串）。接上的笔画不是任何字的开头时，从这一笔重新写。
+   招式带 m.stroke，第一活动帧在当帧判定之后写入 f.strokes（字符串）。接上的笔画不是任何字的开头时，从这一笔重新写。
    专属键「落款」（SIGACT.zhuan）：f.strokes 正好是字谱里一个字 → MV_ZHUAN_ZS（sk 'seal'，zhuanCast 让字成真）；没写成 → MV_ZHUAN_ZB 甩一团墨。
    字谱 ZHUAN_WORDS（按笔顺）：十 横竖 / 三 横横横 / 人 撇捺 / 大 横撇捺 / 川 撇竖竖 / 火 点撇撇捺 / 木 横竖撇捺。
    笔画 ZHUAN_DRY 帧不接下一笔就干（清空）；篆被连（chainedBy）笔就断；落款后清空，落款冷却 f.cd.Z。
@@ -28,14 +28,24 @@ function zhuanClear(f, text) {
   f.strokes = ''; f.inkT = 0;
   if (text && !G.demo) pop(text, f.x, f.y - 250, MUTE, 20, FB, 34);
 }
-{ const S0 = skStart; skStart = function (f, m) { S0(f, m); if (f.ch.scribe && m.stroke) zhuanStroke(f, m.stroke); }; }
+function zhuanLight(f) {
+  return f.strokes === 'h' ? 'L2' : f.strokes === 'hh' ? 'L3' : 'L';
+}
+function zhuanSettleStroke(f) {
+  if (!f.ch.scribe) return;
+  const move = f.pendingStroke;
+  f.pendingStroke = null;
+  if (G.rs !== 'RS_FIGHT' || f.chainedBy) { zhuanClear(f, '断笔'); f.sealWord = null; return; }
+  if (move && f.state === 'ST_ATTACK' && f.move === move) zhuanStroke(f, move.stroke);
+  if (f.state !== 'ST_ATTACK' || f.move?.slot !== 'ZS') f.sealWord = null;
+}
 /* 专属键：落款 */
 function zhuanSig(f) {
   if (f.cd.Z > 0) { zhuanHint(f, `落款冷却 ${(f.cd.Z / 60).toFixed(1)} 秒`); return false; }
   if (!f.strokes) { zhuanHint(f, '先写笔画：轻 横 · 重 竖 · 特 撇 · 前特 捺 · 后特 点'); return false; }
   if (!f.grounded) return false;
   const w = zhuanWord(f.strokes);
-  if (w) { f.sealWord = w; return f.startMove('ZS'); }
+  if (w) { if (!f.startMove('ZS')) return false; f.sealWord = w; return true; }
   return f.startMove('ZB');
 }
 const ZHUAN_HIT = {
@@ -78,7 +88,7 @@ function zhuanStride(f, op) {
   }
 }
 { const SS = skSpawn; skSpawn = function (f, m) {
-  if (m.sk && m.sk.type === 'seal') { zhuanCast(f, f.sealWord); f.sealWord = null; return; }
+  if (m.sk && m.sk.type === 'seal') { if (f.sealWord) zhuanCast(f, f.sealWord); f.sealWord = null; return; }
   if (m.sk && m.sk.type === 'dot') { if (!G.demo) P_ADD({ k: 'zDot', x: f.x + f.face * 70 * f.ch.scale, y: f.y - 120 * f.ch.scale, r: 12, life: 30, max: 30 }); return; }
   SS(f, m);
   if (m.id === 'MV_ZHUAN_ZB') { f.strokes = ''; f.inkT = 0; f.cd.Z = CFG.ZHUAN_BLOB_CD; }
@@ -291,6 +301,7 @@ NJ_ULT.CH_ZHUAN = (c, q, t, X, cy, G0) => {   // 永字八法：八笔一笔一�
   const out = clamp((q.dur - t) / 10, 0, 1), names = ['侧', '勒', '努', '趯', '策', '掠', '啄', '磔'];
   c.globalAlpha = out * .9; c.fillStyle = 'rgba(239,230,210,.85)'; c.fillRect(X - 170, cy - 190, 340, 340);
   c.strokeStyle = 'rgba(200,50,44,.5)'; c.lineWidth = 2; c.setLineDash([8, 8]); line(c, [X - 170, cy - 20], [X + 170, cy - 20]); line(c, [X, cy - 190], [X, cy + 150]); line(c, [X - 170, cy - 190], [X + 170, cy + 150]); line(c, [X + 170, cy - 190], [X - 170, cy + 150]); c.setLineDash([]);
+  if (q.ink && t < 23) njText(c, [...q.ink].map(code => ZHUAN_STROKE[code]).join(' · '), X, cy - 125, 24, ZHUAN_SEAL);
   const n = clamp(Math.floor((t - 4) / 5), 0, 8);
   for (let i = 0; i < n; i++) { const a = i / 8 * Math.PI * 2 - Math.PI / 2; njText(c, names[i], X + Math.cos(a) * 230, cy - 20 + Math.sin(a) * 200, 28, i === n - 1 ? ZHUAN_SEAL : ZHUAN_INK); }
   c.globalAlpha = out * clamp((t - 8) / 30, 0, 1); njText(c, '永', X, cy + 70, 260, ZHUAN_INK);

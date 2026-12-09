@@ -122,6 +122,7 @@ function simStep(inA, inB) {
   A.update(B); B.update(A);
   resolveHits();
   if (G.rs === 'RS_FIGHT') { updEnts(); arenaTick(); }
+  zhuanSettleStroke(A); zhuanSettleStroke(B);
   for (const f of G.f) { if (f.astCD > 0 && !f.chainedBy) f.astCD--; if (f.burnT > 0) f.burnT--; }
   if (G.rs !== 'RS_FIGHT') return;
   for (const f of G.f) if (f.chain && f.chain.target.state !== 'ST_CHAINED') endChain(f, 'recover');   // 保险：守方已经不在硬直里
