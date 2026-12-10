@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="7.2.0.3">
+<meta name="dl-ver" content="7.2.0.4">
 <meta name="dl-release" content="7.2">
-<meta name="dl-rev" content="3">
+<meta name="dl-rev" content="4">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -1974,10 +1974,19 @@ function emit(ev, d) {
 /* ---------- 输入 ---------- */
 const Input = {
   held: new Set(), taps: new Set(), touchHeld: {}, touchTaps: new Set(), touchAt: {}, at: {}, n: 0,
+  pendingLight: { P1: 0, P2: 0 },
+  tapLight(pid) {
+    // 浏览器一次交付多次轻击时保留次数，每个模拟输入帧只取一次。衍的轻击链最长四段。
+    this.pendingLight[pid] = Math.min(4, this.pendingLight[pid] + 1);
+  },
   read(pid) {
     const map = KEYMAP[pid], r = { held: {}, pressed: {} };
     for (const k in map) { r.held[k] = map[k].some(c => this.held.has(c)); r.pressed[k] = map[k].some(c => this.taps.has(c)); }
     if (pid === 'P1') { for (const k in this.touchHeld) if (this.touchHeld[k]) r.held[k] = true; for (const k of this.touchTaps) r.pressed[k] = true; }
+    if (this.pendingLight[pid] > 0) {
+      r.pressed.l = true;
+      this.pendingLight[pid]--;
+    }
     // 合并键盘和触屏后再解决方向冲突，模拟层只收到最后按下的一侧。
     const last = key => Math.max(pid === 'P1' && this.touchHeld[key] ? this.touchAt[key] || 0 : 0,
       ...map[key].map(code => this.held.has(code) ? this.at[code] || 0 : 0));
@@ -1987,8 +1996,11 @@ const Input = {
     }
     return r;
   },
-  endFrame() { this.taps.clear(); this.touchTaps.clear(); },
-  clear() { this.held.clear(); this.taps.clear(); this.touchTaps.clear(); this.touchHeld = {}; $$('#touch button').forEach(b => b.classList.remove('on')); try { stickReset(); } catch (e) {} },
+  endFrame(discardLight = false) {
+    this.taps.clear(); this.touchTaps.clear();
+    if (discardLight) this.pendingLight.P1 = this.pendingLight.P2 = 0;
+  },
+  clear() { this.held.clear(); this.endFrame(true); this.touchHeld = {}; $$('#touch button').forEach(b => b.classList.remove('on')); try { stickReset(); } catch (e) {} },
 };
 
 /* ---------- 音效（WebAudio 合成，无外部文件） ---------- */
@@ -3107,9 +3119,9 @@ function showResultAchievements(fresh, append = false) {
 /* ---------- 主循环 ---------- */
 function step() {
   G.frame++;
-  if (G.page === 'PG_RESULT') { for (const f of G.f) { f.intake(EMPTY); f.update(G.f[1 - f.idx]); } updateFX(); Input.endFrame(); return; }
+  if (G.page === 'PG_RESULT') { for (const f of G.f) { f.intake(EMPTY); f.update(G.f[1 - f.idx]); } updateFX(); Input.endFrame(true); return; }
   const active = (G.running && !G.paused) || G.demo;
-  if (!active) { Input.endFrame(); return; }
+  if (!active) { Input.endFrame(true); return; }
   const [A, B] = G.f;
   const inA = (G.demo || G.autoP1) ? G.ai[0].think(A, B) : Input.read('P1');
   const inB = (G.demo || G.mode === 'cpu') ? G.ai[1].think(B, A) : G.mode === 'pvp' ? Input.read('P2') : dummyInput(B, A);
@@ -9933,6 +9945,7 @@ $('#setList').addEventListener('change', e => {
 function pause(manual) { if (!G.running || G.paused) return; if (G.mode === 'online') { if (manual && LS.on) lsAskQuit(); return; } G.paused = true; go('PG_PAUSE'); render(); }   // 暂停时重画一帧：去掉中间的大横幅
 function resume() { G.paused = false; go('PG_BATTLE'); }
 const GAME_CODES = new Set(Object.values(KEYMAP).flatMap(m => Object.values(m).flat()));
+const LIGHT_KEY_PID = new Map(Object.entries(KEYMAP).flatMap(([pid, map]) => map.l.map(code => [code, pid])));
 addEventListener('keydown', e => {
   if (e.target.closest?.('input,textarea') && !(G.page === 'PG_SETTINGS' && e.code === 'Escape')) return;
   if (document.querySelector('dialog[open]')) return;   // 弹窗（立绘包演示、立绘预览）自己处理 Esc，别连底下的页面一起退掉
@@ -9942,7 +9955,14 @@ addEventListener('keydown', e => {
     if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); pause(true); return; }
     if (!GAME_CODES.has(e.code)) return;
     e.preventDefault();
-    if (!e.repeat) { Input.taps.add(e.code); Input.at[e.code] = ++Input.n; } Input.held.add(e.code); return;
+    if (!e.repeat) {
+      const pid = LIGHT_KEY_PID.get(e.code);
+      if (pid) {
+        if (!Input.held.has(e.code)) Input.tapLight(pid);
+      } else Input.taps.add(e.code);
+      Input.at[e.code] = ++Input.n;
+    }
+    Input.held.add(e.code); return;
   }
   if (G.page === 'PG_PAUSE' && (e.code === 'Escape' || e.code === 'KeyP')) { e.preventDefault(); resume(); return; }
   if (G.page === 'PG_TITLE' && $('#PG_TITLE').classList.contains('watch')) { e.preventDefault(); titleWatch(false); return; }
@@ -9958,10 +9978,15 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => Input.held.delete(e.code));
 addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); });
 addEventListener('blur', () => { Input.clear(); pause(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { Input.clear(); pause(); } });
 $$('#touch button').forEach(b => {
   const k = b.dataset.k;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); SFX.init(); buzz(5); Input.touchHeld[k] = true; Input.touchTaps.add(k); b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (_) {} });
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault(); SFX.init(); buzz(5); Input.touchHeld[k] = true;
+    if (k === 'l') Input.tapLight('P1'); else Input.touchTaps.add(k);
+    b.classList.add('on');
+    try { b.setPointerCapture(e.pointerId); } catch (_) {}
+  });
   const up = () => { Input.touchHeld[k] = false; b.classList.remove('on'); };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, up));
 });
@@ -13138,13 +13163,13 @@ function goMail(tab) { MAILNET.tab = tab || 'in'; MAILNET.open = null; go('PG_MA
 /*@src js/710-notes.js*/
 /* ---------- 公告：每个版本的更新要点 + 后台发布的公告 ---------- */
 const PATCH_NOTES = [
-  { v: 'v7.2', d: '2026-12-09', title: '近身交手 · 三位角色重做', items: [
+  { v: 'v7.2', d: '2026-12-10', title: '近身交手 · 三位角色重做', items: [
     '衍 · 在九宫局里用掤、捋连续命中，留下地面落点。折盘后，逆盘的「挒」能把落点附近的对手带回。乱金柝和对手成功拆招会清掉落点。',
     '缚 · 活链中的轻击变为试索、回索、松扣。第二段打中收短链距，第三段打中放长。钉链的圈保持原半径。',
     '篆 · 笔锋落下才记笔画。只按轻击时，已有横笔决定下一击的动作。藏锋保留笔顺，落款前被打断则字还没落下来。',
     '同版补丁：衍化劲可定点，萤火、土河车和八门搬运会用到落点。缚活链地蛇可收短链距，进攻被对手拆招时链钩脱手。篆能消耗一点湿墨用藏锋提前收笔，落款会先标出固定位置。',
     '修复走位时快速拨方向会抢掉奥义和轻击预输入的问题。正在出招时可以按方向准备下一步；双击冲刺与侧闪在自由移动时识别。',
-    '轻击预输入会保留连续的按键次数。更快点完三下也能出第三段，命中和挥空的原判定仍分别结算。',
+    '修复键盘和触屏的快速连点在同一帧内被合成一次的问题。轻击会按次进入预输入，命中和挥空仍按各自的时机衔接。',
     '三人的前摇、实际生效和收势增加各自的提示。双方都要装上 v7.2 当前补丁才能联机。'
   ] },
   { v: 'v7.1', d: '2026-12-08', title: '衍折盘、缚放索、篆藏锋', items: [

@@ -89,9 +89,9 @@ function showResultAchievements(fresh, append = false) {
 /* ---------- 主循环 ---------- */
 function step() {
   G.frame++;
-  if (G.page === 'PG_RESULT') { for (const f of G.f) { f.intake(EMPTY); f.update(G.f[1 - f.idx]); } updateFX(); Input.endFrame(); return; }
+  if (G.page === 'PG_RESULT') { for (const f of G.f) { f.intake(EMPTY); f.update(G.f[1 - f.idx]); } updateFX(); Input.endFrame(true); return; }
   const active = (G.running && !G.paused) || G.demo;
-  if (!active) { Input.endFrame(); return; }
+  if (!active) { Input.endFrame(true); return; }
   const [A, B] = G.f;
   const inA = (G.demo || G.autoP1) ? G.ai[0].think(A, B) : Input.read('P1');
   const inB = (G.demo || G.mode === 'cpu') ? G.ai[1].think(B, A) : G.mode === 'pvp' ? Input.read('P2') : dummyInput(B, A);
