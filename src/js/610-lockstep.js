@@ -115,8 +115,92 @@ function lsStart(id, m, saved = null, inputs = null) {
     const now = performance.now();
     if (now - last >= 32) advanceClock(now);
   }, 16);
-  lsJournalSave(); lsConnect(LS);
+  lsJournalSave(); lsConnect(LS); lsOpenEdge(LS);
 }
+// EdgeOne 的 WSS 入口和 Cloudflare 直连入口指向同一组房间，切线时双方仍在同一局。
+const LS_EDGE_DEFAULT = [];  // 发布时填写同一房间服务的 EdgeOne 和 Cloudflare HTTPS 入口。
+const LS_EDGE_ROUTES = (Array.isArray(window.DUANLIAN_EDGE_RELAY) ? window.DUANLIAN_EDGE_RELAY : LS_EDGE_DEFAULT).map(value => {
+  try {
+    const url = new URL(value);
+    const local = url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname);
+    return (url.protocol === 'https:' || local) && !url.username && !url.password && !url.search && !url.hash
+      ? url.href.replace(/\/+$/, '') : null;
+  } catch (_) { return null; }
+}).filter(Boolean);
+
+function lsEdgeReady(state) {
+  return state.edge?.ready === true && state.edge.socket?.readyState === 1;
+}
+
+function lsSendBattle(state, event, payload) {
+  if (lsEdgeReady(state)) {
+    const socket = state.edge.socket;
+    if (socket.bufferedAmount <= 65536) {
+      try { socket.send(JSON.stringify({ event, payload })); return true; } catch (_) { /* Use the old relay while reconnecting. */ }
+    }
+  }
+  if (!state.subscribed || !state.ch) return false;
+  state.ch.send({ type:'broadcast', event, payload }).catch(() => {});
+  return true;
+}
+
+async function lsOpenEdge(state) {
+  if (!LS_EDGE_ROUTES.length || typeof WebSocket !== 'function' || LS !== state || !state.on) return;
+  const edge = state.edge ||= { next:0 };
+  const base = LS_EDGE_ROUTES[edge.next++ % LS_EDGE_ROUTES.length];
+  const endpoint = base + '/battle/' + state.id;
+  const controller = new AbortController();
+  edge.controller = controller;
+  let socket;
+  let reconnecting = false;
+  const resume = () => {
+    if (reconnecting || LS !== state || state.edge !== edge || !state.on) return;
+    reconnecting = true;
+    clearTimeout(edge.deadline);
+    edge.ready = false;
+    edge.socket = null;
+    state.nextSend = 0;
+    try { socket?.close(); } catch (_) {}
+    edge.failures = Math.min((edge.failures || 0) + 1, 4);
+    edge.retry = setTimeout(() => lsOpenEdge(state), Math.min(500 * 2 ** edge.failures, 5000));
+  };
+  edge.reconnect = resume;
+  edge.deadline = setTimeout(() => { controller.abort(); resume(); }, 2800);
+  try {
+    const { data } = await ACC.sb.auth.getSession();
+    if (LS !== state || state.edge !== edge || !state.on || controller.signal.aborted) return;
+    const token = data?.session?.access_token;
+    if (!token) { clearTimeout(edge.deadline); return; }
+    const response = await fetch(endpoint + '/ticket', {
+      method:'POST', headers:{ Authorization:'Bearer ' + token }, cache:'no-store', signal:controller.signal
+    });
+    if (!response.ok) { resume(); return; }
+    const { ticket } = await response.json();
+    if (LS !== state || state.edge !== edge || !state.on || controller.signal.aborted) return;
+    if (typeof ticket !== 'string' || !/^[a-zA-Z0-9_.-]{1,512}$/.test(ticket)) { resume(); return; }
+    socket = new WebSocket(endpoint.replace(/^http/, 'ws'), ['duanlian-v1', 'ticket.' + ticket]);
+    edge.socket = socket;
+    socket.onmessage = ({data:message}) => {
+      if (LS !== state || state.edge?.socket !== socket || typeof message !== 'string' || message.length > 24576) return;
+      let packet;
+      try { packet = JSON.parse(message); } catch (_) { return; }
+      if (packet.event === 'ready') {
+        clearTimeout(edge.deadline);
+        edge.failures = 0;
+        edge.ready = packet.peer === true;
+        edge.lastInput = performance.now();
+        state.edgeEver ||= edge.ready;
+        state.nextSend = 0;
+      } else if (packet.event === 'in') {
+        edge.lastInput = performance.now();
+        lsRecv(packet.payload);
+      } else if (packet.event === 'rtc') rtcSignal(state, packet.payload);
+    };
+    socket.onclose = resume;
+    socket.onerror = resume;
+  } catch (_) { resume(); }
+}
+
 async function lsConnect(state) {
   try { await ACC.sb.realtime.setAuth(); } catch (e) { /* The client also supplies the current JWT on join. */ }
   if (LS !== state || (!state.on && !state.endedAt) || state.ch) return;
@@ -143,6 +227,9 @@ function lsDispose(keepJournal = false) {
   clearInterval(LS.clockTimer);
   if (LS.on) lsStop();
   rtcClose(LS);
+  const edge = LS.edge; LS.edge = null;
+  clearTimeout(edge?.deadline); clearTimeout(edge?.retry); edge?.controller?.abort();
+  try { edge?.socket?.close(); } catch (_) {}
   const ch = LS.ch; LS.ch = null;
   if (ch) ACC.sb.removeChannel(ch);
   if (LS.journal && !keepJournal) { lsJournalDrop(LS.journal); LS.journal = null; }

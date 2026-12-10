@@ -3,9 +3,8 @@
 """
 import asyncio, os
 
-async def local_only(route):
-    if route.request.url.startswith(URL.rsplit("/", 1)[0] + "/"): await route.continue_()
-    else: await route.fulfill(status=200, body="")
+from test_online import EDGE, add_supabase_mock, local_only
+
 from playwright.async_api import async_playwright
 URL = os.environ.get("URL", "http://127.0.0.1:8765/index.html")
 PRE = "const D=window.DUANLIAN; const {G,ACC,NET,ROOM,CFG,REC,Input,AI,accSignUp,go}=D; const LS=D.LS;"
@@ -18,7 +17,8 @@ async def main():
         b = await p.chromium.launch(**({"executable_path": CHROME} if CHROME else {}), args=["--no-sandbox"])
         ctx = await b.new_context(viewport={"width": 1280, "height": 720}, service_workers="block")
         await ctx.route("**/*", local_only)
-        await ctx.add_init_script(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "mock-supabase.js"))
+        await add_supabase_mock(ctx)
+        if EDGE: await ctx.add_init_script("delete window.RTCPeerConnection;")
         await ctx.add_init_script("window.__LAT=40; window.__JIT=20;")
         A = await ctx.new_page(); B = await ctx.new_page(); errs = {'A': [], 'B': []}
         for n, pg in (('A', A), ('B', B)):
@@ -53,6 +53,8 @@ async def main():
               Input.read = pid => { const LS = D.LS; if (!LS.on) return orig(pid); const me = G.f[LS.me], op = G.f[1 - LS.me]; const o = ai.think(me, op); o.held = o.held || {}; o.pressed = o.pressed || {}; if (o.dash === 'SIDE_U') o.pressed.up = true; if (o.dash === 'DASH') o.pressed[me.face > 0 ? 'right' : 'left'] = true; return { held: o.held, pressed: o.pressed }; };""")
         await A.click('#btnFight'); await B.click('#btnFight'); await A.wait_for_timeout(1500)
         starts = [await ev(pg, "{on:LS.on, spar:G.spar, rtw:G.roundsToWin}") for pg in (A, B)]
+        if EDGE:
+            for pg in (A, B): await pg.wait_for_function("DUANLIAN.LS.edgeEver === true")
         print('started', *starts)
         assert all(s == {'on': True, 'spar': True, 'rtw': 1} for s in starts), starts
         t = 0
