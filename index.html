@@ -10132,6 +10132,7 @@ const SUPA = {
   URL: 'https://gldzmkdvbiloitgkzqsy.supabase.co',   // 东京（ap-northeast-1），2026-11-22 从爱尔兰迁来
   KEY: 'sb_publishable_HXy6mnhoDEv1lKaG7jjiNA_PlSXZoYv',
   EMAIL_AUTH: false,
+  HTTP_EDGE: '',   // 仅使用《断链》控制的 HTTPS 边缘入口；留空时直连 Supabase。
   ...(window.DUANLIAN_SUPA || {})
 };
 const ACC = { sb: null, user: null, profile: null, state: 'off', err: '', tab: 'in', edit: false, recent: null, challenge: null, busy: false };
@@ -10155,10 +10156,110 @@ const ERR_CN = [[/Invalid login credentials|current.password.mismatch/i, '登录
   [/could not find the function/i, '服务器尚未升级，请联系作者'], [/signups not allowed/i, '服务器暂时关闭了注册'], [/Failed to fetch|NetworkError|network/i, '连不上服务器，请检查网络'], [/Database error/i, '服务器建表还没完成，或账号名不合规']];
 const errCN = e => { const m = String((e && (e.message || e.error_description)) || e || ''); const hit = ERR_CN.find(([r]) => r.test(m)); return hit ? hit[1] : (m || '出错了，请稍后再试'); };
 
+// 账户和数据的 HTTP 线路独立于 WebRTC 和 Realtime。相同的 SDK 保留原会话、鉴权和 RLS。
+function supabaseHttp() {
+  let direct, edge;
+  try {
+    direct = new URL(SUPA.URL.trim() + '/');
+    if (SUPA.HTTP_EDGE) {
+      const configured = new URL(SUPA.HTTP_EDGE, location.origin);
+      if (configured.protocol === 'https:' && !configured.username && !configured.password &&
+          !configured.search && !configured.hash && configured.origin !== direct.origin) {
+        edge = configured.href.replace(/\/+$/, '');
+      }
+    }
+  } catch (_) { return fetch.bind(window); }
+  const primary = edge && new URL(edge).origin === location.origin ? edge : direct.origin;
+  const backup = edge ? (primary === edge ? direct.origin : edge) : null;
+  const other = route => route === primary ? backup : primary;
+  const unavailable = response => [502, 503, 504].includes(response.status) ||
+    /^text\/html/i.test(response.headers.get('content-type') || '');
+  let preferred = primary, checkedUntil = 0, pendingProbe;
+
+  function remember(url) {
+    preferred = url;
+    checkedUntil = Date.now() + 60000;
+  }
+
+  async function send(url, request, ms) {
+    const signal = request.signal;
+    const deadline = new AbortController();
+    const abort = () => deadline.abort(signal.reason);
+    if (signal.aborted) abort();
+    else signal.addEventListener('abort', abort, { once:true });
+    const timer = setTimeout(() => deadline.abort(new DOMException('Network request timed out', 'TimeoutError')), ms);
+    try {
+      if (url === request.url) return await fetch(request, { signal:deadline.signal, redirect:'error' });
+      const body = request.body ? await request.arrayBuffer() : undefined;
+      return await fetch(url, {
+        method:request.method, headers:request.headers, body, signal:deadline.signal,
+        redirect:'error', credentials:'omit', cache:'no-store'
+      });
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', abort);
+    }
+  }
+
+  async function selectForWrite(route) {
+    const health = new Request(direct.origin + '/auth/v1/health', { headers:{ apikey:SUPA.KEY } });
+    for (const candidate of [route, other(route)]) {
+      try {
+        const response = await send(candidate + '/auth/v1/health', health, 3500);
+        if (response.ok && !unavailable(response)) {
+          response.body?.cancel().catch(() => {});
+          remember(candidate);
+          return candidate;
+        }
+        response.body?.cancel().catch(() => {});
+      } catch (_) { /* 健康检查失败时试备用线路 */ }
+    }
+    return route;
+  }
+
+  return async (input, init) => {
+    const request = new Request(input, init);
+    const url = new URL(request.url);
+    if (url.origin !== direct.origin || !/^\/(auth|rest)\/v1(?:\/|$)/.test(url.pathname)) return fetch(request);
+    const tail = url.pathname + url.search;
+    const route = checkedUntil > Date.now() ? preferred : primary;
+    const read = request.method === 'GET' || request.method === 'HEAD';
+    if (!backup || !read) {
+      // 首次写入可以用无副作用的探测选路。已提交的写入只发送一次。
+      const chosen = backup && !request.signal.aborted && checkedUntil <= Date.now()
+        ? await (pendingProbe ||= selectForWrite(route).finally(() => { pendingProbe = null; }))
+        : route;
+      try {
+        const response = await send(chosen + tail, request, 12000);
+        if (unavailable(response)) checkedUntil = 0;
+        else remember(chosen);
+        return response;
+      } catch (error) {
+        if (!request.signal.aborted) checkedUntil = 0;
+        throw error;
+      }
+    }
+
+    try {
+      const response = await send(route + tail, request, 4000);
+      if (!unavailable(response)) { remember(route); return response; }
+      response.body?.cancel().catch(() => {});
+    } catch (error) {
+      if (request.signal.aborted) throw error;
+    }
+    const alternate = other(route);
+    const response = await send(alternate + tail, request, 8000);
+    if (!unavailable(response)) remember(alternate);
+    return response;
+  };
+}
+const sbHttp = supabaseHttp();
+
 const ACC_STORAGE = 'duanlian.auth';
 function accClient(options = {}) {
   return ACC.lib.createClient(SUPA.URL, SUPA.KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: ACC_STORAGE, ...options },
+    global: { fetch:sbHttp },
     realtime: { params: { eventsPerSecond: 50 } }
   });
 }

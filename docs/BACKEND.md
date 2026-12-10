@@ -89,3 +89,10 @@ python dev/test_accounts_rooms.py
 ## 已知限制
 
 数据库验证参赛身份和报告一致性。两个串通的账号仍可能提交相同的虚假报告，修改过的客户端也可拒绝提交输局。服务器当前不运行战斗模拟，且房主仍提供双方共用的规则参数。公开大厅沿用 Presence 提供在线提示，房间与战斗数据走各自的 Realtime 私有频道。待定和争议记录会留在数据库，游戏没有自动清理任务。
+
+## HTTP 双线路
+
+- 账号、房间和排行榜继续读写同一个 Supabase 项目，公开项目密钥和原有会话、权限照常使用。客户端的 `SUPA.HTTP_EDGE` 默认为空，直连最多等待响应头 12 秒。WebRTC、Realtime 连接和对局协议独立运行。
+- 如需启用备用线路，把本仓库部署至由《断链》管理的 Cloudflare Pages，确认 `/api/sb/auth/v1/health` 返回成功后，在 `SUPA.HTTP_EDGE` 填自有域名的完整 HTTPS 地址（例如 `https://<独立站点>/api/sb`）。站点自己使用这一 Function 时可填 `/api/sb`。跨域额外前端来源填写 Pages 环境变量 `DUANLIAN_WEB_ORIGINS`，逗号分隔。可用 `SUPABASE_UPSTREAM_URL` 指向测试项目，默认指向《断链》现有 Supabase。Function 不需要 service_role 密钥。
+- 同源部署优先边缘线路。GitHub Pages 和安卓优先直连。GET/HEAD 遇到连接错误、超时或网关错误可尝试备用线路，短时沿用可达线路。写请求只在发送前做一次只读线路探测，已经发出的登录、建房、发放或结算请求不由线路层重发。备用服务的鉴权响应与用户数据不得进入离线缓存。
+- 回退时清空 `SUPA.HTTP_EDGE`，重新构建并按常规发布。启用前先在隔离环境验证双线路与跨域、账号、建房和结算，再分别测玩家到两条线路的时延。
