@@ -104,6 +104,7 @@ $('#setList').addEventListener('change', e => {
 function pause(manual) { if (!G.running || G.paused) return; if (G.mode === 'online') { if (manual && LS.on) lsAskQuit(); return; } G.paused = true; go('PG_PAUSE'); render(); }   // 暂停时重画一帧：去掉中间的大横幅
 function resume() { G.paused = false; go('PG_BATTLE'); }
 const GAME_CODES = new Set(Object.values(KEYMAP).flatMap(m => Object.values(m).flat()));
+const LIGHT_KEY_PID = new Map(Object.entries(KEYMAP).flatMap(([pid, map]) => map.l.map(code => [code, pid])));
 addEventListener('keydown', e => {
   if (e.target.closest?.('input,textarea') && !(G.page === 'PG_SETTINGS' && e.code === 'Escape')) return;
   if (document.querySelector('dialog[open]')) return;   // 弹窗（立绘包演示、立绘预览）自己处理 Esc，别连底下的页面一起退掉
@@ -113,7 +114,14 @@ addEventListener('keydown', e => {
     if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); pause(true); return; }
     if (!GAME_CODES.has(e.code)) return;
     e.preventDefault();
-    if (!e.repeat) { Input.taps.add(e.code); Input.at[e.code] = ++Input.n; } Input.held.add(e.code); return;
+    if (!e.repeat) {
+      const pid = LIGHT_KEY_PID.get(e.code);
+      if (pid) {
+        if (!Input.held.has(e.code)) Input.tapLight(pid);
+      } else Input.taps.add(e.code);
+      Input.at[e.code] = ++Input.n;
+    }
+    Input.held.add(e.code); return;
   }
   if (G.page === 'PG_PAUSE' && (e.code === 'Escape' || e.code === 'KeyP')) { e.preventDefault(); resume(); return; }
   if (G.page === 'PG_TITLE' && $('#PG_TITLE').classList.contains('watch')) { e.preventDefault(); titleWatch(false); return; }
@@ -129,10 +137,15 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => Input.held.delete(e.code));
 addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); });
 addEventListener('blur', () => { Input.clear(); pause(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { Input.clear(); pause(); } });
 $$('#touch button').forEach(b => {
   const k = b.dataset.k;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); SFX.init(); buzz(5); Input.touchHeld[k] = true; Input.touchTaps.add(k); b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (_) {} });
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault(); SFX.init(); buzz(5); Input.touchHeld[k] = true;
+    if (k === 'l') Input.tapLight('P1'); else Input.touchTaps.add(k);
+    b.classList.add('on');
+    try { b.setPointerCapture(e.pointerId); } catch (_) {}
+  });
   const up = () => { Input.touchHeld[k] = false; b.classList.remove('on'); };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, up));
 });

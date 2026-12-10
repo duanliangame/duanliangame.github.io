@@ -1,6 +1,6 @@
 """Movement gestures, early light presses and finishers, using the browser and the real frame loop."""
 import os
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Error, sync_playwright
 
 
 URL = os.environ.get("URL", "http://127.0.0.1:8765/index.html")
@@ -70,7 +70,7 @@ MATCHES = r"""() => {
 }"""
 
 
-PHYSICAL = r"""touch => {
+PHYSICAL = r"""({touch, sameFrame}) => {
   const D = DUANLIAN, G = D.G;
   const check = (ok, label) => { if (!ok) throw new Error(label); };
   D.startMatch({mode:'pvp', p1:'CH_JIN', p2:'CH_YUE', stage:'STG_01', seed:13});
@@ -103,18 +103,56 @@ PHYSICAL = r"""touch => {
     pointer(zone,'pointermove',1,centerX + radius * .40,centerY); frame();
     check(f.inp.held.right && !f.inp.pressed.right, 'stick re-entered and produced an extra tap');
   }
-  tap(); frame(); frame(); tap(); frame();
+  if (sameFrame) { tap(); tap(); frame(); }
+  else { tap(); frame(); frame(); tap(); frame(); }
   let hits = 0;
   for (let i=0;i<45;i++) { frame(); hits = Math.max(hits, f.chain?.hits || 0); }
-  check(hits===3, 'button events lost the third hit');
+  check(hits===3, 'button events produced ' + hits + ' hits instead of 3');
   if (touch) pointer(zone,'pointerup',1,x,y); else key('keyup','KeyD');
   frame(); check(!f.inp.held.right, 'direction remained pressed after release');
   return hits;
 }"""
 
 
+SAMPLES = r"""() => {
+  const D = DUANLIAN, {G, Input, LS} = D;
+  D.startMatch({mode:'pvp', p1:'CH_YAN', p2:'CH_YUE', stage:'STG_01', seed:13});
+  G.paused = true; G.rs = 'RS_FIGHT';
+  const key = (type, code, repeat = false) => document.body.dispatchEvent(
+    new KeyboardEvent(type, {bubbles:true, code, repeat}));
+  const tap = code => { key('keydown', code); key('keyup', code); };
+
+  for (let i=0;i<8;i++) tap('KeyJ');
+  tap('Comma'); tap('Numpad1');
+  const samples = 5, secondPlayer = [], online = [];
+  Object.assign(LS, {frame:0, loc:[], rem:Array(samples).fill(0)});
+  for (let i=0;i<samples;i++) {
+    secondPlayer.push(!!Input.read('P2').pressed.l);
+    lsCapture(i * (1000/60));
+    lsAdvance();
+    online.push(!!G.f[0].inp.pressed.l);
+  }
+
+  key('keydown', 'KeyJ');
+  key('keydown', 'KeyJ', true);
+  const first = Input.read('P1');
+  Input.endFrame();
+  const repeat = Input.read('P1');
+  key('keyup', 'KeyJ');
+
+  tap('KeyJ'); tap('KeyJ');
+  D.go('PG_PAUSE'); D.go('PG_BATTLE');
+  const afterPause = !!Input.read('P1').pressed.l;
+  return {
+    online, secondPlayer, first: !!first.pressed.l,
+    repeat: !!repeat.pressed.l, held: !!repeat.held.l, afterPause
+  };
+}"""
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get("CHROME"))
+    failures = []
     for touch in (False, True):
         context = browser.new_context(
             viewport={"width": 844, "height": 390}, is_mobile=touch,
@@ -128,7 +166,22 @@ with sync_playwright() as pw:
         page.wait_for_function("window.DUANLIAN")
         if not touch:
             print("deterministic frames", page.evaluate(MATCHES))
-        print("touch" if touch else "keyboard", page.evaluate(PHYSICAL, touch))
+            samples = page.evaluate(SAMPLES)
+            assert samples == {
+                "online": [True, True, True, True, False],
+                "secondPlayer": [True, True, False, False, False],
+                "first": True, "repeat": False, "held": True, "afterPause": False,
+            }, samples
+            print("input sampling", samples)
+        for same_frame in (False, True):
+            label = ("touch" if touch else "keyboard") + (" batched" if same_frame else " separate")
+            print(label, flush=True)
+            try:
+                print(page.evaluate(PHYSICAL, {"touch": touch, "sameFrame": same_frame}), flush=True)
+            except Error as error:
+                failures.append(label + ": " + str(error).splitlines()[0])
         assert not errors, errors
         context.close()
     browser.close()
+
+assert not failures, "\n".join(failures)

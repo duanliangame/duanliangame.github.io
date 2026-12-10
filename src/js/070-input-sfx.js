@@ -20,10 +20,19 @@ function emit(ev, d) {
 /* ---------- 输入 ---------- */
 const Input = {
   held: new Set(), taps: new Set(), touchHeld: {}, touchTaps: new Set(), touchAt: {}, at: {}, n: 0,
+  pendingLight: { P1: 0, P2: 0 },
+  tapLight(pid) {
+    // 浏览器一次交付多次轻击时保留次数，每个模拟输入帧只取一次。衍的轻击链最长四段。
+    this.pendingLight[pid] = Math.min(4, this.pendingLight[pid] + 1);
+  },
   read(pid) {
     const map = KEYMAP[pid], r = { held: {}, pressed: {} };
     for (const k in map) { r.held[k] = map[k].some(c => this.held.has(c)); r.pressed[k] = map[k].some(c => this.taps.has(c)); }
     if (pid === 'P1') { for (const k in this.touchHeld) if (this.touchHeld[k]) r.held[k] = true; for (const k of this.touchTaps) r.pressed[k] = true; }
+    if (this.pendingLight[pid] > 0) {
+      r.pressed.l = true;
+      this.pendingLight[pid]--;
+    }
     // 合并键盘和触屏后再解决方向冲突，模拟层只收到最后按下的一侧。
     const last = key => Math.max(pid === 'P1' && this.touchHeld[key] ? this.touchAt[key] || 0 : 0,
       ...map[key].map(code => this.held.has(code) ? this.at[code] || 0 : 0));
@@ -33,8 +42,11 @@ const Input = {
     }
     return r;
   },
-  endFrame() { this.taps.clear(); this.touchTaps.clear(); },
-  clear() { this.held.clear(); this.taps.clear(); this.touchTaps.clear(); this.touchHeld = {}; $$('#touch button').forEach(b => b.classList.remove('on')); try { stickReset(); } catch (e) {} },
+  endFrame(discardLight = false) {
+    this.taps.clear(); this.touchTaps.clear();
+    if (discardLight) this.pendingLight.P1 = this.pendingLight.P2 = 0;
+  },
+  clear() { this.held.clear(); this.endFrame(true); this.touchHeld = {}; $$('#touch button').forEach(b => b.classList.remove('on')); try { stickReset(); } catch (e) {} },
 };
 
 /* ---------- 音效（WebAudio 合成，无外部文件） ---------- */
