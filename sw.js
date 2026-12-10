@@ -9,6 +9,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const u = new URL(req.url);
+  if (u.origin === location.origin && u.pathname.startsWith('/api/sb/')) return;   // 账号和数据的 API 响应不写入离线缓存
   if (u.origin === location.origin && /\/(story|shop\/demo)\/[^/]+\.mp4$/.test(u.pathname)) return;   // 影片（剧情、立绘包演示）走浏览器自己的缓存
   if (u.origin === location.origin && /\/shop\/portrait-edition\.html$/.test(u.pathname)) return;   // 7 MB 的立绘包由游戏存进 duanlian-portraits，离线包不再存一份   // 剧情影片走浏览器自己的缓存：不进离线包，也不缓存分段请求（206）
   if (u.origin === location.origin) {
