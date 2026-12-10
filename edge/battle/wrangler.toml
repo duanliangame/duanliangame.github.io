@@ -1,0 +1,11 @@
+name = "duanlian-battle"
+main = "worker.mjs"
+compatibility_date = "2026-11-28"
+
+[[durable_objects.bindings]]
+name = "MATCHES"
+class_name = "BattleRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["BattleRoom"]

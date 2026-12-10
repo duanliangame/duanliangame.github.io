@@ -9,7 +9,7 @@ function rtcClose(state) {
   if (r) { try { if (r.dc) r.dc.close(); r.pc.close(); } catch (e) { /* already closed */ } }
 }
 function rtcSig(state, k, d) {
-  if (state.ch && state.subscribed) state.ch.send({ type: 'broadcast', event: 'rtc', payload: { k, n: state.rtc ? state.rtc.n : 0, d } }).catch(() => {});
+  lsSendBattle(state, 'rtc', { k, n: state.rtc ? state.rtc.n : 0, d });
 }
 function rtcNew(state, n) {
   rtcClose(state);
@@ -63,7 +63,7 @@ async function rtcSignal(state, p) {
 }
 /* 房主负责发起；没打通 6 秒就重来，最多 4 次 */
 function rtcTick(state, now) {
-  if (state.me !== 0 || !state.subscribed || !state.peerHeard || state.rtcOff || typeof RTCPeerConnection === 'undefined') return;
+  if (state.me !== 0 || (!state.subscribed && !lsEdgeReady(state)) || !state.peerHeard || state.rtcOff || typeof RTCPeerConnection === 'undefined') return;
   const r = state.rtc;
   if (r && (r.open || (!r.dead && now - r.at < 6000))) return;
   if ((state.rtcTries || 0) >= 4 || now < (state.rtcRetry || 0)) return;
@@ -111,15 +111,16 @@ function lsPayload(now) {
 function lsSend(now) {
   const live = rtcLive(LS, now), quiet = live && now - LS.peerDcAt < 1200;
   if (rtcOpen(LS) && now >= LS.rtcNext) { LS.rtcNext = now + LS_RTC_MS; lsJournalSave(); rtcSend(LS, lsPayload(now)); }
-  if (!LS.subscribed) return;
-  if (!quiet && LS.nextSend - now > LS_SEND_MS) LS.nextSend = now;   // 直连刚断：马上恢复广播
+  if (LS.on && LS.edge?.ready && now - LS.edge.lastInput > 1800) LS.edge.reconnect();
+  const edge = lsEdgeReady(LS), relayMs = edge ? LS_RTC_MS : LS_SEND_MS;
+  if (!LS.subscribed && !edge) return;
+  if (!quiet && LS.nextSend - now > relayMs) LS.nextSend = now;   // 直连刚断：马上恢复广播
   if (now < LS.nextSend) return;
-  const every = quiet ? LS_RELAY_IDLE_MS : LS_SEND_MS;
+  const every = quiet ? LS_RELAY_IDLE_MS : relayMs;
   LS.nextSend = Math.max(LS.nextSend + every, now);
   if (LS.nextSend === now) LS.nextSend += every;
   lsJournalSave();
-  LS.sent++;
-  LS.ch.send({ type: 'broadcast', event: 'in', payload: lsPayload(now) }).catch(() => {});
+  if (lsSendBattle(LS, 'in', lsPayload(now))) LS.sent++;
 }
 const lsHashOf = () => { let h = 2166136261; const mix = v => { h ^= Math.round(v * 16) | 0; h = Math.imul(h, 16777619); };
   const mixText = value => {
@@ -200,7 +201,7 @@ function lsHUD(c) {
   c.save(); c.fillStyle = f.col; c.beginPath(); c.moveTo(x - 9, y - 12); c.lineTo(x + 9, y - 12); c.lineTo(x, y); c.closePath(); c.fill();
   c.font = `700 18px ${FU}`; c.textAlign = 'center'; c.fillStyle = BONE; otxt(c, '你', x, y - 20); c.restore();
   { const live = rtcLive(LS, performance.now()); c.save(); c.font = `600 13px ${FU}`; c.textAlign = 'center'; c.fillStyle = live ? 'rgba(127,224,168,.85)' : 'rgba(239,233,223,.7)';
-    otxt(c, `${live ? '直连' : '服务器中转'}${LS.rtt ? ` · ${Math.round(LS.rtt)} ms` : ''} · 输入延迟 ${LS.D} 帧`, W / 2, H - 8); c.restore(); }
+    otxt(c, `${live ? '直连' : lsEdgeReady(LS) ? '边缘中转' : '服务器中转'}${LS.rtt ? ` · ${Math.round(LS.rtt)} ms` : ''} · 输入延迟 ${LS.D} 帧`, W / 2, H - 8); c.restore(); }
   if (LS.wait > 1500) {
     c.save(); c.fillStyle = 'rgba(10,8,7,.55)'; c.fillRect(0, H / 2 - 40, W, 80);
     txt(c, `等待同步… ${Math.max(0, Math.ceil((LS_REJOIN_MS - LS.wait) / 1000))} 秒`, W / 2, H / 2 + 9, 26, FU, BONE, 'center', 4, 700);

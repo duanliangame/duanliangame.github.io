@@ -89,3 +89,10 @@ python dev/test_accounts_rooms.py
 ## 已知限制
 
 数据库验证参赛身份和报告一致性。两个串通的账号仍可能提交相同的虚假报告，修改过的客户端也可拒绝提交输局。服务器当前不运行战斗模拟，且房主仍提供双方共用的规则参数。公开大厅沿用 Presence 提供在线提示，房间与战斗数据走各自的 Realtime 私有频道。待定和争议记录会留在数据库，游戏没有自动清理任务。
+
+## 边缘对战中转
+
+- 对局仍按现有协议做确定性帧同步。WebRTC 成功时优先走直连。对局输入包和 WebRTC 信令可以通过边缘 WebSocket 中转，30 包/秒。客户端继续保留输入日志和确认帧，重连后补送未确认的输入。Worker 只在获取入场凭证时，通过现有 `online_game` 请求确认参赛身份；每帧不查数据库。好友切磋仍不计战绩。
+- 发布 Cloudflare Worker 使用 `edge/battle/wrangler.toml`。部署环境填 `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY`、`ALLOWED_ORIGINS`。添加专用的 `EDGE_TICKET_SECRET` 作为 Worker Secret，至少 32 字节。默认协议 35。浏览器用当前会话换取短期一次性对局凭证，凭证走 WebSocket 子协议头，网址里只有对局 ID。数据库无需迁移。
+- EdgeOne 在自己的站点上启用 WebSocket，回源到同一个 Cloudflare Worker 的域名。将 EdgeOne 和 Cloudflare 的 HTTPS 入口按优先级填入 `src/js/610-lockstep.js` 的 `LS_EDGE_DEFAULT`，它们必须对应同一组 Durable Object 房间。直接测试两个入口的 HTTPS `/health`、WSS 升级、跨入口双方开局和断线重连。未配置时继续使用原来的对局通道。
+- 当前阶段保留 Supabase Realtime 的大厅与开房控制频道，以及旧客户端和边缘不可用时的对局兼容通道。发布时先在独立域名配置两条边缘入口，核对跨运营商 RTT 与卡顿时间再启用。回退可清空客户端的边缘入口列表。

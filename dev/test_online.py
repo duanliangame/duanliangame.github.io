@@ -4,6 +4,7 @@
   python dev/test_online.py [延迟ms=60] [抖动ms=30] [no|kill|reload|quick|mixed] [丢包率=0]
 """
 import asyncio
+import json
 import os
 from pathlib import Path
 import sys
@@ -16,6 +17,39 @@ LAT = int(sys.argv[1]) if len(sys.argv) > 1 else 60
 JIT = int(sys.argv[2]) if len(sys.argv) > 2 else 30
 ACTION = sys.argv[3] if len(sys.argv) > 3 else "no"
 DROP = float(sys.argv[4]) if len(sys.argv) > 4 else 0
+EDGE = os.environ.get("DUANLIAN_TEST_EDGE", "")
+EDGE_FIXTURE = r"""
+const clientForTest = window.supabase.createClient;
+window.supabase.createClient = (...args) => {
+  const client = clientForTest(...args);
+  if (!client.channel || client.__edgeFixture) return client;
+  client.__edgeFixture = true;
+  const oldSession = client.auth.getSession.bind(client.auth);
+  client.auth.getSession = async () => {
+    const result = await oldSession();
+    const session = result.data.session, D = window.DUANLIAN;
+    if (!session || !D?.LS?.id) return result;
+    const me = session.user.id, other = D.LS.peer.uid;
+    const claim = { sub:me, id:D.LS.id, host:D.LS.me === 0 ? me : other, guest:D.LS.me === 0 ? other : me };
+    const encoded = btoa(JSON.stringify(claim)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/, '');
+    return {data:{session:{...session, access_token:'e30.' + encoded + '.localtest'}}};
+  };
+  const originalChannel = client.channel.bind(client);
+  client.channel = (topic, ...opts) => {
+    const channel = originalChannel(topic, ...opts);
+    if (topic.startsWith('duanlian-game:')) {
+      channel.send = async () => 'ok'; // verify combat without the Supabase frame relay
+    }
+    return channel;
+  };
+  return client;
+};
+const sendEdgeTest = WebSocket.prototype.send;
+WebSocket.prototype.send = function(message) {
+  if (window.__DISCONNECT && this.url.includes('/battle/')) return;
+  return sendEdgeTest.call(this, message);
+};
+"""
 TEST_RULES = """
 Object.defineProperty(window, 'DUANLIAN', {
   configurable: true,
@@ -45,7 +79,7 @@ FINISH = """() => {
   const { G, ACC, LS } = DUANLIAN;
   return {
     page: G.page, final: LS.final, desync: LS.desync, sent: window.__sent ?? 0,
-    input: LS.sentAtEnd, input_per_s: +(LS.sentAtEnd / LS.elapsed).toFixed(2), verdict: LS.verdict, onG: ACC.profile?.stats.onG ?? 0,
+    edge: !!LS.edgeEver, input: LS.sentAtEnd, input_per_s: +(LS.sentAtEnd / LS.elapsed).toFixed(2), verdict: LS.verdict, onG: ACC.profile?.stats.onG ?? 0,
     onW: ACC.profile?.stats.onW ?? 0, rating: ACC.profile?.rating,
     input_delay: LS.D, peak_sync_wait_ms: Math.round(window.__peakSyncWait ?? 0),
     hitch_ms: window.__hitch || 0, direct: !!LS.rtcEver, dc_sent: LS.dcSent ?? 0, stall_ms: Math.round(LS.stallMs ?? 0), stalls: LS.stalls ?? 0, delay_range: [LS.dMin, LS.dMax], rtt: Math.round(LS.rtt ?? 0)
@@ -54,10 +88,25 @@ FINISH = """() => {
 
 
 async def local_only(route):
-    if route.request.url.startswith(URL.rsplit("/", 1)[0] + "/"):
+    if EDGE and route.request.url.startswith(EDGE + "/unavailable/"):
+        # An entry which answers but cannot issue a ticket should still fall back.
+        await route.fulfill(status=200, content_type="application/json", body="{}", headers={
+            "access-control-allow-origin":"*", "access-control-allow-headers":"authorization"
+        })
+    elif route.request.url.startswith(URL.rsplit("/", 1)[0] + "/") or (EDGE and route.request.url.startswith(EDGE + "/")):
         await route.continue_()
     else:
         await route.fulfill(status=200, body="")
+
+
+async def add_supabase_mock(context):
+    mock = Path(__file__).with_name("mock-supabase.js")
+    if EDGE:
+        entries = [EDGE + "/unavailable", EDGE]
+        await context.add_init_script(mock.read_text(encoding="utf-8") + EDGE_FIXTURE
+                                      + "\nwindow.DUANLIAN_EDGE_RELAY = " + json.dumps(entries) + ";")
+    else:
+        await context.add_init_script(path=mock)
 
 
 async def open_title_settings(page):
@@ -92,7 +141,7 @@ async def main():
         size = {"width": 844, "height": 390} if ACTION == "quick" else {"width": 1280, "height": 720}
         ctx = await browser.new_context(viewport=size, service_workers="block")
         await ctx.route("**/*", local_only)
-        await ctx.add_init_script(path=Path(__file__).with_name("mock-supabase.js"))
+        await add_supabase_mock(ctx)
         await ctx.add_init_script(TEST_RULES)
         await ctx.add_init_script(f"window.__LAT={LAT}; window.__JIT={JIT}; window.__DROP={DROP};")
         # 直连（WebRTC）：RTC=off 模拟打不通，只走服务器；否则直连的延迟按服务器中转的一半模拟
@@ -201,6 +250,7 @@ async def main():
             same = states[0]["final"] == states[1]["final"] and not any(s["desync"] for s in states)
             print("same", same, flush=True)
             assert same
+            if EDGE: assert all(s["edge"] for s in states), states
             assert all(s["onG"] == 1 for s in states), states
         else:
             assert states[0]["verdict"] == "unverified" and states[0]["onG"] == 0, states
