@@ -91,7 +91,7 @@ def main():
         b, page, errors = run(p, {"width": 1280, "height": 720}, False)
         page.wait_for_timeout(1200)
         expect(page.locator("#modal")).to_be_hidden()           # 全新安装：不弹更新公告
-        VER = 'v' + page.evaluate("document.querySelector('meta[name=dl-ver]').content")   # 当前版本（每次发版都会变）
+        VER = 'v' + page.evaluate("(document.querySelector('meta[name=dl-release]') || document.querySelector('meta[name=dl-ver]')).content")   # 当前显示版本（每次发版都会变；v7.2 起同版补丁的 dl-ver 是构建号，显示版本在 dl-release）
         assert page.evaluate("localStorage.getItem('duanlian.notes.v1')") == VER
         page.evaluate("() => { localStorage.removeItem('duanlian.notes.v1'); localStorage.setItem('duanlian.settings.v1', '{}'); }")   # 装成老玩家
         page.reload(); page.wait_for_selector("#tSpot canvas")
