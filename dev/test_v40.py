@@ -76,7 +76,8 @@ async def game(b, errors):
     pg.on("pageerror", lambda e: errors.append(str(e)))
     await pg.goto(URL)
     await pg.wait_for_selector("#tSpot canvas")
-    ver = await pg.evaluate("document.querySelector('meta[name=dl-ver]').content")   # 版本号两处一致（不写死，升版本不用改测试）
+    # 版本号两处一致（不写死，升版本不用改测试）。v7.2 起同版补丁的显示版本记在 dl-release，dl-ver 是给旧安卓壳比较的数字
+    ver = await pg.evaluate("(document.querySelector('meta[name=dl-release]') || document.querySelector('meta[name=dl-ver]')).content")
     assert (await pg.text_content(".ver")).split(" ")[0] == "v" + ver, ver
     assert await pg.locator("#tChain [data-lk]").count() == 7, "天枢七链仍是原七人"
     r = await pg.evaluate(SIM)
