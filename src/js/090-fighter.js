@@ -80,12 +80,15 @@ class Fighter {
     return action;
   }
   queueAction(act, lightTaps = 1) {
-    const move = this.move, string = this.state === 'ST_ATTACK' && move?.next && (act === 'L' || act === 'YTURN');
+    const move = this.move, attacking = this.state === 'ST_ATTACK' && !!move, string = attacking && move.next && (act === 'L' || act === 'YTURN');
     let t = CFG.BUFFER;
     if (string) {
       // 提前按下的轻击保留到空挥也能接下一段的时机，命中时仍可更早接。
       t = Math.max(t, move.startup + move.active + (move.gap || 0) - this.mt + 2);
       if (act === 'L' && this.buf?.act === 'L') lightTaps = Math.min(3, (this.buf.lightTaps || 1) + lightTaps);
+    } else if (attacking && !move.dmg && (move.dash < 0 || move.side) && !EVADE_ACTS.has(act)) {
+      // 后撤步 / 侧闪途中按的招保留到能出手的那一帧（后撤步无敌过后、侧闪收完），不会因为闪避比预输入长而被吞掉。
+      t = Math.max(t, (move.side ? move.startup + move.active + move.recovery : (move.invF || 0) + 1) - this.mt + 2);
     }
     this.buf = { act, t, lightTaps: string && act === 'L' ? lightTaps : 1 };
   }

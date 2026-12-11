@@ -66,7 +66,35 @@ MATCHES = r"""() => {
     }
     check(cast && !(runner.stats.evades || 0), 'direction taps replaced the special');
   }
-  return {confirmed, whiffs, finisherSeats:2, yanFourth:true};
+  // 闪避途中任何一帧按的攻击都不能丢：后撤步在无敌结束后出，侧闪在收步后出
+  let evadeCases = 0;
+  const evades = {BDASH: [['left','right'], f => f.move.invF + 1], SIDE_U: [['up','up'], f => f.move.startup + f.move.active + f.move.recovery - 1]};
+  for (const char of D.CHARS) {
+    if (char.noEvade) continue;
+    for (const [evade, [keys, earliest]] of Object.entries(evades)) for (const key of char.id === 'CH_JIN' ? ['l','h'] : ['l']) {
+      const [f0] = start(char.id, 1, 520), tap = keys[0] === 'left' ? (f0.face > 0 ? 'left' : 'right') : keys[0];
+      tick(press(tap)); tick(); tick(press(tap));
+      check(f0.move?.id === 'MV_' + evade, char.id + ' could not start ' + evade);
+      const total = f0.move.startup + f0.move.active + f0.move.recovery, need = earliest(f0);
+      for (let delay = 0; delay < total - 1; delay++) {
+        const [f] = start(char.id, 1, 520);
+        tick(press(tap)); tick(); tick(press(tap));
+        for (let i = 0; i < delay; i++) tick();
+        let lastMt = -1, started = false;
+        const step = (input = press()) => {   // 记下出招前闪避走到了第几帧
+          if (f.move?.id === 'MV_' + evade) lastMt = f.mt;
+          tick(input);
+          started = f.state === 'ST_ATTACK' && !!f.move && !/MV_(BDASH|SIDE_)/.test(f.move.id);
+        };
+        step(press(key));
+        for (let i = 0; i < 40 && !started; i++) step();
+        check(started, char.id + ' ' + evade + ' lost ' + key + ' pressed ' + delay + ' frames in');
+        check(lastMt >= need, char.id + ' ' + evade + ' ' + key + ' came out at evade frame ' + lastMt + ', before ' + need);
+        evadeCases++;
+      }
+    }
+  }
+  return {confirmed, whiffs, finisherSeats:2, yanFourth:true, evadeCases};
 }"""
 
 

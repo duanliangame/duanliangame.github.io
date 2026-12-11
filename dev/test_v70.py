@@ -7,6 +7,7 @@
 另外：同种子同输入跑两遍哈希一致（缚、篆、隼都在）；规则表里有新参数；琉璃浮层能开关、增强对比度时用实色。
 先在仓库根目录启动 python -m http.server 8765，然后运行：python dev/test_v70.py
 """
+import re
 import os
 from playwright.sync_api import sync_playwright
 
@@ -288,7 +289,8 @@ def main():
 
         rules = page.evaluate("() => { const M = DUANLIAN.RULE_MECH; return ['FU_TETH_LIFE', 'FU_NAIL_LIFE', 'FU_LEN_MAX', 'FU_SNAP_COST', 'FU_STRAIN', 'ZHUAN_DRY', 'ZHUAN_SEAL_CD', 'ZHUAN_TREE_LIFE', 'LEI_ZAP_STUN'].filter(k => !M[k]); }")
         assert not rules, rules
-        assert "ONLINE_PROTOCOL = 35" in page.content()
+        proto = int(re.search(r"ONLINE_PROTOCOL = (\d+)", page.content()).group(1))
+        assert 35 <= proto <= 60, proto   # v7.2 起至少 35；正式库只认 14–60（20261210000000_v70_protocol_fu_zhuan.sql），超过要先迁移
 
         # 琉璃浮层：默认开；设置里关掉就去掉；增强对比度时用实色
         assert page.evaluate("document.querySelector('#app').classList.contains('glass')")

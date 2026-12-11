@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="dl-ver" content="7.2.0.4">
+<meta name="dl-ver" content="7.2.0.5">
 <meta name="dl-release" content="7.2">
-<meta name="dl-rev" content="4">
+<meta name="dl-rev" content="5">
 <meta name="dl-shell" content="1">
 <script>
 /* 安装包热更新（v2.0 起）：安装包里的 index.html 只是保底版本。联网时后台把网站上的新版 index.html 下载到本机（见 hotUpdate），
@@ -2190,12 +2190,15 @@ class Fighter {
     return action;
   }
   queueAction(act, lightTaps = 1) {
-    const move = this.move, string = this.state === 'ST_ATTACK' && move?.next && (act === 'L' || act === 'YTURN');
+    const move = this.move, attacking = this.state === 'ST_ATTACK' && !!move, string = attacking && move.next && (act === 'L' || act === 'YTURN');
     let t = CFG.BUFFER;
     if (string) {
       // 提前按下的轻击保留到空挥也能接下一段的时机，命中时仍可更早接。
       t = Math.max(t, move.startup + move.active + (move.gap || 0) - this.mt + 2);
       if (act === 'L' && this.buf?.act === 'L') lightTaps = Math.min(3, (this.buf.lightTaps || 1) + lightTaps);
+    } else if (attacking && !move.dmg && (move.dash < 0 || move.side) && !EVADE_ACTS.has(act)) {
+      // 后撤步 / 侧闪途中按的招保留到能出手的那一帧（后撤步无敌过后、侧闪收完），不会因为闪避比预输入长而被吞掉。
+      t = Math.max(t, (move.side ? move.startup + move.active + move.recovery : (move.invF || 0) + 1) - this.mt + 2);
     }
     this.buf = { act, t, lightTaps: string && act === 'L' ? lightTaps : 1 };
   }
@@ -11272,7 +11275,7 @@ document.addEventListener('click', e => {
    ============================================================ */
 const NET = { lobby: null, members: [], status: 'idle', invite: null, invitePoll: 0, readingInvites: false, queue: null, leaving: null };
 const ROOM = { ch: null, code: '', host: false, peer: null, ready: [false, false], rtt: [], pulse: 0, joinedAt: 0, spar: false, rounds: 2 };
-const ONLINE_PROTOCOL = 35;   // 35：走位与闪避手势隔离，连击预输入。   // 34：同版战斗补丁（定点特技、拆招断钩、藏锋取消与落款锁点）。   // 33：三位角色的落点、链距、湿墨。   // 32（v7.1）：衍、缚、篆的方向普攻。31（v7.0）：新角色缚、篆，雷蓄满 72 → 60 帧（数据库接受 20–60，见 20261210000000_v70_protocol_fu_zhuan.sql）。30：两种擂台纵深都加倍（经典 200、大决斗场 400；数据库接受 20–30，下一次改对战规则要先放宽数据库的协议范围）。29：跑步（按住方向跑起来、转身跑、冲刺接跑）、大决斗场纵深加倍。28：衍的普通攻击改成太极八法（四段轻击、云手化劲、搬拦捶拦）。27：衍重做（顺 / 逆盘、萤火流光、土河车、天机变、八门搬运、地龙游、乱金柝、时痕）。26：新英雄衍（九宫局、移步、回溯、乱金拆）。25：岳的专属键 = 崩山投；装填 / 散热按住方向不取消。24：傀、澜、弦调数值（双方要同一套数值）。23：傀缠丝（换手、傀儡、缠丝引爆）。22：隼踏风（跳跃、空中招、对空）。21：专属键与磐举盾。20（v4.0）：移动加减速、闪避键、大决斗场、新角色；开局带后台配置快照
+const ONLINE_PROTOCOL = 36;   // 36：闪避途中按的招保留到能出手。   // 35：走位与闪避手势隔离，连击预输入。   // 34：同版战斗补丁（定点特技、拆招断钩、藏锋取消与落款锁点）。   // 33：三位角色的落点、链距、湿墨。   // 32（v7.1）：衍、缚、篆的方向普攻。31（v7.0）：新角色缚、篆，雷蓄满 72 → 60 帧（数据库接受 20–60，见 20261210000000_v70_protocol_fu_zhuan.sql）。30：两种擂台纵深都加倍（经典 200、大决斗场 400；数据库接受 20–30，下一次改对战规则要先放宽数据库的协议范围）。29：跑步（按住方向跑起来、转身跑、冲刺接跑）、大决斗场纵深加倍。28：衍的普通攻击改成太极八法（四段轻击、云手化劲、搬拦捶拦）。27：衍重做（顺 / 逆盘、萤火流光、土河车、天机变、八门搬运、地龙游、乱金柝、时痕）。26：新英雄衍（九宫局、移步、回溯、乱金拆）。25：岳的专属键 = 崩山投；装填 / 散热按住方向不取消。24：傀、澜、弦调数值（双方要同一套数值）。23：傀缠丝（换手、傀儡、缠丝引爆）。22：隼踏风（跳跃、空中招、对空）。21：专属键与磐举盾。20（v4.0）：移动加减速、闪避键、大决斗场、新角色；开局带后台配置快照
 // 位 4 在协议 20 起是闪避键（旧版的跳跃位）；位 5 在协议 21 起是专属键（旧版的防御位）。
 const KEYS12 = ['left', 'right', 'up', 'down', 'ev', 'sig', 'l', 'h', 's', 'brk', 'fin', 'ast'];
 const encIn = r => { let b = 0; KEYS12.forEach((k, i) => { if (!k) return; if (r.held[k]) b |= 1 << i; if (r.pressed[k]) b |= 1 << (i + 12); }); return b; };
@@ -13163,13 +13166,14 @@ function goMail(tab) { MAILNET.tab = tab || 'in'; MAILNET.open = null; go('PG_MA
 /*@src js/710-notes.js*/
 /* ---------- 公告：每个版本的更新要点 + 后台发布的公告 ---------- */
 const PATCH_NOTES = [
-  { v: 'v7.2', d: '2026-12-10', title: '近身交手 · 三位角色重做', items: [
+  { v: 'v7.2', d: '2026-12-11', title: '近身交手 · 三位角色重做', items: [
     '衍 · 在九宫局里用掤、捋连续命中，留下地面落点。折盘后，逆盘的「挒」能把落点附近的对手带回。乱金柝和对手成功拆招会清掉落点。',
     '缚 · 活链中的轻击变为试索、回索、松扣。第二段打中收短链距，第三段打中放长。钉链的圈保持原半径。',
     '篆 · 笔锋落下才记笔画。只按轻击时，已有横笔决定下一击的动作。藏锋保留笔顺，落款前被打断则字还没落下来。',
     '同版补丁：衍化劲可定点，萤火、土河车和八门搬运会用到落点。缚活链地蛇可收短链距，进攻被对手拆招时链钩脱手。篆能消耗一点湿墨用藏锋提前收笔，落款会先标出固定位置。',
     '修复走位时快速拨方向会抢掉奥义和轻击预输入的问题。正在出招时可以按方向准备下一步；双击冲刺与侧闪在自由移动时识别。',
     '修复键盘和触屏的快速连点在同一帧内被合成一次的问题。轻击会按次进入预输入，命中和挥空仍按各自的时机衔接。',
+    '修复后撤步、侧闪刚开始时按的攻击会被吞掉的问题。闪避途中按的招会等到能出手时打出：后撤步在无敌结束后，侧闪在收步后。',
     '三人的前摇、实际生效和收势增加各自的提示。双方都要装上 v7.2 当前补丁才能联机。'
   ] },
   { v: 'v7.1', d: '2026-12-08', title: '衍折盘、缚放索、篆藏锋', items: [
