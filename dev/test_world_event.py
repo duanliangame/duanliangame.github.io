@@ -52,8 +52,13 @@ async def desktop(b):
     await pg.wait_for_selector("#tSpot canvas")
 
     # 标题页：版本号、旧测试依赖的入口都在
-    ver = await ev(pg, "document.querySelector('meta[name=dl-ver]').content")   # 版本号两处一致（不写死，升版本不用改测试）
-    assert (await pg.text_content(".ver")).split(" ")[0] == "v" + ver, ver
+    # 版本号两处一致（不写死，升版本不用改测试）。v7.2 起同版补丁的 dl-ver 是给旧安卓壳比较的数字（如 7.2.0.4），
+    # 显示版本记在 dl-release；没有 dl-release 时 dl-ver 就是显示版本
+    boot, rel = await ev(pg, "['dl-ver', 'dl-release'].map(n => (document.querySelector(`meta[name=${n}]`) || {}).content || '')")
+    ver = rel or boot
+    assert (await pg.text_content(".ver")).split(" ")[0] == "v" + ver, (boot, rel)
+    if rel:   # 旧壳按数字比较：同版补丁的构建号不能比显示版本小，否则旧安装包不会热更
+        assert tuple(map(int, boot.split("."))) >= tuple(map(int, rel.split("."))), (boot, rel)
     assert await pg.locator("#tShards :is(.sh-main, .t-gbtns > button)").count() == 13   # v4.5：加了剧情、背包、英雄
     # v5.2：「对战电脑」 + 四组（出战 / 江湖 / 行囊 / 系统），点一组再展开，链节「分组」回来
     assert await ev(pg, "[...document.querySelectorAll('#tShards button')].filter(b => b.offsetParent).map(b => b.dataset.mode || b.dataset.tgrp).join()") == "cpu,duel,lore,bag,sys"
